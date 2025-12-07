@@ -1,0 +1,694 @@
+{
+	"legendaryGroup": [
+		{
+			"name": "Balhannoth",
+			"source": "MTF",
+			"page": 119,
+			"lairActions": [
+				"When fighting inside its lair, a balhannoth can use lair actions. On initiative count 20 (losing initiative ties), a balhannoth can take one lair action to cause one of the following effects; the balhannoth can't use the same lair action two rounds in a row:",
+				{
+					"type": "list",
+					"items": [
+						"The balhannoth warps reality around it in an area up to 500 feet square. After 10 minutes, the terrain in the area reshapes to assume the appearance of a location sought by one intelligent creature whose mind the balhannoth has read (see Regional Effects below). The transformation affects nonliving material only and can't create anything with moving parts or magical properties. Any object created in this area is, upon close inspection, revealed as a fake. Books are filled with empty pages, golden items are obvious counterfeits, and so on. The transformation lasts until the balhannoth dies or uses this lair action again.",
+						"The balhannoth targets one creature within 500 feet of it. The target must succeed on a {@dc 16} Wisdom saving throw or the target, along with whatever it is wearing and carrying, teleports to an unoccupied space of the balhannoth's choice within 60 feet of it.",
+						"The balhannoth targets one creature within 500 feet of it. The target must succeed on a {@dc 16} Wisdom saving throw or the balhannoth becomes {@condition invisible} to that creature for 1 minute. This effect ends if the balhannoth attacks the target."
+					]
+				}
+			],
+			"regionalEffects": [
+				"A region containing a balhannoth's lair becomes warped by the creature's unnatural presence, which creates one or more of the following effects:",
+				{
+					"type": "list",
+					"items": [
+						"Creatures within 1 mile of the balhannoth's lair experience a sensation of being close to whatever they desire most. The sensation grows stronger the closer the creatures come to the balhannoth's lair.",
+						"The balhannoth can sense the strongest desires of any humanoid within 1 mile of it and learns whether those desires involve a place: a safe location to rest, a temple, home, or somewhere else."
+					]
+				},
+				"If the balhannoth dies, these effects end immediately."
+			]
+		},
+		{
+			"name": "Baphomet",
+			"source": "MTF",
+			"page": 143,
+			"lairActions": [
+				"On initiative count 20 (losing initiative ties), Baphomet can take a lair action to cause one of the following magical effects; he can't use the same effect two rounds in a row:",
+				{
+					"type": "list",
+					"items": [
+						"Baphomet seals one doorway or other entryway within the lair. The opening must be unoccupied. It is filled with solid stone for 1 minute or until Baphomet creates this effect again.",
+						"Baphomet chooses a room within the lair that is no larger in any dimension than 100 feet. Until the next initiative count 20, gravity is reversed within that room. Any creatures or objects in the room when this happens fall in the direction of the new pull of gravity, unless they have some means of remaining aloft. Baphomet can ignore the gravity reversal if he's in the room, although he likes to use this action to land on a ceiling to attack targets flying near it.",
+						"Baphomet casts {@spell mirage arcane}, affecting a room within the lair that is no larger in any dimension than 100 feet. The effect ends on the next initiative count 20."
+					]
+				}
+			],
+			"regionalEffects": [
+				"The region containing Baphomet's lair is warped by his magic, creating one or more of the following effects:",
+				{
+					"type": "list",
+					"items": [
+						"Plant life within 1 mile of the lair grows thick and forms walls of trees, hedges, and other flora in the form of small mazes.",
+						"Beasts within 1 mile of the lair become {@condition frightened} and disoriented, as though constantly under threat of being hunted, and might lash out or panic even when no visible threat is nearby.",
+						"If a humanoid spends at least 1 hour within 1 mile of the lair, that creature must succeed on a {@dc 18} Wisdom saving throw or descend into a madness determined by the Madness of Baphomet table. A creature that succeeds on this saving throw can't be affected by this regional effect again for 24 hours."
+					]
+				},
+				"If Baphomet dies, these effects fade over the course of {@dice 1d10} days.",
+				{
+					"type": "entries",
+					"name": "Madness of Baphomet",
+					"entries": [
+						"If a creature goes mad in Baphomet's lair or within line of sight of the demon lord, roll on the Madness of Baphomet table to determine the nature of the madness, which is a character flaw that lasts until cured. See the {@book Dungeon Master's Guide|dmg|8|madness} for more on madness.",
+						{
+							"type": "table",
+							"caption": "Madness of Baphomet",
+							"colLabels": [
+								"d100",
+								"Flaw (lasts until cured)"
+							],
+							"colStyles": [
+								"col-1",
+								"col-11"
+							],
+							"rows": [
+								[
+									"01–20",
+									"\"My anger consumes me. I can't be reasoned with when my rage has been stoked.\""
+								],
+								[
+									"21–40",
+									"\"I degenerate into beastly behavior, seeming more like a wild animal than a thinking being.\""
+								],
+								[
+									"41–60",
+									"\"The world is my hunting ground. Others are my prey.\""
+								],
+								[
+									"61–80",
+									"\"Hate comes easily to me and explodes into rage.\""
+								],
+								[
+									"81–00",
+									"\"I see those who oppose me not as people, but as beasts meant to be preyed upon.\""
+								]
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Demogorgon",
+			"source": "MTF",
+			"page": 144,
+			"lairActions": [
+				"On Initiative count 20 (losing initiative ties), Demogorgon can take a lair action to cause one of the following effects: Demogorgon can't use the same effect two rounds in a row:",
+				{
+					"type": "list",
+					"items": [
+						"Demogorgon creates an illusory duplicate of himself, which appears in his own space and lasts until initiative count 20 of the next round. On his turn, Demogorgon can move the illusory duplicate a distance equal to his walking speed (no action required). The first time a creature or object interacts physically with Demogorgon (for example, hitting him with an attack), there is a {@chance 50} chance that it is the illusory duplicate that is being affected, not Demogorgon himself, in which case the illusion disappears.",
+						"Demogorgon casts the {@spell darkness} spell four times at its lowest level, targeting different areas with the spell. Demogorgon doesn't need to concentrate on the spells, which end on initiative count 20 of the next round."
+					]
+				}
+			],
+			"regionalEffects": [
+				"The region containing Demogorgon's lair is warped by his magic, creating one or more of the following effects:",
+				{
+					"type": "list",
+					"items": [
+						"The area within 6 miles of the lair becomes overpopulated with lizards, poisonous snakes, and other venomous beasts.",
+						"Beasts within 1 mile of the lair become violent and crazed-even creatures that are normally docile.",
+						"If a humanoid spends at least 1 hour within 1 mile of the lair, that creature must succeed on a {@dc 23} Wisdom saving throw or descend into a madness determined by the Madness of Demogorgon table. A creature that succeeds on this saving throw can't be affected by this regional effect again for 24 hours."
+					]
+				},
+				"If Demogorgon dies, these effects fade over the course of {@dice 1d10} days.",
+				{
+					"type": "entries",
+					"name": "Madness of Demogorgon",
+					"entries": [
+						"If a creature goes mad in Demogorgon's lair or within line of sight of the demon lord, roll on the Madness of Demogorgon table to determine the nature of the madness, which is a character flaw that lasts until cured. See the {@book Dungeon Master's Guide|dmg|8|madness} for more on madness.",
+						{
+							"type": "table",
+							"caption": "Madness of Demogorgon",
+							"colLabels": [
+								"d100",
+								"Flaw (lasts until cured)"
+							],
+							"colStyles": [
+								"col-1",
+								"col-11"
+							],
+							"rows": [
+								[
+									"01–20",
+									"\"Someone is plotting to kill me. I need to strike first to stop them!\""
+								],
+								[
+									"21–40",
+									"\"There is only one solution to my problems: kill them all!\""
+								],
+								[
+									"41–60",
+									"\"There is more than one mind inside my head.\""
+								],
+								[
+									"61–80",
+									"\"If you don't agree with me, I'll beat you into submission to get my way.\""
+								],
+								[
+									"81–00",
+									"\"I can't allow anyone to touch anything that belongs to me. They might try to take it away from me!\""
+								]
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Fraz-Urb'luu",
+			"source": "MTF",
+			"page": 146,
+			"lairActions": [
+				"On Initiative count 20 (losing initiative ties), Fraz-Urb'luu can take a lair action to cause one of the following effects; he can't use the same effect two rounds in a row:",
+				{
+					"type": "list",
+					"items": [
+						"Fraz-Urb'luu causes up to 5 doors within the lair to become walls, and an equal number of doors to appear on walls where there previously were none.",
+						"Fraz-Urb'luu chooses one humanoid within the lair and instantly creates a simulacrum of that creature (as if created with the {@spell simulacrum} spell). This simulacrum obeys Fraz-Urb'luu's commands and is destroyed on the next initiative count 20.",
+						"Fraz-Urb'luu creates a {@item wave} of anguish. Each creature he can see within the lair must succeed on a {@dc 23} Wisdom saving throw or take 33 ({@damage 6d10}) psychic damage."
+					]
+				}
+			],
+			"regionalEffects": [
+				"The region containing Fraz-Urb'luu's lair is warped by his magic, creating one or more of the following effects:",
+				{
+					"type": "list",
+					"items": [
+						"Intelligent creatures within 1 mile of the lair frequently see hallucinations of long-dead friends and comrades that vanish after only a brief glimpse.",
+						"Roads and paths within 6 miles of the lair twist and turn back on themselves, making navigation in the area exceedingly difficult.",
+						"If a humanoid spends at least 1 hour within 1 mile of the lair, that creature must succeed on a {@dc 23} Wisdom saving throw or descend into a madness determined by the Madness of Fraz-Urb'luu table. A creature that succeeds on this saving throw can't be affected by this regional effect again for 24 hours."
+					]
+				},
+				"If Fraz-Urb'luu dies, these effects fade over the course of {@dice 1d10} days.",
+				{
+					"type": "entries",
+					"name": "Madness of Fraz-Urb'luu",
+					"entries": [
+						"If a creature goes mad in Fraz-Urb'luu's lair or within line of sight of the demon lord, roll on the Madness of Fraz-Urb'luu table to determine the nature of the madness, which is a character flaw that lasts until cured. See the {@book Dungeon Master's Guide|dmg|8|madness} for more on madness.",
+						{
+							"type": "table",
+							"caption": "Madness of Fraz-Urb'luu",
+							"colLabels": [
+								"d100",
+								"Flaw (lasts until cured)"
+							],
+							"colStyles": [
+								"col-1",
+								"col-11"
+							],
+							"rows": [
+								[
+									"01–20",
+									"\"I never let anyone know the truth about my actions or intentions, even if doing so would be beneficial to me.\""
+								],
+								[
+									"21–40",
+									"\"I have intermittent hallucinations and fits of catatonia.\""
+								],
+								[
+									"41–60",
+									"\"My mind wanders as I have elaborate fantasies that have no bearing on reality. When I return my focus to the world, I have a hard time remembering that it was just a daydream.\""
+								],
+								[
+									"61–80",
+									"\"I convince myself that things are true, even in the face of overwhelming evidence to the contrary.\""
+								],
+								[
+									"81–00",
+									"\"My perception of reality doesn't match anyone else's. It makes me prone to violent delusions that make no sense to anyone else.\""
+								]
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Geryon",
+			"source": "MTF",
+			"page": 173,
+			"lairActions": [
+				"On initiative count 20 (losing initiative ties), Geryon can take a lair action to cause one of the following effects; he can't use the same effect two rounds in a row:",
+				{
+					"type": "list",
+					"items": [
+						"Geryon causes a blast of cold to burst from the ground at a point he can see within 120 feet of him. The cold fills a cube, 10 feet on each side, centered on that point. Each creature in that area must succeed on a {@dc 21} Constitution saving throw or take 28 ({@damage 8d6}) cold damage.",
+						"Geryon targets one creature he can see within 60 feet of him. The target must succeed on a {@dc 21} Wisdom saving throw or become {@condition restrained} for 1 minute. The target can end the effect on itself if it deals any damage to one or more of its allies.",
+						"Geryon casts the {@spell banishment} spell."
+					]
+				}
+			],
+			"regionalEffects": [
+				"The region containing Geryon's lair is warped by his magic, creating one or more of the following effects:",
+				{
+					"type": "list",
+					"items": [
+						"Intelligent creatures within 1 mile of the lair frequently see shimmering portals leading to places they consider safe. Passing through a portal always deposits a traveler somewhere in Stygia.",
+						"Freezing strong winds howl around the area within 1 mile of the lair.",
+						"Howls and screams fill the air within 1 mile of the lair. Any creature that finishes a short or long rest in this area must succeed on a {@dc 21} Wisdom saving throw or derive no benefit from the rest."
+					]
+				},
+				"If Geryon dies, these effects fade over the course of {@dice 1d10} days."
+			]
+		},
+		{
+			"name": "Githzerai Anarch",
+			"source": "MTF",
+			"page": 207,
+			"lairActions": [
+				"An anarch can use lair actions. On initiative count 20 (losing initiative ties), the anarch can take a lair action to cause one of the following effects; the anarch can't use the same effect two rounds in a row:",
+				{
+					"type": "list",
+					"items": [
+						"The anarch casts the {@spell lightning bolt} spell (at 5th level), but the anarch can change the damage type from lightning to cold, fire, psychic, radiant, or thunder. If the spell deals damage other than fire or lightning, it doesn't ignite flammable objects.",
+						"The anarch casts the {@spell creation} spell (as a 9th-level spell) using the unformed substance of Limbo instead of shadow material. If used in Limbo, the object remains until the anarch's {@status concentration} is broken, regardless of its composition. If the anarch moves more than 120 feet from the object, its {@status concentration} breaks.",
+						"The anarch can magically move an object it can see within 150 feet of it by making a Wisdom check with advantage. The DC depends on the object's size: {@dc 5} for Tiny, {@dc 10} for Small, {@dc 15} for Medium, {@dc 20} for Large, and {@dc 25} for Huge or larger."
+					]
+				}
+			],
+			"regionalEffects": [
+				"The region containing an anarch's lair is warped by its presence, which creates one or more of the following effects:",
+				{
+					"type": "list",
+					"items": [
+						"In Limbo, the anarch can spend 10 minutes stabilizing a 5-mile area centered on it, causing the unformed substance to take whatever inanimate form the anarch chooses. During that process, the anarch determines the shape and composition of the forms created.",
+						"The anarch stabilizes any object created in Limbo and brought to the Material Plane for as long as the anarch remains within 1 mile of it (no action required)."
+					]
+				},
+				"If the anarch dies, these effects end after {@dice 1d6} rounds. All formed substance becomes a chaotic churn of energy and matter, unraveling into unformed substance that dissipates {@dice 1d6} rounds later."
+			]
+		},
+		{
+			"name": "Graz'zt",
+			"source": "MTF",
+			"page": 149,
+			"lairActions": [
+				"On Initiative count 20 (losing initiative ties), Graz'zt can take a lair action to cause one of the following effects; he can't use the same effect two rounds in a row:",
+				{
+					"type": "list",
+					"items": [
+						"Graz'zt casts the {@spell command} spell on every creature of his choice in the lair. He needn't see each one, but he must be aware that an individual is in the lair to target that creature. He issues the same command to all the targets.",
+						"Smooth surfaces within the lair become as reflective as a polished mirror. Until a different lair action is used, creatures within the lair have disadvantage on Dexterity ({@skill Stealth}) checks made to hide."
+					]
+				}
+			],
+			"regionalEffects": [
+				"The region containing Graz'zt's lair is warped by his magic, creating one or more of the following effects:",
+				{
+					"type": "list",
+					"items": [
+						"Flat surfaces within 1 mile of the lair that are made of stone or metal become highly reflective, as though polished to a shine. These surfaces become supernaturally mirrorlike.",
+						"Wild beasts within 6 miles of the lair break into frequent conflicts and coupling, mirroring the behavior that occurs during their mating seasons.",
+						"If a humanoid spends at least 1 hour within 1 mile of the lair, that creature must succeed on a {@dc 23} Wisdom saving throw or descend into a madness determined by the Madness of Graz'zt table. A creature that succeeds on this saving throw can't be affected by this regional effect again for 24 hours."
+					]
+				},
+				"If Graz'zt dies, these effects fade over the course of {@dice 1d10} days.",
+				{
+					"type": "entries",
+					"name": "Madness of Graz'zt",
+					"entries": [
+						"If a creature goes mad in Graz'zt's lair or within line of sight of the demon lord, roll on the Madness of Graz'zt table to determine the nature of the madness, which is a character flaw that lasts until cured. See the {@book Dungeon Master's Guide|dmg|8|madness} for more on madness.",
+						{
+							"type": "table",
+							"caption": "Madness of Graz'zt",
+							"colLabels": [
+								"d100",
+								"Flaw (lasts until cured)"
+							],
+							"colStyles": [
+								"col-1",
+								"col-11"
+							],
+							"rows": [
+								[
+									"01–20",
+									"\"There is nothing in the world more important than me and my desires.\""
+								],
+								[
+									"21–40",
+									"\"Anyone who doesn't do exactly what I say doesn't deserve to live.\""
+								],
+								[
+									"41–60",
+									"\"Mine is the path of redemption. Anyone who says otherwise is intentionally misleading you.\""
+								],
+								[
+									"61–80",
+									"\"I will not rest until I have made someone else mine, and doing so is more important to me than my own life—or the lives of others.\""
+								],
+								[
+									"81–90",
+									"\"My own pleasure is of paramount importance. Everything else, including social graces, is a triviality.\""
+								],
+								[
+									"91–00",
+									"\"Anything that can bring me happiness should be enjoyed immediately. There is no point to saving anything pleasurable for later.\""
+								]
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Juiblex",
+			"source": "MTF",
+			"page": 151,
+			"lairActions": [
+				"On Initiative count 20 (losing initiative ties), Juiblex can take a lair action to cause one of the following effects; he can't use the same effect two rounds in a row:",
+				{
+					"type": "list",
+					"items": [
+						"Juiblex slimes a square area of ground it can see within the lair. The area can be up to 10 feet on a side. The slime lasts for 1 hour or until it is burned away with fire. When the slime appears, each creature in that area must succeed on a {@dc 21} Strength saving throw or become {@condition restrained}. When a creature enters the area for the first time on a turn or ends its turn there, that creature must make the same save. A {@condition restrained} creature is stuck as long as it remains in the slimy area or until it breaks free. The {@condition restrained} creature, or another creature who can reach it, can use its action to try to break free and must succeed on a {@dc 21} Strength check. If the slime is set on fire, it burns away after 1 round. Any creature that starts its turn in the burning slime takes 22 ({@damage 4d10}) fire damage.",
+						"Juiblex slimes a square area of ground it can see within the lair. The area can be up to 10 feet on a side. The slime lasts for 1 hour or until it is burned away with fire. When the slime appears, each creature on it must succeed on a {@dc 21} Dexterity saving throw or fall {@condition prone} and slide 10 feet in a random direction determined by a {@dice d8} roll. When a creature enters the area for the first time on a turn or ends its turn there, that creature must make the same save. If the slime is set on fire, it burns away after 1 round. Any creature that starts its turn in the burning slime takes 22 ({@damage 4d10}) fire damage.",
+						"A {@hazard green slime} (see the {@book Dungeon Master's Guide|DMG}) appears on a spot on the ceiling that Juiblex chooses within the lair. The slime disintegrates after 1 hour."
+					]
+				}
+			],
+			"regionalEffects": [
+				"The region containing Juiblex's lair is warped by his magic, creating one or more of the following effects:",
+				{
+					"type": "list",
+					"items": [
+						"Small bodies of water, such as ponds or wells, within 1 mile of the lair turn highly acidic, corroding any object that touches them. Surfaces within 6 miles of the lair are frequently covered by a thin film of slime, which is slick and sticks to anything that touches it.",
+						"If a humanoid spends at least 1 hour within 1 mile of the lair, that creature must succeed on a {@dc 18} Wisdom saving throw or descend into a madness determined by the Madness of Juiblex table. A creature that succeeds on this saving throw can't be affected by this regional effect again for 24 hours."
+					]
+				},
+				"If Juiblex dies, these effects fade over the course of {@dice 1d10} days.",
+				{
+					"type": "entries",
+					"name": "Madness of Juiblex",
+					"entries": [
+						"If a creature goes mad in Juiblex's lair or within line of sight of the demon lord, roll on the Madness of Juiblex table to determine the nature of the madness, which is a character flaw that lasts until cured. See the {@book Dungeon Master's Guide|dmg|8|madness} for more on madness.",
+						{
+							"type": "table",
+							"caption": "Madness of Juiblex",
+							"colLabels": [
+								"d100",
+								"Flaw (lasts until cured)"
+							],
+							"colStyles": [
+								"col-1",
+								"col-11"
+							],
+							"rows": [
+								[
+									"01–20",
+									"\"I must consume everything I can!\""
+								],
+								[
+									"21–40",
+									"\"I refuse to part with any of my possessions.\""
+								],
+								[
+									"41–60",
+									"\"I'll do everything I can to get others to eat and drink beyond their normal limits.\""
+								],
+								[
+									"61–80",
+									"\"I must possess as many material goods as I can.\""
+								],
+								[
+									"81–00",
+									"\"My personality is irrelevant. I am defined by what I consume.\""
+								]
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Merrenoloth",
+			"source": "MTF",
+			"page": 250,
+			"lairActions": [
+				"Any ship a merrenoloth is contracted to captain becomes the creature's lair. When fighting on the ship, the merrenoloth can invoke its ability to take lair actions. On initiative count 20 (losing initiative ties), the merrenoloth can take one lair action to cause one of the following effects; it can't use the same effect two rounds in a row:",
+				{
+					"type": "list",
+					"items": [
+						"The ship regains 22 ({@dice 4d10}) hit points.",
+						"A strong wind propels the ship, increasing its speed by 30 feet until initiative count 20 on the next round.",
+						"The air within 60 feet of the ship is filled with howling wind. Until initiative count 20 on the next round, that area is {@quickref difficult terrain||3}, and when a Medium or smaller creature flies into that area or starts its turn flying there, it must succeed on a {@dc 13} Strength saving throw or be knocked {@condition prone}."
+					]
+				}
+			],
+			"regionalEffects": [
+				"A merrenoloth imbues its vessel with powerful magic that creates one or more of the following effects:",
+				{
+					"type": "list",
+					"items": [
+						"The ship doesn't sink even if its hull is breached.",
+						"The ship always stays on course to the destination the merrenoloth names.",
+						"Creatures the merrenoloth chooses to take on the ship aren't discomfited by wind or weather, though this effect doesn't protect against damage."
+					]
+				},
+				"If the merrenoloth dies, these effects fade over the course of {@dice 1d6} hours."
+			]
+		},
+		{
+			"name": "Orcus",
+			"source": "MTF",
+			"page": 153,
+			"lairActions": [
+				"On Initiative count 20 (losing initiative ties), Orcus can take a lair action to cause one of the following effects; he can't use the same effect two rounds in a row:",
+				{
+					"type": "list",
+					"items": [
+						"Orcus's voice booms throughout the lair. His utterance causes one creature of his choice to be subjected to {@spell power word kill}. Orcus needn't see the creature, but he must be aware that the individual is in the lair.",
+						"Orcus causes up to six corpses within the lair to rise as {@creature skeleton||skeletons}, {@creature zombie||zombies}, or {@creature ghoul||ghouls}. These undead obey his telepathic commands, which can reach anywhere in the lair.",
+						"Orcus causes skeletal arms to rise from an area on the ground in a 20-foot square that he can see. They last until the next initiative count 20. Each creature in that area when the arms appear must succeed on a {@dc 23} Strength saving throw or be {@condition restrained} until the arms disappear or until Orcus releases their grasp (no action required)."
+					]
+				}
+			],
+			"regionalEffects": [
+				"The region containing Orcus's lair is warped by his magic, creating one or more of the following effects:",
+				{
+					"type": "list",
+					"items": [
+						"Dead beasts periodically animate as undead mockeries of their former selves. Skeletal and zombie versions of local wildlife are commonly seen in the area.",
+						"The air becomes filled with the stench of rotting flesh, and buzzing flies grow thick within the region, even when there is no carrion to be found.",
+						"If a humanoid spends at least 1 hour within 1 mile of the lair, that creature must succeed on a {@dc 23} Wisdom saving throw or descend into a madness determined by the Madness of Orcus table. A creature that succeeds on this saving throw can't be affected by this regional effect again for 24 hours."
+					]
+				},
+				"If Orcus dies, these effects fade over the course of {@dice 1d10} days.",
+				{
+					"type": "entries",
+					"name": "Madness of Orcus",
+					"entries": [
+						"If a creature goes mad in Orcus's lair or within line of sight of the demon lord, roll on the Madness of Orcus table to determine the nature of the madness, which is a character flaw that lasts until cured. See the {@book Dungeon Master's Guide|dmg|8|madness} for more on madness.",
+						{
+							"type": "table",
+							"caption": "Madness of Orcus",
+							"colLabels": [
+								"d100",
+								"Flaw (lasts until cured)"
+							],
+							"colStyles": [
+								"col-1",
+								"col-11"
+							],
+							"rows": [
+								[
+									"01–20",
+									"\"I often become withdrawn and moody, dwelling on the insufferable state of life.\""
+								],
+								[
+									"21–40",
+									"\"I am compelled to make the weak suffer.\""
+								],
+								[
+									"41–60",
+									"\"I have no compunction against tampering with the dead in my search to better understand death.\""
+								],
+								[
+									"61–80",
+									"\"I want to achieve the everlasting existence of undeath.\""
+								],
+								[
+									"81–00",
+									"\"I am awash in the awareness of life's futility.\""
+								]
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Yeenoghu",
+			"source": "MTF",
+			"page": 155,
+			"lairActions": [
+				"On Initiative count 20 (losing initiative ties), Yeenoghu can take a lair action to cause one of the following effects; he can't use the same effect two rounds in a row:",
+				{
+					"type": "list",
+					"items": [
+						"Yeenoghu causes an iron spike - 5 feet tall and 1 inch in diameter - to burst from the ground at a point he can see within 100 feet of him. Any creature in the space where the spike emerges must make a {@dc 24} Dexterity saving throw. On a failed save, the creature takes 27 ({@damage 6d8}) piercing damage and is {@condition restrained} by being impaled on the spike. A creature can use an action to remove itself (or a creature it can reach) from the spike, ending the {@condition restrained} condition.",
+						"Each gnoll or hyena that Yeenoghu can see can use its reaction to move up to its speed.",
+						"Until the next initiative count 20, all gnolls and hyenas within the lair are enraged, causing them to have advantage on melee weapon attack rolls and causing attack rolls to have advantage against them."
+					]
+				}
+			],
+			"regionalEffects": [
+				"The region containing Yeenoghu's lair is warped by his magic, creating one or more of the following effects:",
+				{
+					"type": "list",
+					"items": [
+						"Within 1 mile of the lair, large iron spikes grow out of the ground and stone surfaces. Yeenoghu impales the bodies of the slain on these spikes.",
+						"Predatory beasts within 6 miles of the lair become unusually savage, killing far more than what they need for food. Carcasses of prey are left to rot in an unnatural display of wasteful slaughter.",
+						"If a humanoid spends at least 1 hour within 1 mile of the lair, that creature must succeed on a {@dc 17} Wisdom saving throw or descend into a madness determined by the Madness of Yeenoghu table. A creature that succeeds on this saving throw can't be affected by this regional effect again for 24 hours."
+					]
+				},
+				"If Yeenoghu dies, these effects fade over the course of {@dice 1d10} days.",
+				{
+					"type": "entries",
+					"name": "Madness of Yeenoghu",
+					"entries": [
+						"If a creature goes mad in Yeenoghu's lair or within line of sight of the demon lord, roll on the Madness of Yeenoghu table to determine the nature of the madness, which is a character flaw that lasts until cured. See the {@book Dungeon Master's Guide|dmg|8|madness} for more on madness.",
+						{
+							"type": "table",
+							"caption": "Madness of Yeenoghu",
+							"colLabels": [
+								"d100",
+								"Flaw (lasts until cured)"
+							],
+							"colStyles": [
+								"col-1",
+								"col-11"
+							],
+							"rows": [
+								[
+									"01–20",
+									"\"I get caught up in the flow of anger, and try to stoke others around me into forming an angry mob.\""
+								],
+								[
+									"21–40",
+									"\"The flesh of other intelligent creatures is delicious!\""
+								],
+								[
+									"41–60",
+									"\"I rail against the laws and customs of civilization, attempting to return to a more primitive time.\""
+								],
+								[
+									"61–80",
+									"\"I hunger for the deaths of others, and am constantly starting fights in the hope of seeing bloodshed.\""
+								],
+								[
+									"81–00",
+									"\"I keep trophies from the bodies I have slain, turning them into adornments.\""
+								]
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Zariel",
+			"source": "MTF",
+			"page": 180,
+			"lairActions": [
+				"On initiative count 20 (losing initiative ties), Zariel can take a lair action to cause one of the following effects; she can't use the same effect two rounds in a row:",
+				{
+					"type": "list",
+					"items": [
+						"Zariel casts {@spell major image} four times at its lowest level, targeting different areas with the spell. Zariel prefers to create images of intruders' loved ones being burned alive. Zariel doesn't need to concentrate on the spells, which end on initiative count 20 of the next round. Each creature that can see these illusions must succeed on a {@dc 26} Wisdom saving throw or become {@condition frightened} of the illusion for 1 minute. A {@condition frightened} creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.",
+						"Zariel casts her innate {@spell fireball} spell."
+					]
+				}
+			],
+			"regionalEffects": [
+				"The region containing Zariel's lair is warped by her magic, which creates one or more of the following effects:",
+				{
+					"type": "list",
+					"items": [
+						"The area within 9 miles of the lair is filled with screaming voices and the stench of burning meat.",
+						"Once every 60 feet within 1 mile of the lair, 10-foot-high gouts of flame rise from the ground. Any creature or object that touches the flame takes 7 ({@damage 2d6}) fire damage, though it can take this damage no more than once per round.",
+						"The area within 2 miles, but no closer than 500 feet, of the lair is filled with smoke, which causes the area to be heavily obscured. The smoke can't be cleared away."
+					]
+				},
+				"If Zariel dies, these effects fade over the course of {@dice 1d10} days."
+			]
+		},
+		{
+			"name": "Zuggtmoy",
+			"source": "MTF",
+			"page": 157,
+			"lairActions": [
+				"On Initiative count 20 (losing initiative ties), Zuggtmoy can take a lair action to cause one of the following effects; she can't use the same effect two rounds in a row:",
+				{
+					"type": "list",
+					"items": [
+						"Zuggtmoy causes four {@creature gas spore||gas spores} or {@creature violet fungus||violet fungi} to appear in unoccupied spaces that she chooses within the lair. They vanish after 1 hour.",
+						"Up to four plant creatures that are friendly to Zuggtmoy and that Zuggtmoy can see can use their reactions to move up to their speed and make one weapon attack.",
+						"Zuggtmoy uses either her Infestation Spores or her Mind Control Spores, centered on a mushroom or other fungus within her lair, instead of on herself."
+					]
+				}
+			],
+			"regionalEffects": [
+				"The region containing Zuggtmoy's lair is warped by his magic, creating one or more of the following effects:",
+				{
+					"type": "list",
+					"items": [
+						"Molds and fungi grow on surfaces within 6 miles of the lair, even where they would normally find no purchase.",
+						"Plant life within 1 mile of the lair becomes infested with parasitic fungi, slowly mutating as it is overwhelmed.",
+						"If a humanoid spends at least 1 hour within 1 mile of the lair, that creature must succeed on a {@dc 17} Wisdom saving throw or descend into a madness determined by the Madness of Zuggtmoy table. A creature that succeeds on this saving throw can't be affected by this regional effect again for 24 hours."
+					]
+				},
+				"If Zuggtmoy dies, these effects fade over the course of {@dice 1d10} days.",
+				{
+					"type": "entries",
+					"name": "Madness of Zuggtmoy",
+					"entries": [
+						"If a creature goes mad in Zuggtmoy's lair or within line of sight of the demon lord, roll on the Madness of Zuggtmoy table to determine the nature of the madness, which is a character flaw that lasts until cured. See the {@book Dungeon Master's Guide|dmg|8|madness} for more on madness.",
+						{
+							"type": "table",
+							"caption": "Madness of Zuggtmoy",
+							"colLabels": [
+								"d100",
+								"Flaw (lasts until cured)"
+							],
+							"colStyles": [
+								"col-1",
+								"col-11"
+							],
+							"rows": [
+								[
+									"01–20",
+									"\"I see visions in the world around me that others do not.\""
+								],
+								[
+									"21–40",
+									"\"I periodically slip into a catatonic state, staring off into the distance for long stretches at a time.\""
+								],
+								[
+									"41–60",
+									"\"I see an altered version of reality, with my mind convincing itself that things are true even in the face of overwhelming evidence to the contrary.\""
+								],
+								[
+									"61–80",
+									"\"My mind is slipping away, and my intelligence seems to wax and wane.\""
+								],
+								[
+									"81–00",
+									"\"I am constantly scratching at unseen fungal infections.\""
+								]
+							]
+						}
+					]
+				}
+			]
+		}
+	]
+}

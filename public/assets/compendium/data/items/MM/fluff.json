@@ -1,0 +1,18 @@
+{
+	"itemFluff": [
+		{
+			"name": "Hag Eye",
+			"source": "MM",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "items/XDMG/Hag Eye.webp"
+					}
+				}
+			],
+			"_originalSource": "XDMG"
+		}
+	]
+}

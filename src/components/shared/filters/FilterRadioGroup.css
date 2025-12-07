@@ -1,0 +1,61 @@
+/* Filter Radio Group Styles */
+
+.filter-radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.filter-radio-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.filter-radio-item:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(218, 165, 32, 0.3);
+}
+
+.filter-radio-item:focus-within {
+  border-color: rgba(218, 165, 32, 0.5);
+  box-shadow: 0 0 0 2px rgba(218, 165, 32, 0.2);
+}
+
+.filter-radio-item input[type="radio"] {
+  cursor: pointer;
+  width: 16px;
+  height: 16px;
+  accent-color: rgba(218, 165, 32, 0.9);
+  flex-shrink: 0;
+}
+
+.filter-radio-item input[type="radio"]:focus {
+  outline: 2px solid rgba(218, 165, 32, 0.5);
+  outline-offset: 2px;
+}
+
+.filter-radio-label {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.9);
+  flex: 1;
+  cursor: pointer;
+  user-select: none;
+}
+
+/* Highlight selected option */
+.filter-radio-item:has(input[type="radio"]:checked) {
+  background: rgba(218, 165, 32, 0.15);
+  border-color: rgba(218, 165, 32, 0.4);
+}
+
+.filter-radio-item:has(input[type="radio"]:checked) .filter-radio-label {
+  color: rgba(218, 165, 32, 0.95);
+  font-weight: 600;
+}

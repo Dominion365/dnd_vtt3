@@ -1,0 +1,42 @@
+/**
+ * GauntletHUD Styles Index
+ * Main entry point that imports all modular CSS files
+ * 
+ * This file aggregates all HUD styles from smaller, maintainable modules.
+ * Import this file instead of the individual modules.
+ */
+
+/* Foundation - must be first */
+@import './variables.css';
+
+/* Core structure */
+@import './base.css';
+@import './header.css';
+@import './tabs.css';
+
+/* Tab content modules */
+@import './tabs/chat.css';
+@import './tabs/initiative.css';
+@import './tabs/skills.css';
+@import './tabs/inventory.css';
+@import './tabs/equipment.css';
+@import './tabs/spells.css';
+@import './tabs/actions.css';
+
+/* Widgets */
+@import './widgets.css';
+
+/* Panels (slide-out, settings, etc.) */
+@import './panels.css';
+
+/* Modals */
+@import './modals.css';
+
+/* Special components */
+@import './keyboard.css';
+
+/* Visual effects */
+@import './animations.css';
+
+/* Theming - must be last to override colors */
+@import './themes.css';

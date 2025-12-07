@@ -1,0 +1,519 @@
+/* Fantasy HUD Theme - Glassmorphism & Gold Accents */
+
+:root {
+  --hud-glass-bg: rgba(15, 15, 20, 0.65);
+  --hud-glass-border: rgba(255, 215, 0, 0.3);
+  --hud-text-primary: #ffffff;
+  --hud-text-secondary: #cccccc;
+  --hud-gold: #ffd700;
+  --hud-gold-dim: #c5a000;
+  --hud-gold-glow: rgba(255, 215, 0, 0.5);
+  --hud-accent-blue: #4aa3ff;
+  --hud-accent-red: #ff4a4a;
+  --hud-font-header: 'Inter', sans-serif;
+  --hud-font-body: 'Inter', sans-serif;
+}
+
+.fantasy-hud {
+  position: absolute;
+  width: 300px; /* Slightly wider for tabs */
+  min-height: 400px; /* Increased height to accommodate control buttons */
+  background: var(--hud-glass-bg);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--hud-glass-border);
+  border-radius: 12px;
+  color: var(--hud-text-primary);
+  font-family: var(--hud-font-body);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  pointer-events: auto;
+  z-index: 100;
+}
+
+.fantasy-hud.top-left,
+.fantasy-hud.top-right {
+  transform-origin: center;
+  /* Rotation handled in inline styles or component logic */
+}
+
+/* Layout Structure */
+.hud-top-bar {
+  padding: 12px 12px 12px 12px;
+  padding-top: 40px; /* Added extra top padding to make room for control buttons */
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(0, 0, 0, 0.2);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.hud-char-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hud-portrait-frame {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2px solid var(--hud-gold);
+  overflow: hidden;
+  box-shadow: 0 0 10px var(--hud-gold-glow);
+}
+
+.hud-portrait-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hud-char-details {
+  display: flex;
+  flex-direction: column;
+}
+
+.hud-char-name {
+  font-family: var(--hud-font-header);
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--hud-gold);
+  text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+}
+
+.hud-char-stats {
+  display: flex;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--hud-text-secondary);
+}
+
+.stat-badge {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.hud-status-icons {
+  display: flex;
+  gap: 4px;
+}
+
+/* Tab Content Area */
+.hud-content-area {
+  flex: 1;
+  min-height: 300px;
+  max-height: 300px; /* Fixed height for consistency */
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0;
+  position: relative;
+  /* Enable touch scrolling */
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+  /* Allow scrolling but prevent text selection */
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+
+/* Chat Tab specific styling */
+.chat-tab {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  position: relative;
+}
+
+.chat-messages-list {
+  flex: 1;
+  padding: 10px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 50px; /* Space for input area */
+  /* Enable touch scrolling */
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+  /* Allow scrolling but prevent text selection */
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+
+.chat-message {
+  font-size: 13px;
+  line-height: 1.4;
+  padding: 6px;
+  border-radius: 4px;
+  background: rgba(0,0,0,0.2);
+}
+
+.chat-message .sender {
+  color: var(--hud-gold);
+  font-weight: 600;
+  margin-right: 6px;
+}
+
+.chat-message.system {
+  font-style: italic;
+  color: #aaa;
+}
+
+.chat-input-area {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 8px;
+  background: rgba(0,0,0,0.2);
+  display: flex;
+  gap: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  z-index: 10;
+}
+
+/* Scrollbar styling */
+.hud-content-area::-webkit-scrollbar {
+  width: 6px;
+}
+.hud-content-area::-webkit-scrollbar-track {
+  background: rgba(0,0,0,0.1);
+}
+.hud-content-area::-webkit-scrollbar-thumb {
+  background: rgba(255, 215, 0, 0.3);
+  border-radius: 3px;
+}
+
+/* Tab Bar */
+.hud-tab-bar {
+  display: flex;
+  background: rgba(0, 0, 0, 0.3);
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  padding: 4px;
+  justify-content: space-around;
+}
+
+.hud-tab-button {
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.5);
+  padding: 8px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.hud-tab-button:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--hud-text-primary);
+}
+
+.hud-tab-button.active {
+  color: var(--hud-gold);
+  background: rgba(255, 215, 0, 0.1);
+  box-shadow: 0 0 10px rgba(255, 215, 0, 0.1) inset;
+}
+
+.hud-tab-icon {
+  font-size: 20px;
+}
+
+
+.chat-input-field {
+  flex: 1;
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 4px;
+  color: white;
+  padding: 6px;
+  font-family: inherit;
+}
+
+.chat-send-btn {
+  background: var(--hud-gold-dim);
+  border: none;
+  border-radius: 4px;
+  color: black;
+  font-weight: bold;
+  padding: 0 10px;
+  cursor: pointer;
+}
+
+/* Skills Tab */
+.skills-list-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.skills-list {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 8px 4px 8px 8px; /* Extra space for scrollbar */
+  display: flex;
+  flex-direction: column;
+  /* Enable touch scrolling */
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+  /* Allow scrolling but prevent text selection */
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+
+.skill-row {
+  display: flex;
+  align-items: center;
+  padding: 6px 0;
+  font-size: 13px;
+  width: 100%;
+  flex-direction: row;
+}
+
+.prof-indicator {
+  width: 20px;
+  text-align: center;
+  font-size: 14px;
+  margin-right: 5px;
+  color: #888;
+}
+.prof-indicator.proficient { color: var(--hud-gold); }
+.prof-indicator.expertise { color: var(--hud-accent-blue); }
+
+.skill-name {
+  flex: 1;
+  color: var(--hud-text-primary);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.skill-bonus {
+  color: var(--hud-gold);
+  font-weight: bold;
+  margin-right: 10px;
+}
+
+.skill-roll-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--hud-gold);
+  background: rgba(255, 215, 0, 0.1);
+  color: var(--hud-gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.skill-roll-btn:hover {
+  background: var(--hud-gold);
+  color: black;
+  box-shadow: 0 0 8px var(--hud-gold);
+}
+
+.passive-skills-section {
+  display: flex;
+  justify-content: space-around;
+  padding: 10px;
+  border-top: 1px solid var(--hud-glass-border);
+  background: rgba(0,0,0,0.25);
+}
+
+.passive-skill-item {
+  text-align: center;
+}
+
+.passive-skill-score {
+  font-size: 18px;
+  font-weight: bold;
+  color: var(--hud-text-primary);
+  display: block;
+}
+
+.passive-skill-label {
+  font-size: 10px;
+  color: #aaa;
+  text-transform: uppercase;
+}
+
+/* Actions Tab */
+.actions-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  padding: 10px;
+}
+
+.action-card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 10px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.action-card:hover {
+  border-color: var(--hud-gold);
+  background: rgba(255, 215, 0, 0.05);
+}
+
+.action-icon {
+  font-size: 24px;
+  margin-bottom: 4px;
+  display: block;
+}
+
+.action-name {
+  font-size: 12px;
+  font-weight: 600;
+  display: block;
+}
+
+/* Common Controls */
+.hud-control-btn {
+  position: absolute;
+  background: rgba(0,0,0,0.5);
+  border: none; /* Removed square border */
+  border-radius: 50%; /* Made circular instead of square */
+  color: white;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 101;
+}
+
+.hud-control-btn:hover {
+  background: var(--hud-gold);
+  color: black;
+}
+
+.hud-flip-btn {
+  top: 8px; /* Moved inside the HUD */
+  left: 12px;
+}
+
+.hud-move-btn {
+  top: 8px; /* Moved inside the HUD */
+  right: 12px;
+  cursor: grab;
+}
+
+.hud-move-btn:active {
+  cursor: grabbing;
+}
+
+.hud-settings-btn {
+  top: 8px; /* Moved inside the HUD */
+  right: 40px;
+}
+
+/* Inventory/Items */
+.inventory-list {
+  padding: 8px;
+}
+
+.item-row {
+  display: flex;
+  align-items: center;
+  padding: 8px;
+  background: rgba(0,0,0,0.2);
+  margin-bottom: 4px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+}
+
+.item-row.rare {
+  border-color: var(--hud-gold);
+}
+
+.item-icon {
+  width: 24px;
+  height: 24px;
+  margin-right: 8px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+
+.item-details {
+  flex: 1;
+}
+
+.item-name {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.item-qty {
+  font-size: 11px;
+  color: #aaa;
+}
+
+/* Initiative Tab */
+.initiative-list {
+  padding: 0;
+}
+
+.initiative-row {
+  display: flex;
+  align-items: center;
+  padding: 8px 12px;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.initiative-row.active {
+  background: rgba(255, 215, 0, 0.15);
+  border-left: 3px solid var(--hud-gold);
+}
+
+.init-score {
+  color: var(--hud-gold);
+  font-weight: bold;
+  width: 30px;
+  text-align: center;
+}
+
+.init-name {
+  flex: 1;
+  padding: 0 10px;
+}
+
+.init-hp-bar {
+  width: 50px;
+  height: 4px;
+  background: rgba(0,0,0,0.5);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.init-hp-fill {
+  height: 100%;
+  background: var(--hud-accent-red);
+}

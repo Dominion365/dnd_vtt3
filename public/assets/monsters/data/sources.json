@@ -1,0 +1,278 @@
+{
+  "_meta": {
+    "description": "D&D 5e source book metadata mapping",
+    "version": "1.0.0"
+  },
+  "sources": {
+    "MM": {
+      "name": "Monster Manual",
+      "type": "core",
+      "year": 2014
+    },
+    "MPMM": {
+      "name": "Mordenkainen Presents: Monsters of the Multiverse",
+      "type": "core",
+      "year": 2022
+    },
+    "VGM": {
+      "name": "Volo's Guide to Monsters",
+      "type": "core",
+      "year": 2016
+    },
+    "MTF": {
+      "name": "Mordenkainen's Tome of Foes",
+      "type": "core",
+      "year": 2018
+    },
+    "TCE": {
+      "name": "Tasha's Cauldron of Everything",
+      "type": "core",
+      "year": 2020
+    },
+    "XGE": {
+      "name": "Xanathar's Guide to Everything",
+      "type": "core",
+      "year": 2017
+    },
+    "FTD": {
+      "name": "Fizban's Treasury of Dragons",
+      "type": "core",
+      "year": 2021
+    },
+    "AI": {
+      "name": "Acquisitions Incorporated",
+      "type": "supplement",
+      "year": 2019
+    },
+    "BAM": {
+      "name": "Boo's Astral Menagerie",
+      "type": "supplement",
+      "year": 2022
+    },
+    "BGDIA": {
+      "name": "Baldur's Gate: Descent into Avernus",
+      "type": "adventure",
+      "year": 2019
+    },
+    "BGG": {
+      "name": "Bigby Presents: Glory of the Giants",
+      "type": "supplement",
+      "year": 2023
+    },
+    "BMT": {
+      "name": "The Book of Many Things",
+      "type": "supplement",
+      "year": 2023
+    },
+    "CM": {
+      "name": "Candlekeep Mysteries",
+      "type": "adventure",
+      "year": 2021
+    },
+    "COA": {
+      "name": "Chains of Asmodeus",
+      "type": "adventure",
+      "year": 2023
+    },
+    "COS": {
+      "name": "Curse of Strahd",
+      "type": "adventure",
+      "year": 2016
+    },
+    "CRCOTN": {
+      "name": "Critical Role: Call of the Netherdeep",
+      "type": "adventure",
+      "year": 2022
+    },
+    "DC": {
+      "name": "Divine Contention",
+      "type": "adventure",
+      "year": 2020
+    },
+    "DIP": {
+      "name": "Dragon of Icespire Peak",
+      "type": "adventure",
+      "year": 2019
+    },
+    "DSOTDQ": {
+      "name": "Dragonlance: Shadow of the Dragon Queen",
+      "type": "adventure",
+      "year": 2022
+    },
+    "EGW": {
+      "name": "Explorer's Guide to Wildemount",
+      "type": "setting",
+      "year": 2020
+    },
+    "ERLW": {
+      "name": "Eberron: Rising from the Last War",
+      "type": "setting",
+      "year": 2019
+    },
+    "GGR": {
+      "name": "Guildmasters' Guide to Ravnica",
+      "type": "setting",
+      "year": 2018
+    },
+    "GOS": {
+      "name": "Ghosts of Saltmarsh",
+      "type": "adventure",
+      "year": 2019
+    },
+    "HOTDQ": {
+      "name": "Hoard of the Dragon Queen",
+      "type": "adventure",
+      "year": 2014
+    },
+    "IDROTF": {
+      "name": "Icewind Dale: Rime of the Frostmaiden",
+      "type": "adventure",
+      "year": 2020
+    },
+    "IMR": {
+      "name": "Infernal Machine Rebuild",
+      "type": "adventure",
+      "year": 2019
+    },
+    "JTTRC": {
+      "name": "Journeys Through the Radiant Citadel",
+      "type": "adventure",
+      "year": 2022
+    },
+    "KFTGV": {
+      "name": "Keys from the Golden Vault",
+      "type": "adventure",
+      "year": 2023
+    },
+    "LMoP": {
+      "name": "Lost Mine of Phandelver",
+      "type": "adventure",
+      "year": 2014
+    },
+    "MABJOV": {
+      "name": "Minsc and Boo's Journal of Villainy",
+      "type": "supplement",
+      "year": 2021
+    },
+    "MCV1SC": {
+      "name": "Monstrous Compendium Vol 1: Spelljammer Creatures",
+      "type": "supplement",
+      "year": 2022
+    },
+    "MCV2DC": {
+      "name": "Monstrous Compendium Vol 2: Dragonlance Creatures",
+      "type": "supplement",
+      "year": 2022
+    },
+    "MCV3MC": {
+      "name": "Monstrous Compendium Vol 3: Minecraft Creatures",
+      "type": "supplement",
+      "year": 2023
+    },
+    "MCV4EC": {
+      "name": "Monstrous Compendium Vol 4: Eldraine Creatures",
+      "type": "supplement",
+      "year": 2023
+    },
+    "MFF": {
+      "name": "Mordenkainen's Fiendish Folio",
+      "type": "supplement",
+      "year": 2019
+    },
+    "MOT": {
+      "name": "Mythic Odysseys of Theros",
+      "type": "setting",
+      "year": 2020
+    },
+    "MPP": {
+      "name": "Muk's Guide to Everything He Learned From Tasha",
+      "type": "supplement",
+      "year": 2022
+    },
+    "OOTA": {
+      "name": "Out of the Abyss",
+      "type": "adventure",
+      "year": 2015
+    },
+    "PABTSO": {
+      "name": "Phandelver and Below: The Shattered Obelisk",
+      "type": "adventure",
+      "year": 2023
+    },
+    "PHB": {
+      "name": "Player's Handbook",
+      "type": "core",
+      "year": 2014
+    },
+    "POTA": {
+      "name": "Princes of the Apocalypse",
+      "type": "adventure",
+      "year": 2015
+    },
+    "QFTIS": {
+      "name": "Quests from the Infinite Staircase",
+      "type": "adventure",
+      "year": 2024
+    },
+    "ROT": {
+      "name": "The Rise of Tiamat",
+      "type": "adventure",
+      "year": 2014
+    },
+    "SCC": {
+      "name": "Strixhaven: A Curriculum of Chaos",
+      "type": "setting",
+      "year": 2021
+    },
+    "SKT": {
+      "name": "Storm King's Thunder",
+      "type": "adventure",
+      "year": 2016
+    },
+    "TDCSR": {
+      "name": "Tal'Dorei Campaign Setting Reborn",
+      "type": "setting",
+      "year": 2022
+    },
+    "TFTYP": {
+      "name": "Tales from the Yawning Portal",
+      "type": "adventure",
+      "year": 2017
+    },
+    "TOA": {
+      "name": "Tomb of Annihilation",
+      "type": "adventure",
+      "year": 2017
+    },
+    "VRGR": {
+      "name": "Van Richten's Guide to Ravenloft",
+      "type": "setting",
+      "year": 2021
+    },
+    "WBTW": {
+      "name": "The Wild Beyond the Witchlight",
+      "type": "adventure",
+      "year": 2021
+    },
+    "WDH": {
+      "name": "Waterdeep: Dragon Heist",
+      "type": "adventure",
+      "year": 2018
+    },
+    "WDMM": {
+      "name": "Waterdeep: Dungeon of the Mad Mage",
+      "type": "adventure",
+      "year": 2018
+    },
+    "XMM": {
+      "name": "Xanathar's Guide to Everything: More Monsters",
+      "type": "supplement",
+      "year": 2024
+    },
+    "XPHB": {
+      "name": "Player's Handbook (2024)",
+      "type": "core",
+      "year": 2024
+    }
+  }
+}

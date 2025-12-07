@@ -1,0 +1,81 @@
+/* Filter Range Input Styles */
+
+.filter-range-input {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.filter-input-group {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.filter-input-label {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.7);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.filter-number-input {
+  width: 100%;
+  padding: 8px 12px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 13px;
+  transition: all 0.2s ease;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.filter-number-input::placeholder {
+  color: rgba(255, 255, 255, 0.3);
+}
+
+.filter-number-input:focus {
+  outline: none;
+  border-color: rgba(218, 165, 32, 0.6);
+  background: rgba(0, 0, 0, 0.4);
+  box-shadow: 0 0 0 2px rgba(218, 165, 32, 0.2);
+}
+
+.filter-number-input:hover {
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+/* Remove spinner arrows for number inputs */
+.filter-number-input::-webkit-inner-spin-button,
+.filter-number-input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.filter-number-input[type=number] {
+  -moz-appearance: textfield;
+}
+
+.filter-range-separator {
+  padding-bottom: 8px;
+  color: rgba(255, 255, 255, 0.5);
+  font-weight: bold;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .filter-range-input {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .filter-range-separator {
+    text-align: center;
+    padding: 4px 0;
+  }
+}

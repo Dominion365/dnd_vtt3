@@ -1,0 +1,221 @@
+/* Right Side Panel Container */
+.right-side-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 400px;
+  height: 100vh;
+  background: rgba(30, 41, 59, 0.75);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-left: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: -4px 0 24px rgba(0, 0, 0, 0.3);
+  z-index: 900;
+  transform: translateX(100%);
+  transition: transform 0.3s ease-out;
+  display: flex;
+  flex-direction: column;
+}
+
+.right-side-panel.open {
+  transform: translateX(0);
+}
+
+/* Toggle Button */
+.right-panel-toggle {
+  position: fixed;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 80px;
+  background: rgba(30, 41, 59, 0.85);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-right: none;
+  border-radius: 8px 0 0 8px;
+  cursor: pointer;
+  z-index: 901;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 20px;
+  padding: 0;
+}
+
+.right-panel-toggle:hover {
+  background: rgba(30, 41, 59, 0.95);
+  color: rgba(218, 165, 32, 0.95);
+  border-color: rgba(218, 165, 32, 0.3);
+  width: 36px;
+  box-shadow: 0 0 12px rgba(218, 165, 32, 0.2);
+}
+
+.toggle-icon {
+  display: block;
+  line-height: 1;
+  font-weight: bold;
+}
+
+/* Tab Bar */
+.panel-tab-bar {
+  display: flex;
+  height: 50px;
+  background: rgba(15, 23, 42, 0.6);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 0;
+  gap: 0;
+}
+
+/* Tab Button */
+.panel-tab {
+  flex: 1;
+  min-width: 50px;
+  max-width: 60px;
+  height: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 3px solid transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  padding: 0;
+  position: relative;
+}
+
+.panel-tab .tab-icon {
+  font-size: 24px;
+  line-height: 1;
+  opacity: 0.6;
+  transition: all 0.2s ease;
+  display: block;
+}
+
+.panel-tab:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.panel-tab:hover .tab-icon {
+  opacity: 0.9;
+  transform: scale(1.1);
+}
+
+.panel-tab.active {
+  background: rgba(218, 165, 32, 0.15);
+  border-bottom-color: rgba(218, 165, 32, 0.95);
+  box-shadow: 0 0 12px rgba(218, 165, 32, 0.2);
+}
+
+.panel-tab.active .tab-icon {
+  opacity: 1;
+  filter: drop-shadow(0 0 8px rgba(218, 165, 32, 0.4));
+}
+
+/* Tab Content */
+.panel-tab-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 16px;
+}
+
+/* Placeholder Content */
+.placeholder-content {
+  color: rgba(255, 255, 255, 0.7);
+  text-align: center;
+  padding: 24px 16px;
+}
+
+.placeholder-content p {
+  margin: 0 0 8px 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.placeholder-hint {
+  color: rgba(218, 165, 32, 0.95);
+  font-size: 12px;
+  font-style: italic;
+}
+
+/* Scrollbar Styling */
+.section-inner::-webkit-scrollbar {
+  width: 8px;
+}
+
+.section-inner::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 4px;
+}
+
+.section-inner::-webkit-scrollbar-thumb {
+  background: rgba(218, 165, 32, 0.3);
+  border-radius: 4px;
+  transition: background 0.2s ease;
+}
+
+.section-inner::-webkit-scrollbar-thumb:hover {
+  background: rgba(218, 165, 32, 0.5);
+}
+
+/* Gauntlet Mode Styles */
+.right-panel-toggle.gauntlet-mode {
+  /* Smaller, more subtle toggle in gauntlet mode */
+  height: 60px;
+  width: 24px;
+  background: rgba(139, 92, 246, 0.3);
+  border-color: rgba(139, 92, 246, 0.4);
+}
+
+.right-panel-toggle.gauntlet-mode:hover {
+  background: rgba(139, 92, 246, 0.5);
+  border-color: rgba(139, 92, 246, 0.6);
+  color: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 0 12px rgba(139, 92, 246, 0.4);
+}
+
+.right-panel-toggle.hidden-gauntlet {
+  /* Completely hidden in gauntlet mode when panel is closed */
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-50%) translateX(100%);
+}
+
+.right-side-panel.gauntlet-mode {
+  /* Purple tinted panel for gauntlet mode */
+  background: rgba(30, 20, 50, 0.85);
+  border-left-color: rgba(139, 92, 246, 0.3);
+}
+
+.right-side-panel.gauntlet-mode .panel-tab-bar {
+  background: rgba(20, 10, 40, 0.7);
+}
+
+.right-side-panel.gauntlet-mode .panel-tab.active {
+  background: rgba(139, 92, 246, 0.2);
+  border-bottom-color: rgba(139, 92, 246, 0.95);
+  box-shadow: 0 0 12px rgba(139, 92, 246, 0.3);
+}
+
+.right-side-panel.gauntlet-mode .panel-tab.active .tab-icon {
+  filter: drop-shadow(0 0 8px rgba(139, 92, 246, 0.5));
+}
+
+/* Responsive adjustments */
+@media (max-width: 1024px) {
+  .right-side-panel {
+    width: 320px;
+  }
+}
+
+@media (max-width: 768px) {
+  .right-side-panel {
+    width: 100%;
+    max-width: 400px;
+  }
+}

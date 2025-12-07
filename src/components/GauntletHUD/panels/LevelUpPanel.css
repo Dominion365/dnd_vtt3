@@ -1,0 +1,591 @@
+/**
+ * LevelUpPanel.css
+ * Styles for the Level Up panel component
+ */
+
+.level-up-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+/* Header */
+.level-up-header {
+  text-align: center;
+  padding: 16px;
+  background: linear-gradient(135deg, rgba(255, 215, 0, 0.15), rgba(255, 180, 0, 0.1));
+  border-radius: 12px;
+  border: 1px solid rgba(255, 215, 0, 0.3);
+}
+
+.level-up-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.level-up-icon {
+  font-size: 28px;
+  animation: levelUpBounce 1s ease infinite;
+}
+
+@keyframes levelUpBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+.level-up-text {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--accent-gold);
+  text-shadow: 0 0 15px var(--accent-gold-glow);
+}
+
+.level-up-subtitle {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+/* Character Summary */
+.level-up-character {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px;
+  background: rgba(40, 40, 60, 0.4);
+  border-radius: 10px;
+}
+
+.character-portrait {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.character-portrait img {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--accent-purple);
+}
+
+.level-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.level-badge.old {
+  background: rgba(60, 60, 80, 0.8);
+  color: var(--text-muted);
+}
+
+.level-badge.new {
+  background: linear-gradient(135deg, var(--accent-gold), #ffaa00);
+  color: #1a1a2e;
+  box-shadow: 0 0 10px var(--accent-gold-glow);
+}
+
+.level-arrow {
+  font-size: 1.2rem;
+  color: var(--accent-gold);
+}
+
+.character-info {
+  flex: 1;
+}
+
+.character-name {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--accent-gold);
+}
+
+.character-class {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* Sections */
+.level-up-section {
+  padding: 12px;
+  background: rgba(40, 40, 60, 0.3);
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--accent-purple);
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.section-icon {
+  font-size: 16px;
+}
+
+/* HP Section */
+.hp-section .hp-increase-display {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin: 12px 0;
+}
+
+.hp-current {
+  color: var(--text-secondary);
+}
+
+.hp-arrow {
+  color: var(--color-success);
+  font-size: 1rem;
+}
+
+.hp-new {
+  color: var(--color-health);
+  text-shadow: 0 0 8px rgba(255, 74, 74, 0.5);
+}
+
+.hp-formula {
+  text-align: center;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+/* Spell Slots Section */
+.spell-slots-section .spell-slot-changes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.slot-change {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 10px;
+  background: rgba(60, 60, 80, 0.4);
+  border-radius: 6px;
+}
+
+.slot-change.new-level {
+  background: rgba(74, 158, 255, 0.15);
+  border: 1px solid rgba(74, 158, 255, 0.3);
+}
+
+.slot-level {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.slot-values {
+  font-size: 0.8rem;
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.slot-gained {
+  color: var(--color-success);
+  margin-left: 6px;
+}
+
+.new-level-badge {
+  font-size: 0.6rem;
+  font-weight: 700;
+  color: var(--color-mana);
+  background: rgba(74, 158, 255, 0.2);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+/* New Spell Level Section */
+.new-spell-level-section .new-spell-level-info {
+  font-size: 0.85rem;
+  color: var(--text-primary);
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.view-new-spells-btn {
+  width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  background: rgba(74, 158, 255, 0.2);
+  border: 1px solid rgba(74, 158, 255, 0.4);
+  color: var(--color-mana);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.view-new-spells-btn:hover {
+  background: rgba(74, 158, 255, 0.3);
+}
+
+/* Features Section */
+.features-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.new-feature {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: rgba(155, 89, 182, 0.15);
+  border-radius: 6px;
+  font-size: 0.8rem;
+  color: var(--text-primary);
+}
+
+.feature-icon {
+  font-size: 14px;
+  color: var(--accent-purple);
+}
+
+.feature-name {
+  font-weight: 500;
+}
+
+/* ASI Section */
+.asi-choice-toggle {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.asi-toggle-btn {
+  flex: 1;
+  padding: 10px;
+  border-radius: 8px;
+  background: rgba(40, 40, 60, 0.4);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.asi-toggle-btn:hover {
+  background: rgba(155, 89, 182, 0.2);
+}
+
+.asi-toggle-btn.active {
+  background: rgba(155, 89, 182, 0.3);
+  border-color: var(--accent-purple);
+  color: var(--accent-purple);
+}
+
+/* ASI Selection */
+.asi-selection {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.asi-instructions {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.asi-remaining {
+  font-size: 0.8rem;
+  color: var(--accent-purple);
+  text-align: center;
+  font-weight: 600;
+}
+
+.ability-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.ability-card {
+  padding: 10px;
+  border-radius: 8px;
+  background: rgba(40, 40, 60, 0.4);
+  border: 1px solid var(--border-subtle);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: center;
+}
+
+.ability-card:hover:not(.maxed):not(.disabled) {
+  background: rgba(155, 89, 182, 0.2);
+  border-color: var(--border-active);
+}
+
+.ability-card.selected {
+  background: rgba(155, 89, 182, 0.25);
+  border-color: var(--accent-purple);
+}
+
+.ability-card.maxed {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ability-card.disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.ability-abbr {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--accent-purple);
+  margin-bottom: 2px;
+}
+
+.ability-name {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.ability-scores {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.ability-current {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.ability-arrow {
+  font-size: 0.8rem;
+  color: var(--color-success);
+}
+
+.ability-new {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-success);
+}
+
+.ability-increase {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--color-success);
+  background: rgba(74, 255, 122, 0.2);
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+
+.maxed-badge {
+  font-size: 0.55rem;
+  font-weight: 700;
+  color: var(--accent-gold);
+  margin-top: 4px;
+}
+
+/* Feat Selection */
+.feat-selection {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.feat-instructions {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.feat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 250px;
+  overflow-y: auto;
+}
+
+.feat-card {
+  padding: 10px;
+  border-radius: 8px;
+  background: rgba(40, 40, 60, 0.4);
+  border: 1px solid var(--border-subtle);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.feat-card:hover {
+  background: rgba(155, 89, 182, 0.2);
+}
+
+.feat-card.selected {
+  background: rgba(155, 89, 182, 0.25);
+  border-color: var(--accent-purple);
+}
+
+.feat-name {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.feat-description {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+/* Actions */
+.level-up-actions {
+  display: flex;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.level-up-cancel {
+  flex: 1;
+  padding: 12px;
+  border-radius: 8px;
+  background: rgba(60, 60, 80, 0.6);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.level-up-cancel:hover {
+  background: rgba(60, 60, 80, 0.8);
+}
+
+.level-up-confirm {
+  flex: 1;
+  padding: 12px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--accent-gold), #ffaa00);
+  border: none;
+  color: #1a1a2e;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.level-up-confirm:hover:not(:disabled) {
+  box-shadow: 0 0 20px var(--accent-gold-glow);
+}
+
+.level-up-confirm:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Spell Selection Modal */
+.spell-selection-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+}
+
+.spell-selection-modal {
+  width: 360px;
+  max-height: 70vh;
+  background: var(--hud-bg-primary);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--border-medium);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+}
+
+.spell-selection-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background: rgba(74, 158, 255, 0.1);
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-mana);
+}
+
+.spell-selection-header button {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: rgba(60, 60, 80, 0.4);
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.spell-selection-list {
+  padding: 12px;
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.spell-selection-item {
+  padding: 10px;
+  background: rgba(40, 40, 60, 0.4);
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+}
+
+.spell-selection-name {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.spell-selection-school {
+  font-size: 0.7rem;
+  color: var(--accent-purple);
+  margin: 2px 0;
+}
+
+.spell-selection-desc {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}

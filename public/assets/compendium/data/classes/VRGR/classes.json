@@ -1,0 +1,137 @@
+{
+	"class": [],
+	"subclass": [
+		{
+			"name": "College of Spirits",
+			"shortName": "Spirits",
+			"source": "VRGR",
+			"className": "Bard",
+			"classSource": "PHB",
+			"page": 28,
+			"edition": "classic",
+			"additionalSpells": [
+				{
+					"known": {
+						"3": [
+							"guidance#c"
+						]
+					}
+				}
+			],
+			"subclassFeatures": [
+				"College of Spirits|Bard||Spirits|VRGR|3",
+				"Spirit Session|Bard||Spirits|VRGR|6",
+				"Mystical Connection|Bard||Spirits|VRGR|14"
+			],
+			"hasFluffImages": true
+		},
+		{
+			"name": "College of Spirits",
+			"shortName": "Spirits",
+			"source": "VRGR",
+			"className": "Bard",
+			"classSource": "XPHB",
+			"_copy": {
+				"name": "College of Spirits",
+				"source": "VRGR",
+				"shortName": "Spirits",
+				"className": "Bard",
+				"classSource": "PHB",
+				"_preserve": {
+					"page": true,
+					"otherSources": true,
+					"srd": true,
+					"basicRules": true,
+					"reprintedAs": true
+				}
+			},
+			"fluff": {
+				"_subclassFluff": {
+					"name": "College of Spirits",
+					"source": "VRGR",
+					"shortName": "Spirits",
+					"className": "Bard",
+					"classSource": "PHB"
+				}
+			}
+		},
+		{
+			"name": "The Undead",
+			"shortName": "Undead",
+			"source": "VRGR",
+			"className": "Warlock",
+			"classSource": "PHB",
+			"page": 30,
+			"edition": "classic",
+			"additionalSpells": [
+				{
+					"expanded": {
+						"s1": [
+							"bane",
+							"false life"
+						],
+						"s2": [
+							"blindness/deafness",
+							"phantasmal force"
+						],
+						"s3": [
+							"phantom steed",
+							"speak with dead"
+						],
+						"s4": [
+							"death ward",
+							"greater invisibility"
+						],
+						"s5": [
+							"antilife shell",
+							"cloudkill"
+						]
+					}
+				}
+			],
+			"subclassFeatures": [
+				"The Undead|Warlock||Undead|VRGR|1",
+				"Grave Touched|Warlock||Undead|VRGR|6",
+				"Necrotic Husk|Warlock||Undead|VRGR|10",
+				"Spirit Projection|Warlock||Undead|VRGR|14"
+			],
+			"hasFluffImages": true
+		},
+		{
+			"name": "The Undead",
+			"shortName": "Undead",
+			"source": "VRGR",
+			"className": "Warlock",
+			"classSource": "XPHB",
+			"_copy": {
+				"name": "The Undead",
+				"source": "VRGR",
+				"shortName": "Undead",
+				"className": "Warlock",
+				"classSource": "PHB",
+				"_preserve": {
+					"page": true,
+					"otherSources": true,
+					"srd": true,
+					"basicRules": true,
+					"reprintedAs": true
+				}
+			},
+			"subclassFeatures": [
+				"The Undead|Warlock|XPHB|Undead|VRGR|3",
+				"Grave Touched|Warlock||Undead|VRGR|6",
+				"Necrotic Husk|Warlock||Undead|VRGR|10",
+				"Spirit Projection|Warlock||Undead|VRGR|14"
+			],
+			"fluff": {
+				"_subclassFluff": {
+					"name": "The Undead",
+					"source": "VRGR",
+					"shortName": "Undead",
+					"className": "Warlock",
+					"classSource": "PHB"
+				}
+			}
+		}
+	]
+}

@@ -1,0 +1,246 @@
+{
+  "Air Bubble": [
+    "AAG/Air Bubble.webp"
+  ],
+  "Dark Star": [
+    "EGW/Dark Star.webp"
+  ],
+  "Reality Break": [
+    "EGW/Reality Break.webp"
+  ],
+  "Ashardalon's Stride": [
+    "FTD/Ashardalon's Stride.webp"
+  ],
+  "Rime's Binding Ice": [
+    "FTD/Rime's Binding Ice.webp"
+  ],
+  "Encode Thoughts": [
+    "GGR/Encode Thoughts.webp"
+  ],
+  "Barkskin": [
+    "PHB/Barkskin.webp"
+  ],
+  "Burning Hands": [
+    "PHB/Burning Hands.webp"
+  ],
+  "Cloudkill": [
+    "PHB/Cloudkill.webp"
+  ],
+  "Dimension Door": [
+    "PHB/Dimension Door.webp"
+  ],
+  "Fireball": [
+    "PHB/Fireball.webp",
+    "XPHB/Fireball.webp"
+  ],
+  "Guardian of Faith": [
+    "PHB/Guardian of Faith.webp",
+    "XPHB/Guardian of Faith.webp"
+  ],
+  "Insect Plague": [
+    "PHB/Insect Plague.webp"
+  ],
+  "Magic Missile": [
+    "PHB/Magic Missile.webp",
+    "XPHB/Magic Missile.webp"
+  ],
+  "Mordenkainen's Sword": [
+    "PHB/Mordenkainen's Sword.webp"
+  ],
+  "Prismatic Spray": [
+    "PHB/Prismatic Spray.webp"
+  ],
+  "Sacred Flame": [
+    "PHB/Sacred Flame.webp"
+  ],
+  "Web": [
+    "PHB/Web.webp"
+  ],
+  "Intellect Fortress": [
+    "TCE/Intellect Fortress.webp"
+  ],
+  "Mind Sliver": [
+    "TCE/Mind Sliver.webp"
+  ],
+  "Summon Celestial": [
+    "TCE/Summon Celestial.webp",
+    "XPHB/Summon Celestial.webp"
+  ],
+  "Summon Shadowspawn": [
+    "TCE/Summon Shadowspawn.webp"
+  ],
+  "Tasha's Mind Whip": [
+    "TCE/Tasha's Mind Whip.webp"
+  ],
+  "Control Flames": [
+    "XGE/Control Flames.webp"
+  ],
+  "Danse Macabre": [
+    "XGE/Danse Macabre.webp"
+  ],
+  "Erupting Earth": [
+    "XGE/Erupting Earth.webp"
+  ],
+  "Find Greater Steed": [
+    "XGE/Find Greater Steed.webp"
+  ],
+  "Infernal Calling": [
+    "XGE/Infernal Calling.webp"
+  ],
+  "Mighty Fortress": [
+    "XGE/Mighty Fortress.webp"
+  ],
+  "Shadow Blade": [
+    "XGE/Shadow Blade.webp"
+  ],
+  "Storm Sphere": [
+    "XGE/Storm Sphere.webp"
+  ],
+  "Tiny Servant": [
+    "XGE/Tiny Servant.webp"
+  ],
+  "Whirlwind": [
+    "XGE/Whirlwind.webp"
+  ],
+  "Animate Objects": [
+    "XPHB/Animate Objects.webp"
+  ],
+  "Armor of Agathys": [
+    "XPHB/Armor of Agathys.webp"
+  ],
+  "Arms of Hadar": [
+    "XPHB/Arms of Hadar.webp"
+  ],
+  "Bigby's Hand": [
+    "XPHB/Bigby's Hand.webp"
+  ],
+  "Chromatic Orb": [
+    "XPHB/Chromatic Orb.webp"
+  ],
+  "Cone of Cold": [
+    "XPHB/Cone of Cold.webp"
+  ],
+  "Control Weather": [
+    "XPHB/Control Weather.webp"
+  ],
+  "Daylight": [
+    "XPHB/Daylight.webp"
+  ],
+  "Dispel Evil and Good": [
+    "XPHB/Dispel Evil and Good.webp"
+  ],
+  "Divine Smite": [
+    "XPHB/Divine Smite.webp"
+  ],
+  "Druidcraft": [
+    "XPHB/Druidcraft.webp"
+  ],
+  "Entangle": [
+    "XPHB/Entangle.webp"
+  ],
+  "Evard's Black Tentacles": [
+    "XPHB/Evard's Black Tentacles.webp"
+  ],
+  "Find Familiar": [
+    "XPHB/Find Familiar.webp"
+  ],
+  "Gate": [
+    "XPHB/Gate.webp"
+  ],
+  "Heroes' Feast": [
+    "XPHB/Heroes' Feast.webp"
+  ],
+  "Hunger of Hadar": [
+    "XPHB/Hunger of Hadar.webp"
+  ],
+  "Ice Knife": [
+    "XPHB/Ice Knife.webp"
+  ],
+  "Jallarzi's Storm of Radiance": [
+    "XPHB/Jallarzi's Storm of Radiance.webp"
+  ],
+  "Lesser Restoration": [
+    "XPHB/Lesser Restoration.webp"
+  ],
+  "Mage Armor": [
+    "XPHB/Mage Armor.webp"
+  ],
+  "Melf's Acid Arrow": [
+    "XPHB/Melf's Acid Arrow.webp"
+  ],
+  "Mordenkainen's Magnificent Mansion": [
+    "XPHB/Mordenkainen's Magnificent Mansion.webp"
+  ],
+  "Phantom Steed": [
+    "XPHB/Phantom Steed.webp"
+  ],
+  "Programmed Illusion": [
+    "XPHB/Programmed Illusion.webp"
+  ],
+  "Raise Dead": [
+    "XPHB/Raise Dead.webp"
+  ],
+  "Scrying": [
+    "XPHB/Scrying.webp"
+  ],
+  "Shapechange": [
+    "XPHB/Shapechange.webp"
+  ],
+  "Silent Image": [
+    "XPHB/Silent Image.webp"
+  ],
+  "Speak with Animals": [
+    "XPHB/Speak with Animals.webp"
+  ],
+  "Spiritual Weapon": [
+    "XPHB/Spiritual Weapon.webp"
+  ],
+  "Summon Aberration": [
+    "XPHB/Summon Aberration.webp"
+  ],
+  "Summon Construct": [
+    "XPHB/Summon Construct.webp"
+  ],
+  "Summon Dragon": [
+    "XPHB/Summon Dragon.webp"
+  ],
+  "Summon Fey": [
+    "XPHB/Summon Fey.webp"
+  ],
+  "Summon Fiend": [
+    "XPHB/Summon Fiend.webp"
+  ],
+  "Summon Undead": [
+    "XPHB/Summon Undead.webp"
+  ],
+  "Tasha's Bubbling Cauldron": [
+    "XPHB/Tasha's Bubbling Cauldron.webp"
+  ],
+  "Tenser's Floating Disk": [
+    "XPHB/Tenser's Floating Disk.webp"
+  ],
+  "Transport via Plants": [
+    "XPHB/Transport via Plants.webp"
+  ],
+  "Tree Stride": [
+    "XPHB/Tree Stride.webp"
+  ],
+  "Vicious Mockery": [
+    "XPHB/Vicious Mockery.webp"
+  ],
+  "Vitriolic Sphere": [
+    "XPHB/Vitriolic Sphere.webp"
+  ],
+  "Water Breathing": [
+    "XPHB/Water Breathing.webp"
+  ],
+  "Water Walk": [
+    "XPHB/Water Walk.webp"
+  ],
+  "Witch Bolt": [
+    "XPHB/Witch Bolt.webp"
+  ],
+  "Yolande's Regal Presence": [
+    "XPHB/Yolande's Regal Presence.webp"
+  ]
+}

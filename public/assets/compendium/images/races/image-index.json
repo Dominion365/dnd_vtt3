@@ -1,0 +1,439 @@
+{
+  "Astral Elf": [
+    "AAG/Astral Elf.webp"
+  ],
+  "Autognome": [
+    "AAG/Autognome.webp"
+  ],
+  "Giff": [
+    "AAG/Giff.webp"
+  ],
+  "Hadozee": [
+    "AAG/Hadozee.webp"
+  ],
+  "Plasmoid": [
+    "AAG/Plasmoid.webp"
+  ],
+  "Thri-kreen": [
+    "AAG/Thri-kreen.webp"
+  ],
+  "Verdan": [
+    "AI/Verdan.webp"
+  ],
+  "Bullywug": [
+    "DMG/Bullywug.webp"
+  ],
+  "Gnoll": [
+    "DMG/Gnoll.webp"
+  ],
+  "Grimlock": [
+    "DMG/Grimlock.webp"
+  ],
+  "Kuo-Toa": [
+    "DMG/Kuo-Toa.webp"
+  ],
+  "Skeleton": [
+    "DMG/Skeleton.webp"
+  ],
+  "Troglodyte": [
+    "DMG/Troglodyte.webp"
+  ],
+  "Zombie": [
+    "DMG/Zombie.webp"
+  ],
+  "Kender": [
+    "DSotDQ/Kender.webp"
+  ],
+  "Aarakocra": [
+    "EEPC/Aarakocra.webp",
+    "MPMM/Aarakocra.webp"
+  ],
+  "Genasi": [
+    "EEPC/Genasi.webp",
+    "MPMM/Genasi.webp"
+  ],
+  "Dragonborn (Draconblood)": [
+    "EGW/Dragonborn (Draconblood).webp"
+  ],
+  "Dragonborn (Ravenite)": [
+    "EGW/Dragonborn (Ravenite).webp"
+  ],
+  "Elf (Pallid)": [
+    "EGW/Elf (Pallid).webp"
+  ],
+  "Elf (Shadar-kai)": [
+    "MPMM/Shadar-kai.webp"
+  ],
+  "Halfling (Lotusden)": [
+    "EGW/Halfling (Lotusden).webp"
+  ],
+  "Changeling 001": [
+    "ERLW/Changeling 001.webp"
+  ],
+  "Changeling": [
+    "ERLW/Changeling.webp",
+    "MPMM/Changeling.webp"
+  ],
+  "Goblinoids": [
+    "ERLW/Goblinoids.webp"
+  ],
+  "Kalashtar 001": [
+    "ERLW/Kalashtar 001.webp"
+  ],
+  "Kalashtar": [
+    "ERLW/Kalashtar.webp"
+  ],
+  "Shifter (Wildhunt)": [
+    "ERLW/Shifter (Wildhunt).webp"
+  ],
+  "Shifter 001": [
+    "ERLW/Shifter 001.webp"
+  ],
+  "Warforged 001": [
+    "ERLW/Warforged 001.webp"
+  ],
+  "Warforged": [
+    "ERLW/Warforged.webp"
+  ],
+  "Chromatic Dragonborn": [
+    "FTD/Chromatic Dragonborn.webp"
+  ],
+  "Gem Dragonborn": [
+    "FTD/Gem Dragonborn.webp"
+  ],
+  "Metallic Dragonborn": [
+    "FTD/Metallic Dragonborn.webp"
+  ],
+  "Centaur": [
+    "GGR/Centaur.webp",
+    "MPMM/Centaur.webp"
+  ],
+  "Loxodon": [
+    "GGR/Loxodon.webp"
+  ],
+  "Minotaur": [
+    "GGR/Minotaur.webp",
+    "MOT/Minotaur.webp",
+    "MPMM/Minotaur.webp"
+  ],
+  "Simic Hybrid": [
+    "GGR/Simic Hybrid.webp"
+  ],
+  "Vedalken": [
+    "GGR/Vedalken.webp",
+    "PSK/Vedalken.webp"
+  ],
+  "Locathah": [
+    "LR/Locathah.webp"
+  ],
+  "Lagonna Band Centaur": [
+    "MOT/Lagonna Band Centaur.webp"
+  ],
+  "Leonin Matron": [
+    "MOT/Leonin Matron.webp"
+  ],
+  "Leonin": [
+    "MOT/Leonin.webp"
+  ],
+  "Minotaur 2": [
+    "MOT/Minotaur 2.webp"
+  ],
+  "Pheres Band Centaur": [
+    "MOT/Pheres Band Centaur.webp"
+  ],
+  "Satyr 2": [
+    "MOT/Satyr 2.webp"
+  ],
+  "Satyr": [
+    "MOT/Satyr.webp",
+    "MPMM/Satyr.webp"
+  ],
+  "Triton 2": [
+    "MOT/Triton 2.webp"
+  ],
+  "Triton": [
+    "MOT/Triton.webp",
+    "MPMM/Triton.webp",
+    "VGM/Triton.webp"
+  ],
+  "Aasimar": [
+    "MPMM/Aasimar.webp",
+    "VGM/Aasimar.webp",
+    "XPHB/Aasimar.webp"
+  ],
+  "Bugbear": [
+    "MPMM/Bugbear.webp",
+    "VGM/Bugbear.webp"
+  ],
+  "Deep Gnome": [
+    "MPMM/Deep Gnome.webp"
+  ],
+  "Duergar": [
+    "MPMM/Duergar.webp"
+  ],
+  "Eladrin": [
+    "MPMM/Eladrin.webp"
+  ],
+  "Fairy": [
+    "MPMM/Fairy.webp",
+    "WBtW/Fairy.webp"
+  ],
+  "Firbolg": [
+    "MPMM/Firbolg.webp",
+    "VGM/Firbolg.webp"
+  ],
+  "Githyanki": [
+    "MPMM/Githyanki.webp",
+    "MTF/Githyanki.webp"
+  ],
+  "Githzerai": [
+    "MPMM/Githzerai.webp"
+  ],
+  "Gith": [
+    "MTF/art/Gith.webp"
+  ],
+  "Goblin": [
+    "MPMM/Goblin.webp",
+    "PSX/Goblin.webp",
+    "PSZ/Goblin.webp",
+    "VGM/Goblin.webp"
+  ],
+  "Grung": [
+    "VGM/art/Grung.webp"
+  ],
+  "Goliath": [
+    "MPMM/Goliath.webp",
+    "VGM/Goliath.webp",
+    "XPHB/Goliath.webp"
+  ],
+  "Harengon": [
+    "MPMM/Harengon.webp",
+    "WBtW/Harengon.webp"
+  ],
+  "Hobgoblin": [
+    "MPMM/Hobgoblin.webp",
+    "VGM/Hobgoblin.webp"
+  ],
+  "Kenku": [
+    "MPMM/Kenku.webp",
+    "VGM/Kenku.webp"
+  ],
+  "Kobold": [
+    "MPMM/Kobold.webp",
+    "VGM/Kobold.webp"
+  ],
+  "Lizardfolk": [
+    "MPMM/Lizardfolk.webp",
+    "VGM/Lizardfolk.webp"
+  ],
+  "Orc": [
+    "MPMM/Orc.webp",
+    "PSX/Orc.webp",
+    "VGM/Orc.webp",
+    "XPHB/Orc.webp"
+  ],
+  "Sea Elf": [
+    "MPMM/Sea Elf.webp"
+  ],
+  "Shadar-kai": [
+    "MPMM/Shadar-kai.webp"
+  ],
+  "Shadar-Kai": [
+    "MPMM/Shadar-kai.webp"
+  ],
+  "Shifter": [
+    "MPMM/Shifter.webp"
+  ],
+  "Tabaxi": [
+    "MPMM/Tabaxi.webp",
+    "VGM/Tabaxi.webp"
+  ],
+  "Tortle": [
+    "MPMM/Tortle.webp",
+    "TTP/Tortle.webp"
+  ],
+  "Yuan-ti": [
+    "MPMM/Yuan-ti.webp"
+  ],
+  "Yuan-Ti": [
+    "MPMM/Yuan-ti.webp"
+  ],
+  "Dragonborn": [
+    "PHB/Dragonborn.webp",
+    "XPHB/Dragonborn.webp"
+  ],
+  "Dwarf": [
+    "PHB/Dwarf.webp",
+    "PSK/Dwarf.webp",
+    "XPHB/Dwarf.webp"
+  ],
+  "Elf": [
+    "PHB/Elf.webp",
+    "PSK/Elf.webp",
+    "PSZ/Elf.webp",
+    "XPHB/Elf.webp"
+  ],
+  "Gnome": [
+    "PHB/Gnome.webp",
+    "XPHB/Gnome.webp"
+  ],
+  "Half-Elf": [
+    "PHB/Half-Elf.webp"
+  ],
+  "Half-Orc": [
+    "PHB/Half-Orc.webp"
+  ],
+  "Halfling": [
+    "PHB/Halfling.webp",
+    "XPHB/Halfling.webp"
+  ],
+  "Human": [
+    "PHB/Human.webp",
+    "PSK/Human.webp",
+    "PSX/Human.webp",
+    "PSZ/Human.webp",
+    "XPHB/Human.webp"
+  ],
+  "Tiefling": [
+    "PHB/Tiefling.webp",
+    "XPHB/Tiefling.webp"
+  ],
+  "Aven (Ibis-Headed)": [
+    "PSA/Aven (Ibis-Headed).webp"
+  ],
+  "Aven": [
+    "PSA/Aven.webp",
+    "PSD/Aven.webp"
+  ],
+  "Aven2": [
+    "PSA/Aven2.webp"
+  ],
+  "Human (Amonkhet)": [
+    "PSA/Human (Amonkhet).webp"
+  ],
+  "Human (Amonkhet)2": [
+    "PSA/Human (Amonkhet)2.webp"
+  ],
+  "Khenra": [
+    "PSA/Khenra.webp"
+  ],
+  "Khenra2": [
+    "PSA/Khenra2.webp"
+  ],
+  "Minotaur (Amonkhet)": [
+    "PSA/Minotaur (Amonkhet).webp"
+  ],
+  "Minotaur (Amonkhet)2": [
+    "PSA/Minotaur (Amonkhet)2.webp"
+  ],
+  "Naga": [
+    "PSA/Naga.webp"
+  ],
+  "Naga2": [
+    "PSA/Naga2.webp"
+  ],
+  "Keldon": [
+    "PSD/Keldon.webp"
+  ],
+  "Keldon2": [
+    "PSD/Keldon2.webp"
+  ],
+  "Innistrad": [
+    "PSI/Innistrad.webp"
+  ],
+  "Innistrad2": [
+    "PSI/Innistrad2.webp"
+  ],
+  "Innistrad3": [
+    "PSI/Innistrad3.webp"
+  ],
+  "Aetherborn": [
+    "PSK/Aetherborn.webp"
+  ],
+  "Aetherborn2": [
+    "PSK/Aetherborn2.webp"
+  ],
+  "Dwarf2": [
+    "PSK/Dwarf2.webp"
+  ],
+  "Elf2": [
+    "PSK/Elf2.webp",
+    "PSZ/Elf2.webp"
+  ],
+  "Vedalken2": [
+    "PSK/Vedalken2.webp"
+  ],
+  "Goblin2": [
+    "PSX/Goblin2.webp",
+    "PSZ/Goblin2.webp"
+  ],
+  "Human2": [
+    "PSX/Human2.webp",
+    "PSZ/Human2.webp"
+  ],
+  "Human3": [
+    "PSX/Human3.webp",
+    "PSZ/Human3.webp"
+  ],
+  "Merfolk": [
+    "PSX/Merfolk.webp",
+    "PSZ/Merfolk.webp"
+  ],
+  "Merfolk2": [
+    "PSX/Merfolk2.webp",
+    "PSZ/Merfolk2.webp"
+  ],
+  "Siren": [
+    "PSX/Siren.webp"
+  ],
+  "Vampire": [
+    "PSX/Vampire.webp",
+    "PSZ/Vampire.webp"
+  ],
+  "Vampire2": [
+    "PSX/Vampire2.webp",
+    "PSZ/Vampire2.webp"
+  ],
+  "Vampire3": [
+    "PSX/Vampire3.webp"
+  ],
+  "Human4": [
+    "PSZ/Human4.webp"
+  ],
+  "Kor": [
+    "PSZ/Kor.webp"
+  ],
+  "Kor2": [
+    "PSZ/Kor2.webp"
+  ],
+  "Kor3": [
+    "PSZ/Kor3.webp"
+  ],
+  "Feral Tiefling": [
+    "SCAG/Feral Tiefling.webp"
+  ],
+  "Owlin": [
+    "SCC/Owlin.webp"
+  ],
+  "Yuan-ti Pureblood": [
+    "VGM/Yuan-ti Pureblood.webp"
+  ],
+  "Dhampir": [
+    "VRGR/Dhampir.webp"
+  ],
+  "Hexblood": [
+    "VRGR/Hexblood.webp"
+  ],
+  "Reborn": [
+    "VRGR/Reborn.webp"
+  ],
+  "148-05-022.elf-city": [
+    "XPHB/148-05-022.elf-city.webp"
+  ],
+  "156-05-029.infernal-chthonic-abyssal": [
+    "XPHB/156-05-029.infernal-chthonic-abyssal.webp"
+  ],
+  "157-05-028.armored-tiefling": [
+    "XPHB/157-05-028.armored-tiefling.webp"
+  ]
+}

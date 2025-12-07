@@ -1,0 +1,265 @@
+/**
+ * GauntletHUD Header Styles
+ * Header controls, character info, and HP/AC displays
+ */
+
+.hud-header {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hud-header-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.hud-control-buttons {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.hud-control-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: rgba(60, 60, 80, 0.4);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  transition: all 0.2s ease;
+  position: relative;
+  z-index: 10;
+}
+
+.hud-control-btn:hover {
+  background: rgba(155, 89, 182, 0.3);
+  border-color: var(--border-active);
+  color: var(--text-primary);
+}
+
+.hud-control-btn:active {
+  transform: scale(0.95);
+}
+
+.hud-control-btn.active {
+  background: var(--accent-purple);
+  border-color: var(--accent-purple);
+}
+
+/* Level Up Indicator Button */
+.hud-control-btn.level-up-indicator {
+  background: linear-gradient(135deg, rgba(255, 200, 50, 0.8), rgba(255, 150, 0, 0.8));
+  border: 2px solid rgba(255, 220, 100, 0.9);
+  color: #fff;
+  animation: levelUpPulse 1.5s ease-in-out infinite;
+  box-shadow: 0 0 10px rgba(255, 200, 50, 0.6);
+  font-size: 16px;
+}
+
+.hud-control-btn.level-up-indicator:hover {
+  background: linear-gradient(135deg, rgba(255, 220, 80, 0.9), rgba(255, 180, 50, 0.9));
+  border-color: rgba(255, 240, 150, 1);
+  box-shadow: 0 0 15px rgba(255, 200, 50, 0.8);
+  transform: scale(1.1);
+}
+
+@keyframes levelUpPulse {
+  0%, 100% {
+    box-shadow: 0 0 8px rgba(255, 200, 50, 0.5);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 16px rgba(255, 200, 50, 0.9), 0 0 24px rgba(255, 180, 0, 0.4);
+    transform: scale(1.05);
+  }
+}
+
+/* Merchant Indicator Button */
+.hud-control-btn.merchant-indicator {
+  background: linear-gradient(135deg, rgba(255, 215, 0, 0.6), rgba(255, 180, 0, 0.6));
+  border: 2px solid rgba(255, 220, 100, 0.8);
+  color: #fff;
+  animation: merchantPulse 2s ease-in-out infinite;
+  box-shadow: 0 0 8px rgba(255, 215, 0, 0.4);
+  font-size: 16px;
+}
+
+.hud-control-btn.merchant-indicator:hover {
+  background: linear-gradient(135deg, rgba(255, 230, 100, 0.8), rgba(255, 200, 50, 0.8));
+  border-color: rgba(255, 240, 150, 1);
+  box-shadow: 0 0 15px rgba(255, 215, 0, 0.7);
+  transform: scale(1.1);
+}
+
+@keyframes merchantPulse {
+  0%, 100% {
+    box-shadow: 0 0 6px rgba(255, 215, 0, 0.4);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 12px rgba(255, 215, 0, 0.7), 0 0 18px rgba(255, 180, 0, 0.3);
+    transform: scale(1.02);
+  }
+}
+
+/* Menu Wheel */
+.hud-menu-controls {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.hud-menu-wheel {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(155, 89, 182, 0.3), rgba(142, 68, 173, 0.3));
+  border: 2px solid var(--border-active);
+  color: var(--text-primary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: bold;
+  transition: all 0.2s ease;
+}
+
+.hud-menu-wheel:hover {
+  background: linear-gradient(135deg, rgba(155, 89, 182, 0.5), rgba(142, 68, 173, 0.5));
+  box-shadow: 0 0 15px var(--accent-purple-glow);
+}
+
+.hud-menu-wheel:active {
+  transform: scale(0.95);
+}
+
+/* Character Info Section */
+.hud-character-info {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.hud-character-token {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  border: 3px solid var(--hud-tint-ring);
+  box-shadow: 
+    0 0 15px var(--hud-tint-glow),
+    inset 0 0 20px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  flex-shrink: 0;
+  transition: box-shadow 0.3s ease;
+}
+
+.hud-character-token img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+
+.hud-character-token.active-turn {
+  animation: tokenPulse 2s infinite;
+}
+
+@keyframes tokenPulse {
+  0%, 100% { box-shadow: 0 0 15px var(--accent-gold-glow); }
+  50% { box-shadow: 0 0 30px rgba(255, 215, 0, 0.8); }
+}
+
+.hud-character-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.hud-character-name {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--accent-gold);
+  text-shadow: 0 0 8px var(--accent-gold-glow);
+  margin: 0 0 2px 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hud-character-class {
+  font-size: 0.7rem;
+  color: var(--accent-purple);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.hud-character-stats {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+/* HP Section */
+.hud-hp-section {
+  flex: 1;
+}
+
+.hud-hp-bar-container {
+  height: 16px;
+  background: var(--color-health-bg);
+  border-radius: 8px;
+  overflow: hidden;
+  position: relative;
+  border: 1px solid rgba(255, 74, 74, 0.3);
+}
+
+.hud-hp-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-health), #ff6b6b);
+  border-radius: 7px;
+  transition: width 0.3s ease;
+}
+
+.hud-hp-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: white;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+/* AC Badge */
+.hud-ac-badge {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(74, 163, 255, 0.2);
+  padding: 4px 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(74, 163, 255, 0.3);
+}
+
+.hud-ac-icon {
+  font-size: 12px;
+}
+
+.hud-ac-value {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-armor);
+}

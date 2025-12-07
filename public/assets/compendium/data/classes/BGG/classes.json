@@ -1,0 +1,68 @@
+{
+	"class": [],
+	"subclass": [
+		{
+			"name": "Path of the Giant",
+			"shortName": "Giant",
+			"source": "BGG",
+			"className": "Barbarian",
+			"classSource": "PHB",
+			"page": 11,
+			"edition": "classic",
+			"spellcastingAbility": "wis",
+			"additionalSpells": [
+				{
+					"innate": {
+						"3": [
+							"druidcraft#c"
+						]
+					}
+				},
+				{
+					"innate": {
+						"3": [
+							"thaumaturgy#c"
+						]
+					}
+				}
+			],
+			"subclassFeatures": [
+				"Path of the Giant|Barbarian||Giant|BGG|3",
+				"Elemental Cleaver|Barbarian||Giant|BGG|6",
+				"Mighty Impel|Barbarian||Giant|BGG|10",
+				"Demiurgic Colossus|Barbarian||Giant|BGG|14"
+			],
+			"hasFluffImages": true
+		},
+		{
+			"name": "Path of the Giant",
+			"shortName": "Giant",
+			"source": "BGG",
+			"className": "Barbarian",
+			"classSource": "XPHB",
+			"_copy": {
+				"name": "Path of the Giant",
+				"source": "BGG",
+				"shortName": "Giant",
+				"className": "Barbarian",
+				"classSource": "PHB",
+				"_preserve": {
+					"page": true,
+					"otherSources": true,
+					"srd": true,
+					"basicRules": true,
+					"reprintedAs": true
+				}
+			},
+			"fluff": {
+				"_subclassFluff": {
+					"name": "Path of the Giant",
+					"source": "BGG",
+					"shortName": "Giant",
+					"className": "Barbarian",
+					"classSource": "PHB"
+				}
+			}
+		}
+	]
+}

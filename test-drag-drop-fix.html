@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drag-and-Drop Fix Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .test-container {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .drag-source {
+            background: #e3f2fd;
+            border: 2px solid #1976d2;
+            border-radius: 8px;
+            padding: 20px;
+            cursor: grab;
+            text-align: center;
+            min-width: 200px;
+        }
+        .drag-source:active {
+            cursor: grabbing;
+        }
+        .drop-zone {
+            background: #f0f4f8;
+            border: 2px dashed #cbd5e0;
+            border-radius: 8px;
+            padding: 20px;
+            min-width: 300px;
+            min-height: 100px;
+            text-align: center;
+        }
+        .drop-zone.drag-over {
+            background: #e8f5e8;
+            border-color: #4caf50;
+        }
+        .drop-zone.valid {
+            background: #e8f5e8;
+            border-color: #4caf50;
+        }
+        .drop-zone.invalid {
+            background: #ffebee;
+            border-color: #f44336;
+        }
+        .result {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+        .success {
+            color: #4caf50;
+            font-weight: bold;
+        }
+        .error {
+            color: #f44336;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>Drag-and-Drop Fix Test</h1>
+    <p>This test simulates the fixed drag-and-drop data flow for races, classes, and backgrounds.</p>
+    
+    <div class="test-container">
+        <div class="drag-source" draggable="true" id="testRace">
+            <h3>🧝 Test Race</h3>
+            <p>Drag me to drop zone</p>
+        </div>
+        
+        <div class="drag-source" draggable="true" id="testClass">
+            <h3>⚔️ Test Class</h3>
+            <p>Drag me to drop zone</p>
+        </div>
+        
+        <div class="drag-source" draggable="true" id="testBackground">
+            <h3>📜 Test Background</h3>
+            <p>Drag me to drop zone</p>
+        </div>
+    </div>
+    
+    <div class="drop-zone" id="dropZone">
+        <h3>🎯 Drop Zone</h3>
+        <p>Drop race, class, or background here</p>
+    </div>
+    
+    <div class="result" id="result">
+        <h3>Test Results</h3>
+        <p>Drag and drop items above to see results...</p>
+    </div>
+
+    <script>
+        // Mock data that matches the 5etools format expected by bonus engine
+        const mockRaceData = {
+            name: "Human",
+            size: "M",
+            speed: { walk: 30 },
+            source: "PHB",
+            ability: [
+                { str: 1 },
+                { dex: 1 },
+                { con: 1 },
+                { int: 1 },
+                { wis: 1 },
+                { cha: 1 }
+            ],
+            entries: [
+                {
+                    type: "entries",
+                    name: "Extra Language",
+                    entries: ["You can speak, read, and write Common and one extra language of your choice."]
+                }
+            ],
+            skillProficiencies: []
+        };
+
+        const mockClassData = {
+            name: "Fighter",
+            hd: { number: 10 },
+            source: "PHB",
+            primaryAbility: ["strength", "constitution"],
+            proficiency: {
+                armor: ["all armor", "shields"],
+                weapons: ["simple weapons", "martial weapons"],
+                savingThrows: ["strength", "constitution"]
+            },
+            classFeatures: [
+                {
+                    level: 1,
+                    features: [
+                        {
+                            name: "Fighting Style",
+                            entries: ["You adopt a particular style of fighting as your specialty."]
+                        }
+                    ]
+                }
+            ]
+        };
+
+        const mockBackgroundData = {
+            name: "Soldier",
+            source: "PHB",
+            skillProficiencies: [
+                { athletics: true },
+                { intimidation: true }
+            ],
+            toolProficiencies: [
+                "gaming set",
+                "land vehicles"
+            ],
+            entries: [
+                {
+                    type: "entries",
+                    name: "Military Rank",
+                    entries: ["You have a military rank from your former career."]
+                }
+            ]
+        };
+
+        // Drag start handlers - simulate the fixed data structure
+        document.getElementById('testRace').addEventListener('dragstart', (e) => {
+            const payload = {
+                type: 'COMPENDIUM_RACE',
+                data: mockRaceData // Fixed: Pass complete object
+            };
+            e.dataTransfer.setData('application/json', JSON.stringify(payload));
+            e.dataTransfer.effectAllowed = 'copy';
+        });
+
+        document.getElementById('testClass').addEventListener('dragstart', (e) => {
+            const payload = {
+                type: 'COMPENDIUM_CLASS',
+                data: mockClassData // Fixed: Pass complete object
+            };
+            e.dataTransfer.setData('application/json', JSON.stringify(payload));
+            e.dataTransfer.effectAllowed = 'copy';
+        });
+
+        document.getElementById('testBackground').addEventListener('dragstart', (e) => {
+            const payload = {
+                type: 'COMPENDIUM_BACKGROUND',
+                data: mockBackgroundData // Fixed: Pass complete object
+            };
+            e.dataTransfer.setData('application/json', JSON.stringify(payload));
+            e.dataTransfer.effectAllowed = 'copy';
+        });
+
+        // Drop zone handlers - simulate DropZone component behavior
+        const dropZone = document.getElementById('dropZone');
+        const resultDiv = document.getElementById('result');
+
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('drag-over');
+        });
+
+        dropZone.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('drag-over');
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            dropZone.classList.remove('drag-over');
+
+            try {
+                const draggedData = e.dataTransfer.getData('application/json');
+                if (!draggedData) {
+                    showResult('No data found in drop event', 'error');
+                    return;
+                }
+
+                const parsedData = JSON.parse(draggedData);
+                
+                // Simulate DropZone component data extraction
+                const actualData = parsedData.data || parsedData;
+                const itemType = actualData.type || parsedData.type;
+                
+                // Validate type
+                const acceptedTypes = ['COMPENDIUM_RACE', 'COMPENDIUM_CLASS', 'COMPENDIUM_BACKGROUND'];
+                if (!acceptedTypes.includes(itemType)) {
+                    showResult(`Invalid drop type: ${itemType}`, 'error');
+                    return;
+                }
+
+                // Show success with data details
+                const details = `
+                    <div class="success">
+                        <h4>✅ Drop Successful!</h4>
+                        <p><strong>Type:</strong> ${itemType}</p>
+                        <p><strong>Name:</strong> ${actualData.name}</p>
+                        <p><strong>Source:</strong> ${actualData.source}</p>
+                        <p><strong>Data Structure:</strong></p>
+                        <pre>${JSON.stringify(actualData, null, 2)}</pre>
+                    </div>
+                `;
+                showResult(details, 'success');
+
+                // Add visual feedback
+                dropZone.classList.add('valid');
+                setTimeout(() => {
+                    dropZone.classList.remove('valid');
+                }, 1500);
+
+            } catch (error) {
+                showResult(`Error handling drop: ${error.message}`, 'error');
+            }
+        });
+
+        function showResult(content, type) {
+            resultDiv.innerHTML = `
+                <h3>Test Results</h3>
+                ${content}
+            `;
+            resultDiv.className = `result ${type}`;
+        }
+
+        // Initialize
+        console.log('Drag-and-Drop Fix Test Loaded');
+        console.log('Mock Race Data:', mockRaceData);
+        console.log('Mock Class Data:', mockClassData);
+        console.log('Mock Background Data:', mockBackgroundData);
+    </script>
+</body>
+</html>

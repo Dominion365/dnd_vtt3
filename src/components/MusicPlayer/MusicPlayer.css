@@ -1,0 +1,65 @@
+.music-player {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: rgba(0, 20, 40, 0.9);
+  border: 2px solid #00ffff;
+  border-radius: 10px;
+  padding: 15px;
+  z-index: 100;
+  box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+  min-width: 250px;
+}
+
+.folder-selector {
+  margin-bottom: 10px;
+}
+
+.folder-dropdown {
+  width: 100%;
+  padding: 6px 8px;
+  background: rgba(0, 30, 60, 0.7);
+  border: 1px solid #00ffff;
+  border-radius: 4px;
+  color: #00ffff;
+  font-size: 14px;
+  font-family: 'Courier New', monospace;
+}
+
+.folder-dropdown option {
+  background: rgba(0, 30, 60, 0.9);
+  color: #00ffff;
+}
+
+.music-controls {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.music-controls button {
+  background: rgba(0, 255, 255, 0.2);
+  border: 1px solid #00ffff;
+  color: #00ffff;
+  padding: 8px 15px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 16px;
+  transition: all 0.2s;
+}
+
+.music-controls button:hover {
+  background: rgba(0, 255, 255, 0.4);
+  box-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+}
+
+.music-controls button:active {
+  transform: scale(0.95);
+}
+
+.track-info {
+  color: #00ffff;
+  font-size: 12px;
+  text-align: center;
+  font-family: 'Courier New', monospace;
+}

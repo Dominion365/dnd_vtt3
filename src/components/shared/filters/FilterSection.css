@@ -1,0 +1,51 @@
+/* Filter Section Styles */
+
+.filter-section {
+  margin-bottom: 16px;
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.filter-section-header {
+  padding: 12px 16px;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: background 0.2s ease;
+  user-select: none;
+}
+
+.filter-section-header:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.filter-section-header:focus {
+  outline: 2px solid rgba(218, 165, 32, 0.5);
+  outline-offset: -2px;
+}
+
+.filter-section-title {
+  font-size: 14px;
+  color: rgba(218, 165, 32, 0.9);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.filter-active-badge {
+  background: rgba(218, 165, 32, 0.3);
+  border: 1px solid rgba(218, 165, 32, 0.6);
+  color: rgba(218, 165, 32, 0.95);
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.filter-section-content {
+  padding: 12px 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}

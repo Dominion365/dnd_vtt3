@@ -1,0 +1,104 @@
+/**
+ * GauntletHUD Skills Tab Styles
+ * Skill list, proficiencies, and passive scores
+ */
+
+.skills-tab-content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.skills-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.skill-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: rgba(40, 40, 60, 0.3);
+  transition: background 0.2s ease;
+}
+
+.skill-row:hover {
+  background: rgba(40, 40, 60, 0.5);
+}
+
+.skill-prof {
+  width: 16px;
+  font-size: 10px;
+  color: var(--accent-purple);
+}
+
+.skill-prof.expertise {
+  color: var(--accent-gold);
+}
+
+.skill-name {
+  flex: 1;
+  font-size: 0.75rem;
+}
+
+.skill-ability {
+  font-size: 0.6rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.skill-bonus {
+  width: 32px;
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--accent-purple);
+}
+
+.skill-roll-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: rgba(155, 89, 182, 0.2);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.2s ease;
+}
+
+.skill-roll-btn:hover {
+  background: rgba(155, 89, 182, 0.4);
+  border-color: var(--border-active);
+}
+
+.passive-scores {
+  display: flex;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.passive-score {
+  flex: 1;
+  text-align: center;
+  padding: 8px;
+  border-radius: 8px;
+  background: rgba(40, 40, 60, 0.4);
+}
+
+.passive-value {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.passive-label {
+  font-size: 0.55rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}

@@ -1,0 +1,229 @@
+/**
+ * BattleIntroOverlay.css
+ * Styles for the battle intro overlay showing monsters
+ */
+
+/* Main overlay container - full screen with two panels */
+.battle-intro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: auto;
+  background: rgba(0, 0, 0, 0.4);
+}
+
+/* Fade animations */
+.battle-intro-overlay.fade-in {
+  animation: battleIntroFadeIn 0.5s ease-out forwards;
+}
+
+.battle-intro-overlay.fade-out {
+  animation: battleIntroFadeOut 0.5s ease-in forwards;
+}
+
+@keyframes battleIntroFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes battleIntroFadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* Individual panel - base styles (normal orientation) */
+.battle-intro-panel {
+  width: 100%;
+  max-width: 500px;
+  margin: 20px auto;
+  padding: 24px;
+  background: linear-gradient(135deg, rgba(20, 10, 30, 0.95), rgba(40, 20, 50, 0.92));
+  border: 2px solid rgba(255, 50, 50, 0.6);
+  border-radius: 16px;
+  box-shadow: 
+    0 0 40px rgba(255, 50, 50, 0.3),
+    0 0 80px rgba(150, 50, 50, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  opacity: 0;
+  animation: battlePanelSlideIn 0.6s ease-out 0.1s forwards;
+}
+
+/* Rotated panel (180° for player at top of table) */
+.battle-intro-panel.rotated {
+  animation: battlePanelSlideInRotated 0.6s ease-out 0.1s forwards;
+}
+
+/* Animation for normal (bottom) panel */
+@keyframes battlePanelSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Animation for rotated (top) panel */
+@keyframes battlePanelSlideInRotated {
+  from {
+    opacity: 0;
+    transform: rotate(180deg) translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(180deg) translateY(0);
+  }
+}
+
+/* Header with title */
+.battle-intro-header {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.battle-intro-title {
+  font-size: 2.5rem;
+  font-weight: 900;
+  color: #ff4444;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  text-shadow: 
+    0 0 20px rgba(255, 50, 50, 0.8),
+    0 0 40px rgba(255, 50, 50, 0.4),
+    2px 2px 4px rgba(0, 0, 0, 0.8);
+}
+
+.battle-intro-subtitle {
+  font-size: 1rem;
+  color: #ffcc66;
+  margin-top: 8px;
+  font-weight: 500;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+}
+
+/* Enemies section */
+.battle-intro-enemies {
+  margin-bottom: 16px;
+}
+
+.battle-intro-enemies-label {
+  font-size: 0.8rem;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  margin-bottom: 12px;
+  text-align: center;
+  border-bottom: 1px solid rgba(255, 100, 100, 0.3);
+  padding-bottom: 8px;
+}
+
+.battle-intro-enemy-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+}
+
+.battle-intro-enemy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 100, 100, 0.3);
+  min-width: 100px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.battle-intro-enemy:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 20px rgba(255, 100, 100, 0.4);
+}
+
+.battle-intro-enemy-token {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 3px solid #ff4444;
+  box-shadow: 
+    0 0 15px rgba(255, 50, 50, 0.5),
+    inset 0 0 20px rgba(0, 0, 0, 0.5);
+  background: rgba(30, 30, 30, 0.8);
+}
+
+.battle-intro-enemy-token img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.battle-intro-enemy-info {
+  text-align: center;
+}
+
+.battle-intro-enemy-name {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #ffffff;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+}
+
+.battle-intro-enemy-count {
+  color: #ff6666;
+  font-weight: 700;
+}
+
+.battle-intro-enemy-cr {
+  font-size: 0.75rem;
+  color: #aaa;
+  margin-top: 2px;
+}
+
+/* Hint to dismiss */
+.battle-intro-hint {
+  text-align: center;
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.6);
+  font-style: italic;
+}
+
+/* Responsive adjustments */
+@media (max-width: 600px) {
+  .battle-intro-panel {
+    max-width: 95%;
+    padding: 16px;
+    margin: 10px auto;
+  }
+
+  .battle-intro-title {
+    font-size: 1.8rem;
+  }
+
+  .battle-intro-enemy-token {
+    width: 60px;
+    height: 60px;
+  }
+
+  .battle-intro-enemy-name {
+    font-size: 0.85rem;
+  }
+}

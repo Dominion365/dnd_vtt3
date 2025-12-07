@@ -1,0 +1,387 @@
+/* Character List Item - Bestiary-style compact line with Inter font */
+.character-list-item {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  overflow: visible; /* Allow content to show when expanded */
+  transition: all 0.2s ease;
+  margin-bottom: 6px;
+  position: relative;
+  min-height: 36px;
+  cursor: grab;
+}
+
+.character-list-item:hover {
+  border-color: rgba(218, 165, 32, 0.3);
+  background: rgba(255, 255, 255, 0.1);
+  transform: translateX(-2px);
+  box-shadow: 4px 0 12px rgba(218, 165, 32, 0.15);
+}
+
+.character-list-item:active {
+  cursor: grabbing;
+  opacity: 0.5;
+}
+
+.character-list-item.selected {
+  background: rgba(59, 130, 246, 0.2);
+  border-color: rgba(59, 130, 246, 0.5);
+}
+
+.character-list-item.expanded {
+  border-color: rgba(218, 165, 32, 0.5);
+  box-shadow: 0 0 16px rgba(218, 165, 32, 0.2), inset 0 0 20px rgba(218, 165, 32, 0.1);
+  min-height: auto;
+  z-index: 10;
+}
+
+/* Character Item Header (Compact Line) */
+.character-item-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  cursor: pointer;
+  user-select: none;
+  flex: 1;
+  min-height: 36px;
+  font-family: 'Inter', sans-serif;
+  position: relative;
+}
+
+/* Character Portrait/Thumbnail - Matching bestiary style */
+.character-list-item .character-portrait {
+ width: 45px !important;
+  height: 45px !important;
+  border-radius: 50% !important;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 2px solid rgba(218, 165, 32, 0.6) !important;
+  background: rgba(0, 0, 0, 0.4);
+  box-shadow: 0 0 8px rgba(218, 165, 32, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-top-left-radius: 50% !important;
+  border-top-right-radius: 50% !important;
+  border-bottom-left-radius: 50% !important;
+  border-bottom-right-radius: 50% !important;
+}
+
+/* Force rounded corners on all portrait elements */
+.character-portrait *,
+.character-portrait *::before,
+.character-portrait *::after {
+  border-radius: 50% !important;
+}
+
+.character-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: drop-shadow(0 0 4px rgba(218, 165, 32, 0.2));
+  border-radius: 50% !important;
+}
+
+.portrait-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 700;
+  color: rgba(218, 165, 32, 0.8);
+  background: linear-gradient(135deg, rgba(218, 165, 32, 0.2), rgba(218, 165, 32, 0.1));
+  font-family: 'Inter', sans-serif;
+  border-radius: 50% !important;
+}
+
+/* Character Info */
+.character-info {
+  flex: 1;
+  min-width: 0;
+  font-family: 'Inter', sans-serif;
+}
+
+.character-name {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: rgba(255, 255, 255, 0.95) !important;
+  margin-bottom: 3px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  font-family: 'Inter', sans-serif !important;
+}
+
+.character-details {
+  display: flex;
+  gap: 8px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.6);
+  flex-wrap: wrap;
+  font-family: 'Inter', sans-serif;
+}
+
+.character-details span {
+  white-space: nowrap;
+  font-family: 'Inter', sans-serif;
+}
+
+/* Character source attribution - matching bestiary source style */
+.character-source-attribution {
+  color: rgba(218, 165, 32, 0.8);
+  font-weight: 600;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* View Sheet Icon Button - Matching bestiary style */
+.view-sheet-button {
+  padding: 6px 10px;
+  background: rgba(218, 165, 32, 0.2);
+  border: 1px solid rgba(218, 165, 32, 0.6);
+  border-radius: 6px;
+  color: rgba(218, 165, 32, 0.95);
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  height: 36px;
+}
+
+.view-sheet-button:hover {
+  background: rgba(218, 165, 32, 0.3);
+  border-color: rgba(218, 165, 32, 0.8);
+  transform: scale(1.1);
+  box-shadow: 0 0 12px rgba(218, 165, 32, 0.4);
+}
+
+.view-sheet-button:active {
+  transform: scale(1.05);
+}
+
+/* Expanded Content */
+.character-item-expanded {
+  padding: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(0, 0, 0, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  animation: expandContent 0.2s ease-out;
+  font-family: 'Inter', sans-serif;
+}
+
+@keyframes expandContent {
+  from {
+    opacity: 0;
+    max-height: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    max-height: 500px;
+    transform: translateY(0);
+  }
+}
+
+/* Combat Stats - Matching bestiary style */
+.combat-stats {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 10px 0;
+  font-family: 'Inter', sans-serif;
+}
+
+.stat-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 0;
+  font-size: 12px;
+  flex: 1;
+  text-align: center;
+  font-family: 'Inter', sans-serif;
+}
+
+.stat-label {
+  font-family: 'Inter', sans-serif;
+  color: rgba(218, 165, 32, 0.95);
+  font-weight: 600;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.stat-value {
+  font-family: 'Inter', sans-serif;
+  color: rgba(218, 165, 32, 0.95);
+  font-weight: 600;
+}
+
+/* Ability Preview - Matching bestiary style */
+.ability-preview {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  margin: 12px 0;
+  padding: 10px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 4px;
+  font-family: 'Inter', sans-serif;
+}
+
+.ability-score {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  font-family: 'Inter', sans-serif;
+}
+
+.ability-name {
+  font-size: 9px;
+  color: rgba(255, 255, 255, 0.6);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.ability-mod {
+  font-size: 13px;
+  color: rgba(218, 165, 32, 0.95);
+  font-weight: 700;
+}
+
+/* Action Buttons - Matching bestiary style */
+.character-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+  font-family: 'Inter', sans-serif;
+}
+
+.action-button {
+  width: 100%;
+  padding: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: 'Inter', sans-serif;
+}
+
+.action-button:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.3);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(218, 165, 32, 0.3);
+}
+
+.action-button:active {
+  transform: translateY(0);
+}
+
+.action-button.primary {
+  background: rgba(218, 165, 32, 0.2);
+  border: 1px solid rgba(218, 165, 32, 0.6);
+  color: rgba(218, 165, 32, 0.95);
+}
+
+.action-button.primary:hover {
+  background: rgba(218, 165, 32, 0.3);
+  border-color: rgba(218, 165, 32, 0.8);
+  color: rgba(218, 165, 32, 1);
+}
+
+.action-button.danger {
+  background: rgba(220, 53, 69, 0.2);
+  border: 1px solid rgba(220, 53, 69, 0.6);
+  color: rgba(220, 53, 69, 0.95);
+}
+
+.action-button.danger:hover {
+  background: rgba(220, 53, 69, 0.3);
+  border-color: rgba(220, 53, 69, 0.8);
+  color: rgba(220, 53, 69, 1);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .character-item-header {
+    padding: 3px;
+    gap: 4px;
+  }
+  
+  .character-list-item .character-portrait {
+    width: 45px !important;
+    height: 45px !important;
+  }
+  
+  .character-name {
+    font-size: 12px;
+  }
+  
+  .character-details {
+    font-size: 10px;
+    gap: 6px;
+  }
+  
+  .ability-preview {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .character-item-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 3px;
+  }
+  
+  .character-list-item .character-portrait {
+    width: 45px !important;
+    height: 45px !important;
+  }
+  
+  .view-sheet-button {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 30px;
+    height: 30px;
+    font-size: 14px;
+  }
+  
+  .combat-stats {
+    flex-direction: column;
+    gap: 6px;
+  }
+  
+  .ability-preview {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

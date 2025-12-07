@@ -1,0 +1,201 @@
+.action-button {
+  position: relative;
+  background: rgba(var(--action-theme-rgb, 0, 255, 255), 0.1);
+  border: 2px solid var(--action-theme-color, #00FFFF);
+  color: var(--action-theme-color, #00FFFF);
+  padding: 8px 12px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-family: 'Orbitron', monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  white-space: nowrap;
+  text-shadow: 0 0 8px currentColor;
+  box-shadow: 0 0 5px rgba(var(--action-theme-rgb, 0, 255, 255), 0.3);
+  pointer-events: auto;
+}
+
+.action-button:hover:not(.action-disabled):not(.action-unavailable) {
+  background: rgba(var(--action-theme-rgb, 0, 255, 255), 0.3);
+  transform: translateY(-2px);
+  box-shadow: 0 0 15px rgba(var(--action-theme-rgb, 0, 255, 255), 0.6),
+              0 2px 10px rgba(var(--action-theme-rgb, 0, 255, 255), 0.4);
+}
+
+.action-button:active:not(.action-disabled):not(.action-unavailable) {
+  transform: translateY(0);
+  box-shadow: 0 0 8px rgba(var(--action-theme-rgb, 0, 255, 255), 0.5);
+}
+
+.action-button.action-primary {
+  font-size: 12px;
+  padding: 10px 14px;
+  border-width: 2.5px;
+  font-weight: 700;
+}
+
+.action-button.action-special {
+  background: rgba(var(--action-theme-rgb, 0, 255, 255), 0.2);
+  border-width: 2.5px;
+  font-weight: 700;
+}
+
+.action-button.action-disabled,
+.action-button.action-unavailable {
+  opacity: 0.3;
+  cursor: not-allowed;
+  box-shadow: none;
+  text-shadow: none;
+}
+
+.action-button.action-end-turn {
+  background: rgba(255, 100, 100, 0.2);
+  border-color: #ff6464;
+  color: #ff6464;
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.action-button.action-end-turn:hover:not(:disabled) {
+  background: rgba(255, 100, 100, 0.4);
+  box-shadow: 0 0 15px rgba(255, 100, 100, 0.6);
+}
+
+.action-icon {
+  font-size: 14px;
+  line-height: 1;
+}
+
+.action-label {
+  line-height: 1;
+}
+
+.combat-action-panel {
+  position: absolute;
+  background: rgba(0, 0, 0, 0.85);
+  border: 2px solid var(--theme-color);
+  border-radius: 10px;
+  width: 200px;
+  height: 100%;
+  box-shadow: 0 0 20px var(--theme-color);
+  display: flex;
+  flex-direction: column;
+  pointer-events: auto;
+  top: 0;
+  z-index: 100;
+  transition: all 0.3s ease-out;
+}
+
+.character-hud.bottom-left .combat-action-panel {
+  left: 100%;
+  margin-left: 10px;
+}
+
+.character-hud.bottom-right .combat-action-panel {
+  right: 100%;
+  margin-right: 10px;
+}
+
+.character-hud.top-left .combat-action-panel {
+  right: 100%;
+  margin-right: 10px;
+}
+
+.character-hud.top-right .combat-action-panel {
+  left: 100%;
+  margin-left: 10px;
+}
+
+.action-panel-header {
+  padding: 12px;
+  border-bottom: 1px solid var(--theme-color);
+  text-align: center;
+}
+
+.action-panel-title {
+  font-family: 'Orbitron', monospace;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--theme-color);
+  letter-spacing: 1px;
+  text-shadow: 0 0 10px var(--theme-color);
+}
+
+.action-panel-body {
+  flex: 1;
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+}
+
+.action-panel-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.action-panel-body::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 3px;
+}
+
+.action-panel-body::-webkit-scrollbar-thumb {
+  background: rgba(var(--theme-color-rgb), 0.5);
+  border-radius: 3px;
+  border: 1px solid var(--theme-color);
+}
+
+.action-panel-body::-webkit-scrollbar-thumb:hover {
+  background: rgba(var(--theme-color-rgb), 0.7);
+}
+
+.action-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.action-spacer {
+  height: 35px;
+}
+
+.action-panel-footer {
+  padding-top: 8px;
+  border-top: 1px solid rgba(var(--theme-color-rgb), 0.3);
+}
+
+.actions-remaining {
+  font-family: 'Orbitron', monospace;
+  font-size: 11px;
+  color: var(--theme-color);
+  text-align: center;
+  margin-bottom: 8px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.action-panel-container {
+  position: relative;
+  display: flex;
+  gap: 0;
+  pointer-events: none;
+}
+
+.character-hud.top-left .action-panel-container,
+.character-hud.bottom-left .action-panel-container {
+  flex-direction: row;
+}
+
+.character-hud.top-right .action-panel-container,
+.character-hud.bottom-right .action-panel-container {
+  flex-direction: row-reverse;
+}

@@ -1,0 +1,195 @@
+.initiative-tracker {
+  position: fixed;
+  z-index: 100;
+
+  /* Glassmorphic Base */
+  background: rgba(15, 15, 20, 0.65);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 215, 0, 0.3);
+  border-radius: 12px;
+  padding: 12px;
+  min-width: 200px;
+  max-width: 220px;
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+
+  /* Typography */
+  font-family: 'Inter', sans-serif;
+  color: #ffffff;
+  transition: all 0.3s ease;
+}
+
+/* Positioning Classes */
+.initiative-tracker.right-center {
+  right: 10px;
+  top: 50%;
+  transform-origin: center;
+}
+
+.initiative-tracker.right-top {
+  right: 10px;
+  top: 80px; /* Below potential top bars */
+}
+
+.initiative-tracker.right-bottom {
+  right: 10px;
+  bottom: 20px;
+}
+
+.initiative-tracker.left-center {
+  left: 10px;
+  top: 50%;
+  transform-origin: center;
+}
+
+.initiative-tracker.left-top {
+  left: 10px;
+  top: 80px;
+}
+
+.initiative-tracker.left-bottom {
+  left: 10px;
+  bottom: 20px;
+}
+
+.initiative-tracker.top-center {
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  flex-direction: row;
+  max-width: none;
+  width: auto;
+  min-width: auto;
+}
+
+.initiative-tracker.bottom-center {
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  flex-direction: row;
+  max-width: none;
+  width: auto;
+  min-width: auto;
+}
+
+/* Adjust layout for horizontal top/bottom center */
+.initiative-tracker.top-center .turn-list,
+.initiative-tracker.bottom-center .turn-list {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.initiative-tracker h3 {
+  margin: 0 0 8px 0;
+  color: #ffd700; /* Gold */
+  font-size: 14px;
+  text-align: center;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding-bottom: 4px;
+}
+
+.turn-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.turn-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  transition: all 0.2s ease;
+  cursor: pointer;
+  position: relative;
+}
+
+.turn-item:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 215, 0, 0.3);
+}
+
+.turn-item.active {
+  background: rgba(255, 215, 0, 0.1);
+  border-left: 3px solid #ffd700;
+  box-shadow: inset 0 0 10px rgba(255, 215, 0, 0.05);
+}
+
+.turn-item.highlighted {
+  animation: highlight-pulse 0.5s ease-in-out 3;
+  background: rgba(255, 215, 0, 0.2);
+  border-color: #ffd700;
+}
+
+.turn-portrait {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid var(--theme-color);
+  flex-shrink: 0;
+  box-shadow: 0 0 5px rgba(0,0,0,0.5);
+}
+
+.turn-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.turn-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.turn-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 2px;
+}
+
+.turn-item.active .turn-name {
+  color: #ffd700;
+}
+
+.turn-hp {
+  font-size: 11px;
+  color: #cccccc;
+}
+
+.turn-indicator {
+  color: #ffd700;
+  font-size: 14px;
+  animation: pulse 1.5s ease-in-out infinite;
+  margin-left: auto;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(0.9); }
+}
+
+@keyframes highlight-pulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 10px var(--theme-color);
+  }
+  50% {
+    transform: scale(1.05);
+    box-shadow: 0 0 20px var(--theme-color);
+  }
+}

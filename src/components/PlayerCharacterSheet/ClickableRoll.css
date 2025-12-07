@@ -1,0 +1,51 @@
+.clickable-roll {
+  position: relative;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.clickable-roll.disabled {
+  cursor: default;
+}
+
+.clickable-roll:not(.disabled):hover {
+  background: rgba(218, 165, 32, 0.1);
+  border-radius: 4px;
+  transform: translateY(-1px);
+}
+
+.roll-indicator {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  font-size: 12px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+}
+
+.clickable-roll:not(.disabled):hover .roll-indicator {
+  opacity: 0.7;
+}
+
+/* Advantage state styles */
+.roll-indicator.advantage {
+  color: #4CAF50; /* Green for advantage */
+}
+
+.roll-indicator.disadvantage {
+  color: #F44336; /* Red for disadvantage */
+}
+
+.roll-indicator.normal {
+  color: #2196F3; /* Blue for normal */
+}
+
+/* Show advantage state when toggle is enabled */
+.clickable-roll.with-advantage-toggle .roll-indicator {
+  opacity: 0.5;
+}
+
+.clickable-roll.with-advantage-toggle:not(.disabled):hover .roll-indicator {
+  opacity: 1;
+}

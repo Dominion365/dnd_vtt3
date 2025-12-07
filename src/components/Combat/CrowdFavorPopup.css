@@ -1,0 +1,170 @@
+/**
+ * CrowdFavorPopup.css
+ * Styling for floating crowd favor change popups
+ */
+
+.crowd-favor-popup {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 9999;
+  pointer-events: none;
+  animation: favorPopupEnter 0.4s ease-out forwards;
+}
+
+.crowd-favor-popup.exiting {
+  animation: favorPopupExit 0.5s ease-in forwards;
+}
+
+.favor-popup-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 30px;
+  border-radius: 16px;
+  backdrop-filter: blur(10px);
+  min-width: 180px;
+  text-align: center;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+}
+
+/* Positive favor change */
+.crowd-favor-popup.positive .favor-popup-content {
+  background: linear-gradient(135deg, rgba(34, 139, 34, 0.9), rgba(50, 205, 50, 0.85));
+  border: 2px solid rgba(144, 238, 144, 0.8);
+  box-shadow: 
+    0 0 20px rgba(50, 205, 50, 0.5),
+    0 0 40px rgba(50, 205, 50, 0.3),
+    inset 0 0 20px rgba(255, 255, 255, 0.1);
+}
+
+/* Negative favor change */
+.crowd-favor-popup.negative .favor-popup-content {
+  background: linear-gradient(135deg, rgba(139, 0, 0, 0.9), rgba(220, 20, 60, 0.85));
+  border: 2px solid rgba(255, 99, 71, 0.8);
+  box-shadow: 
+    0 0 20px rgba(220, 20, 60, 0.5),
+    0 0 40px rgba(220, 20, 60, 0.3),
+    inset 0 0 20px rgba(255, 255, 255, 0.1);
+}
+
+/* Neutral favor change */
+.crowd-favor-popup.neutral .favor-popup-content {
+  background: linear-gradient(135deg, rgba(128, 128, 128, 0.9), rgba(169, 169, 169, 0.85));
+  border: 2px solid rgba(200, 200, 200, 0.8);
+  box-shadow: 
+    0 0 20px rgba(128, 128, 128, 0.5),
+    0 0 40px rgba(128, 128, 128, 0.3),
+    inset 0 0 20px rgba(255, 255, 255, 0.1);
+}
+
+.favor-popup-icon {
+  font-size: 2.5rem;
+  margin-bottom: 8px;
+  animation: iconBounce 0.6s ease-out;
+}
+
+.favor-popup-change {
+  font-size: 3rem;
+  font-weight: 900;
+  font-family: 'Cinzel', 'Times New Roman', serif;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+  margin-bottom: 4px;
+}
+
+.crowd-favor-popup.positive .favor-popup-change {
+  color: #98FB98;
+}
+
+.crowd-favor-popup.negative .favor-popup-change {
+  color: #FFB6C1;
+}
+
+.crowd-favor-popup.neutral .favor-popup-change {
+  color: #E0E0E0;
+}
+
+.favor-popup-label {
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: rgba(255, 255, 255, 0.8);
+  margin-bottom: 8px;
+}
+
+.favor-popup-description {
+  font-size: 1rem;
+  font-style: italic;
+  color: rgba(255, 255, 255, 0.95);
+  max-width: 200px;
+}
+
+.favor-popup-character {
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.7);
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* Animations */
+@keyframes favorPopupEnter {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.5);
+  }
+  60% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.1);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes favorPopupExit {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1) translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.8) translateY(-30px);
+  }
+}
+
+@keyframes iconBounce {
+  0% {
+    transform: scale(0.5) rotate(-20deg);
+  }
+  50% {
+    transform: scale(1.3) rotate(10deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .favor-popup-content {
+    padding: 15px 20px;
+    min-width: 150px;
+  }
+  
+  .favor-popup-icon {
+    font-size: 2rem;
+  }
+  
+  .favor-popup-change {
+    font-size: 2.5rem;
+  }
+  
+  .favor-popup-description {
+    font-size: 0.9rem;
+    max-width: 160px;
+  }
+}

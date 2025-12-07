@@ -1,0 +1,111 @@
+/**
+ * GauntletHUD Inventory Tab Styles
+ * Inventory items, gold display, and item actions
+ */
+
+.inventory-tab-content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.inventory-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.inventory-gold {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--accent-gold);
+}
+
+.inventory-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.inventory-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(40, 40, 60, 0.3);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.inventory-item:hover {
+  background: rgba(40, 40, 60, 0.5);
+}
+
+.inventory-item.rare {
+  border: 1px solid rgba(74, 163, 255, 0.4);
+}
+
+.inventory-item.magic {
+  border: 1px solid rgba(155, 89, 182, 0.4);
+}
+
+.inventory-item-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  background: rgba(60, 60, 80, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+
+.inventory-item-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.inventory-item-name {
+  font-size: 0.8rem;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.inventory-item-desc {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+}
+
+.inventory-item-qty {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.inventory-item-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.inv-action-btn {
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: rgba(155, 89, 182, 0.2);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 0.6rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.inv-action-btn:hover {
+  background: rgba(155, 89, 182, 0.4);
+  color: var(--text-primary);
+}

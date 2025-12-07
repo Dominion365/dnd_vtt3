@@ -1,0 +1,2891 @@
+{
+	"class": [
+		{
+			"name": "Artificer",
+			"source": "TCE",
+			"page": 9,
+			"otherSources": [
+				{
+					"source": "ERLW",
+					"page": 54
+				}
+			],
+			"edition": "classic",
+			"hd": {
+				"number": 1,
+				"faces": 8
+			},
+			"proficiency": [
+				"con",
+				"int"
+			],
+			"spellcastingAbility": "int",
+			"casterProgression": "artificer",
+			"preparedSpells": "<$level$> / 2 + <$int_mod$>",
+			"preparedSpellsChange": "restLong",
+			"cantripProgression": [
+				2,
+				2,
+				2,
+				2,
+				2,
+				2,
+				2,
+				2,
+				2,
+				3,
+				3,
+				3,
+				3,
+				4,
+				4,
+				4,
+				4,
+				4,
+				4,
+				4
+			],
+			"optionalfeatureProgression": [
+				{
+					"name": "Infusions",
+					"featureType": [
+						"AI"
+					],
+					"progression": [
+						0,
+						4,
+						4,
+						4,
+						4,
+						6,
+						6,
+						6,
+						6,
+						8,
+						8,
+						8,
+						8,
+						10,
+						10,
+						10,
+						10,
+						12,
+						12,
+						12
+					]
+				}
+			],
+			"startingProficiencies": {
+				"armor": [
+					"light",
+					"medium",
+					"shield"
+				],
+				"weapons": [
+					"simple",
+					{
+						"proficiency": "firearms",
+						"optional": true
+					}
+				],
+				"tools": [
+					"{@item thieves' tools|PHB}",
+					"{@item tinker's tools|PHB}",
+					"one type of {@item artisan's tools|PHB} of your choice"
+				],
+				"toolProficiencies": [
+					{
+						"thieves' tools": true,
+						"tinker's tools": true,
+						"anyArtisansTool": 1
+					}
+				],
+				"skills": [
+					{
+						"choose": {
+							"from": [
+								"arcana",
+								"history",
+								"investigation",
+								"medicine",
+								"nature",
+								"perception",
+								"sleight of hand"
+							],
+							"count": 2
+						}
+					}
+				]
+			},
+			"startingEquipment": {
+				"additionalFromBackground": true,
+				"default": [
+					"any two {@filter simple weapons|items|source=phb|category=basic|type=simple weapon} of your choice",
+					"a {@item light crossbow|phb} and {@item crossbow bolts (20)|phb|20 bolts}",
+					"(a) {@item studded leather armor|phb} or (b) {@item scale mail|phb}",
+					"{@item thieves' tools|phb} and a {@item dungeoneer's pack|phb}"
+				],
+				"goldAlternative": "{@dice 5d4 × 10|5d4 × 10|Starting Gold}",
+				"defaultData": [
+					{
+						"_": [
+							{
+								"equipmentType": "weaponSimple",
+								"quantity": 2
+							}
+						]
+					},
+					{
+						"_": [
+							"light crossbow|phb",
+							"crossbow bolts (20)|phb"
+						]
+					},
+					{
+						"a": [
+							"studded leather armor|phb"
+						],
+						"b": [
+							"scale mail|phb"
+						]
+					},
+					{
+						"_": [
+							"thieves' tools|phb",
+							"dungeoneer's pack|phb"
+						]
+					}
+				]
+			},
+			"multiclassing": {
+				"requirements": {
+					"int": 13
+				},
+				"proficienciesGained": {
+					"armor": [
+						"light",
+						"medium",
+						"shield"
+					],
+					"tools": [
+						"{@item thieves' tools|PHB}",
+						"{@item tinker's tools|PHB}"
+					],
+					"toolProficiencies": [
+						{
+							"thieves' tools": true,
+							"tinker's tools": true
+						}
+					]
+				}
+			},
+			"classTableGroups": [
+				{
+					"colLabels": [
+						"{@filter Infusions Known|optionalfeatures|feature type=ai|source=TCE}",
+						"Infused Items",
+						"{@filter Cantrips Known|spells|level=0|class=artificer}"
+					],
+					"rows": [
+						[
+							0,
+							0,
+							2
+						],
+						[
+							4,
+							2,
+							2
+						],
+						[
+							4,
+							2,
+							2
+						],
+						[
+							4,
+							2,
+							2
+						],
+						[
+							4,
+							2,
+							2
+						],
+						[
+							6,
+							3,
+							2
+						],
+						[
+							6,
+							3,
+							2
+						],
+						[
+							6,
+							3,
+							2
+						],
+						[
+							6,
+							3,
+							2
+						],
+						[
+							8,
+							4,
+							3
+						],
+						[
+							8,
+							4,
+							3
+						],
+						[
+							8,
+							4,
+							3
+						],
+						[
+							8,
+							4,
+							3
+						],
+						[
+							10,
+							5,
+							4
+						],
+						[
+							10,
+							5,
+							4
+						],
+						[
+							10,
+							5,
+							4
+						],
+						[
+							10,
+							5,
+							4
+						],
+						[
+							12,
+							6,
+							4
+						],
+						[
+							12,
+							6,
+							4
+						],
+						[
+							12,
+							6,
+							4
+						]
+					]
+				},
+				{
+					"title": "Spell Slots per Spell Level",
+					"colLabels": [
+						"{@filter 1st|spells|level=1|class=Artificer}",
+						"{@filter 2nd|spells|level=2|class=Artificer}",
+						"{@filter 3rd|spells|level=3|class=Artificer}",
+						"{@filter 4th|spells|level=4|class=Artificer}",
+						"{@filter 5th|spells|level=5|class=Artificer}"
+					],
+					"rowsSpellProgression": [
+						[
+							2,
+							0,
+							0,
+							0,
+							0
+						],
+						[
+							2,
+							0,
+							0,
+							0,
+							0
+						],
+						[
+							3,
+							0,
+							0,
+							0,
+							0
+						],
+						[
+							3,
+							0,
+							0,
+							0,
+							0
+						],
+						[
+							4,
+							2,
+							0,
+							0,
+							0
+						],
+						[
+							4,
+							2,
+							0,
+							0,
+							0
+						],
+						[
+							4,
+							3,
+							0,
+							0,
+							0
+						],
+						[
+							4,
+							3,
+							0,
+							0,
+							0
+						],
+						[
+							4,
+							3,
+							2,
+							0,
+							0
+						],
+						[
+							4,
+							3,
+							2,
+							0,
+							0
+						],
+						[
+							4,
+							3,
+							3,
+							0,
+							0
+						],
+						[
+							4,
+							3,
+							3,
+							0,
+							0
+						],
+						[
+							4,
+							3,
+							3,
+							1,
+							0
+						],
+						[
+							4,
+							3,
+							3,
+							1,
+							0
+						],
+						[
+							4,
+							3,
+							3,
+							2,
+							0
+						],
+						[
+							4,
+							3,
+							3,
+							2,
+							0
+						],
+						[
+							4,
+							3,
+							3,
+							3,
+							1
+						],
+						[
+							4,
+							3,
+							3,
+							3,
+							1
+						],
+						[
+							4,
+							3,
+							3,
+							3,
+							2
+						],
+						[
+							4,
+							3,
+							3,
+							3,
+							2
+						]
+					]
+				}
+			],
+			"classFeatures": [
+				"Optional Rule: Firearm Proficiency|Artificer|TCE|1",
+				"Magical Tinkering|Artificer|TCE|1",
+				"Spellcasting|Artificer|TCE|1",
+				"Infuse Item|Artificer|TCE|2",
+				{
+					"classFeature": "Artificer Specialist|Artificer|TCE|3",
+					"gainSubclassFeature": true
+				},
+				"The Right Tool for the Job|Artificer|TCE|3",
+				"Ability Score Improvement|Artificer|TCE|4",
+				{
+					"classFeature": "Artificer Specialist Feature|Artificer|TCE|5",
+					"gainSubclassFeature": true
+				},
+				"Tool Expertise|Artificer|TCE|6",
+				"Flash of Genius|Artificer|TCE|7",
+				"Ability Score Improvement|Artificer|TCE|8",
+				{
+					"classFeature": "Artificer Specialist Feature|Artificer|TCE|9",
+					"gainSubclassFeature": true
+				},
+				"Magic Item Adept|Artificer|TCE|10",
+				"Spell-Storing Item|Artificer|TCE|11",
+				"Ability Score Improvement|Artificer|TCE|12",
+				"Magic Item Savant|Artificer|TCE|14",
+				{
+					"classFeature": "Artificer Specialist Feature|Artificer|TCE|15",
+					"gainSubclassFeature": true
+				},
+				"Ability Score Improvement|Artificer|TCE|16",
+				"Magic Item Master|Artificer|TCE|18",
+				"Ability Score Improvement|Artificer|TCE|19",
+				"Soul of Artifice|Artificer|TCE|20"
+			],
+			"subclassTitle": "Artificer Specialist",
+			"hasFluff": true,
+			"hasFluffImages": true
+		},
+		{
+			"name": "Expert Sidekick",
+			"source": "TCE",
+			"page": 142,
+			"edition": "classic",
+			"isSidekick": true,
+			"classFeatures": [
+				"Sidekick Class|Expert Sidekick|TCE|1",
+				"Bonus Proficiencies|Expert Sidekick|TCE|1",
+				"Helpful|Expert Sidekick|TCE|1",
+				"Cunning Action|Expert Sidekick|TCE|2",
+				"Expertise|Expert Sidekick|TCE|3",
+				"Ability Score Improvement|Expert Sidekick|TCE|4",
+				"Coordinated Strike|Expert Sidekick|TCE|6",
+				"Evasion|Expert Sidekick|TCE|7",
+				"Ability Score Improvement|Expert Sidekick|TCE|8",
+				"Ability Score Improvement|Expert Sidekick|TCE|10",
+				"Inspiring Help|Expert Sidekick|TCE|11",
+				"Ability Score Improvement|Expert Sidekick|TCE|12",
+				"Reliable Talent|Expert Sidekick|TCE|14",
+				"Expertise|Expert Sidekick|TCE|15",
+				"Ability Score Improvement|Expert Sidekick|TCE|16",
+				"Sharp Mind|Expert Sidekick|TCE|18",
+				"Ability Score Improvement|Expert Sidekick|TCE|19",
+				"Inspiring Help Improvement|Expert Sidekick|TCE|20"
+			],
+			"hasFluff": true,
+			"hasFluffImages": true
+		},
+		{
+			"name": "Spellcaster Sidekick",
+			"source": "TCE",
+			"page": 144,
+			"edition": "classic",
+			"isSidekick": true,
+			"casterProgression": "artificer",
+			"cantripProgression": [
+				2,
+				2,
+				2,
+				3,
+				3,
+				3,
+				3,
+				3,
+				3,
+				4,
+				4,
+				4,
+				4,
+				4,
+				4,
+				4,
+				4,
+				4,
+				4,
+				4
+			],
+			"spellsKnownProgression": [
+				1,
+				2,
+				3,
+				3,
+				4,
+				4,
+				5,
+				5,
+				6,
+				6,
+				7,
+				7,
+				8,
+				8,
+				9,
+				9,
+				10,
+				10,
+				11,
+				11
+			],
+			"classTableGroups": [
+				{
+					"colLabels": [
+						"{@filter Cantrips Known|spells|level=0}"
+					],
+					"rows": [
+						[
+							2
+						],
+						[
+							2
+						],
+						[
+							2
+						],
+						[
+							3
+						],
+						[
+							3
+						],
+						[
+							3
+						],
+						[
+							3
+						],
+						[
+							3
+						],
+						[
+							3
+						],
+						[
+							4
+						],
+						[
+							4
+						],
+						[
+							4
+						],
+						[
+							4
+						],
+						[
+							4
+						],
+						[
+							4
+						],
+						[
+							4
+						],
+						[
+							4
+						],
+						[
+							4
+						],
+						[
+							4
+						],
+						[
+							4
+						]
+					]
+				},
+				{
+					"colLabels": [
+						"{@filter Spells Known|spells|level=!0}"
+					],
+					"rows": [
+						[
+							1
+						],
+						[
+							2
+						],
+						[
+							3
+						],
+						[
+							3
+						],
+						[
+							4
+						],
+						[
+							4
+						],
+						[
+							5
+						],
+						[
+							5
+						],
+						[
+							6
+						],
+						[
+							6
+						],
+						[
+							7
+						],
+						[
+							7
+						],
+						[
+							8
+						],
+						[
+							8
+						],
+						[
+							9
+						],
+						[
+							9
+						],
+						[
+							10
+						],
+						[
+							10
+						],
+						[
+							11
+						],
+						[
+							11
+						]
+					]
+				},
+				{
+					"title": "Spell Slots per Spell Level",
+					"colLabels": [
+						"{@filter 1st|spells|level=1}",
+						"{@filter 2nd|spells|level=2}",
+						"{@filter 3rd|spells|level=3}",
+						"{@filter 4th|spells|level=4}",
+						"{@filter 5th|spells|level=5}"
+					],
+					"rows": [
+						[
+							2,
+							0,
+							0,
+							0,
+							0
+						],
+						[
+							2,
+							0,
+							0,
+							0,
+							0
+						],
+						[
+							3,
+							0,
+							0,
+							0,
+							0
+						],
+						[
+							3,
+							0,
+							0,
+							0,
+							0
+						],
+						[
+							4,
+							2,
+							0,
+							0,
+							0
+						],
+						[
+							4,
+							2,
+							0,
+							0,
+							0
+						],
+						[
+							4,
+							3,
+							0,
+							0,
+							0
+						],
+						[
+							4,
+							3,
+							0,
+							0,
+							0
+						],
+						[
+							4,
+							3,
+							2,
+							0,
+							0
+						],
+						[
+							4,
+							3,
+							2,
+							0,
+							0
+						],
+						[
+							4,
+							3,
+							3,
+							0,
+							0
+						],
+						[
+							4,
+							3,
+							3,
+							0,
+							0
+						],
+						[
+							4,
+							3,
+							3,
+							1,
+							0
+						],
+						[
+							4,
+							3,
+							3,
+							1,
+							0
+						],
+						[
+							4,
+							3,
+							3,
+							2,
+							0
+						],
+						[
+							4,
+							3,
+							3,
+							2,
+							0
+						],
+						[
+							4,
+							3,
+							3,
+							3,
+							1
+						],
+						[
+							4,
+							3,
+							3,
+							3,
+							1
+						],
+						[
+							4,
+							3,
+							3,
+							3,
+							2
+						],
+						[
+							4,
+							3,
+							3,
+							3,
+							2
+						]
+					]
+				}
+			],
+			"classFeatures": [
+				"Sidekick Class|Spellcaster Sidekick|TCE|1",
+				"Bonus Proficiencies|Spellcaster Sidekick|TCE|1",
+				"Spellcasting|Spellcaster Sidekick|TCE|1",
+				"Ability Score Improvement|Spellcaster Sidekick|TCE|4",
+				"Potent Cantrips|Spellcaster Sidekick|TCE|6",
+				"Ability Score Improvement|Spellcaster Sidekick|TCE|8",
+				"Ability Score Improvement|Spellcaster Sidekick|TCE|12",
+				"Empowered Spells|Spellcaster Sidekick|TCE|14",
+				"Ability Score Improvement|Spellcaster Sidekick|TCE|16",
+				"Ability Score Improvement|Spellcaster Sidekick|TCE|18",
+				"Focused Casting|Spellcaster Sidekick|TCE|20"
+			],
+			"hasFluff": true,
+			"hasFluffImages": true
+		},
+		{
+			"name": "Warrior Sidekick",
+			"source": "TCE",
+			"page": 146,
+			"edition": "classic",
+			"isSidekick": true,
+			"classFeatures": [
+				"Sidekick Class|Warrior Sidekick|TCE|1",
+				"Bonus Proficiencies|Warrior Sidekick|TCE|1",
+				"Martial Role|Warrior Sidekick|TCE|1",
+				"Second Wind|Warrior Sidekick|TCE|2",
+				"Improved Critical|Warrior Sidekick|TCE|3",
+				"Ability Score Improvement|Warrior Sidekick|TCE|4",
+				"Extra Attack|Warrior Sidekick|TCE|6",
+				"Battle Readiness|Warrior Sidekick|TCE|7",
+				"Ability Score Improvement|Warrior Sidekick|TCE|8",
+				"Improved Defense|Warrior Sidekick|TCE|10",
+				"Indomitable|Warrior Sidekick|TCE|11",
+				"Ability Score Improvement|Warrior Sidekick|TCE|12",
+				"Ability Score Improvement|Warrior Sidekick|TCE|14",
+				"Extra Attack Improvement|Warrior Sidekick|TCE|15",
+				"Ability Score Improvement|Warrior Sidekick|TCE|16",
+				"Indomitable Improvement|Warrior Sidekick|TCE|18",
+				"Ability Score Improvement|Warrior Sidekick|TCE|19",
+				"Second Wind Improvement|Warrior Sidekick|TCE|20"
+			],
+			"hasFluff": true,
+			"hasFluffImages": true
+		}
+	],
+	"subclass": [
+		{
+			"name": "Alchemist",
+			"shortName": "Alchemist",
+			"source": "TCE",
+			"className": "Artificer",
+			"classSource": "TCE",
+			"page": 14,
+			"otherSources": [
+				{
+					"source": "ERLW",
+					"page": 58
+				}
+			],
+			"edition": "classic",
+			"additionalSpells": [
+				{
+					"prepared": {
+						"3": [
+							"healing word",
+							"ray of sickness"
+						],
+						"5": [
+							"flaming sphere",
+							"melf's acid arrow"
+						],
+						"9": [
+							"gaseous form",
+							"mass healing word"
+						],
+						"13": [
+							"blight",
+							"death ward"
+						],
+						"17": [
+							"cloudkill",
+							"raise dead"
+						]
+					}
+				}
+			],
+			"subclassFeatures": [
+				"Alchemist|Artificer|TCE|Alchemist|TCE|3",
+				"Alchemical Savant|Artificer|TCE|Alchemist|TCE|5",
+				"Restorative Reagents|Artificer|TCE|Alchemist|TCE|9",
+				"Chemical Mastery|Artificer|TCE|Alchemist|TCE|15"
+			],
+			"hasFluffImages": true
+		},
+		{
+			"name": "Armorer",
+			"shortName": "Armorer",
+			"source": "TCE",
+			"className": "Artificer",
+			"classSource": "TCE",
+			"page": 15,
+			"edition": "classic",
+			"additionalSpells": [
+				{
+					"prepared": {
+						"3": [
+							"magic missile",
+							"thunderwave"
+						],
+						"5": [
+							"mirror image",
+							"shatter"
+						],
+						"9": [
+							"hypnotic pattern",
+							"lightning bolt"
+						],
+						"13": [
+							"fire shield",
+							"greater invisibility"
+						],
+						"17": [
+							"passwall",
+							"wall of force"
+						]
+					}
+				}
+			],
+			"subclassFeatures": [
+				"Armorer|Artificer|TCE|Armorer|TCE|3",
+				"Extra Attack|Artificer|TCE|Armorer|TCE|5",
+				"Armor Modifications|Artificer|TCE|Armorer|TCE|9",
+				"Perfected Armor|Artificer|TCE|Armorer|TCE|15"
+			],
+			"hasFluffImages": true
+		},
+		{
+			"name": "Artillerist",
+			"shortName": "Artillerist",
+			"source": "TCE",
+			"className": "Artificer",
+			"classSource": "TCE",
+			"page": 17,
+			"otherSources": [
+				{
+					"source": "ERLW",
+					"page": 59
+				}
+			],
+			"edition": "classic",
+			"additionalSpells": [
+				{
+					"prepared": {
+						"3": [
+							"shield",
+							"thunderwave"
+						],
+						"5": [
+							"scorching ray",
+							"shatter"
+						],
+						"9": [
+							"fireball",
+							"wind wall"
+						],
+						"13": [
+							"ice storm",
+							"wall of fire"
+						],
+						"17": [
+							"cone of cold",
+							"wall of force"
+						]
+					}
+				}
+			],
+			"subclassFeatures": [
+				"Artillerist|Artificer|TCE|Artillerist|TCE|3",
+				"Arcane Firearm|Artificer|TCE|Artillerist|TCE|5",
+				"Explosive Cannon|Artificer|TCE|Artillerist|TCE|9",
+				"Fortified Position|Artificer|TCE|Artillerist|TCE|15"
+			],
+			"hasFluffImages": true
+		},
+		{
+			"name": "Battle Smith",
+			"shortName": "Battle Smith",
+			"source": "TCE",
+			"className": "Artificer",
+			"classSource": "TCE",
+			"page": 18,
+			"otherSources": [
+				{
+					"source": "ERLW",
+					"page": 60
+				}
+			],
+			"edition": "classic",
+			"additionalSpells": [
+				{
+					"prepared": {
+						"3": [
+							"heroism",
+							"shield"
+						],
+						"5": [
+							"branding smite",
+							"warding bond"
+						],
+						"9": [
+							"aura of vitality",
+							"conjure barrage"
+						],
+						"13": [
+							"aura of purity",
+							"fire shield"
+						],
+						"17": [
+							"banishing smite",
+							"mass cure wounds"
+						]
+					}
+				}
+			],
+			"subclassFeatures": [
+				"Battle Smith|Artificer|TCE|Battle Smith|TCE|3",
+				"Extra Attack|Artificer|TCE|Battle Smith|TCE|5",
+				"Arcane Jolt|Artificer|TCE|Battle Smith|TCE|9",
+				"Improved Defender|Artificer|TCE|Battle Smith|TCE|15"
+			],
+			"hasFluffImages": true
+		},
+		{
+			"name": "Path of the Beast",
+			"shortName": "Beast",
+			"source": "TCE",
+			"className": "Barbarian",
+			"classSource": "PHB",
+			"page": 24,
+			"edition": "classic",
+			"subclassFeatures": [
+				"Path of the Beast|Barbarian||Beast|TCE|3",
+				"Bestial Soul|Barbarian||Beast|TCE|6",
+				"Infectious Fury|Barbarian||Beast|TCE|10",
+				"Call the Hunt|Barbarian||Beast|TCE|14"
+			],
+			"hasFluffImages": true
+		},
+		{
+			"name": "Path of the Beast",
+			"shortName": "Beast",
+			"source": "TCE",
+			"className": "Barbarian",
+			"classSource": "XPHB",
+			"_copy": {
+				"name": "Path of the Beast",
+				"source": "TCE",
+				"shortName": "Beast",
+				"className": "Barbarian",
+				"classSource": "PHB",
+				"_preserve": {
+					"page": true,
+					"otherSources": true,
+					"srd": true,
+					"basicRules": true,
+					"reprintedAs": true
+				}
+			},
+			"fluff": {
+				"_subclassFluff": {
+					"name": "Path of the Beast",
+					"source": "TCE",
+					"shortName": "Beast",
+					"className": "Barbarian",
+					"classSource": "PHB"
+				}
+			}
+		},
+		{
+			"name": "Path of Wild Magic",
+			"shortName": "Wild Magic",
+			"source": "TCE",
+			"className": "Barbarian",
+			"classSource": "PHB",
+			"page": 25,
+			"edition": "classic",
+			"subclassFeatures": [
+				"Path of Wild Magic|Barbarian||Wild Magic|TCE|3",
+				"Bolstering Magic|Barbarian||Wild Magic|TCE|6",
+				"Unstable Backlash|Barbarian||Wild Magic|TCE|10",
+				"Controlled Surge|Barbarian||Wild Magic|TCE|14"
+			],
+			"hasFluffImages": true
+		},
+		{
+			"name": "Path of Wild Magic",
+			"shortName": "Wild Magic",
+			"source": "TCE",
+			"className": "Barbarian",
+			"classSource": "XPHB",
+			"_copy": {
+				"name": "Path of Wild Magic",
+				"source": "TCE",
+				"shortName": "Wild Magic",
+				"className": "Barbarian",
+				"classSource": "PHB",
+				"_preserve": {
+					"page": true,
+					"otherSources": true,
+					"srd": true,
+					"basicRules": true,
+					"reprintedAs": true
+				}
+			},
+			"fluff": {
+				"_subclassFluff": {
+					"name": "Path of Wild Magic",
+					"source": "TCE",
+					"shortName": "Wild Magic",
+					"className": "Barbarian",
+					"classSource": "PHB"
+				}
+			}
+		},
+		{
+			"name": "College of Creation",
+			"shortName": "Creation",
+			"source": "TCE",
+			"className": "Bard",
+			"classSource": "PHB",
+			"page": 28,
+			"edition": "classic",
+			"subclassFeatures": [
+				"College of Creation|Bard||Creation|TCE|3",
+				"Animating Performance|Bard||Creation|TCE|6",
+				"Creative Crescendo|Bard||Creation|TCE|14"
+			],
+			"hasFluffImages": true
+		},
+		{
+			"name": "College of Creation",
+			"shortName": "Creation",
+			"source": "TCE",
+			"className": "Bard",
+			"classSource": "XPHB",
+			"_copy": {
+				"name": "College of Creation",
+				"source": "TCE",
+				"shortName": "Creation",
+				"className": "Bard",
+				"classSource": "PHB",
+				"_preserve": {
+					"page": true,
+					"otherSources": true,
+					"srd": true,
+					"basicRules": true,
+					"reprintedAs": true
+				}
+			},
+			"fluff": {
+				"_subclassFluff": {
+					"name": "College of Creation",
+					"source": "TCE",
+					"shortName": "Creation",
+					"className": "Bard",
+					"classSource": "PHB"
+				}
+			}
+		},
+		{
+			"name": "College of Eloquence",
+			"shortName": "Eloquence",
+			"source": "TCE",
+			"className": "Bard",
+			"classSource": "PHB",
+			"page": 29,
+			"otherSources": [
+				{
+					"source": "MOT",
+					"page": 28
+				}
+			],
+			"edition": "classic",
+			"subclassFeatures": [
+				"College of Eloquence|Bard||Eloquence|TCE|3",
+				"Unfailing Inspiration|Bard||Eloquence|TCE|6",
+				"Universal Speech|Bard||Eloquence|TCE|6",
+				"Infectious Inspiration|Bard||Eloquence|TCE|14"
+			],
+			"hasFluffImages": true
+		},
+		{
+			"name": "College of Eloquence",
+			"shortName": "Eloquence",
+			"source": "TCE",
+			"className": "Bard",
+			"classSource": "XPHB",
+			"_copy": {
+				"name": "College of Eloquence",
+				"source": "TCE",
+				"shortName": "Eloquence",
+				"className": "Bard",
+				"classSource": "PHB",
+				"_preserve": {
+					"page": true,
+					"otherSources": true,
+					"srd": true,
+					"basicRules": true,
+					"reprintedAs": true
+				}
+			},
+			"fluff": {
+				"_subclassFluff": {
+					"name": "College of Eloquence",
+					"source": "TCE",
+					"shortName": "Eloquence",
+					"className": "Bard",
+					"classSource": "PHB"
+				}
+			}
+		},
+		{
+			"name": "Order Domain",
+			"shortName": "Order",
+			"source": "TCE",
+			"className": "Cleric",
+			"classSource": "PHB",
+			"page": 31,
+			"otherSources": [
+				{
+					"source": "GGR",
+					"page": 25
+				}
+			],
+			"edition": "classic",
+			"additionalSpells": [
+				{
+					"prepared": {
+						"1": [
+							"command",
+							"heroism"
+						],
+						"3": [
+							"hold person",
+							"zone of truth"
+						],
+						"5": [
+							"mass healing word",
+							"slow"
+						],
+						"7": [
+							"compulsion",
+							"locate creature"
+						],
+						"9": [
+							"commune",
+							"dominate person"
+						]
+					}
+				}
+			],
+			"subclassFeatures": [
+				"Order Domain|Cleric||Order|TCE|1",
+				"Channel Divinity: Order's Demand|Cleric||Order|TCE|2",
+				"Embodiment of the Law|Cleric||Order|TCE|6",
+				"Divine Strike|Cleric||Order|TCE|8",
+				"Blessed Strikes|Cleric||Order|TCE|8|TCE",
+				"Order's Wrath|Cleric||Order|TCE|17"
+			],
+			"hasFluffImages": true
+		},
+		{
+			"name": "Order Domain",
+			"shortName": "Order",
+			"source": "TCE",
+			"className": "Cleric",
+			"classSource": "XPHB",
+			"_copy": {
+				"name": "Order Domain",
+				"source": "TCE",
+				"shortName": "Order",
+				"className": "Cleric",
+				"classSource": "PHB",
+				"_preserve": {
+					"page": true,
+					"otherSources": true,
+					"srd": true,
+					"basicRules": true,
+					"reprintedAs": true
+				}
+			},
+			"subclassFeatures": [
+				"Order Domain|Cleric|XPHB|Order|TCE|3",
+				"Channel Divinity: Order's Demand|Cleric|XPHB|Order|TCE|3",
+				"Embodiment of the Law|Cleric||Order|TCE|6",
+				"Order's Wrath|Cleric||Order|TCE|17"
+			],
+			"fluff": {
+				"_subclassFluff": {
+					"name": "Order Domain",
+					"source": "TCE",
+					"shortName": "Order",
+					"className": "Cleric",
+					"classSource": "PHB"
+				}
+			}
+		},
+		{
+			"name": "Peace Domain",
+			"shortName": "Peace",
+			"source": "TCE",
+			"className": "Cleric",
+			"classSource": "PHB",
+			"page": 32,
+			"edition": "classic",
+			"additionalSpells": [
+				{
+					"prepared": {
+						"1": [
+							"heroism",
+							"sanctuary"
+						],
+						"3": [
+							"aid",
+							"warding bond"
+						],
+						"5": [
+							"beacon of hope",
+							"sending"
+						],
+						"7": [
+							"aura of purity",
+							"Otiluke's resilient sphere"
+						],
+						"9": [
+							"greater restoration",
+							"Rary's telepathic bond"
+						]
+					}
+				}
+			],
+			"subclassFeatures": [
+				"Peace Domain|Cleric||Peace|TCE|1",
+				"Channel Divinity: Balm of Peace|Cleric||Peace|TCE|2",
+				"Protective Bond|Cleric||Peace|TCE|6",
+				"Potent Spellcasting|Cleric||Peace|TCE|8",
+				"Blessed Strikes|Cleric||Peace|TCE|8|TCE",
+				"Expansive Bond|Cleric||Peace|TCE|17"
+			],
+			"hasFluffImages": true
+		},
+		{
+			"name": "Peace Domain",
+			"shortName": "Peace",
+			"source": "TCE",
+			"className": "Cleric",
+			"classSource": "XPHB",
+			"_copy": {
+				"name": "Peace Domain",
+				"source": "TCE",
+				"shortName": "Peace",
+				"className": "Cleric",
+				"classSource": "PHB",
+				"_preserve": {
+					"page": true,
+					"otherSources": true,
+					"srd": true,
+					"basicRules": true,
+					"reprintedAs": true
+				}
+			},
+			"subclassFeatures": [
+				"Peace Domain|Cleric|XPHB|Peace|TCE|3",
+				"Channel Divinity: Balm of Peace|Cleric|XPHB|Peace|TCE|3",
+				"Protective Bond|Cleric||Peace|TCE|6",
+				"Expansive Bond|Cleric||Peace|TCE|17"
+			],
+			"fluff": {
+				"_subclassFluff": {
+					"name": "Peace Domain",
+					"source": "TCE",
+					"shortName": "Peace",
+					"className": "Cleric",
+					"classSource": "PHB"
+				}
+			}
+		},
+		{
+			"name": "Twilight Domain",
+			"shortName": "Twilight",
+			"source": "TCE",
+			"className": "Cleric",
+			"classSource": "PHB",
+			"page": 34,
+			"edition": "classic",
+			"additionalSpells": [
+				{
+					"prepared": {
+						"1": [
+							"faerie fire",
+							"sleep"
+						],
+						"3": [
+							"moonbeam",
+							"see invisibility"
+						],
+						"5": [
+							"aura of vitality",
+							"Leomund's tiny hut"
+						],
+						"7": [
+							"aura of life",
+							"greater invisibility"
+						],
+						"9": [
+							"circle of power",
+							"mislead"
+						]
+					}
+				}
+			],
+			"subclassFeatures": [
+				"Twilight Domain|Cleric||Twilight|TCE|1",
+				"Channel Divinity: Twilight Sanctuary|Cleric||Twilight|TCE|2",
+				"Steps of Night|Cleric||Twilight|TCE|6",
+				"Divine Strike|Cleric||Twilight|TCE|8",
+				"Blessed Strikes|Cleric||Twilight|TCE|8|TCE",
+				"Twilight Shroud|Cleric||Twilight|TCE|17"
+			],
+			"hasFluffImages": true
+		},
+		{
+			"name": "Twilight Domain",
+			"shortName": "Twilight",
+			"source": "TCE",
+			"className": "Cleric",
+			"classSource": "XPHB",
+			"_copy": {
+				"name": "Twilight Domain",
+				"source": "TCE",
+				"shortName": "Twilight",
+				"className": "Cleric",
+				"classSource": "PHB",
+				"_preserve": {
+					"page": true,
+					"otherSources": true,
+					"srd": true,
+					"basicRules": true,
+					"reprintedAs": true
+				}
+			},
+			"subclassFeatures": [
+				"Twilight Domain|Cleric|XPHB|Twilight|TCE|3",
+				"Channel Divinity: Twilight Sanctuary|Cleric|XPHB|Twilight|TCE|3",
+				"Steps of Night|Cleric||Twilight|TCE|6",
+				"Twilight Shroud|Cleric||Twilight|TCE|17"
+			],
+			"fluff": {
+				"_subclassFluff": {
+					"name": "Twilight Domain",
+					"source": "TCE",
+					"shortName": "Twilight",
+					"className": "Cleric",
+					"classSource": "PHB"
+				}
+			}
+		},
+		{
+			"name": "Circle of Spores",
+			"shortName": "Spores",
+			"source": "TCE",
+			"className": "Druid",
+			"classSource": "PHB",
+			"page": 36,
+			"otherSources": [
+				{
+					"source": "GGR",
+					"page": 26
+				}
+			],
+			"edition": "classic",
+			"additionalSpells": [
+				{
+					"known": {
+						"2": [
+							"chill touch#c"
+						]
+					},
+					"prepared": {
+						"3": [
+							"blindness/deafness",
+							"gentle repose"
+						],
+						"5": [
+							"animate dead",
+							"gaseous form"
+						],
+						"7": [
+							"blight",
+							"confusion"
+						],
+						"9": [
+							"cloudkill",
+							"contagion"
+						]
+					}
+				}
+			],
+			"subclassFeatures": [
+				"Circle of Spores|Druid||Spores|TCE|2",
+				"Fungal Infestation|Druid||Spores|TCE|6",
+				"Spreading Spores|Druid||Spores|TCE|10",
+				"Fungal Body|Druid||Spores|TCE|14"
+			],
+			"hasFluffImages": true
+		},
+		{
+			"name": "Circle of Spores",
+			"shortName": "Spores",
+			"source": "TCE",
+			"className": "Druid",
+			"classSource": "XPHB",
+			"_copy": {
+				"name": "Circle of Spores",
+				"source": "TCE",
+				"shortName": "Spores",
+				"className": "Druid",
+				"classSource": "PHB",
+				"_preserve": {
+					"page": true,
+					"otherSources": true,
+					"srd": true,
+					"basicRules": true,
+					"reprintedAs": true
+				}
+			},
+			"subclassFeatures": [
+				"Circle of Spores|Druid|XPHB|Spores|TCE|3",
+				"Fungal Infestation|Druid||Spores|TCE|6",
+				"Spreading Spores|Druid||Spores|TCE|10",
+				"Fungal Body|Druid||Spores|TCE|14"
+			],
+			"fluff": {
+				"_subclassFluff": {
+					"name": "Circle of Spores",
+					"source": "TCE",
+					"shortName": "Spores",
+					"className": "Druid",
+					"classSource": "PHB"
+				}
+			}
+		},
+		{
+			"name": "Circle of Stars",
+			"shortName": "Stars",
+			"source": "TCE",
+			"className": "Druid",
+			"classSource": "PHB",
+			"page": 38,
+			"reprintedAs": [
+				"Stars|Druid|XPHB|XPHB"
+			],
+			"edition": "classic",
+			"additionalSpells": [
+				{
+					"known": {
+						"2": [
+							"guidance#c"
+						]
+					},
+					"prepared": {
+						"2": [
+							"guiding bolt"
+						]
+					}
+				}
+			],
+			"subclassFeatures": [
+				"Circle of Stars|Druid||Stars|TCE|2",
+				"Cosmic Omen|Druid||Stars|TCE|6",
+				"Twinkling Constellations|Druid||Stars|TCE|10",
+				"Full of Stars|Druid||Stars|TCE|14"
+			],
+			"hasFluffImages": true
+		},
+		{
+			"name": "Circle of Stars",
+			"shortName": "Stars",
+			"source": "TCE",
+			"className": "Druid",
+			"classSource": "XPHB",
+			"_copy": {
+				"name": "Circle of Stars",
+				"source": "TCE",
+				"shortName": "Stars",
+				"className": "Druid",
+				"classSource": "PHB",
+				"_preserve": {
+					"page": true,
+					"otherSources": true,
+					"srd": true,
+					"basicRules": true,
+					"reprintedAs": true
+				}
+			},
+			"subclassFeatures": [
+				"Circle of Stars|Druid|XPHB|Stars|TCE|3",
+				"Cosmic Omen|Druid||Stars|TCE|6",
+				"Twinkling Constellations|Druid||Stars|TCE|10",
+				"Full of Stars|Druid||Stars|TCE|14"
+			],
+			"fluff": {
+				"_subclassFluff": {
+					"name": "Circle of Stars",
+					"source": "TCE",
+					"shortName": "Stars",
+					"className": "Druid",
+					"classSource": "PHB"
+				}
+			}
+		},
+		{
+			"name": "Circle of Wildfire",
+			"shortName": "Wildfire",
+			"source": "TCE",
+			"className": "Druid",
+			"classSource": "PHB",
+			"page": 39,
+			"edition": "classic",
+			"additionalSpells": [
+				{
+					"prepared": {
+						"2": [
+							"burning hands",
+							"cure wounds"
+						],
+						"3": [
+							"flaming sphere",
+							"scorching ray"
+						],
+						"5": [
+							"plant growth",
+							"revivify"
+						],
+						"7": [
+							"aura of life",
+							"fire shield"
+						],
+						"9": [
+							"flame strike",
+							"mass cure wounds"
+						]
+					}
+				}
+			],
+			"subclassFeatures": [
+				"Circle of Wildfire|Druid||Wildfire|TCE|2",
+				"Enhanced Bond|Druid||Wildfire|TCE|6",
+				"Cauterizing Flames|Druid||Wildfire|TCE|10",
+				"Blazing Revival|Druid||Wildfire|TCE|14"
+			],
+			"hasFluffImages": true
+		},
+		{
+			"name": "Circle of Wildfire",
+			"shortName": "Wildfire",
+			"source": "TCE",
+			"className": "Druid",
+			"classSource": "XPHB",
+			"_copy": {
+				"name": "Circle of Wildfire",
+				"source": "TCE",
+				"shortName": "Wildfire",
+				"className": "Druid",
+				"classSource": "PHB",
+				"_preserve": {
+					"page": true,
+					"otherSources": true,
+					"srd": true,
+					"basicRules": true,
+					"reprintedAs": true
+				}
+			},
+			"subclassFeatures": [
+				"Circle of Wildfire|Druid|XPHB|Wildfire|TCE|3",
+				"Enhanced Bond|Druid||Wildfire|TCE|6",
+				"Cauterizing Flames|Druid||Wildfire|TCE|10",
+				"Blazing Revival|Druid||Wildfire|TCE|14"
+			],
+			"fluff": {
+				"_subclassFluff": {
+					"name": "Circle of Wildfire",
+					"source": "TCE",
+					"shortName": "Wildfire",
+					"className": "Druid",
+					"classSource": "PHB"
+				}
+			}
+		},
+		{
+			"name": "Psi Warrior",
+			"shortName": "Psi Warrior",
+			"source": "TCE",
+			"className": "Fighter",
+			"classSource": "PHB",
+			"page": 42,
+			"reprintedAs": [
+				"Psi Warrior|Fighter|XPHB|XPHB"
+			],
+			"edition": "classic",
+			"additionalSpells": [
+				{
+					"innate": {
+						"18": {
+							"daily": {
+								"1": [
+									"telekinesis"
+								]
+							}
+						}
+					}
+				}
+			],
+			"subclassFeatures": [
+				"Psi Warrior|Fighter||Psi Warrior|TCE|3",
+				"Telekinetic Adept|Fighter||Psi Warrior|TCE|7",
+				"Guarded Mind|Fighter||Psi Warrior|TCE|10",
+				"Bulwark of Force|Fighter||Psi Warrior|TCE|15",
+				"Telekinetic Master|Fighter||Psi Warrior|TCE|18"
+			],
+			"hasFluffImages": true
+		},
+		{
+			"name": "Psi Warrior",
+			"shortName": "Psi Warrior",
+			"source": "TCE",
+			"className": "Fighter",
+			"classSource": "XPHB",
+			"_copy": {
+				"name": "Psi Warrior",
+				"source": "TCE",
+				"shortName": "Psi Warrior",
+				"className": "Fighter",
+				"classSource": "PHB",
+				"_preserve": {
+					"page": true,
+					"otherSources": true,
+					"srd": true,
+					"basicRules": true,
+					"reprintedAs": true
+				}
+			},
+			"fluff": {
+				"_subclassFluff": {
+					"name": "Psi Warrior",
+					"source": "TCE",
+					"shortName": "Psi Warrior",
+					"className": "Fighter",
+					"classSource": "PHB"
+				}
+			}
+		},
+		{
+			"name": "Rune Knight",
+			"shortName": "Rune Knight",
+			"source": "TCE",
+			"className": "Fighter",
+			"classSource": "PHB",
+			"page": 44,
+			"edition": "classic",
+			"optionalfeatureProgression": [
+				{
+					"name": "Runes",
+					"featureType": [
+						"RN"
+					],
+					"progression": {
+						"3": 2,
+						"7": 3,
+						"10": 4,
+						"15": 5
+					}
+				}
+			],
+			"subclassFeatures": [
+				"Rune Knight|Fighter||Rune Knight|TCE|3",
+				"Runic Shield|Fighter||Rune Knight|TCE|7",
+				"Additional Rune Known|Fighter||Rune Knight|TCE|7",
+				"Great Stature|Fighter||Rune Knight|TCE|10",
+				"Additional Rune Known|Fighter||Rune Knight|TCE|10",
+				"Master of Runes|Fighter||Rune Knight|TCE|15",
+				"Additional Rune Known|Fighter||Rune Knight|TCE|15",
+				"Runic Juggernaut|Fighter||Rune Knight|TCE|18"
+			],
+			"hasFluffImages": true
+		},
+		{
+			"name": "Rune Knight",
+			"shortName": "Rune Knight",
+			"source": "TCE",
+			"className": "Fighter",
+			"classSource": "XPHB",
+			"_copy": {
+				"name": "Rune Knight",
+				"source": "TCE",
+				"shortName": "Rune Knight",
+				"className": "Fighter",
+				"classSource": "PHB",
+				"_preserve": {
+					"page": true,
+					"otherSources": true,
+					"srd": true,
+					"basicRules": true,
+					"reprintedAs": true
+				}
+			},
+			"fluff": {
+				"_subclassFluff": {
+					"name": "Rune Knight",
+					"source": "TCE",
+					"shortName": "Rune Knight",
+					"className": "Fighter",
+					"classSource": "PHB"
+				}
+			}
+		},
+		{
+			"name": "Way of Mercy",
+			"shortName": "Mercy",
+			"source": "TCE",
+			"className": "Monk",
+			"classSource": "PHB",
+			"page": 49,
+			"reprintedAs": [
+				"Mercy|Monk|XPHB|XPHB"
+			],
+			"edition": "classic",
+			"subclassFeatures": [
+				"Way of Mercy|Monk||Mercy|TCE|3",
+				"Physician's Touch|Monk||Mercy|TCE|6",
+				"Flurry of Healing and Harm|Monk||Mercy|TCE|11",
+				"Hand of Ultimate Mercy|Monk||Mercy|TCE|17"
+			],
+			"hasFluffImages": true
+		},
+		{
+			"name": "Way of Mercy",
+			"shortName": "Mercy",
+			"source": "TCE",
+			"className": "Monk",
+			"classSource": "XPHB",
+			"_copy": {
+				"name": "Way of Mercy",
+				"source": "TCE",
+				"shortName": "Mercy",
+				"className": "Monk",
+				"classSource": "PHB",
+				"_preserve": {
+					"page": true,
+					"otherSources": true,
+					"srd": true,
+					"basicRules": true,
+					"reprintedAs": true
+				}
+			},
+			"fluff": {
+				"_subclassFluff": {
+					"name": "Way of Mercy",
+					"source": "TCE",
+					"shortName": "Mercy",
+					"className": "Monk",
+					"classSource": "PHB"
+				}
+			}
+		},
+		{
+			"name": "Way of the Astral Self",
+			"shortName": "Astral Self",
+			"source": "TCE",
+			"className": "Monk",
+			"classSource": "PHB",
+			"page": 50,
+			"edition": "classic",
+			"subclassFeatures": [
+				"Way of the Astral Self|Monk||Astral Self|TCE|3",
+				"Visage of the Astral Self|Monk||Astral Self|TCE|6",
+				"Body of the Astral Self|Monk||Astral Self|TCE|11",
+				"Awakened Astral Self|Monk||Astral Self|TCE|17"
+			],
+			"hasFluffImages": true
+		},
+		{
+			"name": "Way of the Astral Self",
+			"shortName": "Astral Self",
+			"source": "TCE",
+			"className": "Monk",
+			"classSource": "XPHB",
+			"_copy": {
+				"name": "Way of the Astral Self",
+				"source": "TCE",
+				"shortName": "Astral Self",
+				"className": "Monk",
+				"classSource": "PHB",
+				"_preserve": {
+					"page": true,
+					"otherSources": true,
+					"srd": true,
+					"basicRules": true,
+					"reprintedAs": true
+				}
+			},
+			"fluff": {
+				"_subclassFluff": {
+					"name": "Way of the Astral Self",
+					"source": "TCE",
+					"shortName": "Astral Self",
+					"className": "Monk",
+					"classSource": "PHB"
+				}
+			}
+		},
+		{
+			"name": "Oath of Glory",
+			"shortName": "Glory",
+			"source": "TCE",
+			"className": "Paladin",
+			"classSource": "PHB",
+			"page": 53,
+			"otherSources": [
+				{
+					"source": "MOT",
+					"page": 29
+				}
+			],
+			"reprintedAs": [
+				"Glory|Paladin|XPHB|XPHB"
+			],
+			"edition": "classic",
+			"additionalSpells": [
+				{
+					"prepared": {
+						"3": [
+							"guiding bolt",
+							"heroism"
+						],
+						"5": [
+							"enhance ability",
+							"magic weapon"
+						],
+						"9": [
+							"haste",
+							"protection from energy"
+						],
+						"13": [
+							"compulsion",
+							"freedom of movement"
+						],
+						"17": [
+							"commune",
+							"flame strike"
+						]
+					}
+				}
+			],
+			"subclassFeatures": [
+				"Oath of Glory|Paladin||Glory|TCE|3",
+				"Aura of Alacrity|Paladin||Glory|TCE|7",
+				"Glorious Defense|Paladin||Glory|TCE|15",
+				"Living Legend|Paladin||Glory|TCE|20"
+			],
+			"hasFluffImages": true
+		},
+		{
+			"name": "Oath of Glory",
+			"shortName": "Glory",
+			"source": "TCE",
+			"className": "Paladin",
+			"classSource": "XPHB",
+			"_copy": {
+				"name": "Oath of Glory",
+				"source": "TCE",
+				"shortName": "Glory",
+				"className": "Paladin",
+				"classSource": "PHB",
+				"_preserve": {
+					"page": true,
+					"otherSources": true,
+					"srd": true,
+					"basicRules": true,
+					"reprintedAs": true
+				}
+			},
+			"fluff": {
+				"_subclassFluff": {
+					"name": "Oath of Glory",
+					"source": "TCE",
+					"shortName": "Glory",
+					"className": "Paladin",
+					"classSource": "PHB"
+				}
+			}
+		},
+		{
+			"name": "Oath of the Watchers",
+			"shortName": "Watchers",
+			"source": "TCE",
+			"className": "Paladin",
+			"classSource": "PHB",
+			"page": 54,
+			"edition": "classic",
+			"additionalSpells": [
+				{
+					"prepared": {
+						"3": [
+							"alarm",
+							"detect magic"
+						],
+						"5": [
+							"moonbeam",
+							"see invisibility"
+						],
+						"9": [
+							"counterspell",
+							"nondetection"
+						],
+						"13": [
+							"aura of purity",
+							"banishment"
+						],
+						"17": [
+							"hold monster",
+							"scrying"
+						]
+					}
+				}
+			],
+			"subclassFeatures": [
+				"Oath of the Watchers|Paladin||Watchers|TCE|3",
+				"Aura of the Sentinel|Paladin||Watchers|TCE|7",
+				"Vigilant Rebuke|Paladin||Watchers|TCE|15",
+				"Mortal Bulwark|Paladin||Watchers|TCE|20"
+			],
+			"hasFluffImages": true
+		},
+		{
+			"name": "Oath of the Watchers",
+			"shortName": "Watchers",
+			"source": "TCE",
+			"className": "Paladin",
+			"classSource": "XPHB",
+			"_copy": {
+				"name": "Oath of the Watchers",
+				"source": "TCE",
+				"shortName": "Watchers",
+				"className": "Paladin",
+				"classSource": "PHB",
+				"_preserve": {
+					"page": true,
+					"otherSources": true,
+					"srd": true,
+					"basicRules": true,
+					"reprintedAs": true
+				}
+			},
+			"fluff": {
+				"_subclassFluff": {
+					"name": "Oath of the Watchers",
+					"source": "TCE",
+					"shortName": "Watchers",
+					"className": "Paladin",
+					"classSource": "PHB"
+				}
+			}
+		},
+		{
+			"name": "Fey Wanderer",
+			"shortName": "Fey Wanderer",
+			"source": "TCE",
+			"className": "Ranger",
+			"classSource": "PHB",
+			"page": 58,
+			"reprintedAs": [
+				"Fey Wanderer|Ranger|XPHB|XPHB"
+			],
+			"edition": "classic",
+			"additionalSpells": [
+				{
+					"known": {
+						"3": [
+							"charm person"
+						],
+						"5": [
+							"misty step"
+						],
+						"9": [
+							"dispel magic"
+						],
+						"13": [
+							"dimension door"
+						],
+						"17": [
+							"mislead"
+						]
+					}
+				}
+			],
+			"subclassFeatures": [
+				"Fey Wanderer|Ranger||Fey Wanderer|TCE|3",
+				"Beguiling Twist|Ranger||Fey Wanderer|TCE|7",
+				"Fey Reinforcements|Ranger||Fey Wanderer|TCE|11",
+				"Misty Wanderer|Ranger||Fey Wanderer|TCE|15"
+			],
+			"hasFluffImages": true
+		},
+		{
+			"name": "Fey Wanderer",
+			"shortName": "Fey Wanderer",
+			"source": "TCE",
+			"className": "Ranger",
+			"classSource": "XPHB",
+			"_copy": {
+				"name": "Fey Wanderer",
+				"source": "TCE",
+				"shortName": "Fey Wanderer",
+				"className": "Ranger",
+				"classSource": "PHB",
+				"_preserve": {
+					"page": true,
+					"otherSources": true,
+					"srd": true,
+					"basicRules": true,
+					"reprintedAs": true
+				}
+			},
+			"fluff": {
+				"_subclassFluff": {
+					"name": "Fey Wanderer",
+					"source": "TCE",
+					"shortName": "Fey Wanderer",
+					"className": "Ranger",
+					"classSource": "PHB"
+				}
+			}
+		},
+		{
+			"name": "Swarmkeeper",
+			"shortName": "Swarmkeeper",
+			"source": "TCE",
+			"className": "Ranger",
+			"classSource": "PHB",
+			"page": 59,
+			"edition": "classic",
+			"additionalSpells": [
+				{
+					"known": {
+						"3": [
+							"mage hand#c",
+							"faerie fire"
+						],
+						"5": [
+							"web"
+						],
+						"9": [
+							"gaseous form"
+						],
+						"13": [
+							"arcane eye"
+						],
+						"17": [
+							"insect plague"
+						]
+					}
+				}
+			],
+			"subclassFeatures": [
+				"Swarmkeeper|Ranger||Swarmkeeper|TCE|3",
+				"Writhing Tide|Ranger||Swarmkeeper|TCE|7",
+				"Mighty Swarm|Ranger||Swarmkeeper|TCE|11",
+				"Swarming Dispersal|Ranger||Swarmkeeper|TCE|15"
+			],
+			"hasFluffImages": true
+		},
+		{
+			"name": "Swarmkeeper",
+			"shortName": "Swarmkeeper",
+			"source": "TCE",
+			"className": "Ranger",
+			"classSource": "XPHB",
+			"_copy": {
+				"name": "Swarmkeeper",
+				"source": "TCE",
+				"shortName": "Swarmkeeper",
+				"className": "Ranger",
+				"classSource": "PHB",
+				"_preserve": {
+					"page": true,
+					"otherSources": true,
+					"srd": true,
+					"basicRules": true,
+					"reprintedAs": true
+				}
+			},
+			"fluff": {
+				"_subclassFluff": {
+					"name": "Swarmkeeper",
+					"source": "TCE",
+					"shortName": "Swarmkeeper",
+					"className": "Ranger",
+					"classSource": "PHB"
+				}
+			}
+		},
+		{
+			"name": "Phantom",
+			"shortName": "Phantom",
+			"source": "TCE",
+			"className": "Rogue",
+			"classSource": "PHB",
+			"page": 62,
+			"edition": "classic",
+			"subclassFeatures": [
+				"Phantom|Rogue||Phantom|TCE|3",
+				"Tokens of the Departed|Rogue||Phantom|TCE|9",
+				"Ghost Walk|Rogue||Phantom|TCE|13",
+				"Death's Friend|Rogue||Phantom|TCE|17"
+			],
+			"hasFluffImages": true
+		},
+		{
+			"name": "Phantom",
+			"shortName": "Phantom",
+			"source": "TCE",
+			"className": "Rogue",
+			"classSource": "XPHB",
+			"_copy": {
+				"name": "Phantom",
+				"source": "TCE",
+				"shortName": "Phantom",
+				"className": "Rogue",
+				"classSource": "PHB",
+				"_preserve": {
+					"page": true,
+					"otherSources": true,
+					"srd": true,
+					"basicRules": true,
+					"reprintedAs": true
+				}
+			},
+			"fluff": {
+				"_subclassFluff": {
+					"name": "Phantom",
+					"source": "TCE",
+					"shortName": "Phantom",
+					"className": "Rogue",
+					"classSource": "PHB"
+				}
+			}
+		},
+		{
+			"name": "Soulknife",
+			"shortName": "Soulknife",
+			"source": "TCE",
+			"className": "Rogue",
+			"classSource": "PHB",
+			"page": 63,
+			"reprintedAs": [
+				"Soulknife|Rogue|XPHB|XPHB"
+			],
+			"edition": "classic",
+			"subclassFeatures": [
+				"Soulknife|Rogue||Soulknife|TCE|3",
+				"Soul Blades|Rogue||Soulknife|TCE|9",
+				"Psychic Veil|Rogue||Soulknife|TCE|13",
+				"Rend Mind|Rogue||Soulknife|TCE|17"
+			],
+			"hasFluffImages": true
+		},
+		{
+			"name": "Soulknife",
+			"shortName": "Soulknife",
+			"source": "TCE",
+			"className": "Rogue",
+			"classSource": "XPHB",
+			"_copy": {
+				"name": "Soulknife",
+				"source": "TCE",
+				"shortName": "Soulknife",
+				"className": "Rogue",
+				"classSource": "PHB",
+				"_preserve": {
+					"page": true,
+					"otherSources": true,
+					"srd": true,
+					"basicRules": true,
+					"reprintedAs": true
+				}
+			},
+			"fluff": {
+				"_subclassFluff": {
+					"name": "Soulknife",
+					"source": "TCE",
+					"shortName": "Soulknife",
+					"className": "Rogue",
+					"classSource": "PHB"
+				}
+			}
+		},
+		{
+			"name": "Aberrant Mind",
+			"shortName": "Aberrant Mind",
+			"source": "TCE",
+			"className": "Sorcerer",
+			"classSource": "PHB",
+			"page": 66,
+			"reprintedAs": [
+				"Aberrant|Sorcerer|XPHB|XPHB"
+			],
+			"edition": "classic",
+			"additionalSpells": [
+				{
+					"known": {
+						"1": [
+							"mind sliver|tce#c",
+							"arms of Hadar",
+							"dissonant whispers"
+						],
+						"3": [
+							"calm emotions",
+							"detect thoughts"
+						],
+						"5": [
+							"hunger of Hadar",
+							"sending"
+						],
+						"7": [
+							"Evard's black tentacles",
+							"summon aberration|TCE"
+						],
+						"9": [
+							"Rary's telepathic bond",
+							"telekinesis"
+						]
+					}
+				}
+			],
+			"subclassFeatures": [
+				"Aberrant Mind|Sorcerer||Aberrant Mind|TCE|1",
+				"Psionic Sorcery|Sorcerer||Aberrant Mind|TCE|6",
+				"Psychic Defenses|Sorcerer||Aberrant Mind|TCE|6",
+				"Revelation in Flesh|Sorcerer||Aberrant Mind|TCE|14",
+				"Warping Implosion|Sorcerer||Aberrant Mind|TCE|18"
+			],
+			"hasFluffImages": true
+		},
+		{
+			"name": "Aberrant Mind",
+			"shortName": "Aberrant Mind",
+			"source": "TCE",
+			"className": "Sorcerer",
+			"classSource": "XPHB",
+			"_copy": {
+				"name": "Aberrant Mind",
+				"source": "TCE",
+				"shortName": "Aberrant Mind",
+				"className": "Sorcerer",
+				"classSource": "PHB",
+				"_preserve": {
+					"page": true,
+					"otherSources": true,
+					"srd": true,
+					"basicRules": true,
+					"reprintedAs": true
+				}
+			},
+			"subclassFeatures": [
+				"Aberrant Mind|Sorcerer|XPHB|Aberrant Mind|TCE|3",
+				"Psionic Sorcery|Sorcerer||Aberrant Mind|TCE|6",
+				"Psychic Defenses|Sorcerer||Aberrant Mind|TCE|6",
+				"Revelation in Flesh|Sorcerer||Aberrant Mind|TCE|14",
+				"Warping Implosion|Sorcerer||Aberrant Mind|TCE|18"
+			],
+			"fluff": {
+				"_subclassFluff": {
+					"name": "Aberrant Mind",
+					"source": "TCE",
+					"shortName": "Aberrant Mind",
+					"className": "Sorcerer",
+					"classSource": "PHB"
+				}
+			}
+		},
+		{
+			"name": "Clockwork Soul",
+			"shortName": "Clockwork Soul",
+			"source": "TCE",
+			"className": "Sorcerer",
+			"classSource": "PHB",
+			"page": 68,
+			"reprintedAs": [
+				"Clockwork|Sorcerer|XPHB|XPHB"
+			],
+			"edition": "classic",
+			"additionalSpells": [
+				{
+					"known": {
+						"1": [
+							"alarm",
+							"protection from evil and good"
+						],
+						"3": [
+							"aid",
+							"lesser restoration"
+						],
+						"5": [
+							"dispel magic",
+							"protection from energy"
+						],
+						"7": [
+							"freedom of movement",
+							"summon construct|TCE"
+						],
+						"9": [
+							"greater restoration",
+							"wall of force"
+						]
+					}
+				}
+			],
+			"subclassFeatures": [
+				"Clockwork Soul|Sorcerer||Clockwork Soul|TCE|1",
+				"Bastion of Law|Sorcerer||Clockwork Soul|TCE|6",
+				"Trance of Order|Sorcerer||Clockwork Soul|TCE|14",
+				"Clockwork Cavalcade|Sorcerer||Clockwork Soul|TCE|18"
+			],
+			"hasFluffImages": true
+		},
+		{
+			"name": "Clockwork Soul",
+			"shortName": "Clockwork Soul",
+			"source": "TCE",
+			"className": "Sorcerer",
+			"classSource": "XPHB",
+			"_copy": {
+				"name": "Clockwork Soul",
+				"source": "TCE",
+				"shortName": "Clockwork Soul",
+				"className": "Sorcerer",
+				"classSource": "PHB",
+				"_preserve": {
+					"page": true,
+					"otherSources": true,
+					"srd": true,
+					"basicRules": true,
+					"reprintedAs": true
+				}
+			},
+			"subclassFeatures": [
+				"Clockwork Soul|Sorcerer|XPHB|Clockwork Soul|TCE|3",
+				"Bastion of Law|Sorcerer||Clockwork Soul|TCE|6",
+				"Trance of Order|Sorcerer||Clockwork Soul|TCE|14",
+				"Clockwork Cavalcade|Sorcerer||Clockwork Soul|TCE|18"
+			],
+			"fluff": {
+				"_subclassFluff": {
+					"name": "Clockwork Soul",
+					"source": "TCE",
+					"shortName": "Clockwork Soul",
+					"className": "Sorcerer",
+					"classSource": "PHB"
+				}
+			}
+		},
+		{
+			"name": "The Fathomless",
+			"shortName": "Fathomless",
+			"source": "TCE",
+			"className": "Warlock",
+			"classSource": "PHB",
+			"page": 72,
+			"edition": "classic",
+			"additionalSpells": [
+				{
+					"expanded": {
+						"s1": [
+							"create or destroy water",
+							"thunderwave"
+						],
+						"s2": [
+							"gust of wind",
+							"silence"
+						],
+						"s3": [
+							"lightning bolt",
+							"sleet storm"
+						],
+						"s4": [
+							"control water",
+							"summon elemental|tce"
+						],
+						"s5": [
+							"Bigby's hand",
+							"cone of cold"
+						]
+					},
+					"known": {
+						"10": {
+							"daily": {
+								"1": [
+									"Evard's black tentacles"
+								]
+							}
+						}
+					}
+				}
+			],
+			"subclassFeatures": [
+				"The Fathomless|Warlock||Fathomless|TCE|1",
+				"Oceanic Soul|Warlock||Fathomless|TCE|6",
+				"Guardian Coil|Warlock||Fathomless|TCE|6",
+				"Grasping Tentacles|Warlock||Fathomless|TCE|10",
+				"Fathomless Plunge|Warlock||Fathomless|TCE|14"
+			],
+			"hasFluffImages": true
+		},
+		{
+			"name": "The Fathomless",
+			"shortName": "Fathomless",
+			"source": "TCE",
+			"className": "Warlock",
+			"classSource": "XPHB",
+			"_copy": {
+				"name": "The Fathomless",
+				"source": "TCE",
+				"shortName": "Fathomless",
+				"className": "Warlock",
+				"classSource": "PHB",
+				"_preserve": {
+					"page": true,
+					"otherSources": true,
+					"srd": true,
+					"basicRules": true,
+					"reprintedAs": true
+				}
+			},
+			"subclassFeatures": [
+				"The Fathomless|Warlock|XPHB|Fathomless|TCE|3",
+				"Oceanic Soul|Warlock||Fathomless|TCE|6",
+				"Guardian Coil|Warlock||Fathomless|TCE|6",
+				"Grasping Tentacles|Warlock||Fathomless|TCE|10",
+				"Fathomless Plunge|Warlock||Fathomless|TCE|14"
+			],
+			"fluff": {
+				"_subclassFluff": {
+					"name": "The Fathomless",
+					"source": "TCE",
+					"shortName": "Fathomless",
+					"className": "Warlock",
+					"classSource": "PHB"
+				}
+			}
+		},
+		{
+			"name": "The Genie",
+			"shortName": "Genie",
+			"source": "TCE",
+			"className": "Warlock",
+			"classSource": "PHB",
+			"page": 73,
+			"edition": "classic",
+			"additionalSpells": [
+				{
+					"name": "Dao",
+					"expanded": {
+						"9": [
+							"wish"
+						],
+						"s1": [
+							"detect evil and good",
+							"sanctuary"
+						],
+						"s2": [
+							"phantasmal force",
+							"spike growth"
+						],
+						"s3": [
+							"create food and water",
+							"meld into stone"
+						],
+						"s4": [
+							"phantasmal killer",
+							"stone shape"
+						],
+						"s5": [
+							"creation",
+							"wall of stone"
+						]
+					}
+				},
+				{
+					"name": "Djinni",
+					"expanded": {
+						"9": [
+							"wish"
+						],
+						"s1": [
+							"detect evil and good",
+							"thunderwave"
+						],
+						"s2": [
+							"phantasmal force",
+							"gust of wind"
+						],
+						"s3": [
+							"create food and water",
+							"wind wall"
+						],
+						"s4": [
+							"phantasmal killer",
+							"greater invisibility"
+						],
+						"s5": [
+							"creation",
+							"seeming"
+						]
+					}
+				},
+				{
+					"name": "Efreeti",
+					"expanded": {
+						"9": [
+							"wish"
+						],
+						"s1": [
+							"detect evil and good",
+							"burning hands"
+						],
+						"s2": [
+							"phantasmal force",
+							"scorching ray"
+						],
+						"s3": [
+							"create food and water",
+							"fireball"
+						],
+						"s4": [
+							"phantasmal killer",
+							"fire shield"
+						],
+						"s5": [
+							"creation",
+							"flame strike"
+						]
+					}
+				},
+				{
+					"name": "Marid",
+					"expanded": {
+						"9": [
+							"wish"
+						],
+						"s1": [
+							"detect evil and good",
+							"fog cloud"
+						],
+						"s2": [
+							"phantasmal force",
+							"blur"
+						],
+						"s3": [
+							"create food and water",
+							"sleet storm"
+						],
+						"s4": [
+							"phantasmal killer",
+							"control water"
+						],
+						"s5": [
+							"creation",
+							"cone of cold"
+						]
+					}
+				}
+			],
+			"subclassFeatures": [
+				"The Genie|Warlock||Genie|TCE|1",
+				"Elemental Gift|Warlock||Genie|TCE|6",
+				"Sanctuary Vessel|Warlock||Genie|TCE|10",
+				"Limited Wish|Warlock||Genie|TCE|14"
+			],
+			"hasFluffImages": true
+		},
+		{
+			"name": "The Genie",
+			"shortName": "Genie",
+			"source": "TCE",
+			"className": "Warlock",
+			"classSource": "XPHB",
+			"_copy": {
+				"name": "The Genie",
+				"source": "TCE",
+				"shortName": "Genie",
+				"className": "Warlock",
+				"classSource": "PHB",
+				"_preserve": {
+					"page": true,
+					"otherSources": true,
+					"srd": true,
+					"basicRules": true,
+					"reprintedAs": true
+				}
+			},
+			"subclassFeatures": [
+				"The Genie|Warlock|XPHB|Genie|TCE|3",
+				"Elemental Gift|Warlock||Genie|TCE|6",
+				"Sanctuary Vessel|Warlock||Genie|TCE|10",
+				"Limited Wish|Warlock||Genie|TCE|14"
+			],
+			"fluff": {
+				"_subclassFluff": {
+					"name": "The Genie",
+					"source": "TCE",
+					"shortName": "Genie",
+					"className": "Warlock",
+					"classSource": "PHB"
+				}
+			}
+		},
+		{
+			"name": "Bladesinging",
+			"shortName": "Bladesinging",
+			"source": "TCE",
+			"className": "Wizard",
+			"classSource": "PHB",
+			"page": 76,
+			"otherSources": [
+				{
+					"source": "SCAG",
+					"page": 141
+				}
+			],
+			"edition": "classic",
+			"subclassFeatures": [
+				"Bladesinging|Wizard||Bladesinging|TCE|2",
+				"Extra Attack|Wizard||Bladesinging|TCE|6",
+				"Song of Defense|Wizard||Bladesinging|TCE|10",
+				"Song of Victory|Wizard||Bladesinging|TCE|14"
+			],
+			"hasFluffImages": true
+		},
+		{
+			"name": "Bladesinging",
+			"shortName": "Bladesinging",
+			"source": "TCE",
+			"className": "Wizard",
+			"classSource": "XPHB",
+			"_copy": {
+				"name": "Bladesinging",
+				"source": "TCE",
+				"shortName": "Bladesinging",
+				"className": "Wizard",
+				"classSource": "PHB",
+				"_preserve": {
+					"page": true,
+					"otherSources": true,
+					"srd": true,
+					"basicRules": true,
+					"reprintedAs": true
+				}
+			},
+			"subclassFeatures": [
+				"Bladesinging|Wizard|XPHB|Bladesinging|TCE|3",
+				"Extra Attack|Wizard||Bladesinging|TCE|6",
+				"Song of Defense|Wizard||Bladesinging|TCE|10",
+				"Song of Victory|Wizard||Bladesinging|TCE|14"
+			],
+			"fluff": {
+				"_subclassFluff": {
+					"name": "Bladesinging",
+					"source": "TCE",
+					"shortName": "Bladesinging",
+					"className": "Wizard",
+					"classSource": "PHB"
+				}
+			}
+		},
+		{
+			"name": "Order of Scribes",
+			"shortName": "Scribes",
+			"source": "TCE",
+			"className": "Wizard",
+			"classSource": "PHB",
+			"page": 77,
+			"edition": "classic",
+			"subclassFeatures": [
+				"Order of Scribes|Wizard||Scribes|TCE|2",
+				"Manifest Mind|Wizard||Scribes|TCE|6",
+				"Master Scrivener|Wizard||Scribes|TCE|10",
+				"One with the Word|Wizard||Scribes|TCE|14"
+			],
+			"hasFluffImages": true
+		},
+		{
+			"name": "Order of Scribes",
+			"shortName": "Scribes",
+			"source": "TCE",
+			"className": "Wizard",
+			"classSource": "XPHB",
+			"_copy": {
+				"name": "Order of Scribes",
+				"source": "TCE",
+				"shortName": "Scribes",
+				"className": "Wizard",
+				"classSource": "PHB",
+				"_preserve": {
+					"page": true,
+					"otherSources": true,
+					"srd": true,
+					"basicRules": true,
+					"reprintedAs": true
+				}
+			},
+			"subclassFeatures": [
+				"Order of Scribes|Wizard|XPHB|Scribes|TCE|3",
+				"Manifest Mind|Wizard||Scribes|TCE|6",
+				"Master Scrivener|Wizard||Scribes|TCE|10",
+				"One with the Word|Wizard||Scribes|TCE|14"
+			],
+			"fluff": {
+				"_subclassFluff": {
+					"name": "Order of Scribes",
+					"source": "TCE",
+					"shortName": "Scribes",
+					"className": "Wizard",
+					"classSource": "PHB"
+				}
+			}
+		}
+	]
+}

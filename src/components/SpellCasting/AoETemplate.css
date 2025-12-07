@@ -1,0 +1,201 @@
+/* AoETemplate.css */
+/* Phase 7: Spell Casting Automation - AoE Template Styling */
+
+.aoe-template-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10000;
+  pointer-events: none;
+}
+
+.aoe-template-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: all;
+  cursor: crosshair;
+}
+
+.aoe-template-cell {
+  background: rgba(74, 144, 226, 0.3);
+  border: 1px solid rgba(74, 144, 226, 0.6);
+  box-shadow: inset 0 0 10px rgba(74, 144, 226, 0.4);
+  transition: all 0.1s ease;
+}
+
+.aoe-template-cell.has-entity {
+  background: rgba(255, 165, 0, 0.4);
+  border-color: rgba(255, 165, 0, 0.8);
+  box-shadow: 0 0 15px rgba(255, 165, 0, 0.6),
+              inset 0 0 10px rgba(255, 165, 0, 0.4);
+}
+
+.aoe-template-info {
+  position: fixed;
+  top: 50%;
+  right: 20px;
+  transform: translateY(-50%);
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  border: 2px solid #4a90e2;
+  border-radius: 12px;
+  padding: 20px;
+  max-width: 300px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5),
+              0 0 20px rgba(74, 144, 226, 0.3);
+  pointer-events: all;
+  color: #e0e0e0;
+}
+
+.aoe-template-header {
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(74, 144, 226, 0.3);
+}
+
+.aoe-template-header h3 {
+  margin: 0 0 8px 0;
+  color: #4a90e2;
+  font-size: 18px;
+  text-shadow: 0 0 10px rgba(74, 144, 226, 0.5);
+}
+
+.aoe-template-shape {
+  display: inline-block;
+  padding: 4px 8px;
+  background: rgba(74, 144, 226, 0.2);
+  border-radius: 4px;
+  font-size: 12px;
+  color: #50e3c2;
+  text-transform: capitalize;
+}
+
+.aoe-template-targets {
+  margin-bottom: 16px;
+}
+
+.aoe-target-count {
+  margin: 0 0 12px 0;
+  font-size: 16px;
+  color: #f5a623;
+  font-weight: 600;
+}
+
+.aoe-target-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.aoe-target-list li {
+  padding: 8px 12px;
+  margin-bottom: 4px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 4px;
+  font-size: 14px;
+  border-left: 3px solid transparent;
+}
+
+.aoe-target-list li.target-ally {
+  border-left-color: #50e3c2;
+}
+
+.aoe-target-list li.target-enemy {
+  border-left-color: #d0021b;
+}
+
+.aoe-template-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.aoe-confirm-button,
+.aoe-cancel-button {
+  padding: 12px 20px;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.aoe-confirm-button {
+  background: linear-gradient(135deg, #4a90e2 0%, #357abd 100%);
+  color: white;
+  box-shadow: 0 4px 15px rgba(74, 144, 226, 0.4);
+}
+
+.aoe-confirm-button:hover:not(:disabled) {
+  background: linear-gradient(135deg, #357abd 0%, #2868a8 100%);
+  box-shadow: 0 6px 20px rgba(74, 144, 226, 0.6);
+  transform: translateY(-2px);
+}
+
+.aoe-confirm-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.aoe-cancel-button {
+  background: rgba(255, 255, 255, 0.1);
+  color: #e0e0e0;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.aoe-cancel-button:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.aoe-template-hint {
+  margin: 0;
+  font-size: 12px;
+  color: #a0a0a0;
+  text-align: center;
+  font-style: italic;
+}
+
+/* Scrollbar styling for target list */
+.aoe-target-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.aoe-target-list::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 3px;
+}
+
+.aoe-target-list::-webkit-scrollbar-thumb {
+  background: rgba(74, 144, 226, 0.5);
+  border-radius: 3px;
+}
+
+.aoe-target-list::-webkit-scrollbar-thumb:hover {
+  background: rgba(74, 144, 226, 0.7);
+}
+
+/* Mobile responsiveness */
+@media (max-width: 768px) {
+  .aoe-template-info {
+    right: 10px;
+    max-width: 250px;
+    padding: 16px;
+  }
+
+  .aoe-template-header h3 {
+    font-size: 16px;
+  }
+
+  .aoe-target-count {
+    font-size: 14px;
+  }
+}

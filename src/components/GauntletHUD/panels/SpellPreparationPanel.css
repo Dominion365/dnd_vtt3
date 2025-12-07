@@ -1,0 +1,533 @@
+/**
+ * SpellPreparationPanel.css
+ * Styles for the Spell Preparation panel component
+ */
+
+.spell-prep-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.spell-prep-panel.no-spells {
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+}
+
+.no-spells-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-muted);
+}
+
+.no-spells-icon {
+  font-size: 32px;
+}
+
+.no-spells-text {
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+/* Header */
+.spell-prep-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  background: rgba(40, 40, 60, 0.4);
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+}
+
+.prep-character-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.prep-character-portrait {
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--accent-purple);
+}
+
+.prep-character-details {
+  display: flex;
+  flex-direction: column;
+}
+
+.prep-character-name {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--accent-gold);
+}
+
+.prep-character-class {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.prep-counter {
+  text-align: right;
+}
+
+.prep-counter-label {
+  font-size: 0.6rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.prep-counter-value {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.prep-counter-value span.full {
+  color: var(--color-warning);
+}
+
+.prep-counter-max {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+/* Status Messages */
+.prep-warning {
+  padding: 10px 12px;
+  background: rgba(255, 170, 74, 0.15);
+  border: 1px solid rgba(255, 170, 74, 0.3);
+  border-radius: 8px;
+  font-size: 0.8rem;
+  color: var(--color-warning);
+  text-align: center;
+}
+
+.prep-info {
+  padding: 10px 12px;
+  background: rgba(74, 158, 255, 0.15);
+  border: 1px solid rgba(74, 158, 255, 0.3);
+  border-radius: 8px;
+  font-size: 0.8rem;
+  color: var(--color-mana);
+  text-align: center;
+}
+
+/* Cantrips Section */
+.spell-prep-section.cantrips-section {
+  padding: 10px;
+  background: rgba(40, 40, 60, 0.3);
+  border-radius: 8px;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.section-title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--accent-purple);
+}
+
+.section-count {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  background: rgba(60, 60, 80, 0.6);
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+
+.cantrips-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cantrip-badge {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  background: rgba(155, 89, 182, 0.15);
+  border: 1px solid rgba(155, 89, 182, 0.3);
+  border-radius: 6px;
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+}
+
+/* Filters */
+.spell-prep-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.filter-row {
+  display: flex;
+  gap: 8px;
+}
+
+.filter-select {
+  flex: 1;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: rgba(40, 40, 60, 0.6);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+  outline: none;
+}
+
+.filter-select:focus {
+  border-color: var(--border-active);
+}
+
+.filter-select option {
+  background: var(--hud-bg-primary);
+  color: var(--text-primary);
+}
+
+.filter-search {
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: rgba(40, 40, 60, 0.6);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.8rem;
+  outline: none;
+}
+
+.filter-search:focus {
+  border-color: var(--border-active);
+}
+
+.filter-search::placeholder {
+  color: var(--text-muted);
+}
+
+/* Spell List */
+.spell-prep-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.loading-spells,
+.no-spells-found {
+  text-align: center;
+  padding: 20px;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.spell-level-group {
+  margin-bottom: 8px;
+}
+
+.spell-level-header {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--accent-purple);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 4px 0;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.spell-level-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Spell Cards */
+.spell-prep-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  background: rgba(40, 40, 60, 0.3);
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.spell-prep-card:hover:not(.disabled) {
+  background: rgba(40, 40, 60, 0.5);
+}
+
+.spell-prep-card.prepared {
+  background: rgba(74, 158, 255, 0.15);
+  border-color: rgba(74, 158, 255, 0.4);
+}
+
+.spell-prep-card.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.spell-prep-checkbox {
+  display: flex;
+  align-items: center;
+}
+
+.spell-prep-checkbox input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+  accent-color: var(--accent-purple);
+}
+
+.spell-prep-checkbox input[type="checkbox"]:disabled {
+  cursor: not-allowed;
+}
+
+.spell-prep-icon {
+  font-size: 20px;
+}
+
+.spell-prep-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.spell-prep-name {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.spell-indicators {
+  display: flex;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.spell-prep-meta {
+  display: flex;
+  gap: 8px;
+  font-size: 0.65rem;
+  color: var(--text-muted);
+}
+
+.spell-school {
+  color: var(--text-secondary);
+}
+
+.spell-casting-time {
+  color: var(--text-muted);
+}
+
+.spell-info-btn {
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: rgba(60, 60, 80, 0.4);
+  border: 1px solid var(--border-subtle);
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.2s ease;
+}
+
+.spell-info-btn:hover {
+  background: rgba(60, 60, 80, 0.6);
+}
+
+/* Actions */
+.spell-prep-actions {
+  display: flex;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.prep-action-btn {
+  flex: 1;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.prep-action-btn.cancel {
+  background: rgba(60, 60, 80, 0.6);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+}
+
+.prep-action-btn.cancel:hover {
+  background: rgba(60, 60, 80, 0.8);
+}
+
+.prep-action-btn.save {
+  background: linear-gradient(135deg, var(--accent-purple), var(--accent-purple-dark));
+  border: none;
+  color: white;
+}
+
+.prep-action-btn.save:hover:not(:disabled) {
+  box-shadow: 0 0 15px var(--accent-purple-glow);
+}
+
+.prep-action-btn.save:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Spell Details Modal */
+.spell-details-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+}
+
+.spell-details-modal {
+  width: 360px;
+  max-height: 80vh;
+  background: var(--hud-bg-primary);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--border-medium);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+}
+
+.spell-details-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background: rgba(74, 158, 255, 0.1);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.spell-details-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.spell-details-icon {
+  font-size: 20px;
+}
+
+.spell-details-name {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.close-spell-details {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: rgba(60, 60, 80, 0.4);
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.close-spell-details:hover {
+  background: rgba(255, 74, 74, 0.3);
+  color: var(--color-health);
+}
+
+.spell-details-content {
+  padding: 16px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.spell-detail-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  font-size: 0.8rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.detail-label {
+  color: var(--text-muted);
+}
+
+.detail-value {
+  color: var(--text-primary);
+  font-weight: 500;
+  text-align: right;
+}
+
+.spell-tag {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  margin: 8px 4px 0 0;
+}
+
+.spell-tag.concentration {
+  background: rgba(255, 170, 74, 0.2);
+  color: var(--color-warning);
+}
+
+.spell-tag.ritual {
+  background: rgba(155, 89, 182, 0.2);
+  color: var(--accent-purple);
+}
+
+.spell-description {
+  margin-top: 12px;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.spell-description p {
+  margin: 0 0 10px 0;
+}
+
+.spell-higher-level {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.spell-higher-level strong {
+  color: var(--accent-purple);
+}
+
+.spell-higher-level p {
+  margin: 6px 0 0 0;
+}

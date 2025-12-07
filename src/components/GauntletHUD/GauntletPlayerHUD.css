@@ -1,0 +1,32 @@
+/**
+ * GauntletPlayerHUD.css
+ * 
+ * This file has been refactored into smaller, modular CSS files.
+ * All styles are now organized in the ./styles/ directory:
+ * 
+ * ./styles/
+ * ├── index.css          - Main entry point (imports all modules)
+ * ├── variables.css      - CSS custom properties and design tokens
+ * ├── base.css           - Core HUD container and positioning
+ * ├── header.css         - Character header, portrait, stats bars
+ * ├── tabs.css           - Tab bar and navigation
+ * ├── widgets.css        - Gauntlet widgets (crowd favor, action economy)
+ * ├── panels.css         - Slide-out panels (settings, faction, stats, trade)
+ * ├── modals.css         - Modal dialogs (manual roll, spell info, haggle)
+ * ├── keyboard.css       - Touch keyboard for Steam Deck
+ * ├── animations.css     - Keyframe animations and transitions
+ * ├── themes.css         - Color theme variants
+ * └── tabs/              - Tab-specific content styles
+ *     ├── chat.css
+ *     ├── initiative.css
+ *     ├── skills.css
+ *     ├── inventory.css
+ *     ├── equipment.css
+ *     ├── spells.css
+ *     └── actions.css
+ * 
+ * To add new styles, create or modify the appropriate module file.
+ * For new features, consider creating a new module file and importing it in index.css.
+ */
+
+@import './styles/index.css';

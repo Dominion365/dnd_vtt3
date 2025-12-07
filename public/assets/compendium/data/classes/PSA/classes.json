@@ -1,0 +1,415 @@
+{
+	"class": [],
+	"subclass": [
+		{
+			"name": "Ambition Domain (PSA)",
+			"shortName": "Ambition (PSA)",
+			"source": "PSA",
+			"className": "Cleric",
+			"classSource": "PHB",
+			"page": 27,
+			"edition": "classic",
+			"additionalSpells": [
+				{
+					"prepared": {
+						"1": [
+							"bane",
+							"disguise self"
+						],
+						"3": [
+							"mirror image",
+							"ray of enfeeblement"
+						],
+						"5": [
+							"bestow curse",
+							"vampiric touch"
+						],
+						"7": [
+							"death ward",
+							"dimension door"
+						],
+						"9": [
+							"dominate person",
+							"modify memory"
+						]
+					}
+				}
+			],
+			"subclassFeatures": [
+				"Ambition Domain (PSA)|Cleric||Ambition (PSA)|PSA|1",
+				"Channel Divinity: Invoke Duplicity|Cleric||Ambition (PSA)|PSA|2",
+				"Channel Divinity: Cloak of Shadows|Cleric||Ambition (PSA)|PSA|6",
+				"Potent Spellcasting|Cleric||Ambition (PSA)|PSA|8",
+				"Blessed Strikes|Cleric||Ambition (PSA)|PSA|8|TCE",
+				"Improved Duplicity|Cleric||Ambition (PSA)|PSA|17"
+			],
+			"hasFluffImages": true
+		},
+		{
+			"name": "Ambition Domain (PSA)",
+			"shortName": "Ambition (PSA)",
+			"source": "PSA",
+			"className": "Cleric",
+			"classSource": "XPHB",
+			"_copy": {
+				"name": "Ambition Domain (PSA)",
+				"source": "PSA",
+				"shortName": "Ambition (PSA)",
+				"className": "Cleric",
+				"classSource": "PHB",
+				"_preserve": {
+					"page": true,
+					"otherSources": true,
+					"srd": true,
+					"basicRules": true,
+					"reprintedAs": true
+				}
+			},
+			"subclassFeatures": [
+				"Ambition Domain (PSA)|Cleric|XPHB|Ambition (PSA)|PSA|3",
+				"Channel Divinity: Invoke Duplicity|Cleric|XPHB|Ambition (PSA)|PSA|3",
+				"Channel Divinity: Cloak of Shadows|Cleric||Ambition (PSA)|PSA|6",
+				"Improved Duplicity|Cleric||Ambition (PSA)|PSA|17"
+			],
+			"fluff": {
+				"_subclassFluff": {
+					"name": "Ambition Domain (PSA)",
+					"source": "PSA",
+					"shortName": "Ambition (PSA)",
+					"className": "Cleric",
+					"classSource": "PHB"
+				}
+			}
+		},
+		{
+			"name": "Knowledge Domain (PSA)",
+			"shortName": "Knowledge (PSA)",
+			"source": "PSA",
+			"className": "Cleric",
+			"classSource": "PHB",
+			"page": 25,
+			"isReprinted": true,
+			"edition": "classic",
+			"additionalSpells": [
+				{
+					"prepared": {
+						"1": [
+							"command",
+							"identify"
+						],
+						"3": [
+							"augury",
+							"suggestion"
+						],
+						"5": [
+							"nondetection",
+							"speak with dead"
+						],
+						"7": [
+							"arcane eye",
+							"confusion"
+						],
+						"9": [
+							"legend lore",
+							"scrying"
+						]
+					}
+				}
+			],
+			"subclassFeatures": [
+				"Knowledge Domain (PSA)|Cleric||Knowledge (PSA)|PSA|1",
+				"Channel Divinity: Knowledge of the Ages|Cleric||Knowledge||2",
+				"Channel Divinity: Read Thoughts|Cleric||Knowledge||6",
+				"Potent Spellcasting|Cleric||Knowledge||8",
+				"Blessed Strikes|Cleric||Knowledge||8|TCE",
+				"Visions of the Past|Cleric||Knowledge||17"
+			],
+			"hasFluffImages": true
+		},
+		{
+			"name": "Knowledge Domain (PSA)",
+			"shortName": "Knowledge (PSA)",
+			"source": "PSA",
+			"className": "Cleric",
+			"classSource": "XPHB",
+			"_copy": {
+				"name": "Knowledge Domain (PSA)",
+				"source": "PSA",
+				"shortName": "Knowledge (PSA)",
+				"className": "Cleric",
+				"classSource": "PHB",
+				"_preserve": {
+					"page": true,
+					"otherSources": true,
+					"srd": true,
+					"basicRules": true,
+					"reprintedAs": true
+				}
+			},
+			"subclassFeatures": [
+				"Knowledge Domain (PSA)|Cleric|XPHB|Knowledge (PSA)|PSA|3",
+				"Channel Divinity: Knowledge of the Ages|Cleric|XPHB|Knowledge||3",
+				"Channel Divinity: Read Thoughts|Cleric||Knowledge||6",
+				"Visions of the Past|Cleric||Knowledge||17"
+			],
+			"fluff": {
+				"_subclassFluff": {
+					"name": "Knowledge Domain (PSA)",
+					"source": "PSA",
+					"shortName": "Knowledge (PSA)",
+					"className": "Cleric",
+					"classSource": "PHB"
+				}
+			}
+		},
+		{
+			"name": "Solidarity Domain (PSA)",
+			"shortName": "Solidarity (PSA)",
+			"source": "PSA",
+			"className": "Cleric",
+			"classSource": "PHB",
+			"page": 24,
+			"edition": "classic",
+			"additionalSpells": [
+				{
+					"prepared": {
+						"1": [
+							"bless",
+							"guiding bolt"
+						],
+						"3": [
+							"aid",
+							"warding bond"
+						],
+						"5": [
+							"beacon of hope",
+							"crusader's mantle"
+						],
+						"7": [
+							"aura of life",
+							"guardian of faith"
+						],
+						"9": [
+							"circle of power",
+							"mass cure wounds"
+						]
+					}
+				}
+			],
+			"subclassFeatures": [
+				"Solidarity Domain (PSA)|Cleric||Solidarity (PSA)|PSA|1",
+				"Channel Divinity: Preserve Life|Cleric||Solidarity (PSA)|PSA|2",
+				"Oketra's Blessing|Cleric||Solidarity (PSA)|PSA|6",
+				"Divine Strike|Cleric||Solidarity (PSA)|PSA|8",
+				"Blessed Strikes|Cleric||Solidarity (PSA)|PSA|8|TCE",
+				"Supreme Healing|Cleric||Solidarity (PSA)|PSA|17"
+			],
+			"hasFluffImages": true
+		},
+		{
+			"name": "Solidarity Domain (PSA)",
+			"shortName": "Solidarity (PSA)",
+			"source": "PSA",
+			"className": "Cleric",
+			"classSource": "XPHB",
+			"_copy": {
+				"name": "Solidarity Domain (PSA)",
+				"source": "PSA",
+				"shortName": "Solidarity (PSA)",
+				"className": "Cleric",
+				"classSource": "PHB",
+				"_preserve": {
+					"page": true,
+					"otherSources": true,
+					"srd": true,
+					"basicRules": true,
+					"reprintedAs": true
+				}
+			},
+			"subclassFeatures": [
+				"Solidarity Domain (PSA)|Cleric|XPHB|Solidarity (PSA)|PSA|3",
+				"Channel Divinity: Preserve Life|Cleric|XPHB|Solidarity (PSA)|PSA|3",
+				"Oketra's Blessing|Cleric||Solidarity (PSA)|PSA|6",
+				"Supreme Healing|Cleric||Solidarity (PSA)|PSA|17"
+			],
+			"fluff": {
+				"_subclassFluff": {
+					"name": "Solidarity Domain (PSA)",
+					"source": "PSA",
+					"shortName": "Solidarity (PSA)",
+					"className": "Cleric",
+					"classSource": "PHB"
+				}
+			}
+		},
+		{
+			"name": "Strength Domain (PSA)",
+			"shortName": "Strength (PSA)",
+			"source": "PSA",
+			"className": "Cleric",
+			"classSource": "PHB",
+			"page": 26,
+			"edition": "classic",
+			"additionalSpells": [
+				{
+					"known": {
+						"1": {
+							"_": [
+								{
+									"choose": "level=0|class=Druid"
+								}
+							]
+						}
+					},
+					"prepared": {
+						"1": [
+							"divine favor",
+							"shield of faith"
+						],
+						"3": [
+							"enhance ability",
+							"protection from poison"
+						],
+						"5": [
+							"haste",
+							"protection from energy"
+						],
+						"7": [
+							"dominate beast",
+							"stoneskin"
+						],
+						"9": [
+							"destructive wave",
+							"insect plague"
+						]
+					}
+				}
+			],
+			"subclassFeatures": [
+				"Strength Domain (PSA)|Cleric||Strength (PSA)|PSA|1",
+				"Channel Divinity: Feat of Strength|Cleric||Strength (PSA)|PSA|2",
+				"Rhonas's Blessing|Cleric||Strength (PSA)|PSA|6",
+				"Divine Strike|Cleric||Strength (PSA)|PSA|8",
+				"Blessed Strikes|Cleric||Strength (PSA)|PSA|8|TCE",
+				"Avatar of Battle|Cleric||Strength (PSA)|PSA|17"
+			],
+			"hasFluffImages": true
+		},
+		{
+			"name": "Strength Domain (PSA)",
+			"shortName": "Strength (PSA)",
+			"source": "PSA",
+			"className": "Cleric",
+			"classSource": "XPHB",
+			"_copy": {
+				"name": "Strength Domain (PSA)",
+				"source": "PSA",
+				"shortName": "Strength (PSA)",
+				"className": "Cleric",
+				"classSource": "PHB",
+				"_preserve": {
+					"page": true,
+					"otherSources": true,
+					"srd": true,
+					"basicRules": true,
+					"reprintedAs": true
+				}
+			},
+			"subclassFeatures": [
+				"Strength Domain (PSA)|Cleric|XPHB|Strength (PSA)|PSA|3",
+				"Channel Divinity: Feat of Strength|Cleric|XPHB|Strength (PSA)|PSA|3",
+				"Rhonas's Blessing|Cleric||Strength (PSA)|PSA|6",
+				"Avatar of Battle|Cleric||Strength (PSA)|PSA|17"
+			],
+			"fluff": {
+				"_subclassFluff": {
+					"name": "Strength Domain (PSA)",
+					"source": "PSA",
+					"shortName": "Strength (PSA)",
+					"className": "Cleric",
+					"classSource": "PHB"
+				}
+			}
+		},
+		{
+			"name": "Zeal Domain (PSA)",
+			"shortName": "Zeal (PSA)",
+			"source": "PSA",
+			"className": "Cleric",
+			"classSource": "PHB",
+			"page": 28,
+			"edition": "classic",
+			"additionalSpells": [
+				{
+					"prepared": {
+						"1": [
+							"searing smite",
+							"thunderous smite"
+						],
+						"3": [
+							"magic weapon",
+							"shatter"
+						],
+						"5": [
+							"haste",
+							"fireball"
+						],
+						"7": [
+							"fire shield|",
+							"freedom of movement"
+						],
+						"9": [
+							"destructive wave",
+							"flame strike"
+						]
+					}
+				}
+			],
+			"subclassFeatures": [
+				"Zeal Domain (PSA)|Cleric||Zeal (PSA)|PSA|1",
+				"Channel Divinity: Consuming Fervor|Cleric||Zeal (PSA)|PSA|2",
+				"Resounding Strike|Cleric||Zeal (PSA)|PSA|6",
+				"Divine Strike|Cleric||Zeal (PSA)|PSA|8",
+				"Blessed Strikes|Cleric||Zeal (PSA)|PSA|8|TCE",
+				"Blaze of Glory|Cleric||Zeal (PSA)|PSA|17"
+			],
+			"hasFluffImages": true
+		},
+		{
+			"name": "Zeal Domain (PSA)",
+			"shortName": "Zeal (PSA)",
+			"source": "PSA",
+			"className": "Cleric",
+			"classSource": "XPHB",
+			"_copy": {
+				"name": "Zeal Domain (PSA)",
+				"source": "PSA",
+				"shortName": "Zeal (PSA)",
+				"className": "Cleric",
+				"classSource": "PHB",
+				"_preserve": {
+					"page": true,
+					"otherSources": true,
+					"srd": true,
+					"basicRules": true,
+					"reprintedAs": true
+				}
+			},
+			"subclassFeatures": [
+				"Zeal Domain (PSA)|Cleric|XPHB|Zeal (PSA)|PSA|3",
+				"Channel Divinity: Consuming Fervor|Cleric|XPHB|Zeal (PSA)|PSA|3",
+				"Resounding Strike|Cleric||Zeal (PSA)|PSA|6",
+				"Blaze of Glory|Cleric||Zeal (PSA)|PSA|17"
+			],
+			"fluff": {
+				"_subclassFluff": {
+					"name": "Zeal Domain (PSA)",
+					"source": "PSA",
+					"shortName": "Zeal (PSA)",
+					"className": "Cleric",
+					"classSource": "PHB"
+				}
+			}
+		}
+	]
+}

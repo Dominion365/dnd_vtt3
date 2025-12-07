@@ -1,0 +1,500 @@
+/**
+ * EquipmentManagementPanel.css
+ * Styles for the Equipment Management panel component
+ */
+
+.equipment-management-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Character Summary */
+.equipment-character-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: rgba(40, 40, 60, 0.4);
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+}
+
+.summary-portrait {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid var(--accent-purple);
+}
+
+.summary-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.summary-info {
+  flex: 1;
+}
+
+.summary-name {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--accent-gold);
+}
+
+.summary-class {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.summary-stats {
+  display: flex;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.summary-ac,
+.summary-hp {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+/* Equipment Grid Section */
+.equipment-grid-section {
+  margin-bottom: 8px;
+}
+
+.section-title {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.equipment-slots-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+/* Equipment Slot Cards */
+.equipment-slot-card {
+  padding: 10px;
+  border-radius: 8px;
+  background: rgba(40, 40, 60, 0.3);
+  border: 1px solid var(--border-subtle);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.equipment-slot-card:hover {
+  background: rgba(40, 40, 60, 0.5);
+  border-color: var(--border-active);
+}
+
+.equipment-slot-card.empty {
+  border-style: dashed;
+}
+
+.equipment-slot-card.selected {
+  background: rgba(155, 89, 182, 0.2);
+  border-color: var(--accent-purple);
+  box-shadow: 0 0 10px var(--accent-purple-glow);
+}
+
+/* Rarity Colors */
+.equipment-slot-card.uncommon {
+  border-color: rgba(74, 255, 122, 0.4);
+}
+
+.equipment-slot-card.rare {
+  border-color: rgba(74, 158, 255, 0.4);
+  background: rgba(74, 158, 255, 0.1);
+}
+
+.equipment-slot-card.very-rare {
+  border-color: rgba(155, 89, 182, 0.4);
+  background: rgba(155, 89, 182, 0.1);
+}
+
+.equipment-slot-card.legendary {
+  border-color: rgba(255, 215, 0, 0.4);
+  background: rgba(255, 215, 0, 0.1);
+}
+
+.slot-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.slot-icon {
+  font-size: 14px;
+}
+
+.slot-label {
+  font-size: 0.6rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.slot-content {
+  min-height: 40px;
+}
+
+.equipped-item-name {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.equipped-item-stats {
+  display: flex;
+  gap: 8px;
+  font-size: 0.6rem;
+  color: var(--text-secondary);
+}
+
+.item-damage,
+.item-ac {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.empty-slot-text {
+  font-size: 0.7rem;
+  color: var(--text-disabled);
+  font-style: italic;
+  text-align: center;
+  padding: 10px 0;
+}
+
+.slot-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.slot-action-btn {
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: rgba(60, 60, 80, 0.4);
+  border: 1px solid var(--border-subtle);
+  cursor: pointer;
+  font-size: 12px;
+  transition: all 0.2s ease;
+}
+
+.slot-action-btn:hover {
+  background: rgba(60, 60, 80, 0.6);
+}
+
+.slot-action-btn.unequip:hover {
+  background: rgba(255, 74, 74, 0.2);
+  border-color: rgba(255, 74, 74, 0.4);
+}
+
+/* Item Selection Panel */
+.item-selection-panel {
+  background: rgba(30, 30, 45, 0.9);
+  border: 1px solid var(--border-active);
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+
+.item-selection-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--accent-purple);
+}
+
+.close-selection {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  background: rgba(60, 60, 80, 0.4);
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.close-selection:hover {
+  background: rgba(255, 74, 74, 0.3);
+  color: var(--color-health);
+}
+
+.item-selection-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.no-items-message {
+  text-align: center;
+  color: var(--text-muted);
+  padding: 20px;
+  font-size: 0.8rem;
+  font-style: italic;
+}
+
+.selectable-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  background: rgba(40, 40, 60, 0.4);
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.selectable-item:hover {
+  background: rgba(155, 89, 182, 0.2);
+  border-color: var(--border-active);
+}
+
+.selectable-item-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  background: rgba(60, 60, 80, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+}
+
+.selectable-item-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.selectable-item-name {
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.selectable-item-stats {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  display: flex;
+  gap: 8px;
+}
+
+.item-props {
+  color: var(--text-disabled);
+}
+
+.equip-btn {
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, rgba(74, 255, 122, 0.2), rgba(74, 255, 122, 0.1));
+  border: 1px solid rgba(74, 255, 122, 0.3);
+  color: var(--color-success);
+  font-size: 0.7rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.equip-btn:hover {
+  background: linear-gradient(135deg, rgba(74, 255, 122, 0.3), rgba(74, 255, 122, 0.2));
+}
+
+/* Inventory Quick Section */
+.inventory-quick-section {
+  margin-top: 8px;
+}
+
+.inventory-filter-row {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.filter-btn {
+  flex: 1;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: rgba(40, 40, 60, 0.4);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.filter-btn:hover {
+  background: rgba(155, 89, 182, 0.15);
+}
+
+.filter-btn.active {
+  background: rgba(155, 89, 182, 0.2);
+  border-color: var(--border-active);
+  color: var(--accent-purple);
+}
+
+.inventory-quick-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 100px;
+  overflow-y: auto;
+}
+
+.inventory-quick-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background: rgba(40, 40, 60, 0.3);
+  border-radius: 6px;
+  border: 1px solid var(--border-subtle);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.inventory-quick-item:hover {
+  background: rgba(40, 40, 60, 0.5);
+}
+
+.quick-item-icon {
+  font-size: 14px;
+}
+
+.quick-item-name {
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+}
+
+/* Item Details Modal */
+.item-details-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+}
+
+.item-details-modal {
+  width: 320px;
+  background: var(--hud-bg-primary);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--border-medium);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+}
+
+.item-details-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background: rgba(40, 40, 60, 0.4);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.item-details-header.uncommon {
+  background: rgba(74, 255, 122, 0.1);
+}
+
+.item-details-header.rare {
+  background: rgba(74, 158, 255, 0.1);
+}
+
+.item-details-header.very-rare {
+  background: rgba(155, 89, 182, 0.1);
+}
+
+.item-details-header.legendary {
+  background: rgba(255, 215, 0, 0.1);
+}
+
+.item-details-name {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.close-details {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: rgba(60, 60, 80, 0.4);
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.close-details:hover {
+  background: rgba(255, 74, 74, 0.3);
+  color: var(--color-health);
+}
+
+.item-details-content {
+  padding: 16px;
+}
+
+.item-details-type {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  margin-bottom: 12px;
+}
+
+.item-rarity {
+  color: var(--accent-purple);
+  margin-left: 4px;
+}
+
+.item-stat-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  font-size: 0.8rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.stat-label {
+  color: var(--text-muted);
+}
+
+.stat-value {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.item-description {
+  margin-top: 12px;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.item-description p {
+  margin: 0 0 8px 0;
+}

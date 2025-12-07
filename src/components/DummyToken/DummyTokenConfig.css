@@ -1,0 +1,179 @@
+.dummy-token-config {
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.8);
+  border: 2px solid #00ffff;
+  border-radius: 8px;
+  color: #00ffff;
+  max-width: 600px;
+  margin: 20px auto;
+}
+
+.config-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #00ffff40;
+}
+
+.config-header h3 {
+  margin: 0;
+  font-size: 24px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.mode-toggle {
+  padding: 10px 20px;
+  background: rgba(255, 0, 0, 0.3);
+  color: #ff0000;
+  border: 2px solid #ff0000;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: bold;
+  text-transform: uppercase;
+  transition: all 0.3s ease;
+}
+
+.mode-toggle:hover {
+  background: rgba(255, 0, 0, 0.5);
+  box-shadow: 0 0 10px #ff0000;
+}
+
+.mode-toggle.active {
+  background: rgba(0, 255, 0, 0.3);
+  color: #00ff00;
+  border-color: #00ff00;
+  box-shadow: 0 0 15px #00ff00;
+}
+
+.mode-toggle.active:hover {
+  background: rgba(0, 255, 0, 0.5);
+}
+
+.config-description {
+  margin-bottom: 20px;
+  padding: 10px;
+  background: rgba(0, 255, 255, 0.1);
+  border-left: 3px solid #00ffff;
+  border-radius: 4px;
+}
+
+.config-description p {
+  margin: 5px 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.token-list {
+  margin-top: 20px;
+}
+
+.token-list h4 {
+  margin-bottom: 15px;
+  font-size: 18px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.token-config-row {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 12px;
+  margin-bottom: 10px;
+  background: rgba(0, 255, 255, 0.05);
+  border: 1px solid rgba(0, 255, 255, 0.2);
+  border-radius: 4px;
+  transition: all 0.2s ease;
+}
+
+.token-config-row:hover {
+  background: rgba(0, 255, 255, 0.1);
+  border-color: rgba(0, 255, 255, 0.4);
+}
+
+.token-config-row input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+  accent-color: #00ffff;
+}
+
+.token-config-row input[type="color"] {
+  width: 50px;
+  height: 35px;
+  border: 2px solid #00ffff;
+  border-radius: 4px;
+  cursor: pointer;
+  background: transparent;
+}
+
+.token-config-row input[type="color"]:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.token-config-row label {
+  font-size: 14px;
+  margin-left: auto;
+}
+
+.priority-input {
+  width: 60px;
+  padding: 5px 10px;
+  background: rgba(0, 0, 0, 0.5);
+  border: 1px solid #00ffff;
+  border-radius: 4px;
+  color: #00ffff;
+  font-size: 14px;
+  text-align: center;
+}
+
+.priority-input:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.priority-input:focus {
+  outline: none;
+  border-color: #00ff00;
+  box-shadow: 0 0 5px #00ffff;
+}
+
+.token-label {
+  font-size: 14px;
+  color: #00ffff80;
+  min-width: 80px;
+}
+
+.active-tokens-info {
+  margin-top: 20px;
+  padding: 15px;
+  background: rgba(0, 255, 0, 0.1);
+  border: 2px solid #00ff00;
+  border-radius: 4px;
+  text-align: center;
+}
+
+.active-tokens-info p {
+  margin: 0;
+  font-size: 16px;
+  font-weight: bold;
+  color: #00ff00;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* Remove number input spinners */
+.priority-input::-webkit-outer-spin-button,
+.priority-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.priority-input[type=number] {
+  -moz-appearance: textfield;
+}

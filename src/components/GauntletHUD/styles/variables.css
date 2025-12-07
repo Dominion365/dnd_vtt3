@@ -1,0 +1,43 @@
+/**
+ * GauntletHUD CSS Variables
+ * Shared design tokens for the Gauntlet Player HUD system
+ */
+
+:root {
+  /* Base Colors */
+  --hud-bg-primary: rgba(15, 15, 25, 0.90);
+  --hud-bg-secondary: rgba(20, 20, 30, 0.85);
+  --hud-bg-tertiary: rgba(30, 30, 45, 0.80);
+
+  /* Accent Colors */
+  --accent-purple: #9b59b6;
+  --accent-purple-dark: #8e44ad;
+  --accent-purple-glow: rgba(155, 89, 182, 0.5);
+  --accent-gold: #ffd700;
+  --accent-gold-glow: rgba(255, 215, 0, 0.4);
+
+  /* Status Colors */
+  --color-health: #ff4a4a;
+  --color-health-bg: rgba(255, 74, 74, 0.2);
+  --color-mana: #4a9eff;
+  --color-armor: #4aa3ff;
+  --color-success: #4aff7a;
+  --color-warning: #ffaa4a;
+
+  /* Border & Glass Effects */
+  --border-subtle: rgba(255, 255, 255, 0.10);
+  --border-medium: rgba(255, 255, 255, 0.15);
+  --border-active: rgba(155, 89, 182, 0.50);
+
+  /* Text Colors */
+  --text-primary: #e8e8e8;
+  --text-secondary: #c0c0c0;
+  --text-muted: #888888;
+  --text-disabled: #555555;
+
+  /* Default tint (can be overridden per HUD) */
+  --hud-tint-bg: rgba(15, 15, 25, 0.90);
+  --hud-tint-ring: #9b59b6;
+  --hud-tint-accent: #8e44ad;
+  --hud-tint-glow: rgba(155, 89, 182, 0.5);
+}

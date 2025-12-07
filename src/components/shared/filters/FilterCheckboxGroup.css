@@ -1,0 +1,152 @@
+/* Filter Checkbox Group Styles */
+
+.filter-checkbox-group-container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Search Input */
+.filter-search-container {
+  margin-bottom: 4px;
+}
+
+.filter-search-input {
+  width: 100%;
+  padding: 8px 12px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 12px;
+  transition: all 0.2s ease;
+}
+
+.filter-search-input::placeholder {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.filter-search-input:focus {
+  outline: none;
+  border-color: rgba(218, 165, 32, 0.6);
+  background: rgba(0, 0, 0, 0.4);
+}
+
+/* Action Buttons */
+.filter-action-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.filter-action-btn {
+  flex: 1;
+  padding: 6px 12px;
+  background: rgba(218, 165, 32, 0.2);
+  border: 1px solid rgba(218, 165, 32, 0.4);
+  border-radius: 6px;
+  color: rgba(218, 165, 32, 0.9);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.filter-action-btn:hover {
+  background: rgba(218, 165, 32, 0.3);
+  border-color: rgba(218, 165, 32, 0.6);
+  color: rgba(218, 165, 32, 1);
+}
+
+.filter-action-btn:focus {
+  outline: 2px solid rgba(218, 165, 32, 0.5);
+  outline-offset: 2px;
+}
+
+/* Checkbox Grid */
+.filter-checkbox-group {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 8px;
+  max-height: 300px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* Scrollbar for checkbox group */
+.filter-checkbox-group::-webkit-scrollbar {
+  width: 6px;
+}
+
+.filter-checkbox-group::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 3px;
+}
+
+.filter-checkbox-group::-webkit-scrollbar-thumb {
+  background: rgba(218, 165, 32, 0.3);
+  border-radius: 3px;
+}
+
+.filter-checkbox-group::-webkit-scrollbar-thumb:hover {
+  background: rgba(218, 165, 32, 0.5);
+}
+
+.filter-checkbox-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.filter-checkbox-item:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(218, 165, 32, 0.3);
+}
+
+.filter-checkbox-item:focus-within {
+  border-color: rgba(218, 165, 32, 0.5);
+  box-shadow: 0 0 0 2px rgba(218, 165, 32, 0.2);
+}
+
+.filter-checkbox-item input[type="checkbox"] {
+  cursor: pointer;
+  width: 16px;
+  height: 16px;
+  accent-color: rgba(218, 165, 32, 0.9);
+  flex-shrink: 0;
+}
+
+.filter-checkbox-item input[type="checkbox"]:focus {
+  outline: 2px solid rgba(218, 165, 32, 0.5);
+  outline-offset: 2px;
+}
+
+.filter-checkbox-label {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.9);
+  flex: 1;
+  cursor: pointer;
+  user-select: none;
+}
+
+.filter-no-results {
+  padding: 16px;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 12px;
+  font-style: italic;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .filter-checkbox-group {
+    grid-template-columns: 1fr;
+  }
+}

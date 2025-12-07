@@ -1,0 +1,304 @@
+/* EquipmentSlot Component Styles */
+
+.equipment-slot-container {
+  position: relative;
+}
+
+.equipment-slot {
+  position: relative;
+  min-height: 60px;
+  padding: 8px;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.3);
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+/* Empty slot state */
+.equipment-slot--empty {
+  border-style: dashed;
+}
+
+/* Filled slot state */
+.equipment-slot--filled {
+  border-style: solid;
+  background: rgba(0, 0, 0, 0.4);
+}
+
+/* Drag over states */
+.equipment-slot--drag-over {
+  border-color: rgba(59, 130, 246, 0.5);
+  background: rgba(59, 130, 246, 0.1);
+  transform: scale(1.02);
+}
+
+.equipment-slot--valid {
+  border-color: rgba(34, 197, 94, 0.7);
+  background: rgba(34, 197, 94, 0.1);
+  box-shadow: 0 0 15px rgba(34, 197, 94, 0.3);
+}
+
+.equipment-slot--invalid {
+  border-color: rgba(239, 68, 68, 0.7);
+  background: rgba(239, 68, 68, 0.1);
+  box-shadow: 0 0 15px rgba(239, 68, 68, 0.3);
+}
+
+/* Placeholder content */
+.equipment-slot__placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+}
+
+.equipment-slot__icon {
+  font-size: 1.3rem;
+  opacity: 0.5;
+}
+
+.equipment-slot__label {
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.5);
+  text-align: center;
+  font-weight: 500;
+}
+
+/* Filled content */
+.equipment-slot__content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.equipment-slot__item {
+  flex: 1;
+  min-width: 0;
+}
+
+.equipment-slot__item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.equipment-slot__stats {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 4px;
+}
+
+.equipment-slot__primary-stat {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.equipment-slot__secondary-stat {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.6);
+  text-transform: capitalize;
+}
+
+.equipment-slot__name {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.equipment-slot__rarity {
+  font-size: 0.7rem;
+  color: rgba(255, 255, 255, 0.6);
+  text-transform: capitalize;
+  margin-top: 2px;
+}
+
+/* Action buttons container */
+.equipment-slot__actions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+/* Info button */
+.equipment-slot__info-btn {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid rgba(59, 130, 246, 0.5);
+  border-radius: 4px;
+  background: rgba(59, 130, 246, 0.2);
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.equipment-slot__info-btn:hover {
+  background: rgba(59, 130, 246, 0.4);
+  border-color: rgba(59, 130, 246, 0.8);
+  transform: scale(1.1);
+}
+
+/* Unequip button */
+.equipment-slot__unequip-btn {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid rgba(239, 68, 68, 0.5);
+  border-radius: 4px;
+  background: rgba(239, 68, 68, 0.2);
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.equipment-slot__unequip-btn:hover {
+  background: rgba(239, 68, 68, 0.4);
+  border-color: rgba(239, 68, 68, 0.8);
+  transform: scale(1.1);
+}
+
+/* Rarity colors */
+.rarity-common {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.rarity-uncommon {
+  color: rgba(34, 197, 94, 1);
+}
+
+.rarity-rare {
+  color: rgba(59, 130, 246, 1);
+}
+
+.rarity-very-rare,
+.rarity-veryrare {
+  color: rgba(168, 85, 247, 1);
+}
+
+.rarity-legendary {
+  color: rgba(251, 146, 60, 1);
+}
+
+.rarity-artifact {
+  color: rgba(236, 72, 153, 1);
+}
+
+/* Tooltip */
+.equipment-slot__tooltip {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: 8px;
+  padding: 12px;
+  min-width: 200px;
+  max-width: 300px;
+  background: rgba(0, 0, 0, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+  pointer-events: none;
+}
+
+.tooltip__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+
+.tooltip__rarity {
+  font-size: 0.75rem;
+  text-transform: capitalize;
+  font-weight: 600;
+}
+
+.tooltip__type {
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.7);
+  margin-bottom: 4px;
+}
+
+.tooltip__ac,
+.tooltip__damage {
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.8);
+  margin-bottom: 4px;
+}
+
+.tooltip__properties {
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.6);
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* Hover effects */
+.equipment-slot:hover:not(.equipment-slot--drag-over) {
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.equipment-slot--empty:hover .equipment-slot__icon {
+  opacity: 0.7;
+}
+
+.equipment-slot--empty:hover .equipment-slot__label {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* Animation for equip/unequip */
+@keyframes slot-pulse {
+  0%, 100% {
+    box-shadow: 0 0 10px rgba(34, 197, 94, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(34, 197, 94, 0.5);
+  }
+}
+
+.equipment-slot--filled.equipment-slot--just-equipped {
+  animation: slot-pulse 0.5s ease-in-out;
+}
+
+/* Equipment Slots Grid */
+.equipment-slots-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+/* Ensure all text uses Inter font */
+.equipment-slot__label,
+.equipment-slot__name,
+.equipment-slot__rarity,
+.tooltip__header,
+.tooltip__rarity,
+.tooltip__type,
+.tooltip__ac,
+.tooltip__damage,
+.tooltip__properties {
+  font-family: 'Inter', sans-serif !important;
+}

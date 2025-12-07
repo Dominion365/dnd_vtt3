@@ -1,0 +1,822 @@
+{
+  "sources": {
+    "AATM": {
+      "name": "AATM",
+      "file": "AATM/bestiary.json",
+      "fluff": "AATM/fluff.json",
+      "monsterCount": 3,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "AI": {
+      "name": "AI",
+      "file": "AI/bestiary.json",
+      "fluff": "AI/fluff.json",
+      "monsterCount": 22,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "AitFR-DN": {
+      "name": "AitFR-DN",
+      "file": "AitFR-DN/bestiary.json",
+      "fluff": "AitFR-DN/fluff.json",
+      "monsterCount": 4,
+      "hasTokens": false,
+      "hasArt": false
+    },
+    "AitFR-FCD": {
+      "name": "AitFR-FCD",
+      "file": "AitFR-FCD/bestiary.json",
+      "fluff": "AitFR-FCD/fluff.json",
+      "monsterCount": 2,
+      "hasTokens": false,
+      "hasArt": false
+    },
+    "AitFR-ISF": {
+      "name": "AitFR-ISF",
+      "file": "AitFR-ISF/bestiary.json",
+      "fluff": "AitFR-ISF/fluff.json",
+      "monsterCount": 2,
+      "hasTokens": false,
+      "hasArt": false
+    },
+    "AitFR-THP": {
+      "name": "AitFR-THP",
+      "file": "AitFR-THP/bestiary.json",
+      "fluff": "AitFR-THP/fluff.json",
+      "monsterCount": 3,
+      "hasTokens": false,
+      "hasArt": false
+    },
+    "AWM": {
+      "name": "AWM",
+      "file": "AWM/bestiary.json",
+      "fluff": "AWM/fluff.json",
+      "monsterCount": 11,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "BAM": {
+      "name": "BAM",
+      "file": "BAM/bestiary.json",
+      "fluff": "BAM/fluff.json",
+      "monsterCount": 72,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "BGDIA": {
+      "name": "BGDIA",
+      "file": "BGDIA/bestiary.json",
+      "fluff": "BGDIA/fluff.json",
+      "monsterCount": 53,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "BGG": {
+      "name": "BGG",
+      "file": "BGG/bestiary.json",
+      "fluff": "BGG/fluff.json",
+      "monsterCount": 72,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "BMT": {
+      "name": "BMT",
+      "file": "BMT/bestiary.json",
+      "fluff": "BMT/fluff.json",
+      "monsterCount": 41,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "CM": {
+      "name": "CM",
+      "file": "CM/bestiary.json",
+      "fluff": "CM/fluff.json",
+      "monsterCount": 41,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "CoA": {
+      "name": "CoA",
+      "file": "CoA/bestiary.json",
+      "fluff": "CoA/fluff.json",
+      "monsterCount": 61,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "CoS": {
+      "name": "CoS",
+      "file": "CoS/bestiary.json",
+      "fluff": "CoS/fluff.json",
+      "monsterCount": 95,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "CRCotN": {
+      "name": "CRCotN",
+      "file": "CRCotN/bestiary.json",
+      "fluff": "CRCotN/fluff.json",
+      "monsterCount": 67,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "DC": {
+      "name": "DC",
+      "file": "DC/bestiary.json",
+      "fluff": "DC/fluff.json",
+      "monsterCount": 5,
+      "hasTokens": false,
+      "hasArt": false
+    },
+    "DIP": {
+      "name": "DIP",
+      "file": "DIP/bestiary.json",
+      "fluff": "DIP/fluff.json",
+      "monsterCount": 6,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "DitLCoT": {
+      "name": "DitLCoT",
+      "file": "DitLCoT/bestiary.json",
+      "fluff": "DitLCoT/fluff.json",
+      "monsterCount": 1,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "DMG": {
+      "name": "DMG",
+      "file": "DMG/bestiary.json",
+      "fluff": "DMG/fluff.json",
+      "monsterCount": 3,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "DoD": {
+      "name": "DoD",
+      "file": "DoD/bestiary.json",
+      "fluff": "DoD/fluff.json",
+      "monsterCount": 1,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "DoSI": {
+      "name": "DoSI",
+      "file": "DoSI/bestiary.json",
+      "fluff": "DoSI/fluff.json",
+      "monsterCount": 10,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "DSotDQ": {
+      "name": "DSotDQ",
+      "file": "DSotDQ/bestiary.json",
+      "fluff": "DSotDQ/fluff.json",
+      "monsterCount": 58,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "EGW": {
+      "name": "EGW",
+      "file": "EGW/bestiary.json",
+      "fluff": "EGW/fluff.json",
+      "monsterCount": 48,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "ERLW": {
+      "name": "ERLW",
+      "file": "ERLW/bestiary.json",
+      "fluff": "ERLW/fluff.json",
+      "monsterCount": 41,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "ESK": {
+      "name": "ESK",
+      "file": "ESK/bestiary.json",
+      "fluff": "ESK/fluff.json",
+      "monsterCount": 3,
+      "hasTokens": false,
+      "hasArt": false
+    },
+    "FTD": {
+      "name": "FTD",
+      "file": "FTD/bestiary.json",
+      "fluff": "FTD/fluff.json",
+      "monsterCount": 85,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "GGR": {
+      "name": "GGR",
+      "file": "GGR/bestiary.json",
+      "fluff": "GGR/fluff.json",
+      "monsterCount": 79,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "GoS": {
+      "name": "GoS",
+      "file": "GoS/bestiary.json",
+      "fluff": "GoS/fluff.json",
+      "monsterCount": 57,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "GotSF": {
+      "name": "GotSF",
+      "file": "GotSF/bestiary.json",
+      "fluff": "GotSF/fluff.json",
+      "monsterCount": 1,
+      "hasTokens": false,
+      "hasArt": false
+    },
+    "HAT-TG": {
+      "name": "HAT-TG",
+      "file": "HAT-TG/bestiary.json",
+      "fluff": "HAT-TG/fluff.json",
+      "monsterCount": 7,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "HftT": {
+      "name": "HftT",
+      "file": "HftT/bestiary.json",
+      "fluff": "HftT/fluff.json",
+      "monsterCount": 3,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "HoL": {
+      "name": "HoL",
+      "file": "HoL/bestiary.json",
+      "fluff": "HoL/fluff.json",
+      "monsterCount": 4,
+      "hasTokens": false,
+      "hasArt": false
+    },
+    "HotB": {
+      "name": "HotB",
+      "file": "HotB/bestiary.json",
+      "fluff": "HotB/fluff.json",
+      "monsterCount": 11,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "HotDQ": {
+      "name": "HotDQ",
+      "file": "HotDQ/bestiary.json",
+      "fluff": "HotDQ/fluff.json",
+      "monsterCount": 23,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "IDRotF": {
+      "name": "IDRotF",
+      "file": "IDRotF/bestiary.json",
+      "fluff": "IDRotF/fluff.json",
+      "monsterCount": 82,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "IMR": {
+      "name": "IMR",
+      "file": "IMR/bestiary.json",
+      "fluff": "IMR/fluff.json",
+      "monsterCount": 26,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "JttRC": {
+      "name": "JttRC",
+      "file": "JttRC/bestiary.json",
+      "fluff": "JttRC/fluff.json",
+      "monsterCount": 71,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "KftGV": {
+      "name": "KftGV",
+      "file": "KftGV/bestiary.json",
+      "fluff": "KftGV/fluff.json",
+      "monsterCount": 57,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "KKW": {
+      "name": "KKW",
+      "file": "KKW/bestiary.json",
+      "fluff": "KKW/fluff.json",
+      "monsterCount": 3,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "LLK": {
+      "name": "LLK",
+      "file": "LLK/bestiary.json",
+      "fluff": "LLK/fluff.json",
+      "monsterCount": 13,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "LMoP": {
+      "name": "LMoP",
+      "file": "LMoP/bestiary.json",
+      "fluff": "LMoP/fluff.json",
+      "monsterCount": 9,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "LoX": {
+      "name": "LoX",
+      "file": "LoX/bestiary.json",
+      "fluff": "LoX/fluff.json",
+      "monsterCount": 15,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "LR": {
+      "name": "LR",
+      "file": "LR/bestiary.json",
+      "fluff": "LR/fluff.json",
+      "monsterCount": 6,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "LRDT": {
+      "name": "LRDT",
+      "file": "LRDT/bestiary.json",
+      "fluff": "LRDT/fluff.json",
+      "monsterCount": 2,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "MaBJoV": {
+      "name": "MaBJoV",
+      "file": "MaBJoV/bestiary.json",
+      "fluff": "MaBJoV/fluff.json",
+      "monsterCount": 56,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "MCV1SC": {
+      "name": "MCV1SC",
+      "file": "MCV1SC/bestiary.json",
+      "fluff": "MCV1SC/fluff.json",
+      "monsterCount": 10,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "MCV2DC": {
+      "name": "MCV2DC",
+      "file": "MCV2DC/bestiary.json",
+      "fluff": "MCV2DC/fluff.json",
+      "monsterCount": 11,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "MCV3MC": {
+      "name": "MCV3MC",
+      "file": "MCV3MC/bestiary.json",
+      "fluff": "MCV3MC/fluff.json",
+      "monsterCount": 5,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "MCV4EC": {
+      "name": "MCV4EC",
+      "file": "MCV4EC/bestiary.json",
+      "fluff": "MCV4EC/fluff.json",
+      "monsterCount": 25,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "MFF": {
+      "name": "MFF",
+      "file": "MFF/bestiary.json",
+      "fluff": "MFF/fluff.json",
+      "monsterCount": 18,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "MGELFT": {
+      "name": "MGELFT",
+      "file": "MGELFT/bestiary.json",
+      "fluff": "MGELFT/fluff.json",
+      "monsterCount": 6,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "MisMV1": {
+      "name": "MisMV1",
+      "file": "MisMV1/bestiary.json",
+      "fluff": "MisMV1/fluff.json",
+      "monsterCount": 6,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "MM": {
+      "name": "MM",
+      "file": "MM/bestiary.json",
+      "fluff": "MM/fluff.json",
+      "monsterCount": 450,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "MOT": {
+      "name": "MOT",
+      "file": "MOT/bestiary.json",
+      "fluff": "MOT/fluff.json",
+      "monsterCount": 51,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "MPMM": {
+      "name": "MPMM",
+      "file": "MPMM/bestiary.json",
+      "fluff": "MPMM/fluff.json",
+      "monsterCount": 261,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "MPP": {
+      "name": "MPP",
+      "file": "MPP/bestiary.json",
+      "fluff": "MPP/fluff.json",
+      "monsterCount": 54,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "MTF": {
+      "name": "MTF",
+      "file": "MTF/bestiary.json",
+      "fluff": "MTF/fluff.json",
+      "monsterCount": 140,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "NRH-ASS": {
+      "name": "NRH-ASS",
+      "file": "NRH-ASS/bestiary.json",
+      "fluff": "NRH-ASS/fluff.json",
+      "monsterCount": 1,
+      "hasTokens": false,
+      "hasArt": false
+    },
+    "NRH-AT": {
+      "name": "NRH-AT",
+      "file": "NRH-AT/bestiary.json",
+      "fluff": "NRH-AT/fluff.json",
+      "monsterCount": 3,
+      "hasTokens": false,
+      "hasArt": false
+    },
+    "NRH-AVitW": {
+      "name": "NRH-AVitW",
+      "file": "NRH-AVitW/bestiary.json",
+      "fluff": "NRH-AVitW/fluff.json",
+      "monsterCount": 2,
+      "hasTokens": false,
+      "hasArt": false
+    },
+    "NRH-AWoL": {
+      "name": "NRH-AWoL",
+      "file": "NRH-AWoL/bestiary.json",
+      "fluff": "NRH-AWoL/fluff.json",
+      "monsterCount": 1,
+      "hasTokens": false,
+      "hasArt": false
+    },
+    "NRH-CoI": {
+      "name": "NRH-CoI",
+      "file": "NRH-CoI/bestiary.json",
+      "fluff": "NRH-CoI/fluff.json",
+      "monsterCount": 3,
+      "hasTokens": false,
+      "hasArt": false
+    },
+    "NRH-TCMC": {
+      "name": "NRH-TCMC",
+      "file": "NRH-TCMC/bestiary.json",
+      "fluff": "NRH-TCMC/fluff.json",
+      "monsterCount": 2,
+      "hasTokens": false,
+      "hasArt": false
+    },
+    "NRH-TLT": {
+      "name": "Neverwinter: The Lost Tomb",
+      "file": "NRH-TLT/bestiary.json",
+      "fluff": "NRH-TLT/fluff.json",
+      "monsterCount": 0,
+      "hasTokens": false,
+      "hasArt": false
+    },
+    "OotA": {
+      "name": "OotA",
+      "file": "OotA/bestiary.json",
+      "fluff": "OotA/fluff.json",
+      "monsterCount": 98,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "OoW": {
+      "name": "OoW",
+      "file": "OoW/bestiary.json",
+      "fluff": "OoW/fluff.json",
+      "monsterCount": 17,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "PaBTSO": {
+      "name": "PaBTSO",
+      "file": "PaBTSO/bestiary.json",
+      "fluff": "PaBTSO/fluff.json",
+      "monsterCount": 56,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "PHB": {
+      "name": "PHB",
+      "file": "PHB/bestiary.json",
+      "fluff": "PHB/fluff.json",
+      "monsterCount": 5,
+      "hasTokens": false,
+      "hasArt": false
+    },
+    "PotA": {
+      "name": "PotA",
+      "file": "PotA/bestiary.json",
+      "fluff": "PotA/fluff.json",
+      "monsterCount": 59,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "PSA": {
+      "name": "Plane Shift: Amonkhet",
+      "file": "PSA/bestiary.json",
+      "fluff": "PSA/fluff.json",
+      "monsterCount": 0,
+      "hasTokens": false,
+      "hasArt": false
+    },
+    "PSD": {
+      "name": "Plane Shift: Dominaria",
+      "file": "PSD/bestiary.json",
+      "fluff": "PSD/fluff.json",
+      "monsterCount": 0,
+      "hasTokens": false,
+      "hasArt": false
+    },
+    "PSI": {
+      "name": "Plane Shift: Innistrad",
+      "file": "PSI/bestiary.json",
+      "fluff": "PSI/fluff.json",
+      "monsterCount": 0,
+      "hasTokens": false,
+      "hasArt": false
+    },
+    "PSK": {
+      "name": "Plane Shift: Kaladesh",
+      "file": "PSK/bestiary.json",
+      "fluff": "PSK/fluff.json",
+      "monsterCount": 0,
+      "hasTokens": false,
+      "hasArt": false
+    },
+    "PSX": {
+      "name": "Plane Shift: Ixalan",
+      "file": "PSX/bestiary.json",
+      "fluff": "PSX/fluff.json",
+      "monsterCount": 0,
+      "hasTokens": false,
+      "hasArt": false
+    },
+    "PSZ": {
+      "name": "Plane Shift: Zendikar",
+      "file": "PSZ/bestiary.json",
+      "fluff": "PSZ/fluff.json",
+      "monsterCount": 0,
+      "hasTokens": false,
+      "hasArt": false
+    },
+    "QftIS": {
+      "name": "QftIS",
+      "file": "QftIS/bestiary.json",
+      "fluff": "QftIS/fluff.json",
+      "monsterCount": 49,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "RMBRE": {
+      "name": "RMBRE",
+      "file": "RMBRE/bestiary.json",
+      "fluff": "RMBRE/fluff.json",
+      "monsterCount": 9,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "RoT": {
+      "name": "RoT",
+      "file": "RoT/bestiary.json",
+      "fluff": "RoT/fluff.json",
+      "monsterCount": 25,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "RtG": {
+      "name": "RtG",
+      "file": "RtG/bestiary.json",
+      "fluff": "RtG/fluff.json",
+      "monsterCount": 2,
+      "hasTokens": false,
+      "hasArt": false
+    },
+    "SADS": {
+      "name": "SADS",
+      "file": "SADS/bestiary.json",
+      "fluff": "SADS/fluff.json",
+      "monsterCount": 1,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "SCC": {
+      "name": "SCC",
+      "file": "SCC/bestiary.json",
+      "fluff": "SCC/fluff.json",
+      "monsterCount": 47,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "SDW": {
+      "name": "SDW",
+      "file": "SDW/bestiary.json",
+      "fluff": "SDW/fluff.json",
+      "monsterCount": 6,
+      "hasTokens": false,
+      "hasArt": false
+    },
+    "SKT": {
+      "name": "SKT",
+      "file": "SKT/bestiary.json",
+      "fluff": "SKT/fluff.json",
+      "monsterCount": 105,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "SLW": {
+      "name": "SLW",
+      "file": "SLW/bestiary.json",
+      "fluff": "SLW/fluff.json",
+      "monsterCount": 7,
+      "hasTokens": false,
+      "hasArt": false
+    },
+    "TCE": {
+      "name": "TCE",
+      "file": "TCE/bestiary.json",
+      "fluff": "TCE/fluff.json",
+      "monsterCount": 20,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "TDCSR": {
+      "name": "TDCSR",
+      "file": "TDCSR/bestiary.json",
+      "fluff": "TDCSR/fluff.json",
+      "monsterCount": 50,
+      "hasTokens": false,
+      "hasArt": true
+    },
+    "TftYP": {
+      "name": "TftYP",
+      "file": "TftYP/bestiary.json",
+      "fluff": "TftYP/fluff.json",
+      "monsterCount": 133,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "ToA": {
+      "name": "ToA",
+      "file": "ToA/bestiary.json",
+      "fluff": "ToA/fluff.json",
+      "monsterCount": 89,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "ToFW": {
+      "name": "ToFW",
+      "file": "ToFW/bestiary.json",
+      "fluff": "ToFW/fluff.json",
+      "monsterCount": 19,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "TTP": {
+      "name": "TTP",
+      "file": "TTP/bestiary.json",
+      "fluff": "TTP/fluff.json",
+      "monsterCount": 5,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "VD": {
+      "name": "VD",
+      "file": "VD/bestiary.json",
+      "fluff": "VD/fluff.json",
+      "monsterCount": 1,
+      "hasTokens": false,
+      "hasArt": true
+    },
+    "VEoR": {
+      "name": "VEoR",
+      "file": "VEoR/bestiary.json",
+      "fluff": "VEoR/fluff.json",
+      "monsterCount": 69,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "VGM": {
+      "name": "VGM",
+      "file": "VGM/bestiary.json",
+      "fluff": "VGM/fluff.json",
+      "monsterCount": 143,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "VRGR": {
+      "name": "VRGR",
+      "file": "VRGR/bestiary.json",
+      "fluff": "VRGR/fluff.json",
+      "monsterCount": 35,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "WBtW": {
+      "name": "WBtW",
+      "file": "WBtW/bestiary.json",
+      "fluff": "WBtW/fluff.json",
+      "monsterCount": 52,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "WDH": {
+      "name": "WDH",
+      "file": "WDH/bestiary.json",
+      "fluff": "WDH/fluff.json",
+      "monsterCount": 95,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "WDMM": {
+      "name": "WDMM",
+      "file": "WDMM/bestiary.json",
+      "fluff": "WDMM/fluff.json",
+      "monsterCount": 97,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "WttHC": {
+      "name": "WttHC",
+      "file": "WttHC/bestiary.json",
+      "fluff": "WttHC/fluff.json",
+      "monsterCount": 31,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "XDMG": {
+      "name": "XDMG",
+      "file": "XDMG/bestiary.json",
+      "fluff": "XDMG/fluff.json",
+      "monsterCount": 2,
+      "hasTokens": false,
+      "hasArt": false
+    },
+    "XGE": {
+      "name": "XGE",
+      "file": "XGE/bestiary.json",
+      "fluff": "XGE/fluff.json",
+      "monsterCount": 2,
+      "hasTokens": false,
+      "hasArt": false
+    },
+    "XMM": {
+      "name": "XMM",
+      "file": "XMM/bestiary.json",
+      "fluff": "XMM/fluff.json",
+      "monsterCount": 503,
+      "hasTokens": true,
+      "hasArt": true
+    },
+    "XPHB": {
+      "name": "XPHB",
+      "file": "XPHB/bestiary.json",
+      "fluff": "XPHB/fluff.json",
+      "monsterCount": 15,
+      "hasTokens": true,
+      "hasArt": true
+    }
+  },
+  "totalMonsters": 4231,
+  "lastUpdated": "2025-11-13"
+}

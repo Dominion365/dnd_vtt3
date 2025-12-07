@@ -1,0 +1,229 @@
+/**
+ * GauntletHUD Equipment Tab Styles
+ * Equipment slots, ability scores, and gear management
+ */
+
+/* Compact Crowd Favor Widget */
+.crowd-favor-compact {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: linear-gradient(135deg, rgba(155, 89, 182, 0.15) 0%, rgba(142, 68, 173, 0.1) 100%);
+  border: 1px solid rgba(155, 89, 182, 0.3);
+  border-radius: 6px;
+  margin-bottom: 4px;
+}
+
+.crowd-favor-icon {
+  font-size: 1.1em;
+}
+
+.crowd-favor-bar-compact {
+  flex: 1;
+  height: 8px;
+  background: rgba(0, 0, 0, 0.4);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.crowd-favor-fill-compact {
+  height: 100%;
+  background: linear-gradient(90deg, #9b59b6, #e74c3c);
+  border-radius: 4px;
+  transition: width 0.3s ease;
+}
+
+.crowd-favor-value-compact {
+  font-size: 0.85em;
+  font-weight: 600;
+  color: #f1c40f;
+  min-width: 24px;
+  text-align: right;
+}
+
+/* Ability Scores Section */
+.ability-scores-section {
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.ability-scores-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+}
+
+.ability-score-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 2px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.ability-abbrev {
+  font-size: 0.7em;
+  font-weight: 600;
+  color: #9b59b6;
+  letter-spacing: 0.5px;
+}
+
+.ability-score-value {
+  font-size: 1.1em;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.2;
+}
+
+.ability-mod {
+  font-size: 0.75em;
+  color: rgba(255, 255, 255, 0.7);
+  margin-bottom: 2px;
+}
+
+.ability-roll-buttons {
+  display: flex;
+  gap: 2px;
+}
+
+.ability-roll-btn {
+  padding: 2px 4px;
+  font-size: 0.65em;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 3px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.ability-roll-btn:hover {
+  background: rgba(155, 89, 182, 0.3);
+  border-color: rgba(155, 89, 182, 0.5);
+}
+
+.ability-roll-btn.check {
+  color: #3498db;
+}
+
+.ability-roll-btn.save {
+  color: #f39c12;
+}
+
+.ability-roll-btn.save.proficient {
+  background: rgba(46, 204, 113, 0.2);
+  border-color: rgba(46, 204, 113, 0.4);
+  color: #2ecc71;
+}
+
+/* Equipment Tab Content */
+.equipment-tab-content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.equipment-tab-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(139, 90, 210, 0.3);
+}
+
+.equipment-tab-title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.manage-equipment-btn {
+  background: linear-gradient(135deg, rgba(139, 90, 210, 0.3), rgba(88, 101, 242, 0.3));
+  border: 1px solid rgba(139, 90, 210, 0.5);
+  border-radius: 4px;
+  color: var(--text-primary);
+  padding: 4px 10px;
+  font-size: 0.7rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.manage-equipment-btn:hover {
+  background: linear-gradient(135deg, rgba(139, 90, 210, 0.5), rgba(88, 101, 242, 0.5));
+  border-color: rgba(139, 90, 210, 0.8);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(139, 90, 210, 0.3);
+}
+
+.manage-equipment-btn:active {
+  transform: translateY(0);
+}
+
+/* Equipment Grid */
+.equipment-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.equipment-slot {
+  padding: 10px;
+  border-radius: 8px;
+  background: rgba(40, 40, 60, 0.3);
+  border: 1px solid var(--border-subtle);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.equipment-slot:hover {
+  background: rgba(40, 40, 60, 0.5);
+  border-color: var(--border-active);
+}
+
+.equipment-slot.empty {
+  border-style: dashed;
+}
+
+.equipment-slot.full-width {
+  grid-column: span 2;
+}
+
+.equipment-slot-label {
+  font-size: 0.6rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 4px;
+}
+
+.equipment-slot-content {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.equipment-slot-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  background: rgba(60, 60, 80, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+}
+
+.equipment-slot-name {
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.equipment-slot-empty {
+  font-size: 0.7rem;
+  color: var(--text-disabled);
+  font-style: italic;
+}

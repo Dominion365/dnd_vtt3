@@ -1,0 +1,63 @@
+{
+	"legendaryGroup": [
+		{
+			"name": "Lunar Dragon",
+			"source": "BAM",
+			"regionalEffects": [
+				"The region containing an ancient or adult lunar dragon's lair is warped by the dragon's magic, which produces one or more of the following effects:",
+				{
+					"type": "list",
+					"style": "list-hang-notitle",
+					"items": [
+						{
+							"type": "item",
+							"name": "Black Frost",
+							"entries": [
+								"A thin layer of black frost covers the ground, which kills all ordinary plants growing within 6 miles of the lair if the dragon is ancient, or within 3 miles if the dragon is an adult."
+							]
+						},
+						{
+							"type": "item",
+							"name": "Haunting Moan",
+							"entries": [
+								"A haunting sound gets louder or fainter (dragon's choice) the closer one gets to the lair. The moan is audible 6 miles from the lair if the dragon is ancient, or 3 miles if the dragon is an adult."
+							]
+						},
+						{
+							"type": "item",
+							"name": "Moon Devils",
+							"entries": [
+								"Swirling funnels of dust and frost known as moon devils crisscross the area within 1 mile of the lair, intercepting other creatures they encounter. A moon devil is a free-willed air elemental that deals cold damage instead of bludgeoning damage."
+							]
+						}
+					]
+				},
+				"If the dragon dies, the moaning stops, the moon devils dissipate, and the black frost disappears over the course of {@dice 1d10} days, allowing plant life in the area to recover."
+			]
+		},
+		{
+			"name": "Solar Dragon",
+			"source": "BAM",
+			"page": 50,
+			"regionalEffects": [
+				"A solar dragon customarily lairs in a star's radiant core or nests in a gigantic, hollowed-out rock engulfed by the star's blinding radiance. A star in which a solar dragon makes its lair has the following effects on creatures:",
+				{
+					"type": "list",
+					"style": "list-hang-notitle",
+					"items": [
+						{
+							"type": "item",
+							"name": "Blinding Radiance.",
+							"entry": "A creature that is within 10 miles of the star or inside it is blinded by its intense light unless the creature has protective gear to shield its eyes, such as goggles of night or a similar form of eyewear."
+						},
+						{
+							"type": "item",
+							"name": "Stellar Incineration.",
+							"entry": "Any creature that enters the star or starts its turn inside it takes 132 ({@damage 24d10}) radiant damage."
+						}
+					]
+				}
+			]
+		}
+	]
+}

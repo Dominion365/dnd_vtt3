@@ -1,0 +1,246 @@
+.dice-box-wrapper {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+}
+
+.dice-box-wrapper.centered {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  animation: diceBoxAppear 0.3s ease-out;
+}
+
+@keyframes diceBoxAppear {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+}
+
+.dice-box-container {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.dice-controls {
+  display: flex;
+  gap: 10px;
+  padding: 10px;
+  background: rgba(0, 0, 0, 0.9);
+  border-top: 1px solid #00FFFF;
+}
+
+.dice-controls button {
+  flex: 1;
+  padding: 8px 16px;
+  background: linear-gradient(135deg, rgba(0, 255, 255, 0.2), rgba(0, 255, 255, 0.1));
+  border: 1px solid #00FFFF;
+  border-radius: 4px;
+  color: #00FFFF;
+  font-family: 'Orbitron', monospace;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+}
+
+.dice-controls button:hover:not(:disabled) {
+  background: linear-gradient(135deg, rgba(0, 255, 255, 0.4), rgba(0, 255, 255, 0.2));
+  box-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+  transform: translateY(-2px);
+}
+
+.dice-controls button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.roll-button {
+  background: linear-gradient(135deg, rgba(255, 0, 255, 0.2), rgba(255, 0, 255, 0.1)) !important;
+  border-color: #FF00FF !important;
+  color: #FF00FF !important;
+}
+
+.roll-button:hover:not(:disabled) {
+  background: linear-gradient(135deg, rgba(255, 0, 255, 0.4), rgba(255, 0, 255, 0.2)) !important;
+  box-shadow: 0 0 10px rgba(255, 0, 255, 0.5) !important;
+}
+
+.clear-button {
+  flex: 0.5;
+}
+
+/* Dice results display */
+.dice-result-popup {
+  position: fixed;
+  background: rgba(0, 0, 0, 0.9);
+  border: 2px solid var(--theme-color);
+  border-radius: 10px;
+  padding: 15px;
+  min-width: 280px;
+  max-width: 350px;
+  box-shadow: 0 0 20px var(--theme-color);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: auto;
+}
+
+.dice-result-popup.bottom-center {
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.dice-result-popup.top-center {
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%) rotate(180deg);
+}
+
+.dice-result-popup.top-left,
+.dice-result-popup.bottom-left {
+  right: 15px;
+  top: 0;
+}
+
+.dice-result-popup.top-right,
+.dice-result-popup.bottom-right {
+  left: 15px;
+  top: 0;
+}
+
+.dice-result-popup.top-left,
+.dice-result-popup.top-right {
+  animation: popupAppear 0.3s ease-out;
+}
+
+.dice-result-popup.bottom-left,
+.dice-result-popup.bottom-right {
+  animation: popupAppear 0.3s ease-out;
+}
+
+@keyframes popupAppear {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes popupAppearCounterRotated {
+  from {
+    opacity: 0;
+    transform: rotate(-180deg) scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-180deg) scale(1);
+  }
+}
+
+.dice-result-header {
+  font-family: 'Orbitron', monospace;
+  font-size: 12px;
+  color: var(--theme-color);
+  text-align: center;
+  margin-bottom: 8px;
+  text-shadow: 0 0 8px var(--theme-color);
+  line-height: 1.4;
+}
+
+.dice-result-content {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+  justify-content: center;
+}
+
+.dice-result-rolls {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.dice-result-die {
+  width: 28px;
+  height: 28px;
+  background: linear-gradient(135deg, rgba(var(--theme-color-rgb), 0.3), rgba(var(--theme-color-rgb), 0.1));
+  border: 1px solid var(--theme-color);
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Orbitron', monospace;
+  font-size: 14px;
+  color: var(--theme-color);
+  font-weight: bold;
+  box-shadow: 0 0 10px var(--theme-color);
+  animation: dieRoll 0.5s ease-out;
+}
+
+@keyframes dieRoll {
+  from {
+    transform: rotate(0deg) scale(0);
+  }
+  to {
+    transform: rotate(360deg) scale(1);
+  }
+}
+
+.dice-result-total {
+  font-family: 'Orbitron', monospace;
+  font-size: 16px;
+  color: #00FF00;
+  text-align: center;
+  text-shadow: 0 0 10px rgba(0, 255, 0, 0.6);
+  font-weight: bold;
+  margin-top: 3px;
+}
+
+.dice-result-notation {
+  font-family: 'Orbitron', monospace;
+  font-size: 9px;
+  color: #888;
+  text-align: center;
+  margin-bottom: -5px;
+}
+
+.dice-result-close {
+  margin-top: 5px;
+  padding: 6px 12px;
+  background: linear-gradient(135deg, rgba(var(--theme-color-rgb), 0.3), rgba(var(--theme-color-rgb), 0.1));
+  border: 1px solid var(--theme-color);
+  border-radius: 4px;
+  color: var(--theme-color);
+  font-family: 'Orbitron', monospace;
+  font-size: 10px;
+  cursor: pointer;
+  width: 100%;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+}
+
+.dice-result-close:hover {
+  background: linear-gradient(135deg, rgba(var(--theme-color-rgb), 0.5), rgba(var(--theme-color-rgb), 0.2));
+  box-shadow: 0 0 15px var(--theme-color);
+  transform: translateY(-1px);
+}

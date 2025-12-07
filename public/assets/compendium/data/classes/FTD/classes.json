@@ -1,0 +1,106 @@
+{
+	"class": [],
+	"subclass": [
+		{
+			"name": "Way of the Ascendant Dragon",
+			"shortName": "Ascendant Dragon",
+			"source": "FTD",
+			"className": "Monk",
+			"classSource": "PHB",
+			"page": 13,
+			"edition": "classic",
+			"subclassFeatures": [
+				"Way of the Ascendant Dragon|Monk||Ascendant Dragon|FTD|3",
+				"Wings Unfurled|Monk||Ascendant Dragon|FTD|6",
+				"Aspect of the Wyrm|Monk||Ascendant Dragon|FTD|11",
+				"Ascendant Aspect|Monk||Ascendant Dragon|FTD|17"
+			],
+			"hasFluffImages": true
+		},
+		{
+			"name": "Way of the Ascendant Dragon",
+			"shortName": "Ascendant Dragon",
+			"source": "FTD",
+			"className": "Monk",
+			"classSource": "XPHB",
+			"_copy": {
+				"name": "Way of the Ascendant Dragon",
+				"source": "FTD",
+				"shortName": "Ascendant Dragon",
+				"className": "Monk",
+				"classSource": "PHB",
+				"_preserve": {
+					"page": true,
+					"otherSources": true,
+					"srd": true,
+					"basicRules": true,
+					"reprintedAs": true
+				}
+			},
+			"fluff": {
+				"_subclassFluff": {
+					"name": "Way of the Ascendant Dragon",
+					"source": "FTD",
+					"shortName": "Ascendant Dragon",
+					"className": "Monk",
+					"classSource": "PHB"
+				}
+			}
+		},
+		{
+			"name": "Drakewarden",
+			"shortName": "Drakewarden",
+			"source": "FTD",
+			"className": "Ranger",
+			"classSource": "PHB",
+			"page": 15,
+			"edition": "classic",
+			"additionalSpells": [
+				{
+					"known": {
+						"3": [
+							"thaumaturgy#c"
+						]
+					}
+				}
+			],
+			"subclassFeatures": [
+				"Drakewarden|Ranger||Drakewarden|FTD|3",
+				"Bond of Fang and Scale|Ranger||Drakewarden|FTD|7",
+				"Drake's Breath|Ranger||Drakewarden|FTD|11",
+				"Perfected Bond|Ranger||Drakewarden|FTD|15"
+			],
+			"hasFluffImages": true
+		},
+		{
+			"name": "Drakewarden",
+			"shortName": "Drakewarden",
+			"source": "FTD",
+			"className": "Ranger",
+			"classSource": "XPHB",
+			"_copy": {
+				"name": "Drakewarden",
+				"source": "FTD",
+				"shortName": "Drakewarden",
+				"className": "Ranger",
+				"classSource": "PHB",
+				"_preserve": {
+					"page": true,
+					"otherSources": true,
+					"srd": true,
+					"basicRules": true,
+					"reprintedAs": true
+				}
+			},
+			"fluff": {
+				"_subclassFluff": {
+					"name": "Drakewarden",
+					"source": "FTD",
+					"shortName": "Drakewarden",
+					"className": "Ranger",
+					"classSource": "PHB"
+				}
+			}
+		}
+	]
+}

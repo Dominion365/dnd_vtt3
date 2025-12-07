@@ -1,0 +1,412 @@
+/**
+ * GauntletHUD Actions Tab Styles
+ * Combat actions, pickup items, and action economy
+ */
+
+.actions-tab-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Pickup Section - Items at player position */
+.pickup-section {
+  background: linear-gradient(135deg, rgba(255, 215, 0, 0.15), rgba(255, 165, 0, 0.1));
+  border: 1px solid rgba(255, 215, 0, 0.5);
+  border-radius: 8px;
+  padding: 8px;
+  margin-bottom: 4px;
+  animation: pickup-pulse 2s ease-in-out infinite;
+}
+
+@keyframes pickup-pulse {
+  0%, 100% { box-shadow: 0 0 5px rgba(255, 215, 0, 0.3); }
+  50% { box-shadow: 0 0 15px rgba(255, 215, 0, 0.6); }
+}
+
+.pickup-section .actions-section-title {
+  color: #ffd700;
+  font-weight: bold;
+  text-shadow: 0 0 5px rgba(255, 215, 0, 0.5);
+}
+
+.pickup-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pickup-btn {
+  background: linear-gradient(135deg, rgba(100, 80, 20, 0.8), rgba(80, 60, 10, 0.8));
+  border: 1px solid rgba(255, 215, 0, 0.6);
+  color: #fff;
+  padding: 8px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.pickup-btn:hover {
+  background: linear-gradient(135deg, rgba(120, 100, 30, 0.9), rgba(100, 80, 20, 0.9));
+  border-color: #ffd700;
+  transform: translateX(4px);
+}
+
+.pickup-btn .action-icon {
+  font-size: 1.4em;
+  min-width: 28px;
+  text-align: center;
+}
+
+.pickup-btn .action-details {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+}
+
+.pickup-btn .action-name {
+  font-weight: bold;
+  color: #ffd700;
+  font-size: 0.95em;
+}
+
+.pickup-btn .action-meta {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pickup-btn .item-stat {
+  font-size: 0.8em;
+  color: #8ff;
+  background: rgba(0, 100, 150, 0.3);
+  padding: 1px 6px;
+  border-radius: 3px;
+}
+
+.pickup-btn .item-type {
+  font-size: 0.8em;
+  color: #aaa;
+  font-style: italic;
+}
+
+.pickup-action-label {
+  background: linear-gradient(135deg, #2e7d32, #1b5e20);
+  color: #fff;
+  padding: 4px 12px;
+  border-radius: 4px;
+  font-size: 0.85em;
+  font-weight: bold;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.pickup-btn:hover .pickup-action-label {
+  background: linear-gradient(135deg, #388e3c, #2e7d32);
+}
+
+/* Quick Actions Bar */
+.quick-actions-bar {
+  display: flex;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 8px;
+  background: rgba(40, 40, 60, 0.3);
+}
+
+.quick-action-slot {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  background: rgba(60, 60, 80, 0.5);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.quick-action-slot:hover {
+  background: rgba(155, 89, 182, 0.3);
+  border-color: var(--border-active);
+}
+
+.quick-action-slot.empty {
+  border-style: dashed;
+}
+
+.quick-action-icon {
+  font-size: 18px;
+}
+
+.quick-action-label {
+  font-size: 0.5rem;
+  color: var(--text-muted);
+}
+
+/* Actions Section */
+.actions-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.actions-section-title {
+  display: flex;
+  align-items: center;
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 6px;
+}
+
+.section-icon {
+  font-size: 14px;
+  margin-right: 4px;
+}
+
+/* Actions Grid */
+.actions-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.actions-grid.compact {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+
+/* Actions List (vertical layout) */
+.actions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Action Button */
+.action-btn {
+  padding: 10px 8px;
+  border-radius: 8px;
+  background: rgba(40, 40, 60, 0.4);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: all 0.2s ease;
+}
+
+.action-btn:hover:not(.disabled) {
+  background: rgba(155, 89, 182, 0.3);
+  border-color: var(--border-active);
+}
+
+.action-btn:active:not(.disabled) {
+  transform: scale(0.95);
+}
+
+.action-btn.disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.action-btn.primary {
+  background: linear-gradient(135deg, rgba(155, 89, 182, 0.4), rgba(142, 68, 173, 0.4));
+  border-color: var(--border-active);
+}
+
+.action-icon {
+  font-size: 20px;
+}
+
+.action-name {
+  font-size: 0.6rem;
+  text-align: center;
+}
+
+/* Action details container */
+.action-details {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  text-align: left;
+  flex: 1;
+  min-width: 0;
+}
+
+.action-stats {
+  font-size: 0.6rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.action-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.6rem;
+  color: var(--text-secondary);
+}
+
+.action-uses {
+  font-size: 0.6rem;
+  color: var(--accent-purple);
+  background: rgba(155, 89, 182, 0.2);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+.action-extra {
+  font-size: 0.55rem;
+  color: var(--text-muted);
+}
+
+/* Attack button variant */
+.action-btn.attack-btn {
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  background: rgba(255, 74, 74, 0.1);
+  border-color: rgba(255, 74, 74, 0.3);
+}
+
+.action-btn.attack-btn:hover:not(.disabled) {
+  background: rgba(255, 74, 74, 0.2);
+  border-color: rgba(255, 74, 74, 0.5);
+}
+
+.action-btn.attack-btn .action-icon {
+  font-size: 24px;
+}
+
+/* Spell button variant */
+.action-btn.spell-btn {
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  background: rgba(74, 158, 255, 0.1);
+  border-color: rgba(74, 158, 255, 0.3);
+}
+
+.action-btn.spell-btn:hover:not(.disabled):not(.unavailable) {
+  background: rgba(74, 158, 255, 0.2);
+  border-color: rgba(74, 158, 255, 0.5);
+}
+
+.action-btn.spell-btn .action-icon {
+  font-size: 20px;
+}
+
+/* Feature button variant */
+.action-btn.feature-btn {
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  background: rgba(155, 89, 182, 0.1);
+  border-color: rgba(155, 89, 182, 0.3);
+}
+
+.action-btn.feature-btn:hover:not(.disabled):not(.unavailable) {
+  background: rgba(155, 89, 182, 0.2);
+  border-color: rgba(155, 89, 182, 0.5);
+}
+
+.action-btn.feature-btn .action-icon {
+  font-size: 20px;
+}
+
+/* Standard action button (compact) */
+.action-btn.standard-btn {
+  padding: 8px 6px;
+}
+
+.action-btn.standard-btn .action-icon {
+  font-size: 16px;
+}
+
+.action-btn.standard-btn .action-name {
+  font-size: 0.55rem;
+}
+
+/* Unavailable state */
+.action-btn.unavailable {
+  opacity: 0.5;
+  background: rgba(40, 40, 60, 0.3) !important;
+  border-color: var(--border-subtle) !important;
+}
+
+.action-btn.unavailable .action-name,
+.action-btn.unavailable .action-stats,
+.action-btn.unavailable .action-meta {
+  color: var(--text-disabled);
+}
+
+/* Spell slots indicator */
+.spell-slots {
+  font-size: 0.55rem;
+  color: var(--color-mana);
+  background: rgba(74, 158, 255, 0.2);
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+
+.spell-tag {
+  font-size: 0.5rem;
+  font-weight: 600;
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+
+.spell-tag.conc {
+  background: rgba(255, 170, 74, 0.3);
+  color: var(--color-warning);
+}
+
+/* Standard actions section */
+.actions-section.standard-actions {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.actions-section.standard-actions .actions-section-title {
+  color: var(--text-muted);
+  font-size: 0.6rem;
+}
+
+/* End Turn Button */
+.end-turn-btn {
+  width: 100%;
+  padding: 12px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, rgba(255, 215, 0, 0.3), rgba(255, 180, 0, 0.3));
+  border: 1px solid var(--accent-gold);
+  color: var(--accent-gold);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.end-turn-btn:hover {
+  background: linear-gradient(135deg, rgba(255, 215, 0, 0.5), rgba(255, 180, 0, 0.5));
+  box-shadow: 0 0 15px var(--accent-gold-glow);
+}

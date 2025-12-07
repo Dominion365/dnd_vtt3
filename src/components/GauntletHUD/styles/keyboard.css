@@ -1,0 +1,362 @@
+/**
+ * GauntletHUD Touch Keyboard Styles
+ * Virtual keyboard for Steam Deck and touch devices
+ * Free-floating, draggable keyboard
+ */
+
+/* Touch Keyboard Overlay - Semi-transparent backdrop */
+.touch-keyboard-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.3);
+  z-index: 15000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Touch Keyboard - Now free-floating */
+.touch-keyboard {
+  background: linear-gradient(135deg, rgba(30, 30, 50, 0.98), rgba(50, 40, 70, 0.95));
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 2px solid rgba(155, 89, 182, 0.5);
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: 
+    0 8px 32px rgba(0, 0, 0, 0.6),
+    0 0 20px rgba(155, 89, 182, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  min-width: 500px;
+  max-width: 95vw;
+}
+
+/* Floating keyboard specific styles */
+.touch-keyboard.floating {
+  position: fixed;
+  z-index: 15001;
+  cursor: default;
+}
+
+.touch-keyboard.floating.dragging {
+  cursor: grabbing;
+  box-shadow: 
+    0 12px 48px rgba(0, 0, 0, 0.7),
+    0 0 30px rgba(155, 89, 182, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+/* Keyboard Header - Contains drag handle, input, and close button */
+.keyboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Drag Handle */
+.keyboard-drag-handle {
+  width: 40px;
+  height: 36px;
+  border-radius: 8px;
+  background: rgba(60, 60, 80, 0.6);
+  border: 1px solid rgba(155, 89, 182, 0.3);
+  color: rgba(255, 255, 255, 0.7);
+  cursor: grab;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  letter-spacing: -2px;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.keyboard-drag-handle:hover {
+  background: rgba(155, 89, 182, 0.3);
+  border-color: rgba(155, 89, 182, 0.6);
+  color: #fff;
+}
+
+.keyboard-drag-handle:active,
+.touch-keyboard.dragging .keyboard-drag-handle {
+  cursor: grabbing;
+  background: rgba(155, 89, 182, 0.5);
+}
+
+/* Input Display */
+.keyboard-input-display {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: rgba(20, 20, 40, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  min-height: 40px;
+}
+
+.keyboard-input-text {
+  flex: 1;
+  font-size: 1rem;
+  color: #fff;
+  font-family: inherit;
+  word-break: break-word;
+}
+
+.keyboard-placeholder {
+  color: rgba(255, 255, 255, 0.4);
+  font-style: italic;
+}
+
+.keyboard-cursor {
+  animation: cursorBlink 1s infinite;
+  color: var(--accent-purple, #9b59b6);
+  font-weight: 300;
+}
+
+@keyframes cursorBlink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0; }
+}
+
+.keyboard-clear-btn {
+  padding: 4px 10px;
+  border-radius: 4px;
+  background: rgba(255, 74, 74, 0.2);
+  border: 1px solid rgba(255, 74, 74, 0.4);
+  color: #ff6b6b;
+  font-size: 0.7rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.keyboard-clear-btn:hover {
+  background: rgba(255, 74, 74, 0.4);
+  border-color: rgba(255, 74, 74, 0.8);
+}
+
+/* Close Button - Top Right */
+.keyboard-close-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: rgba(60, 60, 80, 0.6);
+  border: 1px solid rgba(255, 74, 74, 0.3);
+  color: rgba(255, 255, 255, 0.8);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 300;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.keyboard-close-btn:hover {
+  background: rgba(255, 74, 74, 0.4);
+  border-color: rgba(255, 74, 74, 0.8);
+  color: #fff;
+  transform: scale(1.05);
+}
+
+.keyboard-close-btn:active {
+  transform: scale(0.95);
+}
+
+/* Shift Indicator */
+.keyboard-shift-indicator {
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--accent-gold, #ffd700);
+  padding: 4px 12px;
+  background: rgba(255, 215, 0, 0.1);
+  border-radius: 4px;
+  margin-bottom: 8px;
+}
+
+/* Keyboard Keys Container */
+.keyboard-keys {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.keyboard-row {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+
+.keyboard-key {
+  min-width: 36px;
+  height: 44px;
+  border-radius: 8px;
+  background: rgba(60, 60, 80, 0.6);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.1s ease;
+}
+
+.keyboard-key:hover {
+  background: rgba(155, 89, 182, 0.3);
+  border-color: var(--border-active);
+}
+
+.keyboard-key:active {
+  transform: scale(0.95);
+  background: rgba(155, 89, 182, 0.5);
+}
+
+.keyboard-key.special {
+  min-width: 60px;
+  font-size: 0.75rem;
+  background: rgba(40, 40, 60, 0.6);
+}
+
+.keyboard-key.special:hover {
+  background: rgba(40, 40, 60, 0.8);
+}
+
+.keyboard-key.space {
+  flex: 1;
+  max-width: 200px;
+}
+
+.keyboard-key.enter {
+  min-width: 80px;
+  background: linear-gradient(135deg, var(--accent-purple), var(--accent-purple-dark));
+  border: none;
+}
+
+.keyboard-key.enter:hover {
+  box-shadow: 0 0 10px var(--accent-purple-glow);
+}
+
+.keyboard-key.backspace {
+  min-width: 60px;
+}
+
+.keyboard-key.shift {
+  min-width: 70px;
+}
+
+.keyboard-key.shift.active {
+  background: rgba(155, 89, 182, 0.4);
+  border-color: var(--border-active);
+}
+
+/* Key Press Visual Feedback */
+.keyboard-key.pressed {
+  transform: scale(0.92);
+  background: rgba(155, 89, 182, 0.6) !important;
+  box-shadow: 0 0 15px rgba(155, 89, 182, 0.6);
+}
+
+/* Shift Active State */
+.keyboard-key.shift-active {
+  background: rgba(155, 89, 182, 0.5);
+  border-color: var(--accent-purple, #9b59b6);
+  box-shadow: 0 0 10px rgba(155, 89, 182, 0.4);
+}
+
+.keyboard-key.shift-locked {
+  background: rgba(255, 215, 0, 0.3);
+  border-color: var(--accent-gold, #ffd700);
+  box-shadow: 0 0 10px rgba(255, 215, 0, 0.4);
+}
+
+/* Compact keyboard variant */
+.touch-keyboard.compact .keyboard-key {
+  min-width: 32px;
+  height: 38px;
+  font-size: 0.85rem;
+}
+
+.touch-keyboard.compact .keyboard-key.special {
+  min-width: 50px;
+}
+
+/* Number pad */
+.numpad-section {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.numpad-key {
+  height: 44px;
+  border-radius: 8px;
+  background: rgba(60, 60, 80, 0.6);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.1s ease;
+}
+
+.numpad-key:hover {
+  background: rgba(155, 89, 182, 0.3);
+}
+
+.numpad-key:active {
+  transform: scale(0.95);
+}
+
+/* Keyboard actions row */
+.keyboard-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.keyboard-action-btn {
+  flex: 1;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.keyboard-action-btn.cancel {
+  background: rgba(60, 60, 80, 0.6);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+}
+
+.keyboard-action-btn.cancel:hover {
+  background: rgba(60, 60, 80, 0.8);
+}
+
+.keyboard-action-btn.submit {
+  background: linear-gradient(135deg, var(--accent-purple), var(--accent-purple-dark));
+  border: none;
+  color: white;
+}
+
+.keyboard-action-btn.submit:hover {
+  box-shadow: 0 0 15px var(--accent-purple-glow);
+}

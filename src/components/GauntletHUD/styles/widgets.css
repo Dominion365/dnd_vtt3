@@ -1,0 +1,203 @@
+/**
+ * GauntletHUD Widgets Styles
+ * Gauntlet widgets, crowd favor, secret goals, and action economy
+ */
+
+/* Gauntlet Widgets Container */
+.gauntlet-widgets {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+/* Crowd Favor Widget */
+.crowd-favor-widget {
+  padding: 10px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, rgba(155, 89, 182, 0.2), rgba(142, 68, 173, 0.1));
+  border: 1px solid var(--border-active);
+}
+
+.crowd-favor-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.crowd-favor-title {
+  font-size: 0.7rem;
+  color: var(--accent-purple);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.crowd-favor-value {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.crowd-favor-bar {
+  height: 8px;
+  background: rgba(155, 89, 182, 0.2);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.crowd-favor-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-purple), var(--accent-purple-dark));
+  transition: width 0.3s ease;
+}
+
+.crowd-favor-message {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  font-style: italic;
+  margin-top: 4px;
+}
+
+/* Secret Goal Widget */
+.secret-goal-widget {
+  padding: 10px;
+  border-radius: 8px;
+  background: rgba(255, 215, 0, 0.1);
+  border: 1px solid rgba(255, 215, 0, 0.3);
+}
+
+.secret-goal-title {
+  font-size: 0.65rem;
+  color: var(--accent-gold);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.secret-goal-text {
+  font-size: 0.75rem;
+  color: var(--text-primary);
+}
+
+.secret-goal-status {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.secret-goal-status.completed {
+  color: var(--color-success);
+}
+
+/* Action Economy Tracker */
+.action-economy-tracker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: rgba(40, 40, 60, 0.4);
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+}
+
+.action-economy-tracker.waiting {
+  justify-content: center;
+}
+
+.action-economy-waiting-text {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.action-economy-tracker.compact {
+  padding: 6px 10px;
+  gap: 6px;
+}
+
+.action-economy-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: rgba(60, 60, 80, 0.4);
+  transition: all 0.2s ease;
+}
+
+.action-economy-item.available {
+  background: rgba(74, 255, 122, 0.15);
+  border: 1px solid rgba(74, 255, 122, 0.3);
+}
+
+.action-economy-item.used {
+  background: rgba(60, 60, 80, 0.4);
+  border: 1px solid var(--border-subtle);
+  opacity: 0.5;
+}
+
+.action-economy-dot {
+  font-size: 12px;
+  color: var(--color-success);
+}
+
+.action-economy-item.used .action-economy-dot {
+  color: var(--text-muted);
+}
+
+.action-economy-icon {
+  font-size: 14px;
+}
+
+.action-economy-label {
+  font-size: 0.65rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.action-economy-status {
+  font-size: 0.55rem;
+  color: var(--text-muted);
+}
+
+.action-economy-compact-label {
+  font-size: 12px;
+}
+
+.action-economy-movement {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 60px;
+}
+
+.action-economy-movement-bar {
+  height: 6px;
+  background: rgba(60, 60, 80, 0.6);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.action-economy-movement-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-success), #6aff9a);
+  border-radius: 3px;
+  transition: width 0.3s ease;
+}
+
+.action-economy-movement-text {
+  font-size: 0.6rem;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.action-economy-movement-compact {
+  font-size: 0.55rem;
+  color: var(--text-secondary);
+  text-align: center;
+}

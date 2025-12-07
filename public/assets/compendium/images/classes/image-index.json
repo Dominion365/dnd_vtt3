@@ -1,0 +1,445 @@
+{
+  "Giant Barbarian": [
+    "BGG/Giant Barbarian.webp"
+  ],
+  "Death Cleric": [
+    "DMG/Death Cleric.webp"
+  ],
+  "Lunar Sorcerer": [
+    "DSotDQ/Lunar Sorcerer.webp"
+  ],
+  "Chronurgy Wizard": [
+    "EGW/Chronurgy Wizard.webp"
+  ],
+  "Echo Knight Fighter": [
+    "EGW/Echo Knight Fighter.webp"
+  ],
+  "Graviturgy Wizard": [
+    "EGW/Graviturgy Wizard.webp"
+  ],
+  "Ascendant Dragon Monk": [
+    "FTD/Ascendant Dragon Monk.webp"
+  ],
+  "Drakewarden Ranger": [
+    "FTD/Drakewarden Ranger.webp"
+  ],
+  "Barbarian": [
+    "PHB/Barbarian.webp",
+    "XPHB/Barbarian.webp"
+  ],
+  "Bard": [
+    "PHB/Bard.webp",
+    "XPHB/Bard.webp"
+  ],
+  "Battle Master Fighter": [
+    "PHB/Battle Master Fighter.webp",
+    "XPHB/Battle Master Fighter.webp"
+  ],
+  "Cleric": [
+    "PHB/Cleric.webp",
+    "XPHB/Cleric.webp"
+  ],
+  "Druid": [
+    "PHB/Druid.webp",
+    "XPHB/Druid.webp"
+  ],
+  "Fighter": [
+    "PHB/Fighter.webp",
+    "XPHB/Fighter.webp"
+  ],
+  "Monk": [
+    "PHB/Monk.webp",
+    "XPHB/Monk.webp"
+  ],
+  "Paladin": [
+    "PHB/Paladin.webp",
+    "XPHB/Paladin.webp"
+  ],
+  "Ranger": [
+    "PHB/Ranger.webp",
+    "XPHB/Ranger.webp"
+  ],
+  "Rogue": [
+    "PHB/Rogue.webp",
+    "XPHB/Rogue.webp"
+  ],
+  "Sorcerer": [
+    "PHB/Sorcerer.webp",
+    "XPHB/Sorcerer.webp"
+  ],
+  "Totem Warrior Barbarian": [
+    "PHB/Totem Warrior Barbarian.webp"
+  ],
+  "Warlock": [
+    "PHB/Warlock.webp",
+    "XPHB/Warlock.webp"
+  ],
+  "Wild Sorcerer": [
+    "PHB/Wild Sorcerer.webp"
+  ],
+  "Wizard": [
+    "PHB/Wizard.webp",
+    "XPHB/Wizard.webp"
+  ],
+  "Ambition (PSA) Cleric": [
+    "PSA/Ambition (PSA) Cleric.webp"
+  ],
+  "Knowledge (PSA) Cleric": [
+    "PSA/Knowledge (PSA) Cleric.webp"
+  ],
+  "Solidarity (PSA) Cleric": [
+    "PSA/Solidarity (PSA) Cleric.webp"
+  ],
+  "Strength (PSA) Cleric": [
+    "PSA/Strength (PSA) Cleric.webp"
+  ],
+  "Zeal (PSA) Cleric": [
+    "PSA/Zeal (PSA) Cleric.webp"
+  ],
+  "Arcana Cleric": [
+    "SCAG/Arcana Cleric.webp"
+  ],
+  "Purple Dragon Knight (Banneret) Fighter": [
+    "SCAG/Purple Dragon Knight (Banneret) Fighter.webp"
+  ],
+  "Aberrant Mind Sorcerer": [
+    "TCE/Aberrant Mind Sorcerer.webp"
+  ],
+  "Alchemist Artificer": [
+    "TCE/Alchemist Artificer.webp"
+  ],
+  "Armorer Artificer": [
+    "TCE/Armorer Artificer.webp"
+  ],
+  "Artificer": [
+    "TCE/Artificer.webp"
+  ],
+  "Artillerist Artificer": [
+    "TCE/Artillerist Artificer.webp"
+  ],
+  "Astral Self Monk": [
+    "TCE/Astral Self Monk.webp"
+  ],
+  "Battle Smith Artificer": [
+    "TCE/Battle Smith Artificer.webp"
+  ],
+  "Beast Barbarian": [
+    "TCE/Beast Barbarian.webp"
+  ],
+  "Bladesinging Wizard": [
+    "TCE/Bladesinging Wizard.webp"
+  ],
+  "Clockwork Soul Sorcerer": [
+    "TCE/Clockwork Soul Sorcerer.webp"
+  ],
+  "Creation Bard": [
+    "TCE/Creation Bard.webp"
+  ],
+  "Eloquence Bard": [
+    "TCE/Eloquence Bard.webp"
+  ],
+  "Expert Sidekick": [
+    "TCE/Expert Sidekick.webp"
+  ],
+  "Fathomless Warlock": [
+    "TCE/Fathomless Warlock.webp"
+  ],
+  "Fey Wanderer Ranger": [
+    "TCE/Fey Wanderer Ranger.webp",
+    "XPHB/Fey Wanderer Ranger.webp"
+  ],
+  "Genie Warlock": [
+    "TCE/Genie Warlock.webp"
+  ],
+  "Glory Paladin": [
+    "TCE/Glory Paladin.webp",
+    "XPHB/Glory Paladin.webp"
+  ],
+  "Mercy Monk": [
+    "TCE/Mercy Monk.webp",
+    "XPHB/Mercy Monk.webp"
+  ],
+  "Order Cleric": [
+    "TCE/Order Cleric.webp"
+  ],
+  "Peace Cleric": [
+    "TCE/Peace Cleric.webp"
+  ],
+  "Phantom Rogue": [
+    "TCE/Phantom Rogue.webp"
+  ],
+  "Psi Warrior Fighter": [
+    "TCE/Psi Warrior Fighter.webp",
+    "XPHB/Psi Warrior Fighter.webp"
+  ],
+  "Rune Knight Fighter": [
+    "TCE/Rune Knight Fighter.webp"
+  ],
+  "Scribes Wizard": [
+    "TCE/Scribes Wizard.webp"
+  ],
+  "Soulknife Rogue": [
+    "TCE/Soulknife Rogue.webp",
+    "XPHB/Soulknife Rogue.webp"
+  ],
+  "Spellcaster Sidekick": [
+    "TCE/Spellcaster Sidekick.webp"
+  ],
+  "Spores Druid": [
+    "TCE/Spores Druid.webp"
+  ],
+  "Stars Druid": [
+    "TCE/Stars Druid.webp",
+    "XPHB/Stars Druid.webp"
+  ],
+  "Swarmkeeper Ranger": [
+    "TCE/Swarmkeeper Ranger.webp"
+  ],
+  "Twilight Cleric": [
+    "TCE/Twilight Cleric.webp"
+  ],
+  "Warrior Sidekick": [
+    "TCE/Warrior Sidekick.webp"
+  ],
+  "Watchers Paladin": [
+    "TCE/Watchers Paladin.webp"
+  ],
+  "Wild Magic Barbarian": [
+    "TCE/Wild Magic Barbarian.webp"
+  ],
+  "Wildfire Druid": [
+    "TCE/Wildfire Druid.webp"
+  ],
+  "Blighted Druid": [
+    "TDCSR/Blighted Druid.webp"
+  ],
+  "Blood Cleric": [
+    "TDCSR/Blood Cleric.webp"
+  ],
+  "Blood Magic Wizard": [
+    "TDCSR/Blood Magic Wizard.webp"
+  ],
+  "Cobalt Soul Monk": [
+    "TDCSR/Cobalt Soul Monk.webp"
+  ],
+  "Juggernaut Barbarian": [
+    "TDCSR/Juggernaut Barbarian.webp"
+  ],
+  "Moon Cleric": [
+    "TDCSR/Moon Cleric.webp"
+  ],
+  "Open Sea Paladin": [
+    "TDCSR/Open Sea Paladin.webp"
+  ],
+  "Runechild Sorcerer": [
+    "TDCSR/Runechild Sorcerer.webp"
+  ],
+  "Tragedy Bard": [
+    "TDCSR/Tragedy Bard.webp"
+  ],
+  "Spirits Bard": [
+    "VRGR/Spirits Bard.webp"
+  ],
+  "Undead Warlock": [
+    "VRGR/Undead Warlock.webp"
+  ],
+  "Celestial Warlock": [
+    "XGE/Celestial Warlock.webp",
+    "XPHB/Celestial Warlock.webp"
+  ],
+  "Conquest Paladin": [
+    "XGE/Conquest Paladin.webp"
+  ],
+  "Dreams Druid": [
+    "XGE/Dreams Druid.webp"
+  ],
+  "Forge Cleric": [
+    "XGE/Forge Cleric.webp"
+  ],
+  "Grave Cleric": [
+    "XGE/Grave Cleric.webp"
+  ],
+  "Hexblade Warlock": [
+    "XGE/Hexblade Warlock.webp"
+  ],
+  "Redemption Paladin": [
+    "XGE/Redemption Paladin.webp"
+  ],
+  "Shepherd Druid": [
+    "XGE/Shepherd Druid.webp"
+  ],
+  "Storm Herald Barbarian": [
+    "XGE/Storm Herald Barbarian.webp"
+  ],
+  "Swords Bard": [
+    "XGE/Swords Bard.webp"
+  ],
+  "War Wizard": [
+    "XGE/War Wizard.webp"
+  ],
+  "Whispers Bard": [
+    "XGE/Whispers Bard.webp"
+  ],
+  "039-03-015.barbarian-weapons": [
+    "XPHB/039-03-015.barbarian-weapons.webp"
+  ],
+  "051-03-027.cleric-praying": [
+    "XPHB/051-03-027.cleric-praying.webp"
+  ],
+  "057-03-033.druid-in-nature": [
+    "XPHB/057-03-033.druid-in-nature.webp"
+  ],
+  "060-03-036.wolf-form-druid": [
+    "XPHB/060-03-036.wolf-form-druid.webp"
+  ],
+  "064-03-040.fighter-v-black-dragon": [
+    "XPHB/064-03-040.fighter-v-black-dragon.webp"
+  ],
+  "093-04-008.ranger-and-deer": [
+    "XPHB/093-04-008.ranger-and-deer.webp"
+  ],
+  "099-04-014.cunning-rogue": [
+    "XPHB/099-04-014.cunning-rogue.webp"
+  ],
+  "101-04-016.rogue-v-dragon": [
+    "XPHB/101-04-016.rogue-v-dragon.webp"
+  ],
+  "104-04-019.sneak-attack": [
+    "XPHB/104-04-019.sneak-attack.webp"
+  ],
+  "112-04-027.delina": [
+    "XPHB/112-04-027.delina.webp"
+  ],
+  "114-04-029.skull-spiders": [
+    "XPHB/114-04-029.skull-spiders.webp"
+  ],
+  "120-04-035.elf-queen-yolande": [
+    "XPHB/120-04-035.elf-queen-yolande.webp"
+  ],
+  "121-04-036.wizard-book": [
+    "XPHB/121-04-036.wizard-book.webp"
+  ],
+  "122-04-037.wizard-leomund": [
+    "XPHB/122-04-037.wizard-leomund.webp"
+  ],
+  "Aberrant Sorcerer": [
+    "XPHB/Aberrant Sorcerer.webp"
+  ],
+  "Abjurer Wizard": [
+    "XPHB/Abjurer Wizard.webp"
+  ],
+  "Ancients Paladin": [
+    "XPHB/Ancients Paladin.webp"
+  ],
+  "Arcane Trickster Rogue": [
+    "XPHB/Arcane Trickster Rogue.webp"
+  ],
+  "Archfey Warlock": [
+    "XPHB/Archfey Warlock.webp"
+  ],
+  "Assassin Rogue": [
+    "XPHB/Assassin Rogue.webp"
+  ],
+  "Beast Master Ranger": [
+    "XPHB/Beast Master Ranger.webp"
+  ],
+  "Berserker Barbarian": [
+    "XPHB/Berserker Barbarian.webp"
+  ],
+  "Champion Fighter": [
+    "XPHB/Champion Fighter.webp"
+  ],
+  "Clockwork Sorcerer": [
+    "XPHB/Clockwork Sorcerer.webp"
+  ],
+  "Dance Bard": [
+    "XPHB/Dance Bard.webp"
+  ],
+  "Devotion Paladin": [
+    "XPHB/Devotion Paladin.webp"
+  ],
+  "Diviner Wizard": [
+    "XPHB/Diviner Wizard.webp"
+  ],
+  "Draconic Sorcerer": [
+    "XPHB/Draconic Sorcerer.webp"
+  ],
+  "Eldritch Knight Fighter": [
+    "XPHB/Eldritch Knight Fighter.webp"
+  ],
+  "Elements Monk": [
+    "XPHB/Elements Monk.webp"
+  ],
+  "Evoker Wizard": [
+    "XPHB/Evoker Wizard.webp"
+  ],
+  "Fiend Warlock": [
+    "XPHB/Fiend Warlock.webp"
+  ],
+  "Glamour Bard": [
+    "XPHB/Glamour Bard.webp"
+  ],
+  "Gloom Stalker Ranger": [
+    "XPHB/Gloom Stalker Ranger.webp"
+  ],
+  "Great Old One Warlock": [
+    "XPHB/Great Old One Warlock.webp"
+  ],
+  "Hunter Ranger": [
+    "XPHB/Hunter Ranger.webp"
+  ],
+  "Illusionist Wizard": [
+    "XPHB/Illusionist Wizard.webp"
+  ],
+  "Land Druid": [
+    "XPHB/Land Druid.webp"
+  ],
+  "Life Cleric": [
+    "XPHB/Life Cleric.webp"
+  ],
+  "Light Cleric": [
+    "XPHB/Light Cleric.webp"
+  ],
+  "Lore Bard": [
+    "XPHB/Lore Bard.webp"
+  ],
+  "Moon Druid": [
+    "XPHB/Moon Druid.webp"
+  ],
+  "Open Hand Monk": [
+    "XPHB/Open Hand Monk.webp"
+  ],
+  "Sea Druid": [
+    "XPHB/Sea Druid.webp"
+  ],
+  "Shadow Monk": [
+    "XPHB/Shadow Monk.webp"
+  ],
+  "Thief Rogue": [
+    "XPHB/Thief Rogue.webp"
+  ],
+  "Trickery Cleric": [
+    "XPHB/Trickery Cleric.webp"
+  ],
+  "Valor Bard": [
+    "XPHB/Valor Bard.webp"
+  ],
+  "Vengeance Paladin": [
+    "XPHB/Vengeance Paladin.webp"
+  ],
+  "War Cleric": [
+    "XPHB/War Cleric.webp"
+  ],
+  "Wild Heart Barbarian": [
+    "XPHB/Wild Heart Barbarian.webp"
+  ],
+  "Wild Magic Sorcerer": [
+    "XPHB/Wild Magic Sorcerer.webp"
+  ],
+  "World Tree Barbarian": [
+    "XPHB/World Tree Barbarian.webp"
+  ],
+  "Zealot Barbarian": [
+    "XPHB/Zealot Barbarian.webp"
+  ]
+}

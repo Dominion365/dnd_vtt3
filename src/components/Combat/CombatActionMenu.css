@@ -1,0 +1,128 @@
+.combat-action-menu {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.9);
+  border: 2px solid #00ffff;
+  border-radius: 10px;
+  padding: 15px;
+  min-width: 600px;
+  box-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+  z-index: 1000;
+  font-family: 'Orbitron', monospace;
+}
+
+.action-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #00ffff;
+}
+
+.action-header h3 {
+  margin: 0;
+  color: #00ffff;
+  font-size: 18px;
+  text-transform: uppercase;
+}
+
+.actions-remaining {
+  color: #00ff00;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.action-buttons {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.action-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  background: rgba(0, 255, 255, 0.1);
+  border: 2px solid #00ffff;
+  border-radius: 8px;
+  color: #00ffff;
+  cursor: pointer;
+  transition: all 0.2s;
+  min-height: 70px;
+}
+
+.action-button:hover:not(.disabled):not(.no-actions) {
+  background: rgba(0, 255, 255, 0.3);
+  box-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+  transform: translateY(-2px);
+}
+
+.action-button:active:not(.disabled):not(.no-actions) {
+  transform: translateY(0);
+}
+
+.action-button.disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+  border-color: #666;
+  color: #666;
+}
+
+.action-button.no-actions {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.action-icon {
+  font-size: 24px;
+  margin-bottom: 5px;
+}
+
+.action-label {
+  font-size: 12px;
+  text-transform: uppercase;
+  font-weight: bold;
+}
+
+.action-footer {
+  display: flex;
+  justify-content: center;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #00ffff;
+}
+
+.end-turn-button {
+  padding: 10px 30px;
+  background: rgba(255, 0, 0, 0.2);
+  border: 2px solid #ff0000;
+  border-radius: 8px;
+  color: #ff0000;
+  font-size: 16px;
+  font-weight: bold;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: 'Orbitron', monospace;
+}
+
+.end-turn-button:hover {
+  background: rgba(255, 0, 0, 0.4);
+  box-shadow: 0 0 15px rgba(255, 0, 0, 0.5);
+}
+
+@media (max-width: 768px) {
+  .combat-action-menu {
+    min-width: 90%;
+  }
+
+  .action-buttons {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

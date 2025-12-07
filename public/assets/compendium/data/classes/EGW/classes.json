@@ -1,0 +1,178 @@
+{
+	"class": [],
+	"subclass": [
+		{
+			"name": "Echo Knight",
+			"shortName": "Echo Knight",
+			"source": "EGW",
+			"className": "Fighter",
+			"classSource": "PHB",
+			"page": 183,
+			"edition": "classic",
+			"subclassFeatures": [
+				"Echo Knight|Fighter||Echo Knight|EGW|3",
+				"Echo Avatar|Fighter||Echo Knight|EGW|7",
+				"Shadow Martyr|Fighter||Echo Knight|EGW|10",
+				"Reclaim Potential|Fighter||Echo Knight|EGW|15",
+				"Legion of One|Fighter||Echo Knight|EGW|18"
+			],
+			"hasFluffImages": true
+		},
+		{
+			"name": "Echo Knight",
+			"shortName": "Echo Knight",
+			"source": "EGW",
+			"className": "Fighter",
+			"classSource": "XPHB",
+			"_copy": {
+				"name": "Echo Knight",
+				"source": "EGW",
+				"shortName": "Echo Knight",
+				"className": "Fighter",
+				"classSource": "PHB",
+				"_preserve": {
+					"page": true,
+					"otherSources": true,
+					"srd": true,
+					"basicRules": true,
+					"reprintedAs": true
+				}
+			},
+			"fluff": {
+				"_subclassFluff": {
+					"name": "Echo Knight",
+					"source": "EGW",
+					"shortName": "Echo Knight",
+					"className": "Fighter",
+					"classSource": "PHB"
+				}
+			}
+		},
+		{
+			"name": "Chronurgy Magic",
+			"shortName": "Chronurgy",
+			"source": "EGW",
+			"className": "Wizard",
+			"classSource": "PHB",
+			"page": 184,
+			"edition": "classic",
+			"additionalSpells": [
+				{
+					"expanded": {
+						"1": [
+							{
+								"all": "source=EGW"
+							}
+						]
+					}
+				}
+			],
+			"subclassFeatures": [
+				"Chronurgy Magic|Wizard||Chronurgy|EGW|2",
+				"Momentary Stasis|Wizard||Chronurgy|EGW|6",
+				"Arcane Abeyance|Wizard||Chronurgy|EGW|10",
+				"Convergent Future|Wizard||Chronurgy|EGW|14"
+			],
+			"hasFluffImages": true
+		},
+		{
+			"name": "Chronurgy Magic",
+			"shortName": "Chronurgy",
+			"source": "EGW",
+			"className": "Wizard",
+			"classSource": "XPHB",
+			"_copy": {
+				"name": "Chronurgy Magic",
+				"source": "EGW",
+				"shortName": "Chronurgy",
+				"className": "Wizard",
+				"classSource": "PHB",
+				"_preserve": {
+					"page": true,
+					"otherSources": true,
+					"srd": true,
+					"basicRules": true,
+					"reprintedAs": true
+				}
+			},
+			"subclassFeatures": [
+				"Chronurgy Magic|Wizard|XPHB|Chronurgy|EGW|3",
+				"Momentary Stasis|Wizard||Chronurgy|EGW|6",
+				"Arcane Abeyance|Wizard||Chronurgy|EGW|10",
+				"Convergent Future|Wizard||Chronurgy|EGW|14"
+			],
+			"fluff": {
+				"_subclassFluff": {
+					"name": "Chronurgy Magic",
+					"source": "EGW",
+					"shortName": "Chronurgy",
+					"className": "Wizard",
+					"classSource": "PHB"
+				}
+			}
+		},
+		{
+			"name": "Graviturgy Magic",
+			"shortName": "Graviturgy",
+			"source": "EGW",
+			"className": "Wizard",
+			"classSource": "PHB",
+			"page": 185,
+			"edition": "classic",
+			"additionalSpells": [
+				{
+					"expanded": {
+						"1": [
+							{
+								"all": "source=EGW"
+							}
+						]
+					}
+				}
+			],
+			"subclassFeatures": [
+				"Graviturgy Magic|Wizard||Graviturgy|EGW|2",
+				"Gravity Well|Wizard||Graviturgy|EGW|6",
+				"Violent Attraction|Wizard||Graviturgy|EGW|10",
+				"Event Horizon|Wizard||Graviturgy|EGW|14"
+			],
+			"hasFluffImages": true
+		},
+		{
+			"name": "Graviturgy Magic",
+			"shortName": "Graviturgy",
+			"source": "EGW",
+			"className": "Wizard",
+			"classSource": "XPHB",
+			"_copy": {
+				"name": "Graviturgy Magic",
+				"source": "EGW",
+				"shortName": "Graviturgy",
+				"className": "Wizard",
+				"classSource": "PHB",
+				"_preserve": {
+					"page": true,
+					"otherSources": true,
+					"srd": true,
+					"basicRules": true,
+					"reprintedAs": true
+				}
+			},
+			"subclassFeatures": [
+				"Graviturgy Magic|Wizard|XPHB|Graviturgy|EGW|3",
+				"Gravity Well|Wizard||Graviturgy|EGW|6",
+				"Violent Attraction|Wizard||Graviturgy|EGW|10",
+				"Event Horizon|Wizard||Graviturgy|EGW|14"
+			],
+			"fluff": {
+				"_subclassFluff": {
+					"name": "Graviturgy Magic",
+					"source": "EGW",
+					"shortName": "Graviturgy",
+					"className": "Wizard",
+					"classSource": "PHB"
+				}
+			}
+		}
+	]
+}

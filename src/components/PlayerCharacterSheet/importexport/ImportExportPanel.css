@@ -1,0 +1,597 @@
+/* ImportExportPanel.css - Import/Export modal styling */
+
+/* Overlay */
+.import-export-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  padding: 20px;
+}
+
+/* Main Panel */
+.import-export-panel {
+  background: rgba(20, 20, 30, 0.95);
+  border: 2px solid rgba(139, 92, 246, 0.3);
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+  width: 100%;
+  max-width: 600px;
+  max-height: 90vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Header */
+.import-export-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px;
+  border-bottom: 1px solid rgba(139, 92, 246, 0.2);
+}
+
+.import-export-title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #e0e0ff;
+}
+
+.import-export-close-btn {
+  background: none;
+  border: none;
+  color: #999;
+  font-size: 2rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.2s;
+}
+
+.import-export-close-btn:hover {
+  color: #fff;
+}
+
+/* Tabs */
+.import-export-tabs {
+  display: flex;
+  gap: 0;
+  padding: 0 24px;
+  border-bottom: 2px solid rgba(139, 92, 246, 0.2);
+}
+
+.import-export-tab {
+  background: none;
+  border: none;
+  color: #999;
+  font-size: 1rem;
+  font-weight: 500;
+  padding: 12px 24px;
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  transition: all 0.2s;
+  position: relative;
+  top: 2px;
+}
+
+.import-export-tab:hover {
+  color: #ccc;
+  background: rgba(139, 92, 246, 0.05);
+}
+
+.import-export-tab.active {
+  color: #a78bfa;
+  border-bottom-color: #a78bfa;
+}
+
+/* Notification */
+.import-export-notification {
+  margin: 16px 24px;
+  padding: 12px 16px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  animation: slideDown 0.3s ease-out;
+}
+
+.import-export-notification.success {
+  background: rgba(34, 197, 94, 0.1);
+  border: 1px solid rgba(34, 197, 94, 0.3);
+  color: #4ade80;
+}
+
+.import-export-notification.error {
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #f87171;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Content */
+.import-export-content {
+  padding: 24px;
+  flex: 1;
+  overflow-y: auto;
+}
+
+/* Footer */
+.import-export-footer {
+  padding: 16px 24px;
+  border-top: 1px solid rgba(139, 92, 246, 0.2);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.import-export-footer-btn {
+  background: rgba(139, 92, 246, 0.1);
+  border: 1px solid rgba(139, 92, 246, 0.3);
+  color: #a78bfa;
+  padding: 8px 24px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.import-export-footer-btn:hover {
+  background: rgba(139, 92, 246, 0.2);
+  border-color: rgba(139, 92, 246, 0.5);
+}
+
+/* ============================
+   EXPORT OPTIONS
+   ============================ */
+
+.export-options {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.export-section-title {
+  margin: 0 0 16px 0;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #e0e0ff;
+}
+
+.export-label {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #b8b8d0;
+  margin-bottom: 8px;
+}
+
+/* Format Selection */
+.export-format-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.export-format-options {
+  display: flex;
+  gap: 16px;
+}
+
+.export-format-radio {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  color: #ccc;
+}
+
+.export-format-radio input[type="radio"] {
+  cursor: pointer;
+}
+
+.export-format-radio:hover {
+  color: #fff;
+}
+
+/* Filename */
+.export-filename-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.export-filename-input {
+  background: rgba(139, 92, 246, 0.05);
+  border: 1px solid rgba(139, 92, 246, 0.2);
+  color: #e0e0ff;
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-family: 'Courier New', monospace;
+  transition: all 0.2s;
+}
+
+.export-filename-input:focus {
+  outline: none;
+  border-color: rgba(139, 92, 246, 0.5);
+  background: rgba(139, 92, 246, 0.1);
+}
+
+/* Include Options */
+.export-include-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.export-include-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.export-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  color: #ccc;
+}
+
+.export-checkbox input[type="checkbox"] {
+  cursor: pointer;
+}
+
+.export-checkbox:hover {
+  color: #fff;
+}
+
+/* Export Info */
+.export-info {
+  background: rgba(139, 92, 246, 0.05);
+  border: 1px solid rgba(139, 92, 246, 0.2);
+  border-radius: 6px;
+  padding: 12px;
+}
+
+.export-info-text {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #ccc;
+}
+
+/* Action Buttons */
+.export-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.export-btn {
+  flex: 1;
+  padding: 12px 20px;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+}
+
+.export-btn-primary {
+  background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+  color: #fff;
+}
+
+.export-btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+  box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+}
+
+.export-btn-secondary {
+  background: rgba(139, 92, 246, 0.1);
+  border: 1px solid rgba(139, 92, 246, 0.3);
+  color: #a78bfa;
+}
+
+.export-btn-secondary:hover {
+  background: rgba(139, 92, 246, 0.2);
+  border-color: rgba(139, 92, 246, 0.5);
+}
+
+.export-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ============================
+   IMPORT OPTIONS
+   ============================ */
+
+.import-options {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.import-section-title {
+  margin: 0 0 16px 0;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #e0e0ff;
+}
+
+.import-label {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #b8b8d0;
+  margin-bottom: 8px;
+}
+
+/* Dropzone */
+.import-dropzone {
+  background: rgba(139, 92, 246, 0.05);
+  border: 2px dashed rgba(139, 92, 246, 0.3);
+  border-radius: 8px;
+  padding: 40px 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.import-dropzone:hover {
+  background: rgba(139, 92, 246, 0.1);
+  border-color: rgba(139, 92, 246, 0.5);
+}
+
+.import-dropzone.dragging {
+  background: rgba(139, 92, 246, 0.15);
+  border-color: #a78bfa;
+  border-style: solid;
+}
+
+.import-dropzone.has-file {
+  background: rgba(34, 197, 94, 0.05);
+  border-color: rgba(34, 197, 94, 0.3);
+  border-style: solid;
+}
+
+.import-dropzone-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.import-file-icon {
+  font-size: 3rem;
+}
+
+.import-dropzone p {
+  margin: 0;
+  color: #ccc;
+}
+
+.import-dropzone-hint {
+  font-size: 0.85rem;
+  color: #999 !important;
+}
+
+.import-file-name {
+  font-weight: 600;
+  color: #4ade80 !important;
+}
+
+.import-file-size {
+  font-size: 0.85rem;
+  color: #999 !important;
+}
+
+.import-spinner {
+  font-size: 3rem;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Validation */
+.import-validation {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.9rem;
+}
+
+.import-validation-success {
+  background: rgba(34, 197, 94, 0.1);
+  border: 1px solid rgba(34, 197, 94, 0.3);
+  color: #4ade80;
+  padding: 8px 12px;
+  border-radius: 6px;
+}
+
+.import-validation-error {
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #f87171;
+  padding: 8px 12px;
+  border-radius: 6px;
+}
+
+.import-validation-warnings {
+  background: rgba(251, 191, 36, 0.1);
+  border: 1px solid rgba(251, 191, 36, 0.3);
+  color: #fbbf24;
+  padding: 8px 12px;
+  border-radius: 6px;
+}
+
+/* Preview */
+.import-preview {
+  background: rgba(139, 92, 246, 0.05);
+  border: 1px solid rgba(139, 92, 246, 0.2);
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.import-preview-title {
+  margin: 0 0 12px 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #e0e0ff;
+}
+
+.import-preview-content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.import-preview-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+}
+
+.import-preview-label {
+  color: #999;
+  font-weight: 500;
+}
+
+.import-preview-value {
+  color: #e0e0ff;
+  font-weight: 600;
+}
+
+/* Import Mode */
+.import-mode-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.import-mode-options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.import-mode-radio {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+  color: #ccc;
+  padding: 12px;
+  background: rgba(139, 92, 246, 0.05);
+  border: 1px solid rgba(139, 92, 246, 0.2);
+  border-radius: 6px;
+  transition: all 0.2s;
+}
+
+.import-mode-radio:hover:not(:has(input:disabled)) {
+  background: rgba(139, 92, 246, 0.1);
+  border-color: rgba(139, 92, 246, 0.3);
+  color: #fff;
+}
+
+.import-mode-radio input[type="radio"] {
+  margin-top: 2px;
+  cursor: pointer;
+}
+
+.import-mode-radio input[type="radio"]:disabled {
+  cursor: not-allowed;
+}
+
+.import-mode-radio:has(input:disabled) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Warning */
+.import-warning {
+  background: rgba(251, 191, 36, 0.1);
+  border: 1px solid rgba(251, 191, 36, 0.3);
+  color: #fbbf24;
+  padding: 12px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+/* Action Buttons */
+.import-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.import-btn {
+  flex: 1;
+  padding: 12px 20px;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+}
+
+.import-btn-primary {
+  background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+  color: #fff;
+}
+
+.import-btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+  box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+}
+
+.import-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+  .import-export-panel {
+    max-width: 100%;
+    border-radius: 0;
+  }
+
+  .export-actions,
+  .import-actions {
+    flex-direction: column;
+  }
+
+  .export-format-options {
+    flex-direction: column;
+  }
+}

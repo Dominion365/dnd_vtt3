@@ -1,0 +1,47 @@
+{
+	"class": [],
+	"subclass": [
+		{
+			"name": "Pyromancer (PSK)",
+			"shortName": "Pyromancer (PSK)",
+			"source": "PSK",
+			"className": "Sorcerer",
+			"classSource": "PHB",
+			"page": 9,
+			"edition": "classic",
+			"subclassFeatures": [
+				"Pyromancer (PSK)|Sorcerer||Pyromancer (PSK)|PSK|1",
+				"Fire in the Veins|Sorcerer||Pyromancer (PSK)|PSK|6",
+				"Pyromancer's Fury|Sorcerer||Pyromancer (PSK)|PSK|14",
+				"Fiery Soul|Sorcerer||Pyromancer (PSK)|PSK|18"
+			]
+		},
+		{
+			"name": "Pyromancer (PSK)",
+			"shortName": "Pyromancer (PSK)",
+			"source": "PSK",
+			"className": "Sorcerer",
+			"classSource": "XPHB",
+			"_copy": {
+				"name": "Pyromancer (PSK)",
+				"source": "PSK",
+				"shortName": "Pyromancer (PSK)",
+				"className": "Sorcerer",
+				"classSource": "PHB",
+				"_preserve": {
+					"page": true,
+					"otherSources": true,
+					"srd": true,
+					"basicRules": true,
+					"reprintedAs": true
+				}
+			},
+			"subclassFeatures": [
+				"Pyromancer (PSK)|Sorcerer|XPHB|Pyromancer (PSK)|PSK|3",
+				"Fire in the Veins|Sorcerer||Pyromancer (PSK)|PSK|6",
+				"Pyromancer's Fury|Sorcerer||Pyromancer (PSK)|PSK|14",
+				"Fiery Soul|Sorcerer||Pyromancer (PSK)|PSK|18"
+			]
+		}
+	]
+}

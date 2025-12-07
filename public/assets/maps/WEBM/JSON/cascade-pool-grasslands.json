@@ -1,0 +1,12 @@
+{
+  "name": "Cascade Pool - Grasslands",
+  "width": 1920,
+  "height": 1080,
+  "grid": { "size": 55, "distance": 5 },
+  "walls": [
+    { "_id": "1", "c": [495, 220, 2411, 218], "move": 20, "sight": 0, "sound": 0, "door": 0, "ds": 0 },
+    { "_id": "2", "c": [496, 1298, 495, 220], "move": 20, "sight": 0, "sound": 0, "door": 0, "ds": 0 },
+    { "_id": "3", "c": [2412, 1298, 496, 1301], "move": 20, "sight": 0, "sound": 0, "door": 0, "ds": 0 },
+    { "_id": "4", "c": [2413, 217, 2412, 1299], "move": 20, "sight": 0, "sound": 0, "door": 0, "ds": 0 }
+  ]
+}

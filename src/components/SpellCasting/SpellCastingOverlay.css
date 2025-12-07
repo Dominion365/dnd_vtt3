@@ -1,0 +1,341 @@
+/* SpellCastingOverlay.css */
+/* Phase 7: Spell Casting Automation */
+
+.spell-casting-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.spell-casting-backdrop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(4px);
+}
+
+.spell-casting-modal {
+  position: relative;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  border: 2px solid #4a90e2;
+  border-radius: 12px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5),
+              0 0 20px rgba(74, 144, 226, 0.3);
+  max-width: 600px;
+  max-height: 80vh;
+  width: 90%;
+  overflow-y: auto;
+  color: #e0e0e0;
+}
+
+.spell-casting-header {
+  padding: 20px;
+  border-bottom: 1px solid rgba(74, 144, 226, 0.3);
+  background: rgba(74, 144, 226, 0.1);
+}
+
+.spell-info h2 {
+  margin: 0 0 8px 0;
+  color: #4a90e2;
+  font-size: 24px;
+  text-shadow: 0 0 10px rgba(74, 144, 226, 0.5);
+}
+
+.spell-meta {
+  margin: 0;
+  color: #a0a0a0;
+  font-size: 14px;
+}
+
+.caster-info {
+  margin-top: 12px;
+  font-size: 13px;
+  color: #c0c0c0;
+}
+
+.caster-info p {
+  margin: 4px 0;
+}
+
+.spell-casting-content {
+  padding: 20px;
+}
+
+/* Target List */
+.spell-target-list h4 {
+  margin: 0 0 12px 0;
+  color: #4a90e2;
+  font-size: 18px;
+}
+
+.spell-target-count {
+  margin: 0 0 12px 0;
+  color: #a0a0a0;
+  font-size: 14px;
+}
+
+.spell-target-list ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.spell-target-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  margin-bottom: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 2px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.spell-target-item:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(74, 144, 226, 0.5);
+}
+
+.spell-target-item.selected {
+  background: rgba(74, 144, 226, 0.2);
+  border-color: #4a90e2;
+  box-shadow: 0 0 10px rgba(74, 144, 226, 0.3);
+}
+
+.spell-target-item.ally {
+  border-left: 4px solid #50e3c2;
+}
+
+.spell-target-item.enemy {
+  border-left: 4px solid #d0021b;
+}
+
+.target-name {
+  flex: 1;
+  font-weight: 600;
+  color: #e0e0e0;
+}
+
+.target-distance {
+  color: #a0a0a0;
+  font-size: 13px;
+}
+
+.target-hp {
+  color: #50e3c2;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.spell-no-targets {
+  padding: 40px 20px;
+  text-align: center;
+  color: #a0a0a0;
+}
+
+/* Actions */
+.spell-casting-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.spell-cast-button,
+.spell-cancel-button,
+.spell-complete-button {
+  flex: 1;
+  padding: 12px 24px;
+  border: none;
+  border-radius: 6px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.spell-cast-button {
+  background: linear-gradient(135deg, #4a90e2 0%, #357abd 100%);
+  color: white;
+  box-shadow: 0 4px 15px rgba(74, 144, 226, 0.4);
+}
+
+.spell-cast-button:hover:not(:disabled) {
+  background: linear-gradient(135deg, #357abd 0%, #2868a8 100%);
+  box-shadow: 0 6px 20px rgba(74, 144, 226, 0.6);
+  transform: translateY(-2px);
+}
+
+.spell-cast-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.spell-cancel-button {
+  background: rgba(255, 255, 255, 0.1);
+  color: #e0e0e0;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.spell-cancel-button:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.spell-complete-button {
+  background: linear-gradient(135deg, #50e3c2 0%, #3cb89f 100%);
+  color: #1a1a2e;
+  box-shadow: 0 4px 15px rgba(80, 227, 194, 0.4);
+}
+
+.spell-complete-button:hover {
+  background: linear-gradient(135deg, #3cb89f 0%, #2e9882 100%);
+  transform: translateY(-2px);
+}
+
+/* Resolution */
+.spell-resolution h3 {
+  margin: 0 0 20px 0;
+  color: #4a90e2;
+  font-size: 20px;
+  text-align: center;
+}
+
+.spell-resolution-content {
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.spell-target-result {
+  padding: 16px;
+  margin-bottom: 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(74, 144, 226, 0.3);
+  border-radius: 8px;
+}
+
+.spell-target-result h4 {
+  margin: 0 0 12px 0;
+  color: #50e3c2;
+  font-size: 16px;
+}
+
+.spell-attack-roll,
+.spell-save-roll,
+.spell-damage,
+.spell-auto-hit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 4px;
+}
+
+.spell-attack-roll .hit {
+  color: #50e3c2;
+  font-weight: 600;
+}
+
+.spell-attack-roll .miss {
+  color: #d0021b;
+  font-weight: 600;
+}
+
+.spell-save-roll .success {
+  color: #50e3c2;
+  font-weight: 600;
+}
+
+.spell-save-roll .fail {
+  color: #d0021b;
+  font-weight: 600;
+}
+
+.vs {
+  color: #a0a0a0;
+  font-size: 13px;
+}
+
+.damage-amount {
+  color: #f5a623;
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.damage-rolls {
+  color: #a0a0a0;
+  font-size: 13px;
+}
+
+.spell-auto-hit span {
+  color: #50e3c2;
+  font-weight: 600;
+}
+
+.spell-resolution-actions {
+  margin-top: 20px;
+}
+
+/* Scrollbar styling */
+.spell-casting-modal::-webkit-scrollbar,
+.spell-resolution-content::-webkit-scrollbar {
+  width: 8px;
+}
+
+.spell-casting-modal::-webkit-scrollbar-track,
+.spell-resolution-content::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 4px;
+}
+
+.spell-casting-modal::-webkit-scrollbar-thumb,
+.spell-resolution-content::-webkit-scrollbar-thumb {
+  background: rgba(74, 144, 226, 0.5);
+  border-radius: 4px;
+}
+
+.spell-casting-modal::-webkit-scrollbar-thumb:hover,
+.spell-resolution-content::-webkit-scrollbar-thumb:hover {
+  background: rgba(74, 144, 226, 0.7);
+}
+
+/* Mobile responsiveness */
+@media (max-width: 768px) {
+  .spell-casting-modal {
+    max-width: 95%;
+    max-height: 90vh;
+  }
+
+  .spell-casting-header {
+    padding: 16px;
+  }
+
+  .spell-info h2 {
+    font-size: 20px;
+  }
+
+  .spell-casting-content {
+    padding: 16px;
+  }
+
+  .spell-target-item {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .spell-casting-actions {
+    flex-direction: column;
+  }
+}

@@ -1,0 +1,342 @@
+/**
+ * DiceRollPopup.css
+ * Glass-themed dice roll result popup matching GauntletPlayerHUD
+ * Uses Inter font and player HUD colors
+ */
+
+.dice-roll-popup {
+  position: fixed;
+  z-index: 100000;
+  pointer-events: auto;
+  animation: dicePopupAppear 0.3s ease-out forwards;
+  cursor: pointer;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* Position variants */
+.dice-popup-center {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.dice-popup-topLeft {
+  top: 20px;
+  left: 20px;
+  transform-origin: top left;
+}
+
+.dice-popup-topRight {
+  top: 20px;
+  right: 20px;
+  transform-origin: top right;
+}
+
+.dice-popup-bottomLeft {
+  bottom: 20px;
+  left: 20px;
+  transform-origin: bottom left;
+}
+
+.dice-popup-bottomRight {
+  bottom: 20px;
+  right: 20px;
+  transform-origin: bottom right;
+}
+
+/* Exit animation */
+.dice-roll-popup.exiting {
+  animation: dicePopupExit 0.3s ease-in forwards;
+}
+
+@keyframes dicePopupAppear {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes dicePopupExit {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+/* Center position needs different transform handling */
+.dice-popup-center.dice-roll-popup {
+  animation: dicePopupAppearCenter 0.3s ease-out forwards;
+}
+
+.dice-popup-center.dice-roll-popup.exiting {
+  animation: dicePopupExitCenter 0.3s ease-in forwards;
+}
+
+@keyframes dicePopupAppearCenter {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes dicePopupExitCenter {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.8);
+  }
+}
+
+/* Content styling - Glass theme matching HUD */
+.dice-popup-content {
+  background: rgba(15, 15, 25, 0.90);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 16px;
+  padding: 16px 24px;
+  min-width: 220px;
+  max-width: 320px;
+  box-shadow: 
+    0 8px 32px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 0 20px var(--popup-hud-glow, rgba(155, 89, 182, 0.3));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Character section */
+.dice-popup-character {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.dice-popup-token {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 3px solid var(--popup-hud-color, #9b59b6);
+  box-shadow: 
+    0 0 15px var(--popup-hud-glow, rgba(155, 89, 182, 0.5)),
+    inset 0 0 20px rgba(0, 0, 0, 0.5);
+  flex-shrink: 0;
+}
+
+.dice-popup-token img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+
+.dice-popup-name {
+  font-family: 'Inter', -apple-system, sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #ffd700;
+  text-shadow: 0 0 8px rgba(255, 215, 0, 0.4);
+  flex: 1;
+}
+
+/* Result section */
+.dice-popup-result {
+  text-align: center;
+  width: 100%;
+}
+
+.dice-popup-roll-type {
+  font-family: 'Inter', -apple-system, sans-serif;
+  font-size: 0.7rem;
+  color: var(--popup-hud-color, #9b59b6);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.dice-popup-total {
+  font-family: 'Inter', -apple-system, sans-serif;
+  font-size: 52px;
+  font-weight: 800;
+  color: #00ff88;
+  text-shadow: 
+    0 0 15px rgba(0, 255, 136, 0.6),
+    0 0 30px rgba(0, 255, 136, 0.3);
+  line-height: 1;
+}
+
+/* Critical hit styling */
+.dice-popup-total.crit {
+  color: #ffd700;
+  text-shadow: 
+    0 0 20px rgba(255, 215, 0, 0.8),
+    0 0 40px rgba(255, 215, 0, 0.4);
+  animation: critPulse 0.5s ease-out;
+}
+
+/* Fumble styling */
+.dice-popup-total.fumble {
+  color: #ff4444;
+  text-shadow: 
+    0 0 20px rgba(255, 68, 68, 0.8),
+    0 0 40px rgba(255, 68, 68, 0.4);
+}
+
+@keyframes critPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+.dice-popup-breakdown {
+  font-family: 'Inter', -apple-system, sans-serif;
+  font-size: 0.85rem;
+  color: rgba(200, 200, 220, 0.8);
+  margin-top: 6px;
+  font-weight: 500;
+}
+
+/* Individual dice display */
+.dice-popup-dice {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.dice-popup-die {
+  width: 36px;
+  height: 36px;
+  background: rgba(40, 40, 60, 0.6);
+  border: 2px solid var(--popup-hud-color, #9b59b6);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Inter', -apple-system, sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--popup-hud-color, #9b59b6);
+  box-shadow: 0 0 10px var(--popup-hud-glow, rgba(155, 89, 182, 0.3));
+  animation: dieAppear 0.4s ease-out forwards;
+  opacity: 0;
+}
+
+@keyframes dieAppear {
+  from {
+    opacity: 0;
+    transform: rotate(-180deg) scale(0);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+/* Natural 20 / Natural 1 special styling */
+.dice-popup-die.crit {
+  border-color: #00ff00;
+  color: #00ff00;
+  box-shadow: 0 0 15px rgba(0, 255, 0, 0.6);
+  background: rgba(0, 255, 0, 0.1);
+}
+
+.dice-popup-die.fumble {
+  border-color: #ff4444;
+  color: #ff4444;
+  box-shadow: 0 0 15px rgba(255, 68, 68, 0.6);
+  background: rgba(255, 68, 68, 0.1);
+}
+
+/* Responsive adjustments for corners */
+.dice-popup-topLeft .dice-popup-content,
+.dice-popup-topRight .dice-popup-content,
+.dice-popup-bottomLeft .dice-popup-content,
+.dice-popup-bottomRight .dice-popup-content {
+  min-width: 200px;
+  padding: 14px 18px;
+}
+
+.dice-popup-topLeft .dice-popup-total,
+.dice-popup-topRight .dice-popup-total,
+.dice-popup-bottomLeft .dice-popup-total,
+.dice-popup-bottomRight .dice-popup-total {
+  font-size: 40px;
+}
+
+.dice-popup-topLeft .dice-popup-token,
+.dice-popup-topRight .dice-popup-token,
+.dice-popup-bottomLeft .dice-popup-token,
+.dice-popup-bottomRight .dice-popup-token {
+  width: 44px;
+  height: 44px;
+}
+
+/* Rotated variants for top corners (shared table play) */
+.dice-roll-popup.rotated .dice-popup-content {
+  transform: rotate(180deg);
+}
+
+/* Fix animation for rotated popups in top corners */
+.dice-popup-topLeft.rotated,
+.dice-popup-topRight.rotated {
+  animation: dicePopupAppear 0.3s ease-out forwards;
+}
+
+.dice-popup-topLeft.rotated.exiting,
+.dice-popup-topRight.rotated.exiting {
+  animation: dicePopupExit 0.3s ease-in forwards;
+}
+
+/* Progress bar for auto-close */
+.dice-popup-progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 0 0 16px 16px;
+  overflow: hidden;
+}
+
+.dice-popup-progress-bar {
+  height: 100%;
+  background: var(--popup-hud-color, #9b59b6);
+  animation: progressShrink var(--popup-duration, 3s) linear forwards;
+}
+
+@keyframes progressShrink {
+  from { width: 100%; }
+  to { width: 0%; }
+}
+
+/* Stagger animation delays for dice */
+.dice-popup-die:nth-child(1) { animation-delay: 0s; }
+.dice-popup-die:nth-child(2) { animation-delay: 0.05s; }
+.dice-popup-die:nth-child(3) { animation-delay: 0.1s; }
+.dice-popup-die:nth-child(4) { animation-delay: 0.15s; }
+.dice-popup-die:nth-child(5) { animation-delay: 0.2s; }
+.dice-popup-die:nth-child(6) { animation-delay: 0.25s; }
+.dice-popup-die:nth-child(7) { animation-delay: 0.3s; }
+.dice-popup-die:nth-child(8) { animation-delay: 0.35s; }

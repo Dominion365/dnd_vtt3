@@ -1,0 +1,78 @@
+{
+	"legendaryGroup": [
+		{
+			"name": "Captain N'ghathrod",
+			"source": "WDMM",
+			"page": 250,
+			"lairActions": [
+				"When fighting aboard the Scavenger, N'ghathrod can take lair actions. On initiative count 20 (losing initiative ties), N'ghathrod can take one lair action to cause one of the following effects:",
+				{
+					"type": "list",
+					"items": [
+						"N'ghathrod creates a magical duplicate of itself anywhere aboard the ship. Formed out of psionic energy, this duplicate lasts until it is reduced to 0 hit points, until it is dispelled ({@dc 15}), or until N'ghathrod takes another lair action. The duplicate has the statistics of a normal mind flayer and is friendly toward N'ghathrod, but not under its control. It cannot leave the Scavenger.",
+						"N'ghathrod fills all interior areas of the ship with mind-warping images and sounds of the Far Realm that last until initiative count 20 on the next round. Any creature that isn't an aberration that starts its turn inside the ship must succeed on a {@dc 15} Wisdom saving throw or take 10 ({@damage 3d6}) psychic damage."
+					]
+				}
+			]
+		},
+		{
+			"name": "Fazrian",
+			"source": "WDMM",
+			"page": 275,
+			"lairActions": [
+				"Unless he is {@condition incapacitated}, Fazrian can take one of the following lair actions on initiative count 20 (losing initiative ties) while on the Terminus Level:",
+				{
+					"type": "list",
+					"items": [
+						"Blood flows from Fazrian's eyes until initiative count 20 on the next round. No creature within 120 feet of the planetar can regain hit points until the effect ends.",
+						"Fazrian's eyes become smoldering black voids until initiative count 20 on the next round. All other creatures within 120 feet of the planetar have disadvantage on saving throws until the effect ends.",
+						"Blinding magical light springs from Fazrian's eyes until initiative count 20 on the next round. If a creature starts its turn within 120 feet of the planetar and the two of them can see each other, Fazrian can force the creature to make a {@dc 20} Constitution saving throw. On a failed save, the creature is {@condition blinded}. The blindness lasts until the creature receives a {@spell lesser restoration} spell or similar magic."
+					]
+				}
+			]
+		},
+		{
+			"name": "Halaster Blackcloak",
+			"source": "WDMM",
+			"page": 310,
+			"lairActions": [
+				"On initiative count 20 (losing initiative ties), Halaster takes a lair action to cause one of the following effects:",
+				{
+					"type": "list",
+					"items": [
+						"Halaster targets a volume of unoccupied space or solid stone no larger than four 10-foot cubes within 30 feet of him, turning the open space to solid, worked stone or vice versa.",
+						"Halaster causes one door or archway within 30 feet of him to disappear and be replaced by a blank wall, or he restores a door or an archway previously removed in this way.",
+						"Halaster deactivates or reactivates one of Undermountain's magic gates. The gate must be within 120 feet of him."
+					]
+				}
+			],
+			"regionalEffects": [
+				"When Halaster is in Undermountain, the following effects can occur in any location within the dungeon or in any extraplanar extension of the dungeon:",
+				{
+					"type": "list",
+					"items": [
+						"A magical scrying sensor appears, taking the form of a ghostly, 1-foot-diameter humanoid eye surrounded by motes of light. The sensor is stationary, though Halaster can reorient the eye to face in any direction. Halaster can see through the eye as though he was in its space. The eye can't be harmed or dispelled, but it winks out within an {@spell antimagic field}. A scrying eye lasts until Halaster ends the effect (no action required).",
+						"A minor illusory effect is triggered, as though Halaster had cast {@spell minor illusion} in an area. Common illusions include the echo of rattling chains, the distant sound of explosive spells being cast, a dusty cloak or a rusty helm floating as though worn by an {@condition invisible} figure, and illusory footprints appearing on a dusty floor.",
+						"Silent apparitions of dead adventurers drift through halls and rooms as though they are lost. An apparition can't be harmed, and it doesn't acknowledge creatures or objects in any way. It can't be dispelled but is suppressed within an {@spell antimagic field}."
+					]
+				}
+			]
+		},
+		{
+			"name": "Keresta Delvingstone",
+			"source": "WDMM",
+			"page": 232,
+			"regionalEffects": [
+				"Vanrakdoom is Keresta's lair, and the following regional effects are noticeable throughout it:",
+				{
+					"type": "list",
+					"items": [
+						"Fog creeps into areas of dim light or darkness. It vanishes when light is brought to bear on it but reappears when the light passes. A permanent fog hangs in some areas regardless of light, as noted in the descriptions of those areas.",
+						"Rats and bats are plentiful. In areas where they are not specifically mentioned, droppings and guano betray their presence, and they can be heard constantly scuttling and shrieking in the distant darkness."
+					]
+				},
+				"If Keresta is destroyed, the fog disperses, and the rats and bats gradually die off until only a scattered few remain."
+			]
+		}
+	]
+}

@@ -1,0 +1,199 @@
+{
+	"itemFluff": [
+		{
+			"name": "Charlatan's Die",
+			"source": "XGE",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "items/XDMG/Charlatans Die.webp"
+					}
+				}
+			],
+			"_originalSource": "XDMG"
+		},
+		{
+			"name": "Cloak of Billowing",
+			"source": "XGE",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "items/XDMG/Cloak of Billowing.webp"
+					}
+				}
+			],
+			"_originalSource": "XDMG"
+		},
+		{
+			"name": "Cloak of Many Fashions",
+			"source": "XGE",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "items/XGE/Cloak of Many Fashions.webp"
+					},
+					"credit": "Brian Valeza"
+				}
+			]
+		},
+		{
+			"name": "Dark Shard Amulet",
+			"source": "XGE",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "items/XDMG/Dark Shard Amulet.webp"
+					}
+				}
+			],
+			"_originalSource": "XDMG"
+		},
+		{
+			"name": "Dread Helm",
+			"source": "XGE",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "items/XGE/Dread Helm.webp"
+					},
+					"credit": "Daarken"
+				}
+			]
+		},
+		{
+			"name": "Hat of Vermin",
+			"source": "XGE",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "items/XDMG/Hat of Vermin.webp"
+					}
+				}
+			],
+			"_originalSource": "XDMG"
+		},
+		{
+			"name": "Hat of Wizardry",
+			"source": "XGE",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "items/XDMG/Hat of Wizardry.webp"
+					}
+				}
+			],
+			"_originalSource": "XDMG"
+		},
+		{
+			"name": "Instrument of Illusions",
+			"source": "XGE",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "items/XDMG/Instrument of Illusions.webp"
+					}
+				}
+			],
+			"_originalSource": "XDMG"
+		},
+		{
+			"name": "Orb of Direction",
+			"source": "XGE",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "items/XGE/Orb of Direction.webp"
+					},
+					"credit": "Irina Nordsol"
+				}
+			]
+		},
+		{
+			"name": "Pipe of Smoke Monsters",
+			"source": "XGE",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "items/XGE/Pipe of Smoke Monsters.webp"
+					},
+					"credit": "David René Christensen"
+				}
+			]
+		},
+		{
+			"name": "Pole of Collapsing",
+			"source": "XGE",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "items/XGE/Pole of Collapsing.webp"
+					},
+					"credit": "Paul Scott Canavan"
+				}
+			]
+		},
+		{
+			"name": "Staff of Flowers",
+			"source": "XGE",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "items/XDMG/Staff of Flowers.webp"
+					}
+				}
+			],
+			"_originalSource": "XDMG"
+		},
+		{
+			"name": "Talking Doll",
+			"source": "XGE",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "items/XGE/Talking Doll.webp"
+					},
+					"credit": "Matt Stewart"
+				}
+			]
+		},
+		{
+			"name": "Unbreakable Arrow",
+			"source": "XGE",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "items/XGE/Unbreakable Arrow.webp"
+					}
+				}
+			]
+		}
+	]
+}

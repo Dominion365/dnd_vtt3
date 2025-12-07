@@ -1,0 +1,141 @@
+/* Collapsible Section - Fantasy-themed UI */
+
+.collapsible-section {
+  margin: 1rem 0;
+}
+
+.collapsible-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  cursor: pointer;
+  user-select: none;
+  background: rgba(218, 165, 32, 0.1);
+  border: 1px solid rgba(218, 165, 32, 0.3);
+  border-radius: 4px;
+  transition: all 0.2s;
+  font-family: 'Inter', sans-serif !important;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: rgba(218, 165, 32, 0.9);
+  background: none !important;
+  -webkit-background-clip: initial !important;
+  -webkit-text-fill-color: initial !important;
+  background-clip: initial !important;
+}
+
+.collapsible-header:hover {
+  background: rgba(218, 165, 32, 0.2);
+  border-color: rgba(218, 165, 32, 0.5);
+  box-shadow: 0 2px 8px rgba(218, 165, 32, 0.2);
+}
+
+.collapse-icon {
+  font-size: 0.8rem;
+  transition: transform 0.2s;
+  color: rgba(218, 165, 32, 0.9);
+  min-width: 16px;
+  text-align: center;
+  background: none !important;
+  -webkit-background-clip: initial !important;
+  -webkit-text-fill-color: initial !important;
+  background-clip: initial !important;
+}
+
+.section-icon {
+  font-size: 1.1rem;
+  background: none !important;
+  -webkit-background-clip: initial !important;
+  -webkit-text-fill-color: initial !important;
+  background-clip: initial !important;
+}
+
+.section-title {
+  flex: 1;
+}
+
+.collapsible-content {
+  max-height: 3000px;
+  overflow: hidden;
+  transition: max-height 0.3s ease, opacity 0.3s ease, padding 0.3s ease;
+  opacity: 1;
+  padding: 1rem 0.5rem;
+}
+
+.collapsible-content.closed {
+  max-height: 0;
+  opacity: 0;
+  padding: 0;
+}
+
+/* Ensure smooth transitions for nested content */
+.collapsible-content > * {
+  transition: opacity 0.2s ease;
+}
+
+.collapsible-content.closed > * {
+  opacity: 0;
+}
+
+/* Spellcasting Section Styling */
+.spellcasting-section .spellcasting-block {
+  margin-bottom: 1rem;
+}
+
+.spellcasting-section .trait-name {
+  font-family: 'Inter', sans-serif;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.spellcasting-section .spellcasting-header {
+  font-family: 'Inter', sans-serif;
+  margin-bottom: 0.75rem;
+  line-height: 1.6;
+}
+
+.spellcasting-section .spell-list {
+  list-style: none;
+  padding-left: 1rem;
+  margin: 0.5rem 0;
+  font-family: 'Inter', sans-serif;
+}
+
+.spellcasting-section .spell-level-entry {
+  margin-bottom: 0.4rem;
+  line-height: 1.6;
+}
+
+.spellcasting-section .spell-level-label {
+  font-style: italic;
+  font-weight: 600;
+}
+
+.spellcasting-section .spell-names {
+  font-family: 'Inter', sans-serif;
+}
+
+.spellcasting-section .spellcasting-footer {
+  font-family: 'Inter', sans-serif;
+  font-style: italic;
+  margin-top: 0.5rem;
+  opacity: 0.9;
+}
+
+/* Entry Block Styling for Traits/Actions */
+.entry-block {
+  margin-bottom: 0.75rem;
+  font-family: 'Inter', sans-serif;
+  line-height: 1.6;
+}
+
+.entry-block strong {
+  font-family: 'Inter', sans-serif;
+  font-weight: 700;
+}
+
+.rendered-entry {
+  margin-bottom: 0.5rem;
+}

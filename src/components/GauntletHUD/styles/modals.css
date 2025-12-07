@@ -1,0 +1,1288 @@
+/**
+ * GauntletHUD Modals Styles
+ * Manual roll, spell info, spell compendium, and haggle modals
+ */
+
+/* ============================================
+   MODAL OVERLAY BASE
+   ============================================ */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ============================================
+   MANUAL ROLL MODAL
+   ============================================ */
+
+.manual-roll-modal {
+  background: var(--hud-tint-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  padding: 24px;
+  min-width: 320px;
+  max-width: 90vw;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+}
+
+.manual-roll-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.manual-roll-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--accent-gold);
+}
+
+.manual-roll-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: rgba(60, 60, 80, 0.4);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  transition: all 0.2s ease;
+}
+
+.manual-roll-close:hover {
+  background: rgba(255, 74, 74, 0.3);
+  color: var(--color-health);
+}
+
+.manual-roll-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.manual-roll-description {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  text-align: center;
+  padding: 12px;
+  background: rgba(40, 40, 60, 0.4);
+  border-radius: 8px;
+}
+
+.manual-roll-formula {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--accent-purple);
+  text-align: center;
+  padding: 8px;
+  background: rgba(155, 89, 182, 0.1);
+  border-radius: 6px;
+}
+
+.manual-roll-input-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.manual-roll-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.manual-roll-input {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: rgba(40, 40, 60, 0.6);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-size: 1.2rem;
+  text-align: center;
+  font-weight: 600;
+}
+
+.manual-roll-input:focus {
+  outline: none;
+  border-color: var(--border-active);
+  box-shadow: 0 0 10px var(--accent-purple-glow);
+}
+
+.manual-roll-hint {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.manual-roll-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.manual-roll-cancel {
+  flex: 1;
+  padding: 12px;
+  border-radius: 8px;
+  background: rgba(60, 60, 80, 0.6);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.manual-roll-cancel:hover {
+  background: rgba(60, 60, 80, 0.8);
+}
+
+.manual-roll-submit {
+  flex: 1;
+  padding: 12px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--accent-purple), var(--accent-purple-dark));
+  border: none;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.manual-roll-submit:hover:not(:disabled) {
+  box-shadow: 0 0 15px var(--accent-purple-glow);
+}
+
+.manual-roll-submit:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ============================================
+   SPELL INFO MODAL
+   ============================================ */
+
+.spell-info-modal {
+  background: var(--hud-tint-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  padding: 20px;
+  width: 380px;
+  max-width: 90vw;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+}
+
+.spell-info-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.spell-info-title-section {
+  flex: 1;
+}
+
+.spell-info-name {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--accent-purple);
+  margin-bottom: 4px;
+}
+
+.spell-info-level {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.spell-info-school {
+  font-size: 0.7rem;
+  color: var(--color-mana);
+  font-style: italic;
+}
+
+.spell-info-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: rgba(60, 60, 80, 0.4);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  transition: all 0.2s ease;
+}
+
+.spell-info-close:hover {
+  background: rgba(255, 74, 74, 0.3);
+  color: var(--color-health);
+}
+
+.spell-info-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.spell-info-meta {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.spell-meta-item {
+  padding: 8px;
+  background: rgba(40, 40, 60, 0.3);
+  border-radius: 6px;
+}
+
+.spell-meta-label {
+  font-size: 0.6rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.spell-meta-value {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.spell-info-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.spell-info-tag {
+  font-size: 0.65rem;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-weight: 500;
+}
+
+.spell-info-tag.concentration {
+  background: rgba(255, 170, 74, 0.2);
+  color: var(--color-warning);
+}
+
+.spell-info-tag.ritual {
+  background: rgba(74, 158, 255, 0.2);
+  color: var(--color-mana);
+}
+
+.spell-info-tag.verbal {
+  background: rgba(155, 89, 182, 0.2);
+  color: var(--accent-purple);
+}
+
+.spell-info-tag.somatic {
+  background: rgba(74, 255, 122, 0.2);
+  color: var(--color-success);
+}
+
+.spell-info-tag.material {
+  background: rgba(255, 215, 0, 0.2);
+  color: var(--accent-gold);
+}
+
+.spell-info-description {
+  padding: 12px;
+  background: rgba(40, 40, 60, 0.3);
+  border-radius: 8px;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.spell-info-higher-levels {
+  padding: 12px;
+  background: rgba(155, 89, 182, 0.1);
+  border-radius: 8px;
+  border: 1px solid rgba(155, 89, 182, 0.2);
+}
+
+.spell-higher-title {
+  font-size: 0.7rem;
+  color: var(--accent-purple);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 6px;
+}
+
+.spell-higher-text {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+/* ============================================
+   SPELL COMPENDIUM MODAL
+   ============================================ */
+
+.spell-compendium-modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--hud-tint-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  width: 90vw;
+  max-width: 800px;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+  z-index: 10001;
+}
+
+.spell-compendium-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.spell-compendium-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--accent-purple);
+}
+
+.spell-compendium-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: rgba(60, 60, 80, 0.4);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 16px;
+  transition: all 0.2s ease;
+}
+
+.spell-compendium-close:hover {
+  background: rgba(255, 74, 74, 0.3);
+  color: var(--color-health);
+}
+
+.spell-compendium-search {
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.spell-search-input {
+  width: 100%;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: rgba(40, 40, 60, 0.6);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+}
+
+.spell-search-input:focus {
+  outline: none;
+  border-color: var(--border-active);
+}
+
+.spell-compendium-filters {
+  padding: 12px 20px;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.spell-filter-btn {
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: rgba(40, 40, 60, 0.4);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.spell-filter-btn:hover {
+  background: rgba(155, 89, 182, 0.2);
+}
+
+.spell-filter-btn.active {
+  background: rgba(155, 89, 182, 0.3);
+  border-color: var(--border-active);
+  color: var(--accent-purple);
+}
+
+.spell-compendium-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 20px;
+}
+
+.spell-compendium-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.spell-compendium-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: rgba(40, 40, 60, 0.3);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.spell-compendium-item:hover {
+  background: rgba(40, 40, 60, 0.5);
+}
+
+.spell-compendium-item.selected {
+  background: rgba(155, 89, 182, 0.2);
+  border: 1px solid var(--border-active);
+}
+
+.spell-comp-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: rgba(155, 89, 182, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+
+.spell-comp-info {
+  flex: 1;
+}
+
+.spell-comp-name {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.spell-comp-meta {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.spell-comp-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.spell-comp-action-btn {
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: rgba(155, 89, 182, 0.2);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.spell-comp-action-btn:hover {
+  background: rgba(155, 89, 182, 0.4);
+  color: var(--text-primary);
+}
+
+/* ============================================
+   HAGGLE MODAL
+   ============================================ */
+
+.haggle-modal {
+  background: var(--hud-tint-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  padding: 24px;
+  width: 360px;
+  max-width: 90vw;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+}
+
+.haggle-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.haggle-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--accent-gold);
+}
+
+.haggle-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: rgba(60, 60, 80, 0.4);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 16px;
+  transition: all 0.2s ease;
+}
+
+.haggle-close:hover {
+  background: rgba(255, 74, 74, 0.3);
+  color: var(--color-health);
+}
+
+.haggle-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.haggle-item-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: rgba(40, 40, 60, 0.4);
+  border-radius: 8px;
+}
+
+.haggle-item-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  background: rgba(60, 60, 80, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+}
+
+.haggle-item-details {
+  flex: 1;
+}
+
+.haggle-item-name {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.haggle-item-price {
+  font-size: 0.8rem;
+  color: var(--accent-gold);
+}
+
+.haggle-prices {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px;
+  background: rgba(40, 40, 60, 0.3);
+  border-radius: 8px;
+}
+
+.haggle-price-column {
+  text-align: center;
+}
+
+.haggle-price-label {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 4px;
+}
+
+.haggle-price-value {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--accent-gold);
+}
+
+.haggle-price-value.original {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+.haggle-price-value.new {
+  color: var(--color-success);
+}
+
+.haggle-slider-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.haggle-slider-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.haggle-slider {
+  width: 100%;
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(60, 60, 80, 0.6);
+  appearance: none;
+  outline: none;
+}
+
+.haggle-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--accent-gold);
+  cursor: pointer;
+  box-shadow: 0 0 8px var(--accent-gold-glow);
+}
+
+.haggle-chance {
+  text-align: center;
+  padding: 12px;
+  background: rgba(155, 89, 182, 0.1);
+  border-radius: 8px;
+}
+
+.haggle-chance-label {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.haggle-chance-value {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--accent-purple);
+}
+
+.haggle-chance-value.good {
+  color: var(--color-success);
+}
+
+.haggle-chance-value.risky {
+  color: var(--color-warning);
+}
+
+.haggle-chance-value.bad {
+  color: var(--color-health);
+}
+
+.haggle-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.haggle-cancel {
+  flex: 1;
+  padding: 12px;
+  border-radius: 8px;
+  background: rgba(60, 60, 80, 0.6);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.haggle-cancel:hover {
+  background: rgba(60, 60, 80, 0.8);
+}
+
+.haggle-confirm {
+  flex: 1;
+  padding: 12px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--accent-gold), #e6a000);
+  border: none;
+  color: #000;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.haggle-confirm:hover {
+  box-shadow: 0 0 15px var(--accent-gold-glow);
+}
+
+/* ============================================
+   SPELL INFO POPUP (Portal - Transparent Backdrop)
+   ============================================ */
+
+.spell-info-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  /* Transparent background - HUD remains visible and usable */
+  background: transparent;
+  pointer-events: auto;
+}
+
+.spell-info-popup {
+  position: fixed;
+  background: var(--hud-tint-bg, rgba(30, 25, 45, 0.95));
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border-subtle, rgba(100, 80, 140, 0.4));
+  border-radius: 16px;
+  padding: 16px;
+  width: 360px;
+  max-width: calc(100vw - 40px);
+  max-height: 70vh;
+  overflow-y: auto;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6), 0 0 20px rgba(155, 89, 182, 0.2);
+  pointer-events: auto;
+  animation: popupSlideIn 0.2s ease-out;
+}
+
+/* Position based on HUD corner */
+.spell-info-popup.bottomLeft,
+.spell-info-popup.topLeft {
+  left: 420px;
+  bottom: 20px;
+}
+
+.spell-info-popup.bottomRight,
+.spell-info-popup.topRight {
+  right: 420px;
+  bottom: 20px;
+}
+
+.spell-info-popup.topLeft,
+.spell-info-popup.topRight {
+  bottom: auto;
+  top: 20px;
+}
+
+.spell-info-popup.position-right {
+  left: 420px;
+  right: auto;
+}
+
+.spell-info-popup.position-left {
+  right: 420px;
+  left: auto;
+}
+
+/* Rotated popups for top corners */
+.spell-info-popup.rotated {
+  transform: rotate(180deg);
+}
+
+.spell-info-popup .spell-info-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-subtle, rgba(100, 80, 140, 0.3));
+}
+
+.spell-info-popup .spell-info-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.spell-info-popup .spell-info-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.spell-info-popup .spell-info-icon-fallback {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: rgba(155, 89, 182, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+
+.spell-info-popup .spell-info-name {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--accent-purple, #9b59b6);
+}
+
+.spell-info-popup .spell-info-close {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: rgba(60, 60, 80, 0.4);
+  border: 1px solid var(--border-subtle, rgba(100, 80, 140, 0.3));
+  color: var(--text-secondary, #aaa);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  transition: all 0.2s ease;
+}
+
+.spell-info-popup .spell-info-close:hover {
+  background: rgba(255, 74, 74, 0.3);
+  color: #ff4a4a;
+}
+
+.spell-info-popup .spell-info-content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.spell-info-popup .spell-info-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  padding: 4px 0;
+}
+
+.spell-info-popup .spell-info-label {
+  color: var(--text-muted, #888);
+}
+
+.spell-info-popup .spell-info-value {
+  color: var(--text-primary, #fff);
+  font-weight: 500;
+}
+
+.spell-info-popup .spell-info-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.spell-info-popup .spell-info-tag {
+  font-size: 0.65rem;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-weight: 500;
+}
+
+.spell-info-popup .spell-info-tag.concentration {
+  background: rgba(255, 170, 74, 0.2);
+  color: #ffaa4a;
+}
+
+.spell-info-popup .spell-info-tag.ritual {
+  background: rgba(74, 158, 255, 0.2);
+  color: #4a9eff;
+}
+
+.spell-info-popup .spell-info-tag.cantrip-scaling {
+  background: rgba(74, 255, 122, 0.2);
+  color: #4aff7a;
+}
+
+.spell-info-popup .spell-info-description {
+  margin-top: 10px;
+  padding: 10px;
+  background: rgba(40, 40, 60, 0.4);
+  border-radius: 8px;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--text-secondary, #ccc);
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+.spell-info-popup .spell-info-description p {
+  margin: 0 0 8px 0;
+}
+
+.spell-info-popup .spell-info-description p:last-child {
+  margin-bottom: 0;
+}
+
+.spell-info-popup .spell-info-higher-level {
+  margin-top: 8px;
+  padding: 10px;
+  background: rgba(155, 89, 182, 0.1);
+  border-radius: 8px;
+  border: 1px solid rgba(155, 89, 182, 0.2);
+  font-size: 0.75rem;
+  color: var(--text-secondary, #ccc);
+}
+
+.spell-info-popup .spell-info-higher-level strong {
+  color: var(--accent-purple, #9b59b6);
+}
+
+.spell-info-popup .spell-info-actions {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.spell-info-popup .slot-selection {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.spell-info-popup .slot-selection-label {
+  font-size: 0.7rem;
+  color: var(--text-muted, #888);
+}
+
+.spell-info-popup .slot-buttons {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.spell-info-popup .slot-btn {
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: rgba(60, 60, 80, 0.5);
+  border: 1px solid var(--border-subtle, rgba(100, 80, 140, 0.3));
+  color: var(--text-secondary, #aaa);
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.spell-info-popup .slot-btn:hover:not(:disabled) {
+  background: rgba(155, 89, 182, 0.3);
+  border-color: var(--accent-purple, #9b59b6);
+}
+
+.spell-info-popup .slot-btn.selected {
+  background: rgba(155, 89, 182, 0.4);
+  border-color: var(--accent-purple, #9b59b6);
+  color: var(--text-primary, #fff);
+}
+
+.spell-info-popup .slot-btn.empty {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.spell-info-popup .slot-btn .slot-remaining {
+  font-size: 0.6rem;
+  color: var(--text-muted, #888);
+}
+
+.spell-info-popup .cast-spell-btn {
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--accent-purple, #9b59b6), #7d3c98);
+  border: none;
+  color: white;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.spell-info-popup .cast-spell-btn:hover:not(:disabled) {
+  box-shadow: 0 0 15px rgba(155, 89, 182, 0.5);
+  transform: translateY(-1px);
+}
+
+.spell-info-popup .cast-spell-btn.disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ============================================
+   SPELL COMPENDIUM POPUP (Portal - Transparent Backdrop)
+   ============================================ */
+
+.spell-compendium-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10001;
+  /* Transparent background - HUD remains visible and usable */
+  background: transparent;
+  pointer-events: auto;
+}
+
+.spell-compendium-popup {
+  position: fixed;
+  background: var(--hud-tint-bg, rgba(30, 25, 45, 0.98));
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border-subtle, rgba(100, 80, 140, 0.4));
+  border-radius: 16px;
+  width: 450px;
+  max-width: calc(100vw - 40px);
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6), 0 0 30px rgba(155, 89, 182, 0.3);
+  pointer-events: auto;
+  animation: popupSlideIn 0.25s ease-out;
+}
+
+/* Position based on HUD corner */
+.spell-compendium-popup.bottomLeft,
+.spell-compendium-popup.topLeft {
+  left: 420px;
+  bottom: 20px;
+}
+
+.spell-compendium-popup.bottomRight,
+.spell-compendium-popup.topRight {
+  right: 420px;
+  bottom: 20px;
+}
+
+.spell-compendium-popup.topLeft,
+.spell-compendium-popup.topRight {
+  bottom: auto;
+  top: 20px;
+}
+
+.spell-compendium-popup.position-right {
+  left: 420px;
+  right: auto;
+}
+
+.spell-compendium-popup.position-left {
+  right: 420px;
+  left: auto;
+}
+
+/* Rotated popups for top corners */
+.spell-compendium-popup.rotated {
+  transform: rotate(180deg);
+}
+
+.spell-compendium-popup .spell-compendium-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-subtle, rgba(100, 80, 140, 0.3));
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.spell-compendium-popup .spell-compendium-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.spell-compendium-popup .spell-compendium-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.spell-compendium-popup .spell-compendium-name {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--accent-purple, #9b59b6);
+}
+
+.spell-compendium-popup .spell-compendium-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: rgba(60, 60, 80, 0.4);
+  border: 1px solid var(--border-subtle, rgba(100, 80, 140, 0.3));
+  color: var(--text-secondary, #aaa);
+  cursor: pointer;
+  font-size: 16px;
+  transition: all 0.2s ease;
+}
+
+.spell-compendium-popup .spell-compendium-close:hover {
+  background: rgba(255, 74, 74, 0.3);
+  color: #ff4a4a;
+}
+
+.spell-compendium-popup .spell-compendium-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 20px;
+}
+
+.spell-compendium-popup .spell-compendium-subtitle {
+  font-size: 0.85rem;
+  color: var(--color-mana, #4a9eff);
+  font-style: italic;
+  margin-bottom: 12px;
+}
+
+.spell-compendium-popup .spell-compendium-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.spell-compendium-popup .spell-stat-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  padding: 6px 10px;
+  background: rgba(40, 40, 60, 0.3);
+  border-radius: 6px;
+}
+
+.spell-compendium-popup .spell-stat-label {
+  color: var(--text-muted, #888);
+}
+
+.spell-compendium-popup .spell-stat-value {
+  color: var(--text-primary, #fff);
+  font-weight: 500;
+}
+
+.spell-compendium-popup .spell-compendium-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.spell-compendium-popup .spell-compendium-tag {
+  font-size: 0.7rem;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-weight: 500;
+}
+
+.spell-compendium-popup .spell-compendium-tag.concentration {
+  background: rgba(255, 170, 74, 0.2);
+  color: #ffaa4a;
+}
+
+.spell-compendium-popup .spell-compendium-tag.ritual {
+  background: rgba(74, 158, 255, 0.2);
+  color: #4a9eff;
+}
+
+.spell-compendium-popup .spell-compendium-section {
+  margin-bottom: 14px;
+}
+
+.spell-compendium-popup .spell-compendium-section h3 {
+  font-size: 0.8rem;
+  color: var(--accent-purple, #9b59b6);
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.spell-compendium-popup .spell-compendium-text {
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: var(--text-secondary, #ccc);
+}
+
+.spell-compendium-popup .spell-compendium-text p {
+  margin: 0 0 10px 0;
+}
+
+.spell-compendium-popup .spell-compendium-text p:last-child {
+  margin-bottom: 0;
+}
+
+.spell-compendium-popup .spell-compendium-section.higher-level {
+  padding: 12px;
+  background: rgba(155, 89, 182, 0.1);
+  border-radius: 8px;
+  border: 1px solid rgba(155, 89, 182, 0.2);
+}
+
+.spell-compendium-popup .spell-compendium-classes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.spell-compendium-popup .spell-class-tag {
+  font-size: 0.7rem;
+  padding: 4px 10px;
+  border-radius: 4px;
+  background: rgba(60, 60, 80, 0.5);
+  color: var(--text-secondary, #aaa);
+}
+
+.spell-compendium-popup .spell-compendium-footer {
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle, rgba(100, 80, 140, 0.2));
+}
+
+.spell-compendium-popup .spell-compendium-source {
+  font-size: 0.65rem;
+  color: var(--text-muted, #888);
+  font-style: italic;
+}
+
+/* Animation for popups */
+@keyframes popupSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.spell-info-popup.rotated,
+.spell-compendium-popup.rotated {
+  animation: popupSlideInRotated 0.25s ease-out;
+}
+
+@keyframes popupSlideInRotated {
+  from {
+    opacity: 0;
+    transform: rotate(180deg) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(180deg) translateY(0);
+  }
+}

@@ -1,0 +1,455 @@
+/* Bestiary Panel Container */
+.bestiary-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  gap: 12px;
+}
+
+/* Search Section */
+.bestiary-search-section {
+  padding: 0;
+}
+
+.bestiary-search-input {
+  width: 100%;
+  padding: 8px 12px;
+  background: rgba(0, 0, 0, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 13px;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.bestiary-search-input:focus {
+  border-color: rgba(218, 165, 32, 0.5);
+  background: rgba(0, 0, 0, 0.3);
+  box-shadow: 0 0 12px rgba(218, 165, 32, 0.15);
+}
+
+.bestiary-search-input::placeholder {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+/* Filters Section */
+.bestiary-filters-section {
+  display: flex;
+  gap: 6px;
+}
+
+.bestiary-filter-button {
+  width: 100%;
+  padding: 8px 12px;
+  background: rgba(218, 165, 32, 0.2);
+  border: 1px solid rgba(218, 165, 32, 0.6);
+  border-radius: 8px;
+  color: rgba(218, 165, 32, 0.95);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.bestiary-filter-button:hover {
+  background: rgba(218, 165, 32, 0.3);
+  border-color: rgba(218, 165, 32, 0.8);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(218, 165, 32, 0.3);
+}
+
+.bestiary-filter-button:active {
+  transform: translateY(0);
+}
+
+.filter-active-indicator {
+  color: rgba(218, 165, 32, 1);
+  font-weight: 700;
+}
+
+/* Monster List */
+.bestiary-monster-list {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-right: 4px;
+  /* Ensure the container has a minimum height and proper overflow context */
+  min-height: 300px;
+  max-height: calc(100vh - 200px);
+  position: relative;
+}
+
+/* Monster Item */
+.bestiary-monster-item {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  overflow: visible; /* Allow content to show when expanded */
+  transition: all 0.2s ease;
+  cursor: grab;
+  min-height: 36px;
+}
+
+.bestiary-monster-item:active {
+  cursor: grabbing;
+  opacity: 0.5;
+}
+
+.bestiary-monster-item:hover {
+  border-color: rgba(218, 165, 32, 0.3);
+  background: rgba(255, 255, 255, 0.1);
+  transform: translateX(-2px);
+  box-shadow: 4px 0 12px rgba(218, 165, 32, 0.15);
+}
+
+.bestiary-monster-item.expanded {
+  border-color: rgba(218, 165, 32, 0.5);
+  box-shadow: 0 0 16px rgba(218, 165, 32, 0.2), inset 0 0 20px rgba(218, 165, 32, 0.1);
+  min-height: auto;
+  z-index: 10;
+}
+
+/* Monster Header */
+.bestiary-monster-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  cursor: pointer;
+  min-height: 36px;
+  position: relative;
+}
+
+.bestiary-monster-portrait {
+  width: 50px;
+  height: 50px;
+  border-radius: 6px;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 2px solid rgba(218, 165, 32, 0.6);
+  background: rgba(0, 0, 0, 0.4);
+  box-shadow: 0 0 8px rgba(218, 165, 32, 0.3);
+}
+
+.bestiary-monster-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: drop-shadow(0 0 4px rgba(218, 165, 32, 0.2));
+}
+
+.bestiary-monster-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.bestiary-monster-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.95);
+  margin-bottom: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bestiary-monster-stats {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.bestiary-source-attribution {
+  color: rgba(218, 165, 32, 0.8);
+  font-weight: 600;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* View Sheet Icon Button - Always Visible */
+.bestiary-view-sheet-icon-button {
+  padding: 6px 10px;
+  background: rgba(218, 165, 32, 0.2);
+  border: 1px solid rgba(218, 165, 32, 0.6);
+  border-radius: 6px;
+  color: rgba(218, 165, 32, 0.95);
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  height: 36px;
+}
+
+.bestiary-view-sheet-icon-button:hover {
+  background: rgba(218, 165, 32, 0.3);
+  border-color: rgba(218, 165, 32, 0.8);
+  transform: scale(1.1);
+  box-shadow: 0 0 12px rgba(218, 165, 32, 0.4);
+}
+
+.bestiary-view-sheet-icon-button:active {
+  transform: scale(1.05);
+}
+
+/* Monster Details */
+.bestiary-monster-details {
+  padding: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.bestiary-stat-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+  font-size: 12px;
+}
+
+.bestiary-stats-container {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 10px 0;
+}
+
+.bestiary-stat-row-vertical {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 0;
+  font-size: 12px;
+  flex: 1;
+  text-align: center;
+}
+
+.stat-label {
+  font-family: 'Inter', sans-serif;
+  color: rgba(218, 165, 32, 0.95);
+  font-weight: 600;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.stat-value {
+  font-family: 'Inter', sans-serif;
+  color: rgba(218, 165, 32, 0.95);
+  font-weight: 600;
+}
+
+/* Abilities Grid */
+.bestiary-abilities-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  margin: 12px 0;
+  padding: 10px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 4px;
+}
+
+.ability-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.ability-label {
+  font-size: 9px;
+  color: rgba(255, 255, 255, 0.6);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.ability-value {
+  font-size: 13px;
+  color: rgba(218, 165, 32, 0.95);
+  font-weight: 700;
+}
+
+/* Monster Actions Container */
+.bestiary-monster-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* View Sheet Button */
+.bestiary-view-sheet-button {
+  width: 100%;
+  padding: 8px;
+  background: rgba(218, 165, 32, 0.2);
+  border: 1px solid rgba(218, 165, 32, 0.6);
+  border-radius: 8px;
+  color: rgba(218, 165, 32, 0.95);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.bestiary-view-sheet-button:hover {
+  background: rgba(218, 165, 32, 0.3);
+  border-color: rgba(218, 165, 32, 0.8);
+  color: rgba(218, 165, 32, 1);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(218, 165, 32, 0.3);
+}
+
+.bestiary-view-sheet-button:active {
+  transform: translateY(0);
+}
+
+/* Add Button */
+.bestiary-add-button {
+  width: 100%;
+  padding: 8px;
+  background: rgba(30, 41, 59, 0.8);
+  border: 1px solid rgba(218, 165, 32, 0.5);
+  border-radius: 8px;
+  color: rgba(218, 165, 32, 0.95);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.bestiary-add-button:hover {
+  background: rgba(30, 41, 59, 0.95);
+  border-color: rgba(218, 165, 32, 0.8);
+  color: rgba(218, 165, 32, 1);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(218, 165, 32, 0.2);
+}
+
+.bestiary-add-button:active {
+  transform: translateY(0);
+}
+
+/* Loading & Empty States */
+.bestiary-loading,
+.bestiary-empty-state {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 24px;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 13px;
+  text-align: center;
+}
+
+/* Scrollbar Styling */
+.bestiary-monster-list::-webkit-scrollbar {
+  width: 8px;
+}
+
+.bestiary-monster-list::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 4px;
+}
+
+.bestiary-monster-list::-webkit-scrollbar-thumb {
+  background: rgba(218, 165, 32, 0.3);
+  border-radius: 4px;
+  transition: background 0.2s ease;
+}
+
+.bestiary-monster-list::-webkit-scrollbar-thumb:hover {
+  background: rgba(218, 165, 32, 0.5);
+}
+
+/* Skeleton Loading States */
+.skeleton {
+background: linear-gradient(90deg, rgba(255, 255, 255, 0.05) 25%, rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.05) 75%);
+background-size: 200% 100%;
+animation: skeleton-loading 1.5s infinite;
+}
+
+.skeleton-portrait {
+  width: 50px;
+  height: 50px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.05) 25%, rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.05) 75%);
+  background-size: 200% 100%;
+  animation: skeleton-loading 1.5s infinite;
+}
+
+.skeleton-info {
+flex: 1;
+display: flex;
+flex-direction: column;
+gap: 4px;
+}
+
+.skeleton-text {
+height: 12px;
+border-radius: 4px;
+background: linear-gradient(90deg, rgba(255, 255, 255, 0.05) 25%, rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.05) 75%);
+background-size: 200% 100%;
+animation: skeleton-loading 1.5s infinite;
+}
+
+.skeleton-text:first-child {
+width: 70%;
+}
+
+.skeleton-text:last-child {
+width: 40%;
+}
+
+.skeleton-button {
+background: linear-gradient(90deg, rgba(255, 255, 255, 0.05) 25%, rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.05) 75%);
+background-size: 200% 100%;
+animation: skeleton-loading 1.5s infinite;
+border: none;
+border-radius: 6px;
+min-width: 36px;
+height: 36px;
+}
+
+.skeleton-input {
+width: 100%;
+height: 32px;
+background: linear-gradient(90deg, rgba(255, 255, 255, 0.05) 25%, rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.05) 75%);
+background-size: 200% 100%;
+animation: skeleton-loading 1.5s infinite;
+border: 1px solid rgba(255, 255, 255, 0.1);
+border-radius: 8px;
+}
+
+@keyframes skeleton-loading {
+0% {
+  background-position: 200% 0;
+}
+100% {
+  background-position: -200% 0;
+}
+}
+
+/* Speed values with smaller font for multiple movement types */
+.speed-values {
+  font-size: 0.85em;
+  line-height: 1.2;
+}

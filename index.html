@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FrameQuest VTT - Dungeons & Dragons Virtual Tabletop</title>
+    <link rel="icon" href="/assets/icons/header90.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Nunito:wght@300;400;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <meta name="description" content="FrameQuest - A Virtual Tabletop for Dungeons & Dragons 5th Edition">
+    
+    <!-- Cache control meta tags -->
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    
+    <!-- Error handling script -->
+    <script>
+        // Prevent cache read errors from crashing the app
+        window.addEventListener('error', function(e) {
+            if (e.message && e.message.includes('ERR_CACHE_READ_FAILURE')) {
+                e.preventDefault();
+                console.warn('Cache read error prevented:', e.filename);
+                // Optionally reload the page after a short delay
+                setTimeout(() => {
+                    window.location.reload();
+                }, 1000);
+            }
+        }, true);
+    </script>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+</body>
+</html>

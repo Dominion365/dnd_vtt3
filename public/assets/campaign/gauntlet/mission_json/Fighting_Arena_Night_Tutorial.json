@@ -1,0 +1,567 @@
+{
+  "version": "1.0",
+  "name": "Fighting Arena Night - Tutorial",
+  "created": "2025-12-01T11:33:11.744Z",
+  "width": 1920,
+  "height": 1080,
+  "grid": {
+    "size": 55,
+    "distance": 5
+  },
+  "background": {
+    "offsetX": 0,
+    "offsetY": 0
+  },
+  "spawnZones": {
+    "playerZoneTop": {
+      "description": "Top player spawn zone - for top HUD players (2 characters)",
+      "gridCells": [
+        { "x": 14, "y": 5 },
+        { "x": 15, "y": 5 },
+        { "x": 16, "y": 5 },
+        { "x": 17, "y": 5 },
+        { "x": 18, "y": 5 },
+        { "x": 19, "y": 5 },
+        { "x": 20, "y": 5 },
+        { "x": 14, "y": 6 },
+        { "x": 15, "y": 6 },
+        { "x": 16, "y": 6 },
+        { "x": 17, "y": 6 },
+        { "x": 18, "y": 6 },
+        { "x": 19, "y": 6 },
+        { "x": 20, "y": 6 }
+      ]
+    },
+    "playerZoneBottom": {
+      "description": "Bottom player spawn zone - for bottom HUD players (2 characters)",
+      "gridCells": [
+        { "x": 14, "y": 14 },
+        { "x": 15, "y": 14 },
+        { "x": 16, "y": 14 },
+        { "x": 17, "y": 14 },
+        { "x": 18, "y": 14 },
+        { "x": 19, "y": 14 },
+        { "x": 20, "y": 14 },
+        { "x": 14, "y": 15 },
+        { "x": 15, "y": 15 },
+        { "x": 16, "y": 15 },
+        { "x": 17, "y": 15 },
+        { "x": 18, "y": 15 },
+        { "x": 19, "y": 15 },
+        { "x": 20, "y": 15 }
+      ]
+    },
+    "monsterZone": {
+      "description": "Monster spawn zone - center/side areas of arena",
+      "gridCells": [
+        { "x": 10, "y": 8 },
+        { "x": 11, "y": 8 },
+        { "x": 12, "y": 8 },
+        { "x": 22, "y": 8 },
+        { "x": 23, "y": 8 },
+        { "x": 24, "y": 8 },
+        { "x": 10, "y": 9 },
+        { "x": 11, "y": 9 },
+        { "x": 12, "y": 9 },
+        { "x": 22, "y": 9 },
+        { "x": 23, "y": 9 },
+        { "x": 24, "y": 9 },
+        { "x": 10, "y": 10 },
+        { "x": 11, "y": 10 },
+        { "x": 12, "y": 10 },
+        { "x": 22, "y": 10 },
+        { "x": 23, "y": 10 },
+        { "x": 24, "y": 10 },
+        { "x": 10, "y": 11 },
+        { "x": 11, "y": 11 },
+        { "x": 12, "y": 11 },
+        { "x": 22, "y": 11 },
+        { "x": 23, "y": 11 },
+        { "x": 24, "y": 11 }
+      ]
+    },
+    "spawnA": {
+      "description": "Item spawn zone A - scattered across arena floor",
+      "gridCells": [
+        { "x": 12, "y": 7 },
+        { "x": 15, "y": 7 },
+        { "x": 18, "y": 7 },
+        { "x": 21, "y": 7 },
+        { "x": 10, "y": 10 },
+        { "x": 24, "y": 10 },
+        { "x": 13, "y": 10 },
+        { "x": 21, "y": 10 },
+        { "x": 12, "y": 13 },
+        { "x": 15, "y": 13 },
+        { "x": 18, "y": 13 },
+        { "x": 21, "y": 13 }
+      ]
+    }
+  },
+  "walls": [
+    {
+      "_id": "wall-1764580580863-2rc8f74vu",
+      "c": [
+        720,
+        192,
+        1223,
+        199
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 0,
+      "light": 0,
+      "sound": 0,
+      "move": 20,
+      "fromMapData": true
+    },
+    {
+      "_id": "wall-1764580622331-bplqxpwtl",
+      "c": [
+        1421,
+        318,
+        1218,
+        191
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 0,
+      "light": 0,
+      "sound": 0,
+      "move": 20,
+      "fromMapData": true
+    },
+    {
+      "_id": "wall-1764580627063-zraozg5b3",
+      "c": [
+        1414,
+        291,
+        1522,
+        541
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 0,
+      "light": 0,
+      "sound": 0,
+      "move": 20,
+      "fromMapData": true
+    },
+    {
+      "_id": "wall-1764580638494-dhwannt0d",
+      "c": [
+        1529,
+        518,
+        1423,
+        831
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 0,
+      "light": 0,
+      "sound": 0,
+      "move": 20,
+      "fromMapData": true
+    },
+    {
+      "_id": "wall-1764580641234-y9et2g7nu",
+      "c": [
+        1452,
+        820,
+        1220,
+        909
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 0,
+      "light": 0,
+      "sound": 0,
+      "move": 20,
+      "fromMapData": true
+    },
+    {
+      "_id": "wall-1764580646940-plalrl8mj",
+      "c": [
+        1288,
+        905,
+        661,
+        907
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 0,
+      "light": 0,
+      "sound": 0,
+      "move": 20,
+      "fromMapData": true
+    },
+    {
+      "_id": "wall-1764580649817-bwqee2wh2",
+      "c": [
+        692,
+        924,
+        480,
+        760
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 0,
+      "light": 0,
+      "sound": 0,
+      "move": 20,
+      "fromMapData": true
+    },
+    {
+      "_id": "wall-1764580658708-5opzrlzrs",
+      "c": [
+        485,
+        787,
+        424,
+        527
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 0,
+      "light": 0,
+      "sound": 0,
+      "move": 20,
+      "fromMapData": true
+    },
+    {
+      "_id": "wall-1764580677528-c75k0n9dg",
+      "c": [
+        428,
+        633,
+        471,
+        389
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 0,
+      "light": 0,
+      "sound": 0,
+      "move": 20,
+      "fromMapData": true
+    },
+    {
+      "_id": "wall-1764580681619-yv6xv7ogb",
+      "c": [
+        438,
+        426,
+        621,
+        227
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 0,
+      "light": 0,
+      "sound": 0,
+      "move": 20,
+      "fromMapData": true
+    },
+    {
+      "_id": "wall-1764580685411-ukv79tns2",
+      "c": [
+        582,
+        234,
+        755,
+        182
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 0,
+      "light": 0,
+      "sound": 0,
+      "move": 20,
+      "fromMapData": true
+    },
+    {
+      "_id": "wall-1764580690539-7iygagw8t",
+      "c": [
+        638,
+        194,
+        606,
+        241
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 0,
+      "light": 0,
+      "sound": 0,
+      "move": 20,
+      "fromMapData": true
+    },
+    {
+      "_id": "wall-1764580714643-5ho9ep32t",
+      "c": [
+        661,
+        378,
+        709,
+        378
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 0,
+      "light": 0,
+      "sound": 0,
+      "move": 20,
+      "fromMapData": true
+    },
+    {
+      "_id": "wall-1764580714643-94glsjjrn",
+      "c": [
+        709,
+        378,
+        709,
+        424
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 0,
+      "light": 0,
+      "sound": 0,
+      "move": 20,
+      "fromMapData": true
+    },
+    {
+      "_id": "wall-1764580714643-veygp2tez",
+      "c": [
+        709,
+        424,
+        661,
+        424
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 0,
+      "light": 0,
+      "sound": 0,
+      "move": 20,
+      "fromMapData": true
+    },
+    {
+      "_id": "wall-1764580714643-i3avg8ih8",
+      "c": [
+        661,
+        424,
+        661,
+        378
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 0,
+      "light": 0,
+      "sound": 0,
+      "move": 20,
+      "fromMapData": true
+    },
+    {
+      "_id": "wall-1764580717542-iopw9t6e7",
+      "c": [
+        666,
+        670,
+        707,
+        670
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 0,
+      "light": 0,
+      "sound": 0,
+      "move": 20,
+      "fromMapData": true
+    },
+    {
+      "_id": "wall-1764580717542-g7v2lg3ky",
+      "c": [
+        707,
+        670,
+        707,
+        710
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 0,
+      "light": 0,
+      "sound": 0,
+      "move": 20,
+      "fromMapData": true
+    },
+    {
+      "_id": "wall-1764580717542-fa6x0mctm",
+      "c": [
+        707,
+        710,
+        666,
+        710
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 0,
+      "light": 0,
+      "sound": 0,
+      "move": 20,
+      "fromMapData": true
+    },
+    {
+      "_id": "wall-1764580717542-ebftq7og2",
+      "c": [
+        666,
+        710,
+        666,
+        670
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 0,
+      "light": 0,
+      "sound": 0,
+      "move": 20,
+      "fromMapData": true
+    },
+    {
+      "_id": "wall-1764580724283-jsh4vn25e",
+      "c": [
+        1225,
+        668,
+        1270,
+        668
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 0,
+      "light": 0,
+      "sound": 0,
+      "move": 20,
+      "fromMapData": true
+    },
+    {
+      "_id": "wall-1764580724283-r7gsmeii1",
+      "c": [
+        1270,
+        668,
+        1270,
+        709
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 0,
+      "light": 0,
+      "sound": 0,
+      "move": 20,
+      "fromMapData": true
+    },
+    {
+      "_id": "wall-1764580724283-53p6ln9u7",
+      "c": [
+        1270,
+        709,
+        1225,
+        709
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 0,
+      "light": 0,
+      "sound": 0,
+      "move": 20,
+      "fromMapData": true
+    },
+    {
+      "_id": "wall-1764580724283-5pkq21662",
+      "c": [
+        1225,
+        709,
+        1225,
+        668
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 0,
+      "light": 0,
+      "sound": 0,
+      "move": 20,
+      "fromMapData": true
+    },
+    {
+      "_id": "wall-1764580729484-zrg85i89u",
+      "c": [
+        1230,
+        385,
+        1267,
+        385
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 0,
+      "light": 0,
+      "sound": 0,
+      "move": 20,
+      "fromMapData": true
+    },
+    {
+      "_id": "wall-1764580729484-9mi9ef2ru",
+      "c": [
+        1267,
+        385,
+        1267,
+        425
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 0,
+      "light": 0,
+      "sound": 0,
+      "move": 20,
+      "fromMapData": true
+    },
+    {
+      "_id": "wall-1764580729484-tjvvsjyym",
+      "c": [
+        1267,
+        425,
+        1230,
+        425
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 0,
+      "light": 0,
+      "sound": 0,
+      "move": 20,
+      "fromMapData": true
+    },
+    {
+      "_id": "wall-1764580729484-6xcjt6e7z",
+      "c": [
+        1230,
+        425,
+        1230,
+        385
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 0,
+      "light": 0,
+      "sound": 0,
+      "move": 20,
+      "fromMapData": true
+    },
+    {
+      "_id": "wall-1764580779057-bw2loeq77",
+      "c": [
+        1336,
+        887,
+        1494,
+        672
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 0,
+      "light": 0,
+      "sound": 0,
+      "move": 20,
+      "fromMapData": true
+    }
+  ]
+}

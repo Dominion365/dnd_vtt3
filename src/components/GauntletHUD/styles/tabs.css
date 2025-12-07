@@ -1,0 +1,81 @@
+/**
+ * GauntletHUD Tab Bar Styles
+ * Main tab navigation and content area
+ */
+
+/* Tab Bar */
+.hud-tab-bar {
+  display: flex;
+  padding: 8px;
+  gap: 4px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.hud-tab-btn {
+  flex: 1;
+  height: 44px;
+  border-radius: 8px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 16px;
+  transition: all 0.2s ease;
+}
+
+.hud-tab-btn:hover {
+  background: rgba(155, 89, 182, 0.15);
+  color: var(--text-secondary);
+}
+
+.hud-tab-btn.active {
+  background: rgba(155, 89, 182, 0.25);
+  border-color: var(--border-active);
+  color: var(--accent-purple);
+}
+
+.hud-tab-label {
+  font-size: 0.55rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Content Area */
+.hud-content-area {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 12px;
+  /* Enable touch scrolling */
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+  /* Allow scrolling but prevent text selection */
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+
+.hud-content-area::-webkit-scrollbar {
+  width: 6px;
+}
+
+.hud-content-area::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 3px;
+}
+
+.hud-content-area::-webkit-scrollbar-thumb {
+  background: rgba(155, 89, 182, 0.4);
+  border-radius: 3px;
+}
+
+.hud-content-area::-webkit-scrollbar-thumb:hover {
+  background: rgba(155, 89, 182, 0.6);
+}

@@ -1,0 +1,103 @@
+/* Demo Character Sheet Preview */
+.demo-sheet-preview {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  overflow-y: auto;
+  padding-right: 0.5rem;
+  color: #ccc;
+  font-family: 'Cinzel', serif;
+}
+
+.preview-section {
+  border-bottom: 1px solid #444;
+  padding-bottom: 1rem;
+}
+
+.preview-section h4 {
+  color: gold;
+  margin: 0 0 0.5rem 0;
+  font-size: 1.1rem;
+  text-transform: uppercase;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.5rem;
+  text-align: center;
+}
+
+.stat-box {
+  background: #333;
+  border: 1px solid #555;
+  border-radius: 4px;
+  padding: 0.5rem;
+}
+
+.stat-label {
+  display: block;
+  font-size: 0.7rem;
+  color: #aaa;
+  margin-bottom: 0.2rem;
+}
+
+.stat-value {
+  display: block;
+  font-size: 1.2rem;
+  font-weight: bold;
+  color: #fff;
+}
+
+.skills-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-family: sans-serif;
+}
+
+.skill-badge {
+  background: #2a2a2a;
+  padding: 0.3rem 0.6rem;
+  border-radius: 10px;
+  font-size: 0.8rem;
+  border: 1px solid #444;
+}
+
+.items-list, .features-list, .spells-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-family: sans-serif;
+}
+
+.items-list li, .features-list li, .spells-list li {
+  padding: 0.3rem 0;
+  border-bottom: 1px dashed #333;
+  font-size: 0.9rem;
+}
+
+.items-list li:last-child, .features-list li:last-child, .spells-list li:last-child {
+  border-bottom: none;
+}
+
+.item-detail, .spell-detail {
+  color: #888;
+  font-size: 0.8rem;
+  margin-left: 0.5rem;
+}
+
+/* Hide the tooltip on the grid cards as requested */
+.hero-name-tooltip {
+  display: none;
+}
+
+/* Make the info modal wider for the sheet */
+.hero-info-modal.has-sheet {
+  width: 600px;
+  max-width: 90vw;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+}

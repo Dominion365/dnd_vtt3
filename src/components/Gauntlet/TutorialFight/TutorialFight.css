@@ -1,0 +1,652 @@
+/**
+ * TutorialFight.css
+ * Styles for the Gauntlet Tutorial Fight system
+ */
+
+/* ========================================
+   TUTORIAL OVERLAY - BASE STYLES
+   ======================================== */
+
+.tutorial-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 200000; /* Much higher than everything - HUDContainer (50000), Menu (99999) */
+  pointer-events: auto;
+  transition: opacity 0.3s ease;
+}
+
+.tutorial-overlay.visible {
+  opacity: 1;
+}
+
+.tutorial-overlay.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ========================================
+   CINEMATIC OVERLAY
+   ======================================== */
+
+.tutorial-overlay.cinematic {
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+
+.tutorial-cinematic-content {
+  text-align: center;
+  max-width: 700px;
+  padding: 40px;
+  animation: fadeInUp 0.8s ease-out;
+}
+
+.tutorial-cinematic-title {
+  font-size: 3.5rem;
+  font-weight: 700;
+  color: #ffd700;
+  text-transform: uppercase;
+  letter-spacing: 8px;
+  margin-bottom: 30px;
+  text-shadow: 
+    0 0 20px rgba(255, 215, 0, 0.5),
+    0 0 40px rgba(255, 215, 0, 0.3),
+    2px 2px 0 rgba(0, 0, 0, 0.8);
+  animation: pulseGlow 2s ease-in-out infinite;
+}
+
+.tutorial-cinematic-text {
+  font-size: 1.4rem;
+  color: #e0e0e0;
+  line-height: 2;
+  margin-bottom: 40px;
+  font-style: italic;
+}
+
+.tutorial-skip-cinematic {
+  background: linear-gradient(135deg, rgba(155, 89, 182, 0.3), rgba(155, 89, 182, 0.1));
+  border: 2px solid rgba(155, 89, 182, 0.6);
+  color: #fff;
+  padding: 15px 40px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.tutorial-skip-cinematic:hover {
+  background: linear-gradient(135deg, rgba(155, 89, 182, 0.5), rgba(155, 89, 182, 0.3));
+  border-color: #9b59b6;
+  box-shadow: 0 0 20px rgba(155, 89, 182, 0.4);
+  transform: scale(1.05);
+}
+
+/* ========================================
+   SKIP TUTORIAL BUTTON
+   ======================================== */
+
+.tutorial-skip-button {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background: rgba(0, 0, 0, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: rgba(255, 255, 255, 0.7);
+  padding: 10px 20px;
+  font-size: 0.9rem;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  z-index: 9999;
+}
+
+.tutorial-skip-button:hover {
+  background: rgba(200, 50, 50, 0.8);
+  border-color: rgba(255, 100, 100, 0.5);
+  color: #fff;
+}
+
+/* ========================================
+   HIGHLIGHT OVERLAY
+   ======================================== */
+
+.tutorial-overlay.highlight {
+  background: transparent;
+  pointer-events: none;
+}
+
+.tutorial-highlight-backdrop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.75);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.tutorial-highlight-cutout {
+  position: absolute;
+  background: transparent;
+  border: 3px solid #ffd700;
+  border-radius: 12px;
+  box-shadow: 
+    0 0 0 9999px rgba(0, 0, 0, 0.75),
+    0 0 30px rgba(255, 215, 0, 0.5),
+    inset 0 0 20px rgba(255, 215, 0, 0.2);
+  animation: highlightPulse 1.5s ease-in-out infinite;
+  z-index: 200001; /* Above HUDs to ensure highlight ring is visible */
+}
+
+/* ========================================
+   TUTORIAL TOOLTIP
+   ======================================== */
+
+.tutorial-tooltip {
+  position: absolute;
+  background: linear-gradient(135deg, rgba(20, 20, 35, 0.95), rgba(30, 30, 50, 0.95));
+  border: 2px solid rgba(155, 89, 182, 0.6);
+  border-radius: 12px;
+  padding: 20px 25px;
+  max-width: 350px;
+  box-shadow: 
+    0 8px 32px rgba(0, 0, 0, 0.5),
+    0 0 20px rgba(155, 89, 182, 0.3);
+  animation: tooltipFadeIn 0.4s ease-out;
+  z-index: 9500;
+  pointer-events: auto;
+}
+
+.tutorial-next-btn,
+.tutorial-skip-cinematic,
+.tutorial-skip-button {
+  pointer-events: auto !important;
+  cursor: pointer;
+  position: relative;
+  z-index: 9999;
+}
+
+.tutorial-tooltip-title {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #ffd700;
+  margin: 0 0 12px 0;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.tutorial-tooltip-text {
+  font-size: 1rem;
+  color: #e0e0e0;
+  line-height: 1.6;
+  margin: 0 0 20px 0;
+}
+
+.tutorial-tooltip-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.tutorial-next-btn {
+  background: linear-gradient(135deg, #9b59b6, #8e44ad);
+  border: none;
+  color: #fff;
+  padding: 10px 25px;
+  font-size: 1rem;
+  font-weight: 600;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.tutorial-next-btn:hover {
+  background: linear-gradient(135deg, #a569c6, #9b59b6);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(155, 89, 182, 0.4);
+}
+
+/* ========================================
+   INFO OVERLAY
+   ======================================== */
+
+.tutorial-overlay.info {
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tutorial-info-card {
+  background: linear-gradient(135deg, rgba(20, 20, 35, 0.98), rgba(30, 30, 50, 0.98));
+  border: 2px solid rgba(155, 89, 182, 0.6);
+  border-radius: 16px;
+  padding: 30px 40px;
+  max-width: 450px;
+  text-align: center;
+  box-shadow: 
+    0 12px 40px rgba(0, 0, 0, 0.5),
+    0 0 30px rgba(155, 89, 182, 0.3);
+  animation: fadeInUp 0.4s ease-out;
+}
+
+.tutorial-info-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #ffd700;
+  margin: 0 0 15px 0;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.tutorial-info-text {
+  font-size: 1.1rem;
+  color: #e0e0e0;
+  line-height: 1.8;
+  margin: 0 0 25px 0;
+}
+
+/* ========================================
+   SKIP CHOICE CARD (Tutorial or Skip option)
+   ======================================== */
+
+.tutorial-skip-choice-card {
+  max-width: 500px;
+}
+
+.tutorial-skip-choice-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.tutorial-skip-choice-btn {
+  padding: 14px 28px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: 2px solid transparent;
+}
+
+.tutorial-skip-choice-btn.skip {
+  background: rgba(100, 100, 100, 0.3);
+  border-color: rgba(150, 150, 150, 0.5);
+  color: #aaa;
+}
+
+.tutorial-skip-choice-btn.skip:hover {
+  background: rgba(200, 80, 80, 0.4);
+  border-color: rgba(255, 100, 100, 0.6);
+  color: #fff;
+}
+
+.tutorial-skip-choice-btn.continue {
+  background: linear-gradient(135deg, #9b59b6, #8e44ad);
+  border-color: #9b59b6;
+  color: #fff;
+}
+
+.tutorial-skip-choice-btn.continue:hover {
+  background: linear-gradient(135deg, #a569c6, #9b59b6);
+  border-color: #a569c6;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(155, 89, 182, 0.5);
+}
+
+/* ========================================
+   CONTEXTUAL TIPS
+   ======================================== */
+
+.tutorial-contextual-tip {
+  position: fixed;
+  bottom: 120px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(135deg, rgba(20, 20, 35, 0.95), rgba(30, 30, 50, 0.95));
+  border: 2px solid rgba(255, 215, 0, 0.5);
+  border-radius: 12px;
+  padding: 15px 20px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  max-width: 400px;
+  box-shadow: 
+    0 8px 32px rgba(0, 0, 0, 0.5),
+    0 0 20px rgba(255, 215, 0, 0.2);
+  animation: slideInUp 0.4s ease-out;
+  z-index: 8000;
+}
+
+.tip-icon {
+  font-size: 2rem;
+}
+
+.tip-content {
+  flex: 1;
+}
+
+.tip-content strong {
+  display: block;
+  color: #ffd700;
+  font-size: 1rem;
+  margin-bottom: 4px;
+}
+
+.tip-content p {
+  color: #c0c0c0;
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.tip-dismiss {
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 1.2rem;
+  cursor: pointer;
+  padding: 5px;
+  transition: color 0.2s ease;
+}
+
+.tip-dismiss:hover {
+  color: #fff;
+}
+
+/* ========================================
+   GROUND ITEMS LAYER
+   ======================================== */
+
+.ground-items-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 50;
+}
+
+/* ========================================
+   GROUND ITEM TOKEN
+   ======================================== */
+
+.ground-item-token {
+  position: absolute;
+  width: 50px;
+  height: 50px;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  cursor: pointer;
+  transition: transform 0.3s ease;
+  z-index: 51;
+}
+
+.ground-item-token.dimmed {
+  opacity: 0.5;
+  filter: brightness(0.6);
+}
+
+.ground-item-token.picking-up {
+  animation: itemPickup 0.3s ease-out forwards;
+}
+
+.ground-item-glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 60px;
+  height: 60px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, var(--glow-color, rgba(255, 215, 0, 0.6)) 0%, transparent 70%);
+  border-radius: 50%;
+  animation: itemGlow 2s ease-in-out infinite;
+  z-index: -1;
+}
+
+.ground-item-icon {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+  animation: itemBob 3s ease-in-out infinite;
+}
+
+.ground-item-real-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.7));
+}
+
+.fallback-icon {
+  font-size: 2rem;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+}
+
+.ground-item-token.hovered {
+  transform: translate(-50%, -50%) scale(1.2);
+}
+
+.ground-item-token.hovered .ground-item-glow {
+  width: 80px;
+  height: 80px;
+  animation: itemGlowIntense 1s ease-in-out infinite;
+}
+
+/* ========================================
+   GROUND ITEM TOOLTIP
+   ======================================== */
+
+.ground-item-tooltip {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(20, 20, 35, 0.95);
+  border: 1px solid rgba(255, 215, 0, 0.4);
+  border-radius: 8px;
+  padding: 10px 15px;
+  white-space: nowrap;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+  margin-bottom: 10px;
+  animation: fadeIn 0.2s ease-out;
+  z-index: 100;
+}
+
+.ground-item-tooltip .item-name {
+  display: block;
+  color: #ffd700;
+  font-weight: 600;
+  font-size: 0.95rem;
+  margin-bottom: 4px;
+}
+
+.ground-item-tooltip .item-stat {
+  display: block;
+  color: #a0a0a0;
+  font-size: 0.8rem;
+}
+
+.ground-item-tooltip .item-hint {
+  display: block;
+  color: #9b59b6;
+  font-size: 0.75rem;
+  font-style: italic;
+  margin-top: 6px;
+}
+
+/* ========================================
+   ANIMATIONS
+   ======================================== */
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes tooltipFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 30px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    text-shadow: 
+      0 0 20px rgba(255, 215, 0, 0.5),
+      0 0 40px rgba(255, 215, 0, 0.3),
+      2px 2px 0 rgba(0, 0, 0, 0.8);
+  }
+  50% {
+    text-shadow: 
+      0 0 30px rgba(255, 215, 0, 0.7),
+      0 0 60px rgba(255, 215, 0, 0.5),
+      2px 2px 0 rgba(0, 0, 0, 0.8);
+  }
+}
+
+@keyframes highlightPulse {
+  0%, 100% {
+    box-shadow: 
+      0 0 0 9999px rgba(0, 0, 0, 0.75),
+      0 0 30px rgba(255, 215, 0, 0.5),
+      inset 0 0 20px rgba(255, 215, 0, 0.2);
+  }
+  50% {
+    box-shadow: 
+      0 0 0 9999px rgba(0, 0, 0, 0.75),
+      0 0 50px rgba(255, 215, 0, 0.7),
+      inset 0 0 30px rgba(255, 215, 0, 0.3);
+  }
+}
+
+@keyframes itemGlow {
+  0%, 100% {
+    opacity: 0.6;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.2);
+  }
+}
+
+@keyframes itemGlowIntense {
+  0%, 100% {
+    opacity: 0.8;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.3);
+  }
+}
+
+@keyframes itemBob {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes itemPickup {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -100%) scale(1.3);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -150%) scale(0.5);
+  }
+}
+
+/* ========================================
+   TUTORIAL FIGHT MANAGER CONTAINER
+   ======================================== */
+
+.tutorial-fight-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.tutorial-fight-active .game-board-container {
+  pointer-events: auto;
+}
+
+/* ========================================
+   RESPONSIVE ADJUSTMENTS
+   ======================================== */
+
+@media (max-width: 768px) {
+  .tutorial-cinematic-title {
+    font-size: 2.5rem;
+    letter-spacing: 4px;
+  }
+  
+  .tutorial-cinematic-text {
+    font-size: 1.1rem;
+  }
+  
+  .tutorial-tooltip {
+    max-width: 280px;
+    padding: 15px 20px;
+  }
+  
+  .tutorial-info-card {
+    max-width: 320px;
+    padding: 20px 25px;
+  }
+  
+  .ground-item-token {
+    width: 40px;
+    height: 40px;
+  }
+  
+  .ground-item-icon {
+    font-size: 1.5rem;
+  }
+}

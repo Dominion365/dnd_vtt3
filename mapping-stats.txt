@@ -1,0 +1,21 @@
+Categories found:
+acid: 18 icons
+air: 68 icons
+control: 106 icons
+death: 60 icons
+defensive: 39 icons
+earth: 58 icons
+fire: 149 icons
+holy: 14 icons
+life: 27 icons
+light: 111 icons
+lightning: 73 icons
+movement: 8 icons
+nature: 125 icons
+perception: 22 icons
+sonic: 7 icons
+symbols: 49 icons
+time: 11 icons
+unholy: 67 icons
+water: 85 icons
+Total spells to map: 540

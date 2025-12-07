@@ -1,0 +1,579 @@
+{
+	"class": [],
+	"subclass": [
+		{
+			"name": "Path of the Juggernaut",
+			"shortName": "Juggernaut",
+			"source": "TDCSR",
+			"className": "Barbarian",
+			"classSource": "PHB",
+			"page": 165,
+			"edition": "classic",
+			"subclassFeatures": [
+				"Path of the Juggernaut|Barbarian|PHB|Juggernaut|TDCSR|3",
+				"Demolishing Might|Barbarian|PHB|Juggernaut|TDCSR|6",
+				"Resolute Stance|Barbarian|PHB|Juggernaut|TDCSR|6",
+				"Thunderous Blows (10th Level)|Barbarian|PHB|Juggernaut|TDCSR|10",
+				"Hurricane Strike|Barbarian|PHB|Juggernaut|TDCSR|10",
+				"Unstoppable|Barbarian|PHB|Juggernaut|TDCSR|14"
+			],
+			"hasFluffImages": true
+		},
+		{
+			"name": "Path of the Juggernaut",
+			"shortName": "Juggernaut",
+			"source": "TDCSR",
+			"className": "Barbarian",
+			"classSource": "XPHB",
+			"_copy": {
+				"name": "Path of the Juggernaut",
+				"source": "TDCSR",
+				"shortName": "Juggernaut",
+				"className": "Barbarian",
+				"classSource": "PHB",
+				"_preserve": {
+					"page": true,
+					"otherSources": true,
+					"srd": true,
+					"basicRules": true,
+					"reprintedAs": true
+				}
+			},
+			"fluff": {
+				"_subclassFluff": {
+					"name": "Path of the Juggernaut",
+					"source": "TDCSR",
+					"shortName": "Juggernaut",
+					"className": "Barbarian",
+					"classSource": "PHB"
+				}
+			}
+		},
+		{
+			"name": "College of Tragedy",
+			"shortName": "Tragedy",
+			"source": "TDCSR",
+			"className": "Bard",
+			"classSource": "PHB",
+			"page": 167,
+			"edition": "classic",
+			"subclassFeatures": [
+				"College of Tragedy|Bard|PHB|Tragedy|TDCSR|3",
+				"Tale of Hubris|Bard|PHB|Tragedy|TDCSR|6",
+				"Impending Misfortune|Bard|PHB|Tragedy|TDCSR|6",
+				"Tale of Hubris (14th Level)|Bard|PHB|Tragedy|TDCSR|14",
+				"Nimbus of Pathos|Bard|PHB|Tragedy|TDCSR|14"
+			],
+			"hasFluffImages": true
+		},
+		{
+			"name": "College of Tragedy",
+			"shortName": "Tragedy",
+			"source": "TDCSR",
+			"className": "Bard",
+			"classSource": "XPHB",
+			"_copy": {
+				"name": "College of Tragedy",
+				"source": "TDCSR",
+				"shortName": "Tragedy",
+				"className": "Bard",
+				"classSource": "PHB",
+				"_preserve": {
+					"page": true,
+					"otherSources": true,
+					"srd": true,
+					"basicRules": true,
+					"reprintedAs": true
+				}
+			},
+			"fluff": {
+				"_subclassFluff": {
+					"name": "College of Tragedy",
+					"source": "TDCSR",
+					"shortName": "Tragedy",
+					"className": "Bard",
+					"classSource": "PHB"
+				}
+			}
+		},
+		{
+			"name": "Blood Domain",
+			"shortName": "Blood",
+			"source": "TDCSR",
+			"className": "Cleric",
+			"classSource": "PHB",
+			"page": 168,
+			"edition": "classic",
+			"additionalSpells": [
+				{
+					"prepared": {
+						"1": [
+							"false life",
+							"sleep"
+						],
+						"3": [
+							"hold person",
+							"ray of enfeeblement"
+						],
+						"5": [
+							"haste",
+							"slow"
+						],
+						"7": [
+							"blight",
+							"stoneskin"
+						],
+						"9": [
+							"dominate person",
+							"hold monster"
+						]
+					}
+				}
+			],
+			"subclassFeatures": [
+				"Blood Domain|Cleric|PHB|Blood|TDCSR|1",
+				"Channel Divinity: Crimson Bond|Cleric|PHB|Blood|TDCSR|2",
+				"Channel Divinity: Blood Puppet|Cleric|PHB|Blood|TDCSR|6",
+				"Sanguine Recall|Cleric|PHB|Blood|TDCSR|6",
+				"Divine Strike|Cleric|PHB|Blood|TDCSR|8",
+				"Divine Strike (14th Level)|Cleric|PHB|Blood|TDCSR|14",
+				"Channel Divinity: Blood Puppet (17th Level)|Cleric|PHB|Blood|TDCSR|17",
+				"Vascular Corruption Aura|Cleric|PHB|Blood|TDCSR|17"
+			],
+			"hasFluffImages": true
+		},
+		{
+			"name": "Blood Domain",
+			"shortName": "Blood",
+			"source": "TDCSR",
+			"className": "Cleric",
+			"classSource": "XPHB",
+			"_copy": {
+				"name": "Blood Domain",
+				"source": "TDCSR",
+				"shortName": "Blood",
+				"className": "Cleric",
+				"classSource": "PHB",
+				"_preserve": {
+					"page": true,
+					"otherSources": true,
+					"srd": true,
+					"basicRules": true,
+					"reprintedAs": true
+				}
+			},
+			"subclassFeatures": [
+				"Blood Domain|Cleric|XPHB|Blood|TDCSR|3",
+				"Channel Divinity: Crimson Bond|Cleric|XPHB|Blood|TDCSR|3",
+				"Channel Divinity: Blood Puppet|Cleric|PHB|Blood|TDCSR|6",
+				"Sanguine Recall|Cleric|PHB|Blood|TDCSR|6",
+				"Channel Divinity: Blood Puppet (17th Level)|Cleric|PHB|Blood|TDCSR|17",
+				"Vascular Corruption Aura|Cleric|PHB|Blood|TDCSR|17"
+			],
+			"fluff": {
+				"_subclassFluff": {
+					"name": "Blood Domain",
+					"source": "TDCSR",
+					"shortName": "Blood",
+					"className": "Cleric",
+					"classSource": "PHB"
+				}
+			}
+		},
+		{
+			"name": "Moon Domain",
+			"shortName": "Moon",
+			"source": "TDCSR",
+			"className": "Cleric",
+			"classSource": "PHB",
+			"page": 169,
+			"edition": "classic",
+			"additionalSpells": [
+				{
+					"prepared": {
+						"1": [
+							"faerie fire",
+							"silent image"
+						],
+						"3": [
+							"invisibility",
+							"moonbeam"
+						],
+						"5": [
+							"hypnotic pattern",
+							"major image"
+						],
+						"7": [
+							"greater invisibility",
+							"hallucinatory terrain"
+						],
+						"9": [
+							"dream",
+							"passwall"
+						]
+					}
+				}
+			],
+			"subclassFeatures": [
+				"Moon Domain|Cleric|PHB|Moon|TDCSR|1",
+				"Channel Divinity: Blessing of the Full Moon|Cleric|PHB|Moon|TDCSR|2",
+				"Channel Divinity: Mind of Two Moons|Cleric|PHB|Moon|TDCSR|6",
+				"Empowered Cantrips|Cleric|PHB|Moon|TDCSR|8",
+				"Eclipse of Ill Omen|Cleric|PHB|Moon|TDCSR|17"
+			],
+			"hasFluffImages": true
+		},
+		{
+			"name": "Moon Domain",
+			"shortName": "Moon",
+			"source": "TDCSR",
+			"className": "Cleric",
+			"classSource": "XPHB",
+			"_copy": {
+				"name": "Moon Domain",
+				"source": "TDCSR",
+				"shortName": "Moon",
+				"className": "Cleric",
+				"classSource": "PHB",
+				"_preserve": {
+					"page": true,
+					"otherSources": true,
+					"srd": true,
+					"basicRules": true,
+					"reprintedAs": true
+				}
+			},
+			"subclassFeatures": [
+				"Moon Domain|Cleric|XPHB|Moon|TDCSR|3",
+				"Channel Divinity: Blessing of the Full Moon|Cleric|XPHB|Moon|TDCSR|3",
+				"Channel Divinity: Mind of Two Moons|Cleric|PHB|Moon|TDCSR|6",
+				"Eclipse of Ill Omen|Cleric|PHB|Moon|TDCSR|17"
+			],
+			"fluff": {
+				"_subclassFluff": {
+					"name": "Moon Domain",
+					"source": "TDCSR",
+					"shortName": "Moon",
+					"className": "Cleric",
+					"classSource": "PHB"
+				}
+			}
+		},
+		{
+			"name": "Circle of the Blighted",
+			"shortName": "Blighted",
+			"source": "TDCSR",
+			"className": "Druid",
+			"classSource": "PHB",
+			"page": 171,
+			"edition": "classic",
+			"subclassFeatures": [
+				"Circle of the Blighted|Druid|PHB|Blighted|TDCSR|2",
+				"Call of the Shadowseeds|Druid|PHB|Blighted|TDCSR|6",
+				"Defile Ground (10th Level)|Druid|PHB|Blighted|TDCSR|10",
+				"Defile Ground (14th Level)|Druid|PHB|Blighted|TDCSR|14",
+				"Foul Conjuration|Druid|PHB|Blighted|TDCSR|10",
+				"Incarnation of Corruption|Druid|PHB|Blighted|TDCSR|14"
+			],
+			"hasFluffImages": true
+		},
+		{
+			"name": "Circle of the Blighted",
+			"shortName": "Blighted",
+			"source": "TDCSR",
+			"className": "Druid",
+			"classSource": "XPHB",
+			"_copy": {
+				"name": "Circle of the Blighted",
+				"source": "TDCSR",
+				"shortName": "Blighted",
+				"className": "Druid",
+				"classSource": "PHB",
+				"_preserve": {
+					"page": true,
+					"otherSources": true,
+					"srd": true,
+					"basicRules": true,
+					"reprintedAs": true
+				}
+			},
+			"subclassFeatures": [
+				"Circle of the Blighted|Druid|XPHB|Blighted|TDCSR|3",
+				"Call of the Shadowseeds|Druid|PHB|Blighted|TDCSR|6",
+				"Defile Ground (10th Level)|Druid|PHB|Blighted|TDCSR|10",
+				"Defile Ground (14th Level)|Druid|PHB|Blighted|TDCSR|14",
+				"Foul Conjuration|Druid|PHB|Blighted|TDCSR|10",
+				"Incarnation of Corruption|Druid|PHB|Blighted|TDCSR|14"
+			],
+			"fluff": {
+				"_subclassFluff": {
+					"name": "Circle of the Blighted",
+					"source": "TDCSR",
+					"shortName": "Blighted",
+					"className": "Druid",
+					"classSource": "PHB"
+				}
+			}
+		},
+		{
+			"name": "Way of the Cobalt Soul",
+			"shortName": "Cobalt Soul",
+			"source": "TDCSR",
+			"className": "Monk",
+			"classSource": "PHB",
+			"page": 173,
+			"edition": "classic",
+			"subclassFeatures": [
+				"Way of the Cobalt Soul|Monk|PHB|Cobalt Soul|TDCSR|3",
+				"Extort Truth|Monk|PHB|Cobalt Soul|TDCSR|6",
+				"Mystical Erudition|Monk|PHB|Cobalt Soul|TDCSR|6",
+				"Mystical Erudition (11th Level)|Monk|PHB|Cobalt Soul|TDCSR|11",
+				"Mystical Erudition (17th Level)|Monk|PHB|Cobalt Soul|TDCSR|17",
+				"Mind of Mercury|Monk|PHB|Cobalt Soul|TDCSR|11",
+				"Debilitating Barrage|Monk|PHB|Cobalt Soul|TDCSR|17"
+			],
+			"hasFluffImages": true
+		},
+		{
+			"name": "Way of the Cobalt Soul",
+			"shortName": "Cobalt Soul",
+			"source": "TDCSR",
+			"className": "Monk",
+			"classSource": "XPHB",
+			"_copy": {
+				"name": "Way of the Cobalt Soul",
+				"source": "TDCSR",
+				"shortName": "Cobalt Soul",
+				"className": "Monk",
+				"classSource": "PHB",
+				"_preserve": {
+					"page": true,
+					"otherSources": true,
+					"srd": true,
+					"basicRules": true,
+					"reprintedAs": true
+				}
+			},
+			"fluff": {
+				"_subclassFluff": {
+					"name": "Way of the Cobalt Soul",
+					"source": "TDCSR",
+					"shortName": "Cobalt Soul",
+					"className": "Monk",
+					"classSource": "PHB"
+				}
+			}
+		},
+		{
+			"name": "Oath of the Open Sea",
+			"shortName": "Open Sea",
+			"source": "TDCSR",
+			"className": "Paladin",
+			"classSource": "PHB",
+			"page": 174,
+			"edition": "classic",
+			"additionalSpells": [
+				{
+					"prepared": {
+						"3": [
+							"create or destroy water",
+							"expeditious retreat"
+						],
+						"5": [
+							"augury",
+							"misty step"
+						],
+						"9": [
+							"call lightning",
+							"freedom of the waves|TDCSR"
+						],
+						"13": [
+							"control water",
+							"freedom of movement"
+						],
+						"17": [
+							"commune with nature",
+							"freedom of the winds|TDCSR"
+						]
+					}
+				}
+			],
+			"subclassFeatures": [
+				"Oath of the Open Sea|Paladin|PHB|Open Sea|TDCSR|3",
+				"Aura of Liberation|Paladin|PHB|Open Sea|TDCSR|7",
+				"Stormy Waters|Paladin|PHB|Open Sea|TDCSR|15",
+				"Aura of Liberation (18th Level)|Paladin|PHB|Open Sea|TDCSR|18",
+				"Mythic Swashbuckler|Paladin|PHB|Open Sea|TDCSR|20"
+			],
+			"hasFluffImages": true
+		},
+		{
+			"name": "Oath of the Open Sea",
+			"shortName": "Open Sea",
+			"source": "TDCSR",
+			"className": "Paladin",
+			"classSource": "XPHB",
+			"_copy": {
+				"name": "Oath of the Open Sea",
+				"source": "TDCSR",
+				"shortName": "Open Sea",
+				"className": "Paladin",
+				"classSource": "PHB",
+				"_preserve": {
+					"page": true,
+					"otherSources": true,
+					"srd": true,
+					"basicRules": true,
+					"reprintedAs": true
+				}
+			},
+			"fluff": {
+				"_subclassFluff": {
+					"name": "Oath of the Open Sea",
+					"source": "TDCSR",
+					"shortName": "Open Sea",
+					"className": "Paladin",
+					"classSource": "PHB"
+				}
+			}
+		},
+		{
+			"name": "Runechild",
+			"shortName": "Runechild",
+			"source": "TDCSR",
+			"className": "Sorcerer",
+			"classSource": "PHB",
+			"page": 176,
+			"edition": "classic",
+			"additionalSpells": [
+				{
+					"known": {
+						"3": [
+							"longstrider",
+							"protection from evil and good"
+						],
+						"5": [
+							"lesser restoration",
+							"protection from poison"
+						],
+						"9": [
+							"glyph of warding",
+							"magic circle"
+						],
+						"13": [
+							"death ward",
+							"freedom of movement"
+						],
+						"17": [
+							"greater restoration",
+							"telekinesis"
+						]
+					}
+				}
+			],
+			"subclassFeatures": [
+				"Runechild|Sorcerer|PHB|Runechild|TDCSR|1",
+				"Glyph of Aegis (6th Level)|Sorcerer|PHB|Runechild|TDCSR|6",
+				"Sigilic Augmentation|Sorcerer|PHB|Runechild|TDCSR|6",
+				"Manifest Inscriptions|Sorcerer|PHB|Runechild|TDCSR|6",
+				"Glyph of Aegis (14th Level)|Sorcerer|PHB|Runechild|TDCSR|14",
+				"Runic Torrent|Sorcerer|PHB|Runechild|TDCSR|14",
+				"Arcane Exemplar|Sorcerer|PHB|Runechild|TDCSR|18"
+			],
+			"hasFluffImages": true
+		},
+		{
+			"name": "Runechild",
+			"shortName": "Runechild",
+			"source": "TDCSR",
+			"className": "Sorcerer",
+			"classSource": "XPHB",
+			"_copy": {
+				"name": "Runechild",
+				"source": "TDCSR",
+				"shortName": "Runechild",
+				"className": "Sorcerer",
+				"classSource": "PHB",
+				"_preserve": {
+					"page": true,
+					"otherSources": true,
+					"srd": true,
+					"basicRules": true,
+					"reprintedAs": true
+				}
+			},
+			"subclassFeatures": [
+				"Runechild|Sorcerer|XPHB|Runechild|TDCSR|3",
+				"Glyph of Aegis (6th Level)|Sorcerer|PHB|Runechild|TDCSR|6",
+				"Sigilic Augmentation|Sorcerer|PHB|Runechild|TDCSR|6",
+				"Manifest Inscriptions|Sorcerer|PHB|Runechild|TDCSR|6",
+				"Glyph of Aegis (14th Level)|Sorcerer|PHB|Runechild|TDCSR|14",
+				"Runic Torrent|Sorcerer|PHB|Runechild|TDCSR|14",
+				"Arcane Exemplar|Sorcerer|PHB|Runechild|TDCSR|18"
+			],
+			"fluff": {
+				"_subclassFluff": {
+					"name": "Runechild",
+					"source": "TDCSR",
+					"shortName": "Runechild",
+					"className": "Sorcerer",
+					"classSource": "PHB"
+				}
+			}
+		},
+		{
+			"name": "Blood Magic",
+			"shortName": "Blood Magic",
+			"source": "TDCSR",
+			"className": "Wizard",
+			"classSource": "PHB",
+			"page": 178,
+			"edition": "classic",
+			"subclassFeatures": [
+				"Blood Magic|Wizard|PHB|Blood Magic|TDCSR|2",
+				"Bond of Mutual Suffering|Wizard|PHB|Blood Magic|TDCSR|6",
+				"Glyph of Hemorrhaging|Wizard|PHB|Blood Magic|TDCSR|10",
+				"Bond of Mutual Suffering (14th Level)|Wizard|PHB|Blood Magic|TDCSR|14",
+				"Thicker than Water|Wizard|PHB|Blood Magic|TDCSR|14"
+			],
+			"hasFluffImages": true
+		},
+		{
+			"name": "Blood Magic",
+			"shortName": "Blood Magic",
+			"source": "TDCSR",
+			"className": "Wizard",
+			"classSource": "XPHB",
+			"_copy": {
+				"name": "Blood Magic",
+				"source": "TDCSR",
+				"shortName": "Blood Magic",
+				"className": "Wizard",
+				"classSource": "PHB",
+				"_preserve": {
+					"page": true,
+					"otherSources": true,
+					"srd": true,
+					"basicRules": true,
+					"reprintedAs": true
+				}
+			},
+			"subclassFeatures": [
+				"Blood Magic|Wizard|XPHB|Blood Magic|TDCSR|3",
+				"Bond of Mutual Suffering|Wizard|PHB|Blood Magic|TDCSR|6",
+				"Glyph of Hemorrhaging|Wizard|PHB|Blood Magic|TDCSR|10",
+				"Bond of Mutual Suffering (14th Level)|Wizard|PHB|Blood Magic|TDCSR|14",
+				"Thicker than Water|Wizard|PHB|Blood Magic|TDCSR|14"
+			],
+			"fluff": {
+				"_subclassFluff": {
+					"name": "Blood Magic",
+					"source": "TDCSR",
+					"shortName": "Blood Magic",
+					"className": "Wizard",
+					"classSource": "PHB"
+				}
+			}
+		}
+	]
+}

@@ -1,0 +1,285 @@
+/**
+ * GauntletHUD Spells Tab Styles
+ * Spell slots, spell list, and spell preparation
+ */
+
+.spells-tab-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.spells-tab-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(74, 158, 255, 0.3);
+}
+
+.spells-tab-title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.prepare-spells-btn {
+  background: linear-gradient(135deg, rgba(74, 158, 255, 0.3), rgba(155, 89, 182, 0.3));
+  border: 1px solid rgba(74, 158, 255, 0.5);
+  border-radius: 4px;
+  color: var(--text-primary);
+  padding: 4px 10px;
+  font-size: 0.7rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.prepare-spells-btn.available {
+  background: linear-gradient(135deg, rgba(74, 255, 122, 0.2), rgba(74, 158, 255, 0.3));
+  border-color: rgba(74, 255, 122, 0.5);
+  animation: prepAvailablePulse 2s ease-in-out infinite;
+}
+
+.prepare-spells-btn.available:hover {
+  background: linear-gradient(135deg, rgba(74, 255, 122, 0.4), rgba(74, 158, 255, 0.5));
+  border-color: rgba(74, 255, 122, 0.8);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(74, 255, 122, 0.3);
+}
+
+.prepare-spells-btn.disabled {
+  background: rgba(60, 60, 80, 0.4);
+  border-color: var(--border-subtle);
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}
+
+.prepare-spells-btn.disabled:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+@keyframes prepAvailablePulse {
+  0%, 100% {
+    box-shadow: 0 0 4px rgba(74, 255, 122, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 10px rgba(74, 255, 122, 0.5);
+  }
+}
+
+/* Spell Slots Section */
+.spell-slots-section {
+  padding: 10px;
+  border-radius: 8px;
+  background: rgba(40, 40, 60, 0.3);
+}
+
+.spell-slots-title {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 8px;
+}
+
+.spell-slots-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.spell-slot-level {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.spell-slot-label {
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+}
+
+.spell-slot-dots {
+  display: flex;
+  gap: 3px;
+}
+
+.spell-slot-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-mana);
+  transition: all 0.2s ease;
+}
+
+.spell-slot-dot.used {
+  background: rgba(74, 158, 255, 0.2);
+  border: 1px solid rgba(74, 158, 255, 0.4);
+}
+
+/* Spells List Section */
+.spells-list-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.spell-level-header {
+  font-size: 0.7rem;
+  color: var(--accent-purple);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.spell-level-group {
+  margin-bottom: 8px;
+}
+
+.spell-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  background: rgba(40, 40, 60, 0.3);
+  border-radius: 6px;
+  margin-bottom: 4px;
+  transition: all 0.2s ease;
+}
+
+.spell-row:hover {
+  background: rgba(40, 40, 60, 0.5);
+}
+
+.spell-row.no-slots {
+  opacity: 0.5;
+}
+
+.spell-icon-container {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.spell-icon-img {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  object-fit: contain;
+  background: rgba(155, 89, 182, 0.15);
+  border: 1px solid rgba(155, 89, 182, 0.3);
+}
+
+.spell-icon-fallback {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  background: rgba(155, 89, 182, 0.15);
+  border: 1px solid rgba(155, 89, 182, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+
+.spell-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, rgba(155, 89, 182, 0.3), rgba(74, 158, 255, 0.3));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+}
+
+.spell-conc-indicator,
+.spell-ritual-indicator {
+  font-size: 10px;
+  margin-left: 4px;
+}
+
+.spell-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.spell-name {
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.spell-meta {
+  font-size: 0.6rem;
+  color: var(--text-muted);
+}
+
+.spell-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.spell-action-btn {
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: rgba(155, 89, 182, 0.2);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 0.6rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.spell-action-btn:hover {
+  background: rgba(155, 89, 182, 0.4);
+  color: var(--text-primary);
+}
+
+.spell-action-btn.cast {
+  background: linear-gradient(135deg, rgba(155, 89, 182, 0.3), rgba(142, 68, 173, 0.3));
+}
+
+.spell-action-btn.info {
+  background: rgba(74, 158, 255, 0.15);
+  border-color: rgba(74, 158, 255, 0.3);
+}
+
+.spell-action-btn.info:hover {
+  background: rgba(74, 158, 255, 0.3);
+}
+
+.spell-action-btn.cast.disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Spell slots summary in section header */
+.spell-slots-summary {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+  font-size: 0.6rem;
+}
+
+.slot-indicator {
+  padding: 2px 4px;
+  border-radius: 3px;
+  background: rgba(74, 158, 255, 0.2);
+  color: var(--color-mana);
+  font-weight: 600;
+}
+
+.slot-indicator.empty {
+  background: rgba(74, 158, 255, 0.1);
+  color: var(--text-disabled);
+}

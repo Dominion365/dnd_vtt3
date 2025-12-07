@@ -1,0 +1,91 @@
+{
+	"class": [],
+	"subclass": [
+		{
+			"name": "Lunar Sorcery",
+			"shortName": "Lunar",
+			"source": "DSotDQ",
+			"className": "Sorcerer",
+			"classSource": "PHB",
+			"page": 34,
+			"edition": "classic",
+			"additionalSpells": [
+				{
+					"name": "Full Moon",
+					"known": {
+						"1": [
+							"shield",
+							"ray of sickness",
+							"color spray"
+						],
+						"3": [
+							"lesser restoration",
+							"blindness/deafness",
+							"alter self"
+						],
+						"5": [
+							"dispel magic",
+							"vampiric touch",
+							"phantom steed"
+						],
+						"7": [
+							"death ward",
+							"confusion",
+							"hallucinatory terrain"
+						],
+						"9": [
+							"Rary's telepathic bond",
+							"hold monster",
+							"mislead"
+						]
+					}
+				}
+			],
+			"subclassFeatures": [
+				"Lunar Sorcery|Sorcerer||Lunar|DSotDQ|1",
+				"Lunar Boons|Sorcerer||Lunar|DSotDQ|6",
+				"Waxing and Waning|Sorcerer||Lunar|DSotDQ|6",
+				"Lunar Empowerment|Sorcerer||Lunar|DSotDQ|14",
+				"Lunar Phenomenon|Sorcerer||Lunar|DSotDQ|18"
+			],
+			"hasFluffImages": true
+		},
+		{
+			"name": "Lunar Sorcery",
+			"shortName": "Lunar",
+			"source": "DSotDQ",
+			"className": "Sorcerer",
+			"classSource": "XPHB",
+			"_copy": {
+				"name": "Lunar Sorcery",
+				"source": "DSotDQ",
+				"shortName": "Lunar",
+				"className": "Sorcerer",
+				"classSource": "PHB",
+				"_preserve": {
+					"page": true,
+					"otherSources": true,
+					"srd": true,
+					"basicRules": true,
+					"reprintedAs": true
+				}
+			},
+			"subclassFeatures": [
+				"Lunar Sorcery|Sorcerer|XPHB|Lunar|DSotDQ|3",
+				"Lunar Boons|Sorcerer||Lunar|DSotDQ|6",
+				"Waxing and Waning|Sorcerer||Lunar|DSotDQ|6",
+				"Lunar Empowerment|Sorcerer||Lunar|DSotDQ|14",
+				"Lunar Phenomenon|Sorcerer||Lunar|DSotDQ|18"
+			],
+			"fluff": {
+				"_subclassFluff": {
+					"name": "Lunar Sorcery",
+					"source": "DSotDQ",
+					"shortName": "Lunar",
+					"className": "Sorcerer",
+					"classSource": "PHB"
+				}
+			}
+		}
+	]
+}

@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bonus System Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .test-section {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .test-result {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .warning {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        .bonus-breakdown {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            padding: 15px;
+            margin: 10px 0;
+        }
+        .bonus-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+        .bonus-item:last-child {
+            border-bottom: none;
+        }
+        .bonus-source {
+            font-weight: bold;
+            color: #495057;
+        }
+        .bonus-value {
+            color: #28a745;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .character-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .stat-box {
+            background: #e9ecef;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        .stat-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #495057;
+        }
+        pre {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>Enhanced Bonus System Test</h1>
+    
+    <div class="test-section">
+        <h2>Test Results</h2>
+        <div id="test-results"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Character After Bonus Application</h2>
+        <div id="character-display"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Bonus Breakdown</h2>
+        <div id="bonus-breakdown"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Controls</h2>
+        <button onclick="runTests()">Run Bonus System Tests</button>
+        <button onclick="clearResults()">Clear Results</button>
+    </div>
+
+    <script type="module">
+        // Import the bonus system modules
+        import { 
+            extractRaceBonuses, 
+            extractClassBonuses, 
+            extractBackgroundBonuses,
+            applyAllCharacterBonuses,
+            getCharacterBonusSummary
+        } from './src/utils/bonusEngine.js';
+
+        import { createPlayerCharacter, applyCharacterSourceBonuses } from './src/models/PlayerCharacter.js';
+        import { BonusTracker } from './src/models/BonusTracker.js';
+
+        // Sample data for testing
+        const sampleRaceData = {
+            name: 'Human (Variant)',
+            ability: [
+                { str: 1 }, { dex: 1 }, { con: 1 }, 
+                { int: 1 }, { wis: 1 }, { cha: 1 }
+            ],
+            speed: { walk: 30 },
+            languageProficiencies: ['Common'],
+            entries: [
+                {
+                    type: 'entries',
+                    name: 'Extra Language',
+                    entries: ['You can speak, read, and write one extra language of your choice.']
+                }
+            ]
+        };
+
+        const sampleClassData = {
+            name: 'Fighter',
+            proficiency: {
+                armor: ['Light Armor', 'Medium Armor', 'Heavy Armor', 'Shields'],
+                weapon: ['Simple Weapons', 'Martial Weapons'],
+                savingThrows: ['strength', 'constitution']
+            },
+            classFeatures: [
+                {
+                    level: 1,
+                    features: [
+                        {
+                            name: 'Fighting Style',
+                            entries: ['You adopt a particular style of fighting as your specialty.']
+                        }
+                    ]
+                }
+            ]
+        };
+
+        const sampleBackgroundData = {
+            name: 'Soldier',
+            skillProficiencies: ['athletics', 'intimidation'],
+            toolProficiencies: ['land vehicles'],
+            languageProficiencies: ['Common'],
+            entries: [
+                {
+                    type: 'entries',
+                    name: 'Military Rank',
+                    entries: ['You have a military rank from your former service.']
+                }
+            ]
+        };
+
+        let testCharacter = null;
+        let testResults = [];
+
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            testResults.push({ timestamp, message, type });
+            updateDisplay();
+        }
+
+        function updateDisplay() {
+            const resultsDiv = document.getElementById('test-results');
+            resultsDiv.innerHTML = testResults.map(result => {
+                const className = result.type === 'error' ? 'error' : 
+                                 result.type === 'warning' ? 'warning' : 'success';
+                return `<div class="test-result ${className}">
+                    <strong>[${result.timestamp}]</strong> ${result.message}
+                </div>`;
+            }).join('');
+
+            if (testCharacter) {
+                displayCharacter(testCharacter);
+                displayBonusBreakdown(testCharacter);
+            }
+        }
+
+        function displayCharacter(character) {
+            const displayDiv = document.getElementById('character-display');
+            
+            const abilityScores = Object.entries(character.abilityScores || {})
+                .map(([ability, data]) => {
+                    const total = data.base + (data.bonus || 0);
+                    const mod = Math.floor((total - 10) / 2);
+                    return `<div>${ability}: ${total} (${mod})</div>`;
+                }).join('');
+
+            const skills = Object.entries(character.skills || {})
+                .map(([skill, data]) => {
+                    return `<div>${skill}: ${data.proficient ? 'Proficient' : 'Not Proficient'}</div>`;
+                }).join('');
+
+            const proficiencies = Object.entries(character.proficiencies || {})
+                .map(([type, list]) => {
+                    return `<div>${type}: ${list.join(', ')}</div>`;
+                }).join('');
+
+            displayDiv.innerHTML = `
+                <div class="character-stats">
+                    <div class="stat-box">
+                        <div class="stat-title">Ability Scores</div>
+                        ${abilityScores}
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-title">Skills</div>
+                        ${skills}
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-title">Proficiencies</div>
+                        ${proficiencies}
+                    </div>
+                </div>
+            `;
+        }
+
+        function displayBonusBreakdown(character) {
+            const breakdownDiv = document.getElementById('bonus-breakdown');
+            
+            if (!character.bonusSources) {
+                breakdownDiv.innerHTML = '<p>No bonus sources tracked</p>';
+                return;
+            }
+
+            let breakdownHTML = '<div class="bonus-breakdown">';
+            
+            // Display ability bonuses
+            if (character.bonusSources.abilityScores) {
+                breakdownHTML += '<h3>Ability Score Bonuses</h3>';
+                Object.entries(character.bonusSources.abilityScores).forEach(([ability, bonuses]) => {
+                    if (bonuses.length > 0) {
+                        breakdownHTML += `<div class="bonus-item">
+                            <span class="bonus-source">${ability}</span>
+                            <span class="bonus-value">${bonuses.map(b => `${b.source}: +${b.value}`).join(', ')}</span>
+                        </div>`;
+                    }
+                });
+            }
+
+            // Display skill bonuses
+            if (character.bonusSources.skills) {
+                breakdownHTML += '<h3>Skill Bonuses</h3>';
+                Object.entries(character.bonusSources.skills).forEach(([skill, bonuses]) => {
+                    if (bonuses.length > 0) {
+                        breakdownHTML += `<div class="bonus-item">
+                            <span class="bonus-source">${skill}</span>
+                            <span class="bonus-value">${bonuses.map(b => `${b.source}: ${b.value}`).join(', ')}</span>
+                        </div>`;
+                    }
+                });
+            }
+
+            breakdownHTML += '</div>';
+            breakdownDiv.innerHTML = breakdownHTML;
+        }
+
+        async function runTests() {
+            log('Starting bonus system tests...', 'info');
+            
+            try {
+                // Create test character
+                testCharacter = createPlayerCharacter({
+                    name: 'Test Character',
+                    race: 'Human (Variant)',
+                    characterClass: 'Fighter',
+                    level: 1,
+                    abilityScores: {
+                        strength: { base: 14, bonus: 0 },
+                        dexterity: { base: 12, bonus: 0 },
+                        constitution: { base: 13, bonus: 0 },
+                        intelligence: { base: 10, bonus: 0 },
+                        wisdom: { base: 8, bonus: 0 },
+                        charisma: { base: 10, bonus: 0 }
+                    }
+                });
+
+                log('Base character created', 'success');
+
+                // Test race bonus extraction
+                const raceBonuses = extractRaceBonuses(sampleRaceData);
+                log(`Extracted ${raceBonuses.length} race bonuses`, 'success');
+
+                // Test class bonus extraction
+                const classBonuses = extractClassBonuses(sampleClassData, 1);
+                log(`Extracted ${classBonuses.length} class bonuses`, 'success');
+
+                // Test background bonus extraction
+                const backgroundBonuses = extractBackgroundBonuses(sampleBackgroundData);
+                log(`Extracted ${backgroundBonuses.length} background bonuses`, 'success');
+
+                // Apply all bonuses
+                const result = applyAllCharacterBonuses(testCharacter, {
+                    raceData: sampleRaceData,
+                    classData: sampleClassData,
+                    backgroundData: sampleBackgroundData,
+                    classLevel: 1
+                });
+
+                log(`Applied ${result.applied.length} total bonuses`, 'success');
+                
+                if (result.requiresChoice.length > 0) {
+                    log(`Requires ${result.requiresChoice.length} user choices`, 'warning');
+                }
+
+                if (result.errors.length > 0) {
+                    result.errors.forEach(error => log(`Error: ${error}`, 'error'));
+                }
+
+                // Test bonus tracker
+                const tracker = new BonusTracker(testCharacter);
+                const validation = tracker.validateBonusConsistency();
+                
+                if (validation.valid) {
+                    log('Bonus validation passed', 'success');
+                } else {
+                    log('Bonus validation failed', 'error');
+                    validation.issues.forEach(issue => log(`Issue: ${issue.message}`, 'warning'));
+                }
+
+                // Test calculated stats
+                if (testCharacter.calculatedStats) {
+                    log('Calculated stats updated successfully', 'success');
+                    log(`Proficiency Bonus: ${testCharacter.calculatedStats.proficiencyBonus}`, 'info');
+                    log(`AC: ${testCharacter.calculatedStats.ac}`, 'info');
+                    log(`Initiative: ${testCharacter.calculatedStats.initiative}`, 'info');
+                }
+
+                log('All tests completed successfully!', 'success');
+
+            } catch (error) {
+                log(`Test failed: ${error.message}`, 'error');
+                console.error('Test error:', error);
+            }
+        }
+
+        function clearResults() {
+            testResults = [];
+            testCharacter = null;
+            updateDisplay();
+            document.getElementById('character-display').innerHTML = '';
+            document.getElementById('bonus-breakdown').innerHTML = '';
+        }
+
+        // Initialize display
+        updateDisplay();
+        log('Bonus system test page loaded. Click "Run Bonus System Tests" to begin.', 'info');
+    </script>
+</body>
+</html>

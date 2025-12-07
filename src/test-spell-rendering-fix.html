@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Spell Rendering Fix</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+    <h1>Test Spell Rendering Fix</h1>
+    <p>This test verifies that the Elf lineage spells are now properly displaying instead of showing as "XPHB".</p>
+    
+    <h2>The Issue:</h2>
+    <p>Previously, Elf lineage spells were showing as "XPHB" instead of actual spell names like "Dancing Lights", "Faerie Fire", etc.</p>
+    
+    <h2>The Solution:</h2>
+    <ol>
+        <li>Updated LineageInfoDisplay.jsx to include formatSpellReference function that converts raw spell references like "dancing lights|xphb#c" to proper spell tags like "{@spell dancing lights|xphb}"</li>
+        <li>Modified the rendering logic to use formatSpellReference when displaying lineage spells</li>
+        <li>Fixed duplicate return statement in the component</li>
+    </ol>
+    
+    <h2>Expected Result:</h2>
+    <p>When viewing Elf lineages in the Charactermancer, spells should now show as "Dancing Lights", "Faerie Fire", "Darkness", etc. instead of "XPHB".</p>
+    
+    <div id="root"></div>
+    
+    <script type="text/babel">
+        function TestComponent() {
+            const [testResult, setTestResult] = React.useState(null);
+            
+            React.useEffect(() => {
+                // Simulate the spell reference formatting that was fixed
+                const formatSpellReference = (spellRef) => {
+                    if (!spellRef || typeof spellRef !== 'string') {
+                        return spellRef;
+                    }
+
+                    // Check if it's in the format like "dancing lights|xphb#c"
+                    const parts = spellRef.split('|');
+                    if (parts.length >= 2) {
+                        const spellName = parts[0];
+                        const source = parts[1].replace('#c', ''); // Remove cantrip indicator if present
+                        return `{@spell ${spellName}|${source}}`;
+                    }
+
+                    // If it's just a spell name without source, format it as a spell tag
+                    return `{@spell ${spellRef}}`;
+                };
+                
+                // Test the fix
+                const testCases = [
+                    "dancing lights|xphb#c",
+                    "faerie fire|xphb",
+                    "darkness|xphb",
+                    "detect magic|xphb",
+                    "misty step|xphb"
+                ];
+                
+                const results = testCases.map(spell => ({
+                    original: spell,
+                    formatted: formatSpellReference(spell)
+                }));
+                
+                setTestResult(results);
+            }, []);
+            
+            return (
+                <div>
+                    <h3>Test Results:</h3>
+                    {testResult ? (
+                        <ul>
+                            {testResult.map((result, index) => (
+                                <li key={index}>
+                                    <strong>Original:</strong> {result.original} → 
+                                    <strong> Formatted:</strong> {result.formatted}
+                                </li>
+                            ))}
+                        </ul>
+                    ) : (
+                        <p>Running tests...</p>
+                    )}
+                    
+                    <h3>How to Verify the Fix:</h3>
+                    <ol>
+                        <li>Start the application</li>
+                        <li>Navigate to the Charactermancer</li>
+                        <li>Select "Elf" as the race</li>
+                        <li>Choose a lineage (e.g., "Drow")</li>
+                        <li>Verify that spells like "Dancing Lights", "Faerie Fire", "Darkness" are displayed properly instead of "XPHB"</li>
+                    </ol>
+                </div>
+            );
+        }
+        
+        ReactDOM.render(<TestComponent />, document.getElementById('root'));
+    </script>
+</body>
+</html>

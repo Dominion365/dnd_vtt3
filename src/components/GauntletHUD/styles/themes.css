@@ -1,0 +1,181 @@
+/**
+ * GauntletHUD Themes
+ * Color theme variants for the HUD
+ */
+
+/* ============================================
+   PURPLE THEME (Default)
+   ============================================ */
+
+.gauntlet-player-hud[data-theme="purple"],
+.gauntlet-player-hud:not([data-theme]) {
+  --theme-primary: #9b59b6;
+  --theme-primary-dark: #8e44ad;
+  --theme-primary-glow: rgba(155, 89, 182, 0.5);
+  --theme-tint-bg: rgba(30, 20, 40, 0.95);
+}
+
+/* ============================================
+   BLUE THEME
+   ============================================ */
+
+.gauntlet-player-hud[data-theme="blue"] {
+  --theme-primary: #3498db;
+  --theme-primary-dark: #2980b9;
+  --theme-primary-glow: rgba(52, 152, 219, 0.5);
+  --theme-tint-bg: rgba(20, 30, 45, 0.95);
+  
+  --accent-purple: var(--theme-primary);
+  --accent-purple-dark: var(--theme-primary-dark);
+  --accent-purple-glow: var(--theme-primary-glow);
+  --hud-tint-bg: var(--theme-tint-bg);
+  --border-active: rgba(52, 152, 219, 0.6);
+}
+
+/* ============================================
+   GREEN THEME
+   ============================================ */
+
+.gauntlet-player-hud[data-theme="green"] {
+  --theme-primary: #27ae60;
+  --theme-primary-dark: #1e8449;
+  --theme-primary-glow: rgba(39, 174, 96, 0.5);
+  --theme-tint-bg: rgba(20, 35, 25, 0.95);
+  
+  --accent-purple: var(--theme-primary);
+  --accent-purple-dark: var(--theme-primary-dark);
+  --accent-purple-glow: var(--theme-primary-glow);
+  --hud-tint-bg: var(--theme-tint-bg);
+  --border-active: rgba(39, 174, 96, 0.6);
+}
+
+/* ============================================
+   RED THEME
+   ============================================ */
+
+.gauntlet-player-hud[data-theme="red"] {
+  --theme-primary: #e74c3c;
+  --theme-primary-dark: #c0392b;
+  --theme-primary-glow: rgba(231, 76, 60, 0.5);
+  --theme-tint-bg: rgba(40, 20, 20, 0.95);
+  
+  --accent-purple: var(--theme-primary);
+  --accent-purple-dark: var(--theme-primary-dark);
+  --accent-purple-glow: var(--theme-primary-glow);
+  --hud-tint-bg: var(--theme-tint-bg);
+  --border-active: rgba(231, 76, 60, 0.6);
+}
+
+/* ============================================
+   ORANGE THEME
+   ============================================ */
+
+.gauntlet-player-hud[data-theme="orange"] {
+  --theme-primary: #e67e22;
+  --theme-primary-dark: #d35400;
+  --theme-primary-glow: rgba(230, 126, 34, 0.5);
+  --theme-tint-bg: rgba(40, 30, 20, 0.95);
+  
+  --accent-purple: var(--theme-primary);
+  --accent-purple-dark: var(--theme-primary-dark);
+  --accent-purple-glow: var(--theme-primary-glow);
+  --hud-tint-bg: var(--theme-tint-bg);
+  --border-active: rgba(230, 126, 34, 0.6);
+}
+
+/* ============================================
+   CYAN THEME
+   ============================================ */
+
+.gauntlet-player-hud[data-theme="cyan"] {
+  --theme-primary: #1abc9c;
+  --theme-primary-dark: #16a085;
+  --theme-primary-glow: rgba(26, 188, 156, 0.5);
+  --theme-tint-bg: rgba(20, 35, 35, 0.95);
+  
+  --accent-purple: var(--theme-primary);
+  --accent-purple-dark: var(--theme-primary-dark);
+  --accent-purple-glow: var(--theme-primary-glow);
+  --hud-tint-bg: var(--theme-tint-bg);
+  --border-active: rgba(26, 188, 156, 0.6);
+}
+
+/* ============================================
+   PINK THEME
+   ============================================ */
+
+.gauntlet-player-hud[data-theme="pink"] {
+  --theme-primary: #e91e8c;
+  --theme-primary-dark: #c2185b;
+  --theme-primary-glow: rgba(233, 30, 140, 0.5);
+  --theme-tint-bg: rgba(40, 20, 35, 0.95);
+  
+  --accent-purple: var(--theme-primary);
+  --accent-purple-dark: var(--theme-primary-dark);
+  --accent-purple-glow: var(--theme-primary-glow);
+  --hud-tint-bg: var(--theme-tint-bg);
+  --border-active: rgba(233, 30, 140, 0.6);
+}
+
+/* ============================================
+   DARK THEME
+   ============================================ */
+
+.gauntlet-player-hud[data-theme="dark"] {
+  --theme-primary: #606060;
+  --theme-primary-dark: #404040;
+  --theme-primary-glow: rgba(96, 96, 96, 0.5);
+  --theme-tint-bg: rgba(15, 15, 20, 0.98);
+  
+  --accent-purple: var(--theme-primary);
+  --accent-purple-dark: var(--theme-primary-dark);
+  --accent-purple-glow: var(--theme-primary-glow);
+  --hud-tint-bg: var(--theme-tint-bg);
+  --border-active: rgba(96, 96, 96, 0.6);
+  --text-primary: rgba(255, 255, 255, 0.85);
+  --text-secondary: rgba(255, 255, 255, 0.6);
+}
+
+/* ============================================
+   GOLD THEME
+   ============================================ */
+
+.gauntlet-player-hud[data-theme="gold"] {
+  --theme-primary: #f1c40f;
+  --theme-primary-dark: #d4ac0d;
+  --theme-primary-glow: rgba(241, 196, 15, 0.5);
+  --theme-tint-bg: rgba(35, 30, 20, 0.95);
+  
+  --accent-purple: var(--theme-primary);
+  --accent-purple-dark: var(--theme-primary-dark);
+  --accent-purple-glow: var(--theme-primary-glow);
+  --hud-tint-bg: var(--theme-tint-bg);
+  --border-active: rgba(241, 196, 15, 0.6);
+}
+
+/* ============================================
+   THEME-SPECIFIC TAB BUTTON OVERRIDES
+   ============================================ */
+
+.gauntlet-player-hud[data-theme] .hud-tab-btn.active {
+  background: linear-gradient(135deg, rgba(var(--theme-primary-rgb, 155, 89, 182), 0.3), transparent);
+  border-color: var(--theme-primary);
+}
+
+.gauntlet-player-hud[data-theme] .hud-tab-btn.active::after {
+  background: var(--theme-primary);
+}
+
+/* ============================================
+   THEME PREVIEW COLORS (for settings)
+   ============================================ */
+
+.theme-preview-purple { background: #9b59b6; }
+.theme-preview-blue { background: #3498db; }
+.theme-preview-green { background: #27ae60; }
+.theme-preview-red { background: #e74c3c; }
+.theme-preview-orange { background: #e67e22; }
+.theme-preview-cyan { background: #1abc9c; }
+.theme-preview-pink { background: #e91e8c; }
+.theme-preview-dark { background: #606060; }
+.theme-preview-gold { background: #f1c40f; }

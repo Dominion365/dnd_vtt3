@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cache Error Fix Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .test-section {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+        .success { background-color: #d4edda; color: #155724; }
+        .error { background-color: #f8d7da; color: #721c24; }
+        .info { background-color: #d1ecf1; color: #0c5460; }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        #results {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Cache Error Fix Verification</h1>
+    
+    <div class="test-section">
+        <h2>Test 1: Simulate Cache Read Failure</h2>
+        <p>This test simulates a cache read failure to verify our error handling works.</p>
+        <button onclick="simulateCacheError()">Simulate Cache Error</button>
+        <div id="cache-error-result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Test 2: Resource Loading with Cache Busting</h2>
+        <p>This test loads resources with cache-busting parameters.</p>
+        <button onclick="testResourceLoading()">Test Resource Loading</button>
+        <div id="resource-loading-result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Test 3: Error Handler Verification</h2>
+        <p>This test verifies that global error handlers are properly set up.</p>
+        <button onclick="testErrorHandlers()">Test Error Handlers</button>
+        <div id="error-handler-result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Test 4: Open Main Application</h2>
+        <p>Open the main application to test in a real environment.</p>
+        <button onclick="window.open('http://localhost:5174/', '_blank')">Open Application</button>
+    </div>
+    
+    <div id="results"></div>
+    
+    <script>
+        // Set up error handling similar to our main application
+        window.addEventListener('error', function(e) {
+            if (e.message && e.message.includes('ERR_CACHE_READ_FAILURE')) {
+                e.preventDefault();
+                console.warn('Cache read error prevented:', e.filename);
+                logResult('cache-error-result', 'SUCCESS: Cache error was handled properly!', 'success');
+                return true;
+            }
+        }, true);
+        
+        window.addEventListener('unhandledrejection', function(event) {
+            if (event.reason && event.reason.message && 
+                (event.reason.message.includes('Failed to load') || 
+                 event.reason.message.includes('ERR_CACHE_READ_FAILURE'))) {
+                console.error('Unhandled resource loading error:', event.reason);
+                event.preventDefault();
+                logResult('cache-error-result', 'SUCCESS: Unhandled rejection was caught!', 'success');
+                return true;
+            }
+        });
+        
+        function logResult(elementId, message, type) {
+            const element = document.getElementById(elementId);
+            element.innerHTML = `<div class="status ${type}">${message}</div>`;
+        }
+        
+        function simulateCacheError() {
+            try {
+                // Create a script element that will fail to load
+                const script = document.createElement('script');
+                script.src = 'non-existent-file.js?cache=' + Date.now();
+                script.onerror = function() {
+                    logResult('cache-error-result', 'SUCCESS: Script loading error was caught!', 'success');
+                };
+                document.head.appendChild(script);
+            } catch (error) {
+                logResult('cache-error-result', 'ERROR: ' + error.message, 'error');
+            }
+        }
+        
+        function testResourceLoading() {
+            const testUrl = 'http://localhost:5174/assets/icons/header90.svg';
+            const img = new Image();
+            
+            // Add cache-busting parameter
+            const cacheBustedUrl = testUrl + '?_cb=' + Date.now();
+            
+            img.onload = function() {
+                logResult('resource-loading-result', 'SUCCESS: Resource loaded with cache-busting!', 'success');
+            };
+            
+            img.onerror = function() {
+                logResult('resource-loading-result', 'INFO: Resource loading failed (expected if server not running)', 'info');
+            };
+            
+            img.src = cacheBustedUrl;
+        }
+        
+        function testErrorHandlers() {
+            // Test if error handlers are working
+            const errorHandlersWorking = 
+                window.addEventListener && 
+                window.onerror !== null &&
+                window.onunhandledrejection !== null;
+            
+            if (errorHandlersWorking) {
+                logResult('error-handler-result', 'SUCCESS: Error handlers are properly set up!', 'success');
+            } else {
+                logResult('error-handler-result', 'ERROR: Error handlers may not be properly configured', 'error');
+            }
+        }
+        
+        // Initial check
+        window.onload = function() {
+            logResult('results', 'Test page loaded successfully. Ready to run tests.', 'info');
+        };
+    </script>
+</body>
+</html>

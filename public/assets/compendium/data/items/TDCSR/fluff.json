@@ -1,0 +1,520 @@
+{
+	"itemFluff": [
+		{
+			"name": "+2 Ring of Protection",
+			"source": "TDCSR",
+			"_copy": {
+				"name": "Ring of Protection",
+				"source": "DMG"
+			}
+		},
+		{
+			"name": "Agony (Awakened)",
+			"source": "TDCSR",
+			"_copy": {
+				"name": "Agony",
+				"source": "TDCSR"
+			}
+		},
+		{
+			"name": "Agony (Dormant)",
+			"source": "TDCSR",
+			"_copy": {
+				"name": "Agony",
+				"source": "TDCSR"
+			}
+		},
+		{
+			"name": "Agony (Exalted)",
+			"source": "TDCSR",
+			"_copy": {
+				"name": "Agony",
+				"source": "TDCSR"
+			}
+		},
+		{
+			"name": "Armor of the Valiant Soul (Awakened)",
+			"source": "TDCSR",
+			"_copy": {
+				"name": "Armor of the Valiant Soul",
+				"source": "TDCSR"
+			}
+		},
+		{
+			"name": "Armor of the Valiant Soul (Dormant)",
+			"source": "TDCSR",
+			"_copy": {
+				"name": "Armor of the Valiant Soul",
+				"source": "TDCSR"
+			}
+		},
+		{
+			"name": "Armor of the Valiant Soul (Exalted)",
+			"source": "TDCSR",
+			"_copy": {
+				"name": "Armor of the Valiant Soul",
+				"source": "TDCSR"
+			}
+		},
+		{
+			"name": "Cabal's Ruin (Awakened)",
+			"source": "TDCSR",
+			"_copy": {
+				"name": "Cabal's Ruin",
+				"source": "TDCSR"
+			}
+		},
+		{
+			"name": "Cabal's Ruin (Dormant)",
+			"source": "TDCSR",
+			"_copy": {
+				"name": "Cabal's Ruin",
+				"source": "TDCSR"
+			}
+		},
+		{
+			"name": "Cabal's Ruin (Exalted)",
+			"source": "TDCSR",
+			"_copy": {
+				"name": "Cabal's Ruin",
+				"source": "TDCSR"
+			}
+		},
+		{
+			"name": "Circlet of Barbed Vision (Awakened)",
+			"source": "TDCSR",
+			"_copy": {
+				"name": "Circlet of Barbed Vision",
+				"source": "TDCSR"
+			}
+		},
+		{
+			"name": "Circlet of Barbed Vision (Dormant)",
+			"source": "TDCSR",
+			"_copy": {
+				"name": "Circlet of Barbed Vision",
+				"source": "TDCSR"
+			}
+		},
+		{
+			"name": "Circlet of Barbed Vision (Exalted)",
+			"source": "TDCSR",
+			"_copy": {
+				"name": "Circlet of Barbed Vision",
+				"source": "TDCSR"
+			}
+		},
+		{
+			"name": "Condemner (Awakened)",
+			"source": "TDCSR",
+			"_copy": {
+				"name": "Condemner",
+				"source": "TDCSR"
+			}
+		},
+		{
+			"name": "Condemner (Dormant)",
+			"source": "TDCSR",
+			"_copy": {
+				"name": "Condemner",
+				"source": "TDCSR"
+			}
+		},
+		{
+			"name": "Condemner (Exalted)",
+			"source": "TDCSR",
+			"_copy": {
+				"name": "Condemner",
+				"source": "TDCSR"
+			}
+		},
+		{
+			"name": "Dagger of Denial",
+			"source": "TDCSR",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "items/TDCSR/DaggerofDenial.webp"
+					},
+					"credit": "{@link Stanislav Dikolenko|https://artstation.com/stsdklnk}",
+					"altText": "The Dagger of Denial: a long, thin pointed silver dagger with an ivory coloured hilt crossing in front of an ivory sheath with a silver ends."
+				}
+			]
+		},
+		{
+			"name": "Deathwalker's Ward (Awakened)",
+			"source": "TDCSR",
+			"_copy": {
+				"name": "Deathwalker's Ward",
+				"source": "TDCSR"
+			}
+		},
+		{
+			"name": "Deathwalker's Ward (Dormant)",
+			"source": "TDCSR",
+			"_copy": {
+				"name": "Deathwalker's Ward",
+				"source": "TDCSR"
+			}
+		},
+		{
+			"name": "Deathwalker's Ward (Exalted)",
+			"source": "TDCSR",
+			"_copy": {
+				"name": "Deathwalker's Ward",
+				"source": "TDCSR"
+			}
+		},
+		{
+			"name": "Fenthras (Awakened)",
+			"source": "TDCSR",
+			"_copy": {
+				"name": "Fenthras",
+				"source": "TDCSR"
+			}
+		},
+		{
+			"name": "Fenthras (Dormant)",
+			"source": "TDCSR",
+			"_copy": {
+				"name": "Fenthras",
+				"source": "TDCSR"
+			}
+		},
+		{
+			"name": "Fenthras (Exalted)",
+			"source": "TDCSR",
+			"_copy": {
+				"name": "Fenthras",
+				"source": "TDCSR"
+			}
+		},
+		{
+			"name": "Flamefriend Lantern",
+			"source": "TDCSR",
+			"entries": [
+				{
+					"type": "quote",
+					"entries": [
+						"He was given to me by your father, little one. He kept us warm while your father and I trekked through the Dreemoth Ravine and the ruins of Draconia twenty years ago. Such vicious blizzards, the likes of which are only topped by the Neverfields—or Eiselcross, so I've heard. You should have seen us, marching through the snow, dozens of Ashari cloaked in flame, melting trenches in the rime as they advanced, and me, my furs pulled around my nose, blinking through the snow, holding tight to this little one.",
+						"When your father returned to Pyrah, I feared I'd never see our little flamefriend again, but.... Here, hold him, hear his little elemental heart fluttering. Think of your father when you feel that warmth, protecting you, watching over you. No matter where in the world you are, whether you're near Pyrah or far, he'll be a bit of family, and a bit of home."
+					],
+					"by": "Talus Naj",
+					"from": "to his goddaughter, Ev of Pyrah"
+				}
+			]
+		},
+		{
+			"name": "Graz'tchar, the Decadent End",
+			"source": "TDCSR",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "items/TDCSR/Graz'tchar.webp"
+					},
+					"credit": "{@link Clara Daly|https://tinyraptors.com/}",
+					"altText": "Graz'tchar, The Decadent End: A silver greatsword outlined in gold and embedded with rubies. It has a cross-shaped golden hilt with a silver and ruby pommel."
+				}
+			]
+		},
+		{
+			"name": "Honor's Last Stand (Awakened)",
+			"source": "TDCSR",
+			"_copy": {
+				"name": "Honor's Last Stand",
+				"source": "TDCSR"
+			}
+		},
+		{
+			"name": "Honor's Last Stand (Dormant)",
+			"source": "TDCSR",
+			"_copy": {
+				"name": "Honor's Last Stand",
+				"source": "TDCSR"
+			}
+		},
+		{
+			"name": "Honor's Last Stand (Exalted)",
+			"source": "TDCSR",
+			"_copy": {
+				"name": "Honor's Last Stand",
+				"source": "TDCSR"
+			}
+		},
+		{
+			"name": "Kiss of the Changebringer (Awakened)",
+			"source": "TDCSR",
+			"_copy": {
+				"name": "Kiss of the Changebringer",
+				"source": "TDCSR"
+			}
+		},
+		{
+			"name": "Kiss of the Changebringer (Dormant)",
+			"source": "TDCSR",
+			"_copy": {
+				"name": "Kiss of the Changebringer",
+				"source": "TDCSR"
+			}
+		},
+		{
+			"name": "Kiss of the Changebringer (Exalted)",
+			"source": "TDCSR",
+			"_copy": {
+				"name": "Kiss of the Changebringer",
+				"source": "TDCSR"
+			}
+		},
+		{
+			"name": "Mirror of Infinite Transpondence",
+			"source": "TDCSR",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "items/TDCSR/MirrorTranspondence.webp"
+					},
+					"credit": "{@link Clara Daly|https://tinyraptors.com/}",
+					"altText": "Mirror of Infinite Transpondence: a silver, handheld mirror with intricate designs all around. A face is carved at the top of the handle, and an eye at the top of the mirror. Inside the mirror is a picture of a stone tower with a wind-torn cloth peak."
+				}
+			]
+		},
+		{
+			"name": "Mythcarver (Awakened)",
+			"source": "TDCSR",
+			"_copy": {
+				"name": "Mythcarver",
+				"source": "TDCSR"
+			}
+		},
+		{
+			"name": "Mythcarver (Dormant)",
+			"source": "TDCSR",
+			"_copy": {
+				"name": "Mythcarver",
+				"source": "TDCSR"
+			}
+		},
+		{
+			"name": "Mythcarver (Exalted)",
+			"source": "TDCSR",
+			"_copy": {
+				"name": "Mythcarver",
+				"source": "TDCSR"
+			}
+		},
+		{
+			"name": "Plate of the Dawnmartyr (Awakened)",
+			"source": "TDCSR",
+			"_copy": {
+				"name": "Plate of the Dawnmartyr",
+				"source": "TDCSR"
+			}
+		},
+		{
+			"name": "Plate of the Dawnmartyr (Dormant)",
+			"source": "TDCSR",
+			"_copy": {
+				"name": "Plate of the Dawnmartyr",
+				"source": "TDCSR"
+			}
+		},
+		{
+			"name": "Plate of the Dawnmartyr (Exalted)",
+			"source": "TDCSR",
+			"_copy": {
+				"name": "Plate of the Dawnmartyr",
+				"source": "TDCSR"
+			}
+		},
+		{
+			"name": "Pyremaul (Awakened)",
+			"source": "TDCSR",
+			"_copy": {
+				"name": "Pyremaul",
+				"source": "TDCSR"
+			}
+		},
+		{
+			"name": "Pyremaul (Dormant)",
+			"source": "TDCSR",
+			"_copy": {
+				"name": "Pyremaul",
+				"source": "TDCSR"
+			}
+		},
+		{
+			"name": "Pyremaul (Exalted)",
+			"source": "TDCSR",
+			"_copy": {
+				"name": "Pyremaul",
+				"source": "TDCSR"
+			}
+		},
+		{
+			"name": "Skysail",
+			"source": "TDCSR",
+			"entries": [
+				{
+					"type": "quote",
+					"entries": [
+						"Oh! Oh gods, are you seriously asking me to explain it? Geez, sure, I'll try, but you really gotta feel it, you know? The sensation of the wind whipping past you as you shoot up into the sky, then—whoa!—your stomach just drops out from you, and it's like you left your heart behind as you start to fall. It's like nothing's holding onto you, then—whoosh!—the wind catches you, and swings you back into the sky."
+					],
+					"by": "Air Ashari druid initiate Kelthai",
+					"from": "on skysailing"
+				}
+			],
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "items/TDCSR/Skysail.webp"
+					},
+					"credit": "{@link Claudia Ianniciello|https://artstation.com/claudiasg}",
+					"altText": "An Ashari woman with long orange hair flies on her white-winged skysail through a rocky canyon. She wears green clothing."
+				}
+			]
+		},
+		{
+			"name": "Skyship",
+			"source": "TDCSR",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "book/TDCSR/Chapter3-Skyship.webp"
+					},
+					"credit": "{@link Svetoslav Petrov|https://artstation.com/svetoslavpetrov}",
+					"altText": "A skyship, its white sails entirely unfurled, flies through a dusky, red sky. The ship emanates a glowing, blue arcane magic below it, keeping it aloft."
+				}
+			]
+		},
+		{
+			"name": "Spire of Conflux (Awakened)",
+			"source": "TDCSR",
+			"_copy": {
+				"name": "Spire of Conflux",
+				"source": "TDCSR"
+			}
+		},
+		{
+			"name": "Spire of Conflux (Dormant)",
+			"source": "TDCSR",
+			"_copy": {
+				"name": "Spire of Conflux",
+				"source": "TDCSR"
+			}
+		},
+		{
+			"name": "Spire of Conflux (Exalted)",
+			"source": "TDCSR",
+			"_copy": {
+				"name": "Spire of Conflux",
+				"source": "TDCSR"
+			}
+		},
+		{
+			"name": "Star Razor (Awakened)",
+			"source": "TDCSR",
+			"_copy": {
+				"name": "Star Razor",
+				"source": "TDCSR"
+			}
+		},
+		{
+			"name": "Star Razor (Dormant)",
+			"source": "TDCSR",
+			"_copy": {
+				"name": "Star Razor",
+				"source": "TDCSR"
+			}
+		},
+		{
+			"name": "Star Razor (Exalted)",
+			"source": "TDCSR",
+			"_copy": {
+				"name": "Star Razor",
+				"source": "TDCSR"
+			}
+		},
+		{
+			"name": "Titanstone Knuckles (Awakened)",
+			"source": "TDCSR",
+			"_copy": {
+				"name": "Titanstone Knuckles",
+				"source": "TDCSR"
+			}
+		},
+		{
+			"name": "Titanstone Knuckles (Dormant)",
+			"source": "TDCSR",
+			"_copy": {
+				"name": "Titanstone Knuckles",
+				"source": "TDCSR"
+			}
+		},
+		{
+			"name": "Titanstone Knuckles (Exalted)",
+			"source": "TDCSR",
+			"_copy": {
+				"name": "Titanstone Knuckles",
+				"source": "TDCSR"
+			}
+		},
+		{
+			"name": "Whisper (Awakened)",
+			"source": "TDCSR",
+			"_copy": {
+				"name": "Whisper",
+				"source": "TDCSR"
+			}
+		},
+		{
+			"name": "Whisper (Dormant)",
+			"source": "TDCSR",
+			"_copy": {
+				"name": "Whisper",
+				"source": "TDCSR"
+			}
+		},
+		{
+			"name": "Whisper (Exalted)",
+			"source": "TDCSR",
+			"_copy": {
+				"name": "Whisper",
+				"source": "TDCSR"
+			}
+		},
+		{
+			"name": "Wraps of Dyamak (Awakened)",
+			"source": "TDCSR",
+			"_copy": {
+				"name": "Wraps of Dyamak",
+				"source": "TDCSR"
+			}
+		},
+		{
+			"name": "Wraps of Dyamak (Dormant)",
+			"source": "TDCSR",
+			"_copy": {
+				"name": "Wraps of Dyamak",
+				"source": "TDCSR"
+			}
+		},
+		{
+			"name": "Wraps of Dyamak (Exalted)",
+			"source": "TDCSR",
+			"_copy": {
+				"name": "Wraps of Dyamak",
+				"source": "TDCSR"
+			}
+		}
+	]
+}

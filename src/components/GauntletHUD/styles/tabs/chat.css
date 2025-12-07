@@ -1,0 +1,411 @@
+/**
+ * GauntletHUD Chat Tab Styles
+ * Chat messages, sub-tabs, and input
+ */
+
+.chat-tab-content {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  position: relative;
+}
+
+.chat-sub-tabs {
+  display: flex;
+  gap: 2px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.chat-sub-tab {
+  flex: 1;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-width: 50px;
+}
+
+.chat-sub-tab:hover {
+  background: rgba(155, 89, 182, 0.15);
+}
+
+.chat-sub-tab.active {
+  background: rgba(155, 89, 182, 0.2);
+  border-color: var(--border-active);
+  color: var(--accent-purple);
+}
+
+/* Trash Icon Button */
+.chat-sub-tab-trash {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  margin-left: -4px;
+  margin-right: 4px;
+  border-radius: 4px;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 0.65rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  opacity: 0.6;
+}
+
+.chat-sub-tab-trash:hover {
+  background: rgba(255, 74, 74, 0.2);
+  color: var(--color-health, #ff6b6b);
+  opacity: 1;
+}
+
+.chat-sub-tab-trash:active {
+  transform: scale(0.9);
+}
+
+/* Delete Confirmation Prompt */
+.chat-delete-confirm {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  background: linear-gradient(135deg, rgba(255, 74, 74, 0.15), rgba(255, 100, 50, 0.1));
+  border: 1px solid rgba(255, 74, 74, 0.3);
+  border-radius: 8px;
+  font-size: 0.75rem;
+  color: var(--text-primary);
+}
+
+.chat-delete-confirm span {
+  flex: 1;
+}
+
+.chat-delete-yes,
+.chat-delete-no {
+  padding: 4px 12px;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.chat-delete-yes {
+  background: rgba(255, 74, 74, 0.3);
+  border: 1px solid rgba(255, 74, 74, 0.5);
+  color: #ff6b6b;
+}
+
+.chat-delete-yes:hover {
+  background: rgba(255, 74, 74, 0.5);
+}
+
+.chat-delete-no {
+  background: rgba(100, 100, 120, 0.3);
+  border: 1px solid rgba(100, 100, 120, 0.5);
+  color: var(--text-secondary);
+}
+
+.chat-delete-no:hover {
+  background: rgba(100, 100, 120, 0.5);
+}
+
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 8px;
+  /* Touch scroll - removed -webkit-overflow-scrolling which causes blur on transformed elements */
+  touch-action: pan-y;
+}
+
+.chat-message {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(40, 40, 60, 0.4);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.chat-message.system {
+  background: rgba(155, 89, 182, 0.15);
+  border-left: 3px solid var(--accent-purple);
+}
+
+.chat-message.success {
+  background: rgba(74, 255, 122, 0.1);
+  border-left: 3px solid var(--color-success);
+}
+
+.chat-message.danger {
+  background: rgba(255, 74, 74, 0.1);
+  border-left: 3px solid var(--color-health);
+}
+
+.chat-message-sender {
+  font-weight: 600;
+  color: var(--accent-gold);
+  margin-right: 6px;
+}
+
+/* Sticky Input Area - Always at bottom */
+.chat-input-area {
+  display: flex;
+  gap: 6px;
+  position: sticky;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding-top: 8px;
+  background: linear-gradient(to top, var(--hud-tint-bg, rgba(30, 30, 50, 0.95)) 80%, transparent);
+  z-index: 10;
+}
+
+.chat-input {
+  flex: 1;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: rgba(40, 40, 60, 0.6);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.8rem;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.chat-input:focus {
+  border-color: var(--border-active);
+}
+
+.chat-input::placeholder {
+  color: var(--text-muted);
+}
+
+.chat-send-btn {
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--accent-purple), var(--accent-purple-dark));
+  border: none;
+  color: white;
+  font-weight: 600;
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.chat-send-btn:hover {
+  box-shadow: 0 0 15px var(--accent-purple-glow);
+}
+
+/* Sub-tab badges */
+.chat-sub-tab-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  margin-left: 4px;
+  font-size: 0.55rem;
+  font-weight: 700;
+  background: var(--accent-purple);
+  color: white;
+  border-radius: 8px;
+}
+
+.chat-sub-tab-badge.combat {
+  background: var(--color-health);
+}
+
+/* Combat Message Styling */
+.combat-message {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, rgba(255, 74, 74, 0.1), rgba(255, 100, 50, 0.05));
+  border-left: 3px solid var(--color-health);
+  margin-bottom: 6px;
+}
+
+.combat-message-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.combat-sender {
+  font-weight: 600;
+  color: var(--color-health);
+  font-size: 0.8rem;
+}
+
+.combat-timestamp {
+  font-size: 0.6rem;
+  color: var(--text-muted);
+}
+
+.combat-action {
+  font-size: 0.75rem;
+  color: var(--text-primary);
+  line-height: 1.4;
+  margin-bottom: 6px;
+}
+
+.combat-roll {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 6px;
+  font-size: 0.7rem;
+}
+
+.roll-dice {
+  font-weight: 600;
+  color: var(--accent-purple);
+  margin-right: 6px;
+}
+
+.roll-result {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.roll-values {
+  color: var(--text-secondary);
+  font-family: 'Consolas', 'Monaco', monospace;
+}
+
+.roll-modifier {
+  color: var(--accent-purple);
+}
+
+.roll-equals {
+  color: var(--text-muted);
+}
+
+.roll-total {
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--text-primary);
+}
+
+.roll-total.crit {
+  color: var(--accent-gold);
+  text-shadow: 0 0 8px var(--accent-gold-glow);
+}
+
+.roll-total.fumble {
+  color: var(--color-health);
+}
+
+.roll-crit-label {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  background: linear-gradient(135deg, var(--accent-gold), #ff9500);
+  color: #000;
+  font-size: 0.55rem;
+  font-weight: 700;
+  border-radius: 4px;
+  text-transform: uppercase;
+  animation: critPulse 0.8s ease-in-out infinite alternate;
+}
+
+@keyframes critPulse {
+  0% { box-shadow: 0 0 4px var(--accent-gold-glow); }
+  100% { box-shadow: 0 0 12px var(--accent-gold-glow); }
+}
+
+.roll-fumble-label {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  background: var(--color-health);
+  color: white;
+  font-size: 0.55rem;
+  font-weight: 700;
+  border-radius: 4px;
+  text-transform: uppercase;
+}
+
+.roll-damage {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.damage-label {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+}
+
+.damage-value {
+  font-weight: 700;
+  color: var(--color-health);
+}
+
+.damage-type {
+  font-size: 0.6rem;
+  color: var(--text-secondary);
+  font-style: italic;
+  margin-left: 4px;
+}
+
+/* Dice Roll Message Styling */
+.chat-message.dice-roll {
+  background: linear-gradient(135deg, rgba(155, 89, 182, 0.15), rgba(74, 158, 255, 0.1));
+  border-left: 3px solid var(--accent-purple);
+}
+
+.dice-roll-content {
+  font-size: 0.75rem;
+  color: var(--text-primary);
+}
+
+.dice-roll-details {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  padding: 4px 8px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 4px;
+  font-family: 'Consolas', 'Monaco', monospace;
+  font-size: 0.7rem;
+}
+
+.roll-notation {
+  color: var(--accent-purple);
+  font-weight: 600;
+}
+
+.dice-roll-details .roll-values {
+  color: var(--text-secondary);
+}
+
+.dice-roll-details .roll-total {
+  font-weight: 700;
+  color: var(--accent-gold);
+}

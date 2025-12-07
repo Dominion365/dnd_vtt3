@@ -1,0 +1,951 @@
+{
+  "AAG": {
+    "code": "AAG",
+    "categories": {
+      "spells": {
+        "spells": 2
+      },
+      "items": {
+        "items": 20
+      },
+      "races": {
+        "races": 6
+      },
+      "backgrounds": {
+        "backgrounds": 2
+      }
+    }
+  },
+  "AI": {
+    "code": "AI",
+    "categories": {
+      "spells": {
+        "spells": 7
+      },
+      "items": {
+        "items": 23
+      },
+      "races": {
+        "races": 1
+      },
+      "backgrounds": {
+        "backgrounds": 5
+      }
+    }
+  },
+  "AitFR-AVT": {
+    "code": "AitFR-AVT",
+    "categories": {
+      "spells": {
+        "spells": 1
+      },
+      "items": {
+        "items": 3
+      }
+    }
+  },
+  "BMT": {
+    "code": "BMT",
+    "categories": {
+      "spells": {
+        "spells": 3
+      },
+      "items": {
+        "items": 73
+      },
+      "backgrounds": {
+        "backgrounds": 2
+      },
+      "feats": {
+        "feats": 1
+      }
+    }
+  },
+  "EGW": {
+    "code": "EGW",
+    "categories": {
+      "spells": {
+        "spells": 15
+      },
+      "classes": {
+        "classes": 0
+      },
+      "items": {
+        "items": 85
+      },
+      "races": {
+        "races": 1
+      },
+      "backgrounds": {
+        "backgrounds": 7
+      }
+    }
+  },
+  "FTD": {
+    "code": "FTD",
+    "categories": {
+      "spells": {
+        "spells": 7
+      },
+      "classes": {
+        "classes": 0
+      },
+      "items": {
+        "items": 24
+      },
+      "races": {
+        "races": 3
+      },
+      "feats": {
+        "feats": 3
+      }
+    }
+  },
+  "GGR": {
+    "code": "GGR",
+    "categories": {
+      "spells": {
+        "spells": 1
+      },
+      "items": {
+        "items": 41
+      },
+      "races": {
+        "races": 6
+      },
+      "backgrounds": {
+        "backgrounds": 10
+      }
+    }
+  },
+  "IDRotF": {
+    "code": "IDRotF",
+    "categories": {
+      "spells": {
+        "spells": 2
+      },
+      "items": {
+        "items": 22
+      }
+    }
+  },
+  "LLK": {
+    "code": "LLK",
+    "categories": {
+      "spells": {
+        "spells": 3
+      },
+      "items": {
+        "items": 13
+      }
+    }
+  },
+  "PHB": {
+    "code": "PHB",
+    "categories": {
+      "spells": {
+        "spells": 361
+      },
+      "classes": {
+        "classes": 12
+      },
+      "items": {
+        "items": 259
+      },
+      "races": {
+        "races": 9
+      },
+      "backgrounds": {
+        "backgrounds": 20
+      },
+      "feats": {
+        "feats": 42
+      }
+    }
+  },
+  "SatO": {
+    "code": "SatO",
+    "categories": {
+      "spells": {
+        "spells": 2
+      },
+      "items": {
+        "items": 5
+      },
+      "backgrounds": {
+        "backgrounds": 2
+      },
+      "feats": {
+        "feats": 7
+      }
+    }
+  },
+  "SCC": {
+    "code": "SCC",
+    "categories": {
+      "spells": {
+        "spells": 5
+      },
+      "items": {
+        "items": 18
+      },
+      "races": {
+        "races": 1
+      },
+      "backgrounds": {
+        "backgrounds": 5
+      },
+      "feats": {
+        "feats": 2
+      }
+    }
+  },
+  "TCE": {
+    "code": "TCE",
+    "categories": {
+      "spells": {
+        "spells": 21
+      },
+      "classes": {
+        "classes": 4
+      },
+      "items": {
+        "items": 84
+      },
+      "races": {
+        "races": 1
+      },
+      "feats": {
+        "feats": 15
+      }
+    }
+  },
+  "TDCSR": {
+    "code": "TDCSR",
+    "categories": {
+      "spells": {
+        "spells": 2
+      },
+      "classes": {
+        "classes": 0
+      },
+      "items": {
+        "items": 91
+      },
+      "backgrounds": {
+        "backgrounds": 7
+      },
+      "feats": {
+        "feats": 7
+      }
+    }
+  },
+  "XGE": {
+    "code": "XGE",
+    "categories": {
+      "spells": {
+        "spells": 95
+      },
+      "classes": {
+        "classes": 0
+      },
+      "items": {
+        "items": 43
+      },
+      "feats": {
+        "feats": 15
+      }
+    }
+  },
+  "XPHB": {
+    "code": "XPHB",
+    "categories": {
+      "spells": {
+        "spells": 391
+      },
+      "classes": {
+        "classes": 12
+      },
+      "items": {
+        "items": 217
+      },
+      "races": {
+        "races": 10
+      },
+      "backgrounds": {
+        "backgrounds": 16
+      },
+      "feats": {
+        "feats": 77
+      }
+    }
+  },
+  "SCAG": {
+    "code": "SCAG",
+    "categories": {
+      "classes": {
+        "classes": 0
+      },
+      "items": {
+        "items": 13
+      },
+      "backgrounds": {
+        "backgrounds": 13
+      }
+    }
+  },
+  "BGG": {
+    "code": "BGG",
+    "categories": {
+      "classes": {
+        "classes": 0
+      },
+      "items": {
+        "items": 31
+      },
+      "backgrounds": {
+        "backgrounds": 2
+      },
+      "feats": {
+        "feats": 8
+      }
+    }
+  },
+  "VRGR": {
+    "code": "VRGR",
+    "categories": {
+      "classes": {
+        "classes": 0
+      },
+      "items": {
+        "items": 5
+      },
+      "races": {
+        "races": 3
+      },
+      "backgrounds": {
+        "backgrounds": 2
+      }
+    }
+  },
+  "DMG": {
+    "code": "DMG",
+    "categories": {
+      "classes": {
+        "classes": 0
+      },
+      "items": {
+        "items": 515
+      },
+      "races": {
+        "races": 17
+      }
+    }
+  },
+  "PSA": {
+    "code": "PSA",
+    "categories": {
+      "classes": {
+        "classes": 0
+      },
+      "races": {
+        "races": 5
+      },
+      "backgrounds": {
+        "backgrounds": 4
+      }
+    }
+  },
+  "UATheMysticClass": {
+    "code": "UATheMysticClass",
+    "categories": {
+      "classes": {
+        "classes": 1
+      }
+    }
+  },
+  "PSK": {
+    "code": "PSK",
+    "categories": {
+      "classes": {
+        "classes": 0
+      },
+      "races": {
+        "races": 5
+      },
+      "feats": {
+        "feats": 2
+      }
+    }
+  },
+  "DSotDQ": {
+    "code": "DSotDQ",
+    "categories": {
+      "classes": {
+        "classes": 0
+      },
+      "items": {
+        "items": 6
+      },
+      "races": {
+        "races": 1
+      },
+      "backgrounds": {
+        "backgrounds": 2
+      },
+      "feats": {
+        "feats": 9
+      }
+    }
+  },
+  "XDMG": {
+    "code": "XDMG",
+    "categories": {
+      "items": {
+        "items": 593
+      }
+    }
+  },
+  "ERLW": {
+    "code": "ERLW",
+    "categories": {
+      "items": {
+        "items": 31
+      },
+      "races": {
+        "races": 8
+      },
+      "backgrounds": {
+        "backgrounds": 1
+      },
+      "feats": {
+        "feats": 2
+      }
+    }
+  },
+  "OotA": {
+    "code": "OotA",
+    "categories": {
+      "items": {
+        "items": 18
+      }
+    }
+  },
+  "ToA": {
+    "code": "ToA",
+    "categories": {
+      "items": {
+        "items": 27
+      },
+      "backgrounds": {
+        "backgrounds": 2
+      }
+    }
+  },
+  "CoA": {
+    "code": "CoA",
+    "categories": {
+      "items": {
+        "items": 25
+      }
+    }
+  },
+  "WDH": {
+    "code": "WDH",
+    "categories": {
+      "items": {
+        "items": 28
+      }
+    }
+  },
+  "MOT": {
+    "code": "MOT",
+    "categories": {
+      "items": {
+        "items": 12
+      },
+      "races": {
+        "races": 5
+      },
+      "backgrounds": {
+        "backgrounds": 1
+      }
+    }
+  },
+  "CM": {
+    "code": "CM",
+    "categories": {
+      "items": {
+        "items": 12
+      }
+    }
+  },
+  "NRH-TLT": {
+    "code": "NRH-TLT",
+    "categories": {
+      "items": {
+        "items": 1
+      }
+    }
+  },
+  "PSX": {
+    "code": "PSX",
+    "categories": {
+      "items": {
+        "items": 50
+      },
+      "races": {
+        "races": 3
+      },
+      "feats": {
+        "feats": 1
+      }
+    }
+  },
+  "NRH-AT": {
+    "code": "NRH-AT",
+    "categories": {
+      "items": {
+        "items": 2
+      }
+    }
+  },
+  "TftYP": {
+    "code": "TftYP",
+    "categories": {
+      "items": {
+        "items": 22
+      }
+    }
+  },
+  "QftIS": {
+    "code": "QftIS",
+    "categories": {
+      "items": {
+        "items": 11
+      }
+    }
+  },
+  "PotA": {
+    "code": "PotA",
+    "categories": {
+      "items": {
+        "items": 20
+      }
+    }
+  },
+  "SKT": {
+    "code": "SKT",
+    "categories": {
+      "items": {
+        "items": 20
+      }
+    }
+  },
+  "BGDIA": {
+    "code": "BGDIA",
+    "categories": {
+      "items": {
+        "items": 13
+      },
+      "backgrounds": {
+        "backgrounds": 14
+      }
+    }
+  },
+  "JttRC": {
+    "code": "JttRC",
+    "categories": {
+      "items": {
+        "items": 5
+      }
+    }
+  },
+  "WBtW": {
+    "code": "WBtW",
+    "categories": {
+      "items": {
+        "items": 19
+      },
+      "races": {
+        "races": 2
+      },
+      "backgrounds": {
+        "backgrounds": 2
+      }
+    }
+  },
+  "WDMM": {
+    "code": "WDMM",
+    "categories": {
+      "items": {
+        "items": 26
+      }
+    }
+  },
+  "HotDQ": {
+    "code": "HotDQ",
+    "categories": {
+      "items": {
+        "items": 6
+      }
+    }
+  },
+  "IMR": {
+    "code": "IMR",
+    "categories": {
+      "items": {
+        "items": 11
+      }
+    }
+  },
+  "CoS": {
+    "code": "CoS",
+    "categories": {
+      "items": {
+        "items": 14
+      }
+    }
+  },
+  "RoTOS": {
+    "code": "RoTOS",
+    "categories": {
+      "items": {
+        "items": 4
+      }
+    }
+  },
+  "SDW": {
+    "code": "SDW",
+    "categories": {
+      "items": {
+        "items": 1
+      }
+    }
+  },
+  "KftGV": {
+    "code": "KftGV",
+    "categories": {
+      "items": {
+        "items": 8
+      }
+    }
+  },
+  "HotB": {
+    "code": "HotB",
+    "categories": {
+      "items": {
+        "items": 2
+      }
+    }
+  },
+  "PaBTSO": {
+    "code": "PaBTSO",
+    "categories": {
+      "items": {
+        "items": 23
+      }
+    }
+  },
+  "WttHC": {
+    "code": "WttHC",
+    "categories": {
+      "items": {
+        "items": 8
+      }
+    }
+  },
+  "GoS": {
+    "code": "GoS",
+    "categories": {
+      "items": {
+        "items": 6
+      },
+      "backgrounds": {
+        "backgrounds": 4
+      }
+    }
+  },
+  "VEoR": {
+    "code": "VEoR",
+    "categories": {
+      "items": {
+        "items": 3
+      }
+    }
+  },
+  "XMM": {
+    "code": "XMM",
+    "categories": {
+      "items": {
+        "items": 1
+      }
+    }
+  },
+  "RMBRE": {
+    "code": "RMBRE",
+    "categories": {
+      "items": {
+        "items": 1
+      }
+    }
+  },
+  "TTP": {
+    "code": "TTP",
+    "categories": {
+      "items": {
+        "items": 1
+      },
+      "races": {
+        "races": 1
+      }
+    }
+  },
+  "XMtS": {
+    "code": "XMtS",
+    "categories": {
+      "items": {
+        "items": 6
+      }
+    }
+  },
+  "RoT": {
+    "code": "RoT",
+    "categories": {
+      "items": {
+        "items": 3
+      }
+    }
+  },
+  "LMoP": {
+    "code": "LMoP",
+    "categories": {
+      "items": {
+        "items": 5
+      }
+    }
+  },
+  "CRCotN": {
+    "code": "CRCotN",
+    "categories": {
+      "items": {
+        "items": 14
+      }
+    }
+  },
+  "MTF": {
+    "code": "MTF",
+    "categories": {
+      "items": {
+        "items": 4
+      },
+      "races": {
+        "races": 1
+      },
+      "feats": {
+        "feats": 1
+      }
+    }
+  },
+  "VGM": {
+    "code": "VGM",
+    "categories": {
+      "items": {
+        "items": 7
+      },
+      "races": {
+        "races": 13
+      }
+    }
+  },
+  "DC": {
+    "code": "DC",
+    "categories": {
+      "items": {
+        "items": 2
+      }
+    }
+  },
+  "MM": {
+    "code": "MM",
+    "categories": {
+      "items": {
+        "items": 4
+      }
+    }
+  },
+  "HAT-LMI": {
+    "code": "HAT-LMI",
+    "categories": {
+      "items": {
+        "items": 5
+      }
+    }
+  },
+  "DitLCoT": {
+    "code": "DitLCoT",
+    "categories": {
+      "items": {
+        "items": 3
+      }
+    }
+  },
+  "LoX": {
+    "code": "LoX",
+    "categories": {
+      "items": {
+        "items": 1
+      }
+    }
+  },
+  "MCV2DC": {
+    "code": "MCV2DC",
+    "categories": {
+      "items": {
+        "items": 1
+      }
+    }
+  },
+  "UtHftLH": {
+    "code": "UtHftLH",
+    "categories": {
+      "items": {
+        "items": 1
+      }
+    }
+  },
+  "AitFR-THP": {
+    "code": "AitFR-THP",
+    "categories": {
+      "items": {
+        "items": 1
+      }
+    }
+  },
+  "BAM": {
+    "code": "BAM",
+    "categories": {
+      "items": {
+        "items": 1
+      }
+    }
+  },
+  "EET": {
+    "code": "EET",
+    "categories": {
+      "items": {
+        "items": 1
+      }
+    }
+  },
+  "AZfyT": {
+    "code": "AZfyT",
+    "categories": {
+      "items": {
+        "items": 1
+      }
+    }
+  },
+  "OGA": {
+    "code": "OGA",
+    "categories": {
+      "items": {
+        "items": 1
+      },
+      "races": {
+        "races": 1
+      }
+    }
+  },
+  "HftT": {
+    "code": "HftT",
+    "categories": {
+      "items": {
+        "items": 1
+      }
+    }
+  },
+  "EEPC": {
+    "code": "EEPC",
+    "categories": {
+      "races": {
+        "races": 2
+      }
+    }
+  },
+  "MPMM": {
+    "code": "MPMM",
+    "categories": {
+      "races": {
+        "races": 30
+      }
+    }
+  },
+  "PSD": {
+    "code": "PSD",
+    "categories": {
+      "races": {
+        "races": 1
+      }
+    }
+  },
+  "PSZ": {
+    "code": "PSZ",
+    "categories": {
+      "races": {
+        "races": 6
+      }
+    }
+  },
+  "AWM": {
+    "code": "AWM",
+    "categories": {
+      "races": {
+        "races": 1
+      }
+    }
+  },
+  "PSI": {
+    "code": "PSI",
+    "categories": {
+      "races": {
+        "races": 1
+      },
+      "backgrounds": {
+        "backgrounds": 1
+      }
+    }
+  },
+  "LR": {
+    "code": "LR",
+    "categories": {
+      "races": {
+        "races": 1
+      }
+    }
+  },
+  "ALCurseOfStrahd": {
+    "code": "ALCurseOfStrahd",
+    "categories": {
+      "backgrounds": {
+        "backgrounds": 6
+      }
+    }
+  },
+  "ALElementalEvil": {
+    "code": "ALElementalEvil",
+    "categories": {
+      "backgrounds": {
+        "backgrounds": 5
+      }
+    }
+  },
+  "ALRageOfDemons": {
+    "code": "ALRageOfDemons",
+    "categories": {
+      "backgrounds": {
+        "backgrounds": 7
+      }
+    }
+  }
+}
