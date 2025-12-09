@@ -45,10 +45,11 @@ export class CombatSystem {
   }
 
   calculateDistance(entity1, entity2) {
-    return Math.sqrt(
-      Math.pow(entity1.gridX - entity2.gridX, 2) + 
-      Math.pow(entity1.gridY - entity2.gridY, 2)
-    );
+    // Use Chebyshev distance for grid-based range calculations
+    // In D&D 5e, diagonal adjacent squares are still 5ft away (1 square)
+    const dx = Math.abs(entity1.gridX - entity2.gridX);
+    const dy = Math.abs(entity1.gridY - entity2.gridY);
+    return Math.max(dx, dy);
   }
 
   isInRange(attacker, target, range) {

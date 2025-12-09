@@ -1,0 +1,645 @@
+/**
+ * TavernPanel.css - Styles for The Bloodied Flagon Tavern
+ * 
+ * Uses Glassmorphism design consistent with rest of Gauntlet UI.
+ * Features smoky, tavern atmosphere with purple/amber accents.
+ */
+
+/* ============================================================================
+   MAIN PANEL
+   ============================================================================ */
+
+.tavern-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 400px;
+  position: relative;
+}
+
+/* ============================================================================
+   HEADER
+   ============================================================================ */
+
+.tavern-header {
+  text-align: center;
+  padding: 12px 16px;
+  background: linear-gradient(135deg, rgba(139, 90, 43, 0.2), rgba(147, 112, 219, 0.1));
+  border-radius: 8px;
+  border: 1px solid rgba(139, 90, 43, 0.3);
+}
+
+.tavern-quote {
+  font-style: italic;
+  color: #d4a574;
+  font-size: 14px;
+  margin: 0 0 4px 0;
+  line-height: 1.4;
+}
+
+.tavern-owner {
+  font-size: 12px;
+  color: rgba(212, 165, 116, 0.7);
+}
+
+/* ============================================================================
+   GOLD DISPLAY
+   ============================================================================ */
+
+.tavern-gold {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: rgba(255, 215, 0, 0.1);
+  border: 1px solid rgba(255, 215, 0, 0.3);
+  border-radius: 8px;
+}
+
+.gold-icon {
+  font-size: 20px;
+}
+
+.gold-amount {
+  font-size: 18px;
+  font-weight: 600;
+  color: #ffd700;
+}
+
+/* ============================================================================
+   ACTIVITIES GRID
+   ============================================================================ */
+
+.tavern-activities {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tavern-activity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: rgba(30, 20, 50, 0.6);
+  border: 1px solid rgba(147, 112, 219, 0.2);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.tavern-activity:hover:not(.used) {
+  background: rgba(50, 35, 80, 0.7);
+  border-color: rgba(147, 112, 219, 0.4);
+  transform: translateX(4px);
+}
+
+.tavern-activity.used {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.tavern-activity.risky:not(.used) {
+  border-color: rgba(239, 68, 68, 0.3);
+  background: rgba(50, 20, 30, 0.5);
+}
+
+.tavern-activity.risky:hover:not(.used) {
+  border-color: rgba(239, 68, 68, 0.5);
+  background: rgba(70, 30, 40, 0.6);
+}
+
+.tavern-activity .activity-icon {
+  font-size: 28px;
+  width: 40px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.tavern-activity .activity-content {
+  flex: 1;
+}
+
+.tavern-activity .activity-content h4 {
+  margin: 0 0 2px 0;
+  font-size: 14px;
+  color: #e8e0f0;
+  font-weight: 600;
+}
+
+.tavern-activity .activity-content p {
+  margin: 0;
+  font-size: 12px;
+  color: rgba(232, 224, 240, 0.6);
+}
+
+.activity-status {
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.activity-status.available {
+  background: rgba(34, 197, 94, 0.2);
+  color: #4ade80;
+  border: 1px solid rgba(34, 197, 94, 0.3);
+}
+
+.activity-status.used {
+  background: rgba(100, 100, 100, 0.2);
+  color: #888;
+  border: 1px solid rgba(100, 100, 100, 0.3);
+}
+
+.activity-status.risky {
+  background: rgba(239, 68, 68, 0.2);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+/* ============================================================================
+   FOOTER
+   ============================================================================ */
+
+.tavern-footer {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid rgba(147, 112, 219, 0.2);
+}
+
+.tavern-leave-btn {
+  width: 100%;
+  padding: 12px;
+  background: rgba(100, 80, 140, 0.3);
+  border: 1px solid rgba(147, 112, 219, 0.3);
+  border-radius: 8px;
+  color: #c4b5fd;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.tavern-leave-btn:hover {
+  background: rgba(120, 100, 160, 0.4);
+  border-color: rgba(147, 112, 219, 0.5);
+}
+
+/* ============================================================================
+   OVERLAY (for results and events)
+   ============================================================================ */
+
+.tavern-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(10, 5, 20, 0.9);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 10;
+  border-radius: 8px;
+}
+
+/* ============================================================================
+   ACTIVITY RESULT
+   ============================================================================ */
+
+.activity-result {
+  width: 100%;
+  max-width: 320px;
+  padding: 20px;
+  background: rgba(30, 20, 50, 0.95);
+  border-radius: 12px;
+  text-align: center;
+}
+
+.activity-result.success {
+  border: 2px solid rgba(34, 197, 94, 0.5);
+  box-shadow: 0 0 20px rgba(34, 197, 94, 0.2);
+}
+
+.activity-result.failure {
+  border: 2px solid rgba(239, 68, 68, 0.5);
+  box-shadow: 0 0 20px rgba(239, 68, 68, 0.2);
+}
+
+.activity-result.critical-success {
+  border: 2px solid rgba(255, 215, 0, 0.6);
+  box-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
+  background: linear-gradient(135deg, rgba(30, 20, 50, 0.95), rgba(60, 50, 30, 0.3));
+}
+
+.activity-result.critical-failure {
+  border: 2px solid rgba(239, 68, 68, 0.7);
+  box-shadow: 0 0 30px rgba(239, 68, 68, 0.3);
+  background: linear-gradient(135deg, rgba(30, 20, 50, 0.95), rgba(60, 20, 20, 0.3));
+}
+
+.result-header {
+  margin-bottom: 12px;
+}
+
+.result-header h4 {
+  margin: 0;
+  font-size: 18px;
+  color: #e8e0f0;
+}
+
+.critical-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  margin-bottom: 8px;
+  background: linear-gradient(135deg, rgba(255, 215, 0, 0.3), rgba(255, 165, 0, 0.3));
+  border: 1px solid rgba(255, 215, 0, 0.5);
+  border-radius: 16px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffd700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.critical-failure .critical-badge {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.3), rgba(185, 28, 28, 0.3));
+  border-color: rgba(239, 68, 68, 0.5);
+  color: #f87171;
+}
+
+.result-roll {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 8px;
+  margin-bottom: 12px;
+  font-family: 'Courier New', monospace;
+}
+
+.result-roll .dice {
+  font-size: 16px;
+}
+
+.result-roll .roll-value {
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffd700;
+}
+
+.result-roll .roll-bonus {
+  color: #4ade80;
+}
+
+.result-roll .roll-total {
+  color: #c4b5fd;
+  font-weight: 600;
+}
+
+.result-roll .roll-dc {
+  color: rgba(232, 224, 240, 0.6);
+  margin-left: 4px;
+}
+
+.result-message {
+  color: rgba(232, 224, 240, 0.9);
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 0 0 16px 0;
+}
+
+.result-rewards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.reward {
+  padding: 6px 12px;
+  border-radius: 16px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.reward.gold.gain {
+  background: rgba(255, 215, 0, 0.2);
+  color: #ffd700;
+  border: 1px solid rgba(255, 215, 0, 0.3);
+}
+
+.reward.gold.loss {
+  background: rgba(239, 68, 68, 0.2);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.reward.favor.gain {
+  background: rgba(147, 112, 219, 0.2);
+  color: #c4b5fd;
+  border: 1px solid rgba(147, 112, 219, 0.3);
+}
+
+.reward.favor.loss {
+  background: rgba(239, 68, 68, 0.2);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.reward.damage {
+  background: rgba(239, 68, 68, 0.2);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.reward.healing {
+  background: rgba(34, 197, 94, 0.2);
+  color: #4ade80;
+  border: 1px solid rgba(34, 197, 94, 0.3);
+}
+
+.reward.bonus {
+  background: rgba(255, 215, 0, 0.15);
+  color: #fcd34d;
+  border: 1px solid rgba(255, 215, 0, 0.3);
+}
+
+.result-close-btn {
+  padding: 10px 24px;
+  background: linear-gradient(135deg, rgba(147, 112, 219, 0.4), rgba(124, 58, 237, 0.4));
+  border: 1px solid rgba(147, 112, 219, 0.5);
+  border-radius: 8px;
+  color: #e8e0f0;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.result-close-btn:hover {
+  background: linear-gradient(135deg, rgba(147, 112, 219, 0.5), rgba(124, 58, 237, 0.5));
+  transform: translateY(-1px);
+}
+
+/* ============================================================================
+   RUMOR DISPLAY
+   ============================================================================ */
+
+.rumor-display {
+  width: 100%;
+  max-width: 320px;
+  padding: 20px;
+  background: rgba(30, 20, 50, 0.95);
+  border-radius: 12px;
+  text-align: center;
+}
+
+.rumor-display.secret {
+  border: 2px solid rgba(168, 85, 247, 0.6);
+  box-shadow: 0 0 25px rgba(168, 85, 247, 0.3);
+}
+
+.rumor-display.major {
+  border: 2px solid rgba(59, 130, 246, 0.5);
+  box-shadow: 0 0 20px rgba(59, 130, 246, 0.2);
+}
+
+.rumor-display.minor {
+  border: 2px solid rgba(147, 112, 219, 0.4);
+}
+
+.rumor-display.misleading {
+  border: 2px solid rgba(245, 158, 11, 0.5);
+  box-shadow: 0 0 20px rgba(245, 158, 11, 0.2);
+}
+
+.rumor-display.nothing {
+  border: 2px solid rgba(100, 100, 100, 0.4);
+}
+
+.rumor-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.rumor-header .rumor-icon {
+  font-size: 24px;
+}
+
+.rumor-header h4 {
+  margin: 0;
+  font-size: 16px;
+  color: #e8e0f0;
+}
+
+.rumor-roll {
+  padding: 8px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 8px;
+  margin-bottom: 12px;
+  font-family: 'Courier New', monospace;
+  color: rgba(232, 224, 240, 0.8);
+}
+
+.rumor-text {
+  margin: 0 0 16px 0;
+  padding: 12px 16px;
+  background: rgba(0, 0, 0, 0.2);
+  border-left: 3px solid rgba(147, 112, 219, 0.5);
+  border-radius: 0 8px 8px 0;
+  font-style: italic;
+  color: #d4a574;
+  text-align: left;
+  line-height: 1.5;
+}
+
+.rumor-message {
+  color: rgba(232, 224, 240, 0.7);
+  margin: 0 0 16px 0;
+}
+
+.rumor-bonus {
+  padding: 8px 16px;
+  background: rgba(255, 215, 0, 0.15);
+  border: 1px solid rgba(255, 215, 0, 0.3);
+  border-radius: 8px;
+  color: #fcd34d;
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+
+.rumor-close-btn {
+  padding: 10px 24px;
+  background: linear-gradient(135deg, rgba(147, 112, 219, 0.4), rgba(124, 58, 237, 0.4));
+  border: 1px solid rgba(147, 112, 219, 0.5);
+  border-radius: 8px;
+  color: #e8e0f0;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.rumor-close-btn:hover {
+  background: linear-gradient(135deg, rgba(147, 112, 219, 0.5), rgba(124, 58, 237, 0.5));
+}
+
+/* ============================================================================
+   RANDOM EVENT DISPLAY
+   ============================================================================ */
+
+.random-event-display {
+  width: 100%;
+  max-width: 320px;
+  padding: 20px;
+  background: rgba(30, 20, 50, 0.95);
+  border: 2px solid rgba(245, 158, 11, 0.5);
+  border-radius: 12px;
+  box-shadow: 0 0 25px rgba(245, 158, 11, 0.2);
+  text-align: center;
+}
+
+.event-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.event-header .event-icon {
+  font-size: 24px;
+}
+
+.event-header h4 {
+  margin: 0;
+  font-size: 18px;
+  color: #fbbf24;
+}
+
+.event-description {
+  color: rgba(232, 224, 240, 0.9);
+  line-height: 1.5;
+  margin: 0 0 16px 0;
+}
+
+.event-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.event-choice-btn {
+  padding: 10px 16px;
+  background: rgba(50, 35, 80, 0.6);
+  border: 1px solid rgba(147, 112, 219, 0.3);
+  border-radius: 8px;
+  color: #e8e0f0;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: left;
+}
+
+.event-choice-btn:hover {
+  background: rgba(70, 50, 100, 0.7);
+  border-color: rgba(147, 112, 219, 0.5);
+  transform: translateX(4px);
+}
+
+.event-effects {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.event-effect {
+  padding: 8px;
+  background: rgba(34, 197, 94, 0.15);
+  border-radius: 6px;
+  color: #4ade80;
+  font-size: 13px;
+}
+
+.event-continue-btn {
+  margin-top: 12px;
+  padding: 10px 24px;
+  background: linear-gradient(135deg, rgba(147, 112, 219, 0.4), rgba(124, 58, 237, 0.4));
+  border: 1px solid rgba(147, 112, 219, 0.5);
+  border-radius: 8px;
+  color: #e8e0f0;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.event-continue-btn:hover {
+  background: linear-gradient(135deg, rgba(147, 112, 219, 0.5), rgba(124, 58, 237, 0.5));
+}
+
+/* ============================================================================
+   ANIMATIONS
+   ============================================================================ */
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { 
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to { 
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tavern-overlay {
+  animation: fadeIn 0.2s ease;
+}
+
+.activity-result,
+.rumor-display,
+.random-event-display {
+  animation: slideUp 0.3s ease;
+}
+
+/* ============================================================================
+   RESPONSIVE
+   ============================================================================ */
+
+@media (max-width: 480px) {
+  .tavern-panel {
+    gap: 12px;
+  }
+  
+  .tavern-activity {
+    padding: 10px 12px;
+  }
+  
+  .tavern-activity .activity-icon {
+    font-size: 24px;
+    width: 32px;
+  }
+  
+  .activity-result,
+  .rumor-display,
+  .random-event-display {
+    padding: 16px;
+  }
+}

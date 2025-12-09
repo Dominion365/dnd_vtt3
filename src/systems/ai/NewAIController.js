@@ -150,17 +150,71 @@ export class NewAIController {
     // Check if gameState exposes visibleCells or we can compute LOS
     // For now, we iterate all characters and check simple distance + wall obstruction
 
-    // Get all player characters - handle both Map and array formats
+    // Get all player characters - prioritize characters array (tokens with grid positions)
+    // over playerCharacters Map (base character data without positions)
     let allTargets = [];
-    if (this.gameState.playerCharacters instanceof Map) {
-      allTargets = Array.from(this.gameState.playerCharacters.values()).filter(c => {
+    
+    // PRIORITY 1: Check characters array for player tokens (isPlayer: true)
+    // This is where TutorialFight and Gauntlet mode spawn player characters WITH grid positions
+    if (this.gameState.characters && Array.isArray(this.gameState.characters)) {
+      const characterTargets = this.gameState.characters.filter(c => {
+        if (!c.isPlayer) return false; // Only player characters are valid targets
         const hp = c.hp || c.hitPoints?.current || 0;
         return hp > 0;
       });
-    } else if (this.gameState.characters) {
-      allTargets = this.gameState.characters.filter(c => c.hp > 0);
+      allTargets.push(...characterTargets);
     }
+    
+    // PRIORITY 2: If no tokens found, fallback to playerCharacters Map
+    // But try to merge grid positions from characters array if available
+    if (allTargets.length === 0 && this.gameState.playerCharacters instanceof Map && this.gameState.playerCharacters.size > 0) {
+      const mapTargets = Array.from(this.gameState.playerCharacters.values()).filter(c => {
+        const hp = c.hp || c.hitPoints?.current || 0;
+        return hp > 0;
+      });
+      
+      // Try to find matching token in characters array to get grid position
+      mapTargets.forEach(target => {
+        const matchingToken = this.gameState.characters?.find(c => c.id === target.id);
+        if (matchingToken && matchingToken.gridX !== undefined) {
+          // Merge grid position from token
+          allTargets.push({ ...target, gridX: matchingToken.gridX, gridY: matchingToken.gridY });
+        } else {
+          allTargets.push(target);
+        }
+      });
+    }
+    
+    console.log(`[AI] Found ${allTargets.length} potential targets for ${enemy.name}`);
     const visibleTargets = [];
+
+    // Determine vision range from monster's senses
+    // Priority: darkvision > blindsight > tremorsense > default 60ft
+    const senses = enemy.senses || {};
+    let visionRange = 12; // Default 60ft = 12 squares (5ft per square)
+    
+    if (senses.darkvision) {
+      visionRange = Math.floor(senses.darkvision / 5); // Convert feet to squares
+    } else if (senses.blindsight) {
+      visionRange = Math.floor(senses.blindsight / 5);
+    } else if (senses.tremorsense) {
+      visionRange = Math.floor(senses.tremorsense / 5);
+    } else if (senses.truesight) {
+      visionRange = Math.floor(senses.truesight / 5);
+    }
+    
+    console.log(`[AI] ${enemy.name} vision range: ${visionRange} squares (${visionRange * 5}ft)`);
+    console.log(`[AI] ${enemy.name} position: (${enemy.gridX}, ${enemy.gridY})`);
+    
+    // Check if we have valid position for the enemy
+    if (enemy.gridX === undefined || enemy.gridY === undefined) {
+      console.warn(`[AI] ${enemy.name} has no valid grid position!`);
+      return { visibleTargets: [], closestTarget: null };
+    }
+    
+    // Check if we have any walls to do LOS against
+    const hasWalls = this.gameState.mapWalls && this.gameState.mapWalls.length > 0;
+    console.log(`[AI] Map has ${hasWalls ? this.gameState.mapWalls.length : 0} walls for LOS check`);
 
     // Simple LOS check: center-to-center raycast against walls
     // We use the wallBlocksMovement check as a proxy for sight if wall.sight is not available
@@ -168,9 +222,19 @@ export class NewAIController {
     // Reusing wallBlocksMovement logic which checks walls for collision
 
     for (const target of allTargets) {
-        // Check distance first (e.g. visual range 60ft = 12 squares)
+        // Validate target has grid position
+        if (target.gridX === undefined || target.gridY === undefined) {
+          console.log(`[AI] Skipping target ${target.name} - no grid position`);
+          continue;
+        }
+        
+        // Check distance against monster's actual vision range
         const dist = this.calculateDistance(enemy, target);
-        if (dist > 12) continue;
+        console.log(`[AI] Distance to ${target.name} at (${target.gridX}, ${target.gridY}): ${dist.toFixed(1)} squares`);
+        if (dist > visionRange) {
+          console.log(`[AI] Target ${target.name} too far (${dist.toFixed(1)} > ${visionRange})`);
+          continue;
+        }
 
         // Check LOS
         // We use wallBlocksMovement which detects if a wall blocks the line segment
@@ -207,8 +271,13 @@ export class NewAIController {
 
         if (isVisible) {
             visibleTargets.push(target);
+            console.log(`[AI] Target ${target.name} at (${target.gridX}, ${target.gridY}) is VISIBLE`);
+        } else {
+            console.log(`[AI] Target ${target.name} at (${target.gridX}, ${target.gridY}) blocked by wall`);
         }
     }
+
+    console.log(`[AI] ${enemy.name} has ${visibleTargets.length} visible targets after LOS check`);
 
     // Find closest among visible
     let closest = null;
@@ -222,6 +291,8 @@ export class NewAIController {
       }
     });
 
+    console.log(`[AI] ${enemy.name} closest target: ${closest ? closest.name : 'NONE'}`);
+    
     return {
       visibleTargets: visibleTargets,
       closestTarget: closest
@@ -239,9 +310,77 @@ export class NewAIController {
     if (!target) return false;
     const dist = this.calculateDistance(context.actor, target);
 
-    // Check weapon range
-    // Simplified: melee = 1.5 grid units
-    return dist <= 1.5;
+    // Get the best attack action and its range
+    const attackRange = this.getBestAttackRange(context.actor);
+    
+    console.log(`[AI] ${context.actor.name} checking attack range: ${attackRange.range} squares (${attackRange.type}), distance to target: ${dist.toFixed(1)}`);
+    
+    return dist <= attackRange.range;
+  }
+
+  /**
+   * Parse action entries to determine weapon range
+   * @param {Object} actor - The actor entity
+   * @returns {Object} { range: number (in grid squares), type: 'melee'|'ranged' }
+   */
+  getBestAttackRange(actor) {
+    const actions = actor.template?.actions || actor.actions || [];
+    
+    let bestMeleeRange = 1.5; // Default 5ft reach = 1 square + adjacency
+    let bestRangedRange = 0;
+    
+    for (const action of actions) {
+      if (action.name === 'Multiattack') continue;
+      
+      // Check entries for range info
+      const entries = action.entries || [];
+      for (const entry of entries) {
+        if (typeof entry !== 'string') continue;
+        
+        // Parse melee weapon attack with reach
+        // Example: "{@atk mw} {@hit 4} to hit, reach 5 ft., one target."
+        const meleeMatch = entry.match(/reach\s+(\d+)\s*ft/i);
+        if (meleeMatch) {
+          const reachFt = parseInt(meleeMatch[1]);
+          const reachSquares = Math.floor(reachFt / 5) + 0.5; // Add 0.5 for adjacency tolerance
+          bestMeleeRange = Math.max(bestMeleeRange, reachSquares);
+        }
+        
+        // Parse ranged weapon attack
+        // Example: "{@atk rw} {@hit 4} to hit, range 80/320 ft., one target."
+        const rangedMatch = entry.match(/range\s+(\d+)\/(\d+)\s*ft/i);
+        if (rangedMatch) {
+          const normalRange = parseInt(rangedMatch[1]);
+          const normalSquares = Math.floor(normalRange / 5);
+          bestRangedRange = Math.max(bestRangedRange, normalSquares);
+        }
+        
+        // Also check for simple range notation
+        // Example: "range 30 ft."
+        const simpleRangeMatch = entry.match(/range\s+(\d+)\s*ft/i);
+        if (simpleRangeMatch && !rangedMatch) {
+          const rangeFt = parseInt(simpleRangeMatch[1]);
+          const rangeSquares = Math.floor(rangeFt / 5);
+          bestRangedRange = Math.max(bestRangedRange, rangeSquares);
+        }
+      }
+      
+      // Also check legacy action format
+      if (action.type === 'melee' && action.reach) {
+        const reachSquares = Math.floor(action.reach / 5) + 0.5;
+        bestMeleeRange = Math.max(bestMeleeRange, reachSquares);
+      }
+      if (action.type === 'ranged' && action.range) {
+        const rangeSquares = Math.floor(action.range / 5);
+        bestRangedRange = Math.max(bestRangedRange, rangeSquares);
+      }
+    }
+    
+    // Return the best available range (prefer ranged if available)
+    if (bestRangedRange > 0) {
+      return { range: bestRangedRange, type: 'ranged' };
+    }
+    return { range: bestMeleeRange, type: 'melee' };
   }
 
   async performAttack(context) {
@@ -261,6 +400,60 @@ export class NewAIController {
         a.name !== 'Multiattack' &&
         (a.type === 'melee' || a.name.toLowerCase().includes('melee') || a.entries?.some(e => e.includes('Melee Weapon Attack')))
     ) || actionList[0];
+    
+    // Get target AC for display
+    const targetAC = target.ac || target.armorClass || 10;
+    
+    // Get attack bonus from action
+    let attackBonus = 0;
+    if (attackAction?.entries) {
+      for (const entry of attackAction.entries) {
+        if (typeof entry === 'string') {
+          const hitMatch = entry.match(/\{@hit\s+(\d+)\}/i);
+          if (hitMatch) {
+            attackBonus = parseInt(hitMatch[1]);
+            break;
+          }
+        }
+      }
+    }
+    if (!attackBonus && attackAction?.toHit) {
+      attackBonus = attackAction.toHit;
+    }
+    
+    // Get damage info for display
+    let damageInfo = 'damage';
+    if (attackAction?.entries) {
+      for (const entry of attackAction.entries) {
+        if (typeof entry === 'string') {
+          const damageMatch = entry.match(/\{@damage\s+([^}]+)\}/i);
+          if (damageMatch) {
+            damageInfo = damageMatch[1];
+            break;
+          }
+        }
+      }
+    }
+    if (attackAction?.damage) {
+      damageInfo = attackAction.damage;
+    }
+    
+    // Show detailed AI action notification
+    this.dispatch({
+        type: 'SHOW_ACTION_RESULT_POPUP',
+        payload: {
+          actorName: context.actor.name,
+          actorToken: context.actor.portraitPath,
+          actionName: attackAction?.name || 'Attack',
+          actionIcon: '⚔️',
+          targetName: target.name,
+          targetToken: target.portraitPath,
+          modifier: attackBonus,
+          effectDescription: `Target AC: ${targetAC} | Attack: +${attackBonus} | Damage: ${damageInfo}`,
+          isAIAction: true,
+          requireConfirmation: false // AI actions auto-dismiss
+        }
+    });
 
     if (attackAction) {
         this.weaponSystem.executeAttack(context.actor, attackAction, target);
@@ -339,12 +532,17 @@ export class NewAIController {
 
     console.log(`[AI] Moving towards ${target.name}`);
 
-    // Check preferred distance for casters
-    const preferredDistance = context.actor.aiProfile?.tactics?.preferred_distance || 1;
+    // Get the attack range for this actor to know when to stop
+    const attackRange = this.getBestAttackRange(context.actor);
+    const desiredDistance = attackRange.range; // Stop at attack range
+    
+    // Check preferred distance for casters (they want to stay at range)
+    const preferredDistance = context.actor.aiProfile?.tactics?.preferred_distance || desiredDistance;
     const currentDist = this.calculateDistance(context.actor, target);
 
-    if (currentDist <= preferredDistance && context.actor.role !== 'brute') {
-        console.log(`[AI] Within preferred distance (${preferredDistance}), holding position.`);
+    // If we're already in attack range, don't move
+    if (currentDist <= desiredDistance) {
+        console.log(`[AI] Already within attack range (${desiredDistance}), not moving.`);
         return NodeStatus.SUCCESS;
     }
 
@@ -364,13 +562,47 @@ export class NewAIController {
 
     // Select the enemy first to ensure MOVE_CHARACTER works
     this.dispatch({ type: 'SELECT_CHARACTER', payload: context.actor });
+    
+    // Get all occupied cells (by living creatures) to avoid ending on them
+    const occupiedCells = this.getOccupiedCells();
 
     // Move step by step up to speed
+    let lastValidStep = null;
     for (let i = 1; i <= maxSteps; i++) {
         const nextStep = path[i];
+        
+        // Check if this cell is occupied by a living creature
+        const cellKey = `${nextStep.gridX},${nextStep.gridY}`;
+        const isOccupied = occupiedCells.has(cellKey);
+        
+        // Check distance to target from this step
+        const distFromStep = this.calculateDistance(nextStep, target);
+        
+        // If we're within melee range (adjacent), stop here - don't go ON the target
+        if (distFromStep <= 1.5) {
+            // Don't move onto or past the target for melee
+            if (isOccupied) {
+                console.log(`[AI] Cell (${nextStep.gridX}, ${nextStep.gridY}) is occupied, stopping at last valid position`);
+                break;
+            }
+            // This is adjacent to target, good place to stop
+            console.log(`[AI] Reached adjacent position to target at (${nextStep.gridX}, ${nextStep.gridY})`);
+            lastValidStep = nextStep;
+            break;
+        }
+        
+        // Don't end turn on occupied cells
+        if (isOccupied) {
+            console.log(`[AI] Cell (${nextStep.gridX}, ${nextStep.gridY}) is occupied, passing through`);
+            // We can pass through but not end here - continue if not last step
+            if (i === maxSteps) {
+                // This is our last step and it's occupied, use last valid instead
+                break;
+            }
+            continue; // Skip this as valid ending position but path through
+        }
 
         // Check if next step is a closed door
-        // Note: We pass the previous step (or current actor pos for first step) as "from"
         const prevStep = path[i-1];
         const isDoor = this.isClosedDoor(prevStep.gridX, prevStep.gridY, nextStep.gridX, nextStep.gridY);
 
@@ -378,10 +610,11 @@ export class NewAIController {
             console.log('[AI] Opening door', isDoor);
             this.dispatch({ type: 'TOGGLE_DOOR', payload: isDoor });
             await this.delay(500);
-            // Stop movement after opening door (uses action)
             return NodeStatus.SUCCESS;
         }
 
+        lastValidStep = nextStep;
+        
         this.dispatch({
             type: 'MOVE_CHARACTER',
             payload: {
@@ -389,11 +622,45 @@ export class NewAIController {
               gridY: nextStep.gridY
             }
         });
+        
+        // Notify what monster is doing (only once, not per step)
 
-        await this.delay(300); // Faster steps
+        await this.delay(300);
     }
 
     return NodeStatus.SUCCESS;
+  }
+  
+  /**
+   * Get a Set of all cells occupied by living creatures
+   */
+  getOccupiedCells() {
+    const occupied = new Set();
+    
+    // Add all player positions
+    if (this.gameState.characters) {
+      this.gameState.characters.forEach(c => {
+        if (c.gridX !== undefined && c.gridY !== undefined) {
+          const hp = c.hp || c.hitPoints?.current || 0;
+          if (hp > 0) { // Only living creatures block
+            occupied.add(`${c.gridX},${c.gridY}`);
+          }
+        }
+      });
+    }
+    
+    // Add all enemy positions
+    if (this.gameState.enemies) {
+      this.gameState.enemies.forEach(e => {
+        if (e.gridX !== undefined && e.gridY !== undefined) {
+          if (e.hp > 0) { // Only living creatures block
+            occupied.add(`${e.gridX},${e.gridY}`);
+          }
+        }
+      });
+    }
+    
+    return occupied;
   }
 
   async performTacticalMove(context) {

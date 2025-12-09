@@ -384,8 +384,8 @@
   width: 50px;
   height: 50px;
   transform: translate(-50%, -50%);
-  pointer-events: auto;
-  cursor: pointer;
+  pointer-events: none;  /* Allow clicks to pass through to game board */
+  cursor: default;
   transition: transform 0.3s ease;
   z-index: 51;
 }
@@ -463,6 +463,7 @@
   margin-bottom: 10px;
   animation: fadeIn 0.2s ease-out;
   z-index: 100;
+  pointer-events: none; /* Allow clicks to pass through tooltip to game board */
 }
 
 .ground-item-tooltip .item-name {
@@ -611,6 +612,7 @@
   position: relative;
   width: 100%;
   height: 100%;
+  pointer-events: none; /* Allow clicks to pass through to GameBoard canvas */
 }
 
 .tutorial-fight-active .game-board-container {

@@ -25,6 +25,15 @@ export const useGauntlet = () => {
     return context;
 };
 
+/**
+ * Optional hook that returns null instead of throwing when GauntletProvider is not available
+ * Use this when the component should work both with and without GauntletProvider
+ */
+export const useGauntletOptional = () => {
+    const context = useContext(GauntletContext);
+    return context || null;
+};
+
 // ═══════════════════════════════════════════════════════════════════════════════
 // INITIAL STATE
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -42,6 +51,39 @@ const getInitialState = () => ({
     // Economy
     partyGold: 50, // Starting gold
     sponsorTokens: 0,
+    
+    // ═══════════════════════════════════════════════════════════════════
+    // REST PHASE STATE (Arena Preparation Hall)
+    // ═══════════════════════════════════════════════════════════════════
+    
+    // Merchant inventories (regenerated each rest phase)
+    merchantInventories: {
+        alchemy: [],
+        magic: [],
+        general: []
+    },
+    
+    // Per-merchant relationship (persists across phases)
+    merchantRelations: {
+        'zyraxis': { priceModifier: 1.0, lockedUntilWave: null },
+        'velindra': { priceModifier: 1.0, lockedUntilWave: null },
+        'brom': { priceModifier: 1.0, lockedUntilWave: null }
+    },
+    
+    // Player storage (4 slots per player)
+    playerStorage: {},
+    
+    // Track which activities have been used this rest phase
+    restActivitiesUsed: {},
+    
+    // Tavern state
+    tavernEvents: [],
+    
+    // Last encounter result (for display)
+    lastEncounterResult: null,
+    
+    // Rest phase rotation state for central screen
+    restScreenRotated: false,
     
     // Crowd Favor (0-100)
     crowdFavor: 50,
@@ -546,6 +588,101 @@ function gauntletReducer(state, action) {
                 gauntletLogs: []
             };
         
+        // ═══════════════════════════════════════════════════════════════════
+        // REST PHASE ACTIONS (Arena Preparation Hall)
+        // ═══════════════════════════════════════════════════════════════════
+        
+        case 'SET_MERCHANT_INVENTORIES':
+            return {
+                ...state,
+                merchantInventories: action.payload
+            };
+        
+        case 'UPDATE_MERCHANT_RELATION': {
+            const { merchantId, changes } = action.payload;
+            return {
+                ...state,
+                merchantRelations: {
+                    ...state.merchantRelations,
+                    [merchantId]: {
+                        ...state.merchantRelations[merchantId],
+                        ...changes
+                    }
+                }
+            };
+        }
+        
+        case 'ADD_TO_STORAGE': {
+            const { characterId, item, merchantId, price } = action.payload;
+            const currentStorage = state.playerStorage[characterId] || [];
+            if (currentStorage.length >= 4) return state; // Max 4 slots
+            
+            return {
+                ...state,
+                playerStorage: {
+                    ...state.playerStorage,
+                    [characterId]: [...currentStorage, { item, merchantId, reservedPrice: price }]
+                }
+            };
+        }
+        
+        case 'REMOVE_FROM_STORAGE': {
+            const { characterId, slotIndex } = action.payload;
+            const currentStorage = state.playerStorage[characterId] || [];
+            
+            return {
+                ...state,
+                playerStorage: {
+                    ...state.playerStorage,
+                    [characterId]: currentStorage.filter((_, i) => i !== slotIndex)
+                }
+            };
+        }
+        
+        case 'USE_REST_ACTIVITY': {
+            const { characterId, activity } = action.payload;
+            return {
+                ...state,
+                restActivitiesUsed: {
+                    ...state.restActivitiesUsed,
+                    [characterId]: {
+                        ...state.restActivitiesUsed[characterId],
+                        [activity]: true
+                    }
+                }
+            };
+        }
+        
+        case 'RESET_REST_ACTIVITIES':
+            return {
+                ...state,
+                restActivitiesUsed: {}
+            };
+        
+        case 'SET_LAST_ENCOUNTER_RESULT':
+            return {
+                ...state,
+                lastEncounterResult: action.payload
+            };
+        
+        case 'TOGGLE_REST_SCREEN_ROTATION':
+            return {
+                ...state,
+                restScreenRotated: !state.restScreenRotated
+            };
+        
+        case 'ADD_TAVERN_EVENT':
+            return {
+                ...state,
+                tavernEvents: [...state.tavernEvents, action.payload]
+            };
+        
+        case 'CLEAR_TAVERN_EVENTS':
+            return {
+                ...state,
+                tavernEvents: []
+            };
+        
         default:
             return state;
     }
@@ -707,6 +844,62 @@ export const GauntletProvider = ({ children }) => {
     }, []);
     
     // ═══════════════════════════════════════════════════════════════════
+    // REST PHASE / MERCHANT ACTION CREATORS
+    // ═══════════════════════════════════════════════════════════════════
+    
+    const setMerchantInventories = useCallback((inventories) => {
+        dispatch({ type: 'SET_MERCHANT_INVENTORIES', payload: inventories });
+    }, []);
+    
+    const updateMerchantRelation = useCallback((merchantId, changes) => {
+        dispatch({
+            type: 'UPDATE_MERCHANT_RELATION',
+            payload: { merchantId, changes }
+        });
+    }, []);
+    
+    const addToStorage = useCallback((characterId, item, merchantId, price) => {
+        dispatch({
+            type: 'ADD_TO_STORAGE',
+            payload: { characterId, item, merchantId, price }
+        });
+    }, []);
+    
+    const removeFromStorage = useCallback((characterId, slotIndex) => {
+        dispatch({
+            type: 'REMOVE_FROM_STORAGE',
+            payload: { characterId, slotIndex }
+        });
+    }, []);
+    
+    const useRestActivity = useCallback((characterId, activity) => {
+        dispatch({
+            type: 'USE_REST_ACTIVITY',
+            payload: { characterId, activity }
+        });
+    }, []);
+    
+    const resetRestActivities = useCallback(() => {
+        dispatch({ type: 'RESET_REST_ACTIVITIES' });
+    }, []);
+    
+    const setLastEncounterResult = useCallback((result) => {
+        dispatch({ type: 'SET_LAST_ENCOUNTER_RESULT', payload: result });
+    }, []);
+    
+    const toggleRestScreenRotation = useCallback(() => {
+        dispatch({ type: 'TOGGLE_REST_SCREEN_ROTATION' });
+    }, []);
+    
+    const addTavernEvent = useCallback((event) => {
+        dispatch({ type: 'ADD_TAVERN_EVENT', payload: event });
+    }, []);
+    
+    const clearTavernEvents = useCallback(() => {
+        dispatch({ type: 'CLEAR_TAVERN_EVENTS' });
+    }, []);
+    
+    // ═══════════════════════════════════════════════════════════════════
     // COMPUTED VALUES
     // ═══════════════════════════════════════════════════════════════════
     
@@ -781,6 +974,18 @@ export const GauntletProvider = ({ children }) => {
         setAnnouncer,
         addLog,
         toggleShop,
+        
+        // Actions - Rest Phase / Merchants (Phase 2)
+        setMerchantInventories,
+        updateMerchantRelation,
+        addToStorage,
+        removeFromStorage,
+        useRestActivity,
+        resetRestActivities,
+        setLastEncounterResult,
+        toggleRestScreenRotation,
+        addTavernEvent,
+        clearTavernEvents,
         
         // Data exports for components
         SPONSORS,

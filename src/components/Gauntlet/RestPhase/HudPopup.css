@@ -1,0 +1,515 @@
+/**
+ * HudPopup.css - Styles for the base HUD popup component
+ * 
+ * Uses CSS variables for consistent theming with the rest of the Gauntlet UI.
+ * Supports rotation for top-corner HUDs and enhanced animations.
+ */
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   CSS VARIABLES
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* Colors */
+  --rest-bg-primary: rgba(20, 10, 40, 0.95);
+  --rest-bg-secondary: rgba(30, 15, 60, 0.85);
+  --rest-border: rgba(147, 112, 219, 0.3);
+  --rest-border-active: rgba(147, 112, 219, 0.6);
+  --rest-glow: rgba(147, 112, 219, 0.4);
+  
+  /* Text */
+  --rest-text-primary: #e2e8f0;
+  --rest-text-secondary: #94a3b8;
+  --rest-text-gold: #fbbf24;
+  --rest-text-success: #22c55e;
+  --rest-text-danger: #ef4444;
+  
+  /* Spacing */
+  --rest-spacing-xs: 4px;
+  --rest-spacing-sm: 8px;
+  --rest-spacing-md: 16px;
+  --rest-spacing-lg: 24px;
+  --rest-spacing-xl: 32px;
+  
+  /* Borders */
+  --rest-radius-sm: 4px;
+  --rest-radius-md: 8px;
+  --rest-radius-lg: 12px;
+  --rest-radius-xl: 16px;
+  
+  /* Transitions */
+  --rest-transition-fast: 150ms ease;
+  --rest-transition-normal: 250ms ease;
+  --rest-transition-slow: 400ms ease;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   BASE POPUP STYLES
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+.hud-popup {
+  position: fixed;
+  background: var(--rest-bg-primary);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--rest-border);
+  border-radius: var(--rest-radius-lg);
+  box-shadow: 
+    0 8px 32px rgba(0, 0, 0, 0.6),
+    0 0 60px var(--rest-glow);
+  overflow: hidden;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  
+  /* Initial state for entrance animation */
+  opacity: 0;
+  transform: scale(0.95) translateY(10px);
+  transition: 
+    opacity var(--animation-duration, 250ms) ease-out,
+    transform var(--animation-duration, 250ms) ease-out;
+}
+
+/* Visible state - triggers entrance animation */
+.hud-popup.visible {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+/* Closing state - triggers exit animation */
+.hud-popup.closing {
+  opacity: 0;
+  transform: scale(0.95) translateY(10px);
+  pointer-events: none;
+}
+
+/* Rotated popup for top HUDs */
+.hud-popup.rotated {
+  transform: scale(0.95) translateY(10px) rotate(180deg);
+}
+
+.hud-popup.rotated.visible {
+  transform: scale(1) translateY(0) rotate(180deg);
+}
+
+.hud-popup.rotated.closing {
+  transform: scale(0.95) translateY(10px) rotate(180deg);
+}
+
+/* Dragging state */
+.hud-popup.dragging {
+  cursor: grabbing;
+  user-select: none;
+  box-shadow: 
+    0 12px 48px rgba(0, 0, 0, 0.7),
+    0 0 80px var(--rest-glow);
+  transition: box-shadow 0.15s ease;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   HEADER STYLES
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+.hud-popup-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--rest-spacing-sm) var(--rest-spacing-md);
+  background: linear-gradient(135deg, rgba(147, 112, 219, 0.2), transparent);
+  border-bottom: 1px solid var(--rest-border);
+  cursor: grab;
+  user-select: none;
+}
+
+.hud-popup-header:active {
+  cursor: grabbing;
+}
+
+.hud-popup-title {
+  font-weight: 600;
+  color: var(--rest-text-primary);
+  font-size: 14px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.hud-popup-close {
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: rgba(239, 68, 68, 0.2);
+  color: #ff6b6b;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--rest-transition-fast);
+}
+
+.hud-popup-close:hover {
+  background: rgba(239, 68, 68, 0.4);
+  transform: scale(1.1);
+}
+
+.hud-popup-close:active {
+  transform: scale(0.95);
+  background: rgba(239, 68, 68, 0.5);
+}
+
+/* Touch target sizing for mobile */
+.hud-popup-close.touch-target {
+  min-width: 44px;
+  min-height: 44px;
+  width: 36px;
+  height: 36px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   CONTENT STYLES
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+.hud-popup-content {
+  padding: var(--rest-spacing-md);
+  max-height: 60vh;
+  overflow-y: auto;
+  color: var(--rest-text-primary);
+}
+
+/* Custom scrollbar */
+.hud-popup-content::-webkit-scrollbar {
+  width: 6px;
+}
+
+.hud-popup-content::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 3px;
+}
+
+.hud-popup-content::-webkit-scrollbar-thumb {
+  background: var(--rest-border);
+  border-radius: 3px;
+}
+
+.hud-popup-content::-webkit-scrollbar-thumb:hover {
+  background: var(--rest-border-active);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   CORNER-SPECIFIC POSITIONING HINTS
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+/* Bottom-left HUD - popup appears to the right */
+.hud-popup.bottomLeft::before {
+  content: '';
+  position: absolute;
+  left: -8px;
+  top: 20px;
+  width: 0;
+  height: 0;
+  border-top: 8px solid transparent;
+  border-bottom: 8px solid transparent;
+  border-right: 8px solid var(--rest-border);
+}
+
+/* Bottom-right HUD - popup appears to the left */
+.hud-popup.bottomRight::before {
+  content: '';
+  position: absolute;
+  right: -8px;
+  top: 20px;
+  width: 0;
+  height: 0;
+  border-top: 8px solid transparent;
+  border-bottom: 8px solid transparent;
+  border-left: 8px solid var(--rest-border);
+}
+
+/* Top-left HUD - popup appears to the right (but rotated) */
+.hud-popup.topLeft::before {
+  content: '';
+  position: absolute;
+  left: -8px;
+  bottom: 20px;
+  width: 0;
+  height: 0;
+  border-top: 8px solid transparent;
+  border-bottom: 8px solid transparent;
+  border-right: 8px solid var(--rest-border);
+}
+
+/* Top-right HUD - popup appears to the left (but rotated) */
+.hud-popup.topRight::before {
+  content: '';
+  position: absolute;
+  right: -8px;
+  bottom: 20px;
+  width: 0;
+  height: 0;
+  border-top: 8px solid transparent;
+  border-bottom: 8px solid transparent;
+  border-left: 8px solid var(--rest-border);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   COMMON UTILITY CLASSES FOR POPUP CONTENT
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+/* Buttons */
+.rest-btn {
+  padding: var(--rest-spacing-sm) var(--rest-spacing-md);
+  border: 1px solid var(--rest-border);
+  background: rgba(147, 112, 219, 0.15);
+  color: var(--rest-text-primary);
+  border-radius: var(--rest-radius-md);
+  cursor: pointer;
+  transition: all var(--rest-transition-fast);
+  font-size: 13px;
+  font-family: inherit;
+  position: relative;
+  overflow: hidden;
+}
+
+.rest-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(255, 255, 255, 0.2), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.rest-btn:hover:not(:disabled)::after {
+  opacity: 1;
+}
+
+.rest-btn:hover:not(:disabled) {
+  background: rgba(147, 112, 219, 0.3);
+  border-color: var(--rest-border-active);
+  transform: translateY(-1px);
+}
+
+.rest-btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+}
+
+.rest-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.rest-btn-primary {
+  background: linear-gradient(135deg, rgba(147, 112, 219, 0.4), rgba(147, 112, 219, 0.2));
+  border-color: var(--rest-border-active);
+}
+
+.rest-btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, rgba(147, 112, 219, 0.6), rgba(147, 112, 219, 0.3));
+  box-shadow: 0 0 15px var(--rest-glow);
+}
+
+.rest-btn-danger {
+  background: rgba(239, 68, 68, 0.2);
+  border-color: rgba(239, 68, 68, 0.4);
+  color: #fca5a5;
+}
+
+.rest-btn-danger:hover:not(:disabled) {
+  background: rgba(239, 68, 68, 0.3);
+  box-shadow: 0 0 15px rgba(239, 68, 68, 0.3);
+}
+
+.rest-btn-gold {
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.3), rgba(251, 191, 36, 0.1));
+  border-color: rgba(251, 191, 36, 0.5);
+  color: var(--rest-text-gold);
+}
+
+.rest-btn-gold:hover:not(:disabled) {
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.4), rgba(251, 191, 36, 0.2));
+  box-shadow: 0 0 15px rgba(251, 191, 36, 0.3);
+}
+
+.rest-btn-success {
+  background: linear-gradient(135deg, rgba(34, 197, 94, 0.3), rgba(34, 197, 94, 0.1));
+  border-color: rgba(34, 197, 94, 0.5);
+  color: var(--rest-text-success);
+}
+
+.rest-btn-success:hover:not(:disabled) {
+  background: linear-gradient(135deg, rgba(34, 197, 94, 0.4), rgba(34, 197, 94, 0.2));
+  box-shadow: 0 0 15px rgba(34, 197, 94, 0.3);
+}
+
+/* Section headers */
+.rest-section-header {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--rest-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: var(--rest-spacing-sm);
+  padding-bottom: var(--rest-spacing-xs);
+  border-bottom: 1px solid var(--rest-border);
+}
+
+/* Dividers */
+.rest-divider {
+  height: 1px;
+  background: var(--rest-border);
+  margin: var(--rest-spacing-md) 0;
+}
+
+/* Gold display */
+.rest-gold-display {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--rest-spacing-xs);
+  color: var(--rest-text-gold);
+  font-weight: 600;
+}
+
+.rest-gold-icon {
+  font-size: 1.1em;
+}
+
+/* Item rarity colors */
+.rarity-common { color: #9ca3af; }
+.rarity-uncommon { color: #22c55e; }
+.rarity-rare { color: #3b82f6; }
+.rarity-very-rare { color: #a855f7; }
+.rarity-legendary { color: #f59e0b; }
+
+/* Loading state */
+.rest-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--rest-spacing-xl);
+  color: var(--rest-text-secondary);
+}
+
+.rest-loading-spinner {
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--rest-border);
+  border-top-color: var(--rest-border-active);
+  border-radius: 50%;
+  animation: rest-spin 1s linear infinite;
+  margin-right: var(--rest-spacing-sm);
+}
+
+@keyframes rest-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Empty state */
+.rest-empty-state {
+  text-align: center;
+  padding: var(--rest-spacing-xl);
+  color: var(--rest-text-secondary);
+}
+
+.rest-empty-state-icon {
+  font-size: 2rem;
+  margin-bottom: var(--rest-spacing-sm);
+  opacity: 0.5;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   NOTIFICATION TOAST
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+.rest-toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: var(--rest-bg-primary);
+  border: 1px solid var(--rest-border);
+  border-radius: var(--rest-radius-md);
+  padding: var(--rest-spacing-sm) var(--rest-spacing-md);
+  color: var(--rest-text-primary);
+  font-size: 13px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  transition: all 0.3s ease;
+  z-index: 2000;
+}
+
+.rest-toast.visible {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+}
+
+.rest-toast.success {
+  border-color: rgba(34, 197, 94, 0.5);
+  background: linear-gradient(135deg, rgba(20, 10, 40, 0.95), rgba(34, 197, 94, 0.1));
+}
+
+.rest-toast.error {
+  border-color: rgba(239, 68, 68, 0.5);
+  background: linear-gradient(135deg, rgba(20, 10, 40, 0.95), rgba(239, 68, 68, 0.1));
+}
+
+.rest-toast.gold {
+  border-color: rgba(251, 191, 36, 0.5);
+  background: linear-gradient(135deg, rgba(20, 10, 40, 0.95), rgba(251, 191, 36, 0.1));
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   REDUCED MOTION SUPPORT
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+@media (prefers-reduced-motion: reduce) {
+  .hud-popup,
+  .hud-popup.visible,
+  .hud-popup.closing,
+  .rest-btn,
+  .rest-toast {
+    transition: none;
+  }
+  
+  .hud-popup {
+    opacity: 1;
+    transform: none;
+  }
+  
+  .hud-popup.rotated {
+    transform: rotate(180deg);
+  }
+  
+  .rest-loading-spinner {
+    animation: none;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   MOBILE/TOUCH OPTIMIZATIONS
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+@media (pointer: coarse) {
+  .rest-btn {
+    min-height: 44px;
+    padding: var(--rest-spacing-md);
+  }
+  
+  .hud-popup-header {
+    padding: var(--rest-spacing-md);
+  }
+  
+  .hud-popup-close.touch-target {
+    width: 44px;
+    height: 44px;
+  }
+  
+  /* Disable hover effects on touch */
+  .rest-btn:hover:not(:disabled) {
+    transform: none;
+    background: rgba(147, 112, 219, 0.15);
+    border-color: var(--rest-border);
+  }
+  
+  .rest-btn-primary:hover:not(:disabled) {
+    background: linear-gradient(135deg, rgba(147, 112, 219, 0.4), rgba(147, 112, 219, 0.2));
+    box-shadow: none;
+  }
+}

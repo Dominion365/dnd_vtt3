@@ -5,7 +5,9 @@ import { transformMapCoordsToCanvas, transformMapCoordsToCanvasFreeGrid } from '
 
 export const useAutoConfirmMovement = (state, dispatch, moveConfirmTimerRef) => {
   useEffect(() => {
-    if (state.pendingMovement && state.settings.moveConfirmationMode === 'auto') {
+    // In gauntlet mode, the HUD handles movement confirmation with its own 8-second timer
+    // So we skip the 3-second auto-confirm here
+    if (state.pendingMovement && state.settings.moveConfirmationMode === 'auto' && !state.gauntletModeActive) {
       if (moveConfirmTimerRef.current) {
         clearTimeout(moveConfirmTimerRef.current);
       }

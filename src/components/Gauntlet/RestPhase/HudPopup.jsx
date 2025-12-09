@@ -1,0 +1,248 @@
+/**
+ * HudPopup.jsx - Base draggable popup component for HUD panels
+ * 
+ * This is the foundation component for all popups that spawn from player HUDs
+ * during the rest phase. It supports:
+ * - Dragging (mouse and touch)
+ * - Rotation for top-corner HUDs (180°)
+ * - Dynamic positioning based on corner
+ * - Portal rendering for proper z-index handling
+ * - Enhanced entrance/exit animations
+ * - Sound effect integration
+ */
+
+import React, { useState, useRef, useEffect, useCallback, memo } from 'react';
+import { createPortal } from 'react-dom';
+import './HudPopup.css';
+import './utils/RestPhaseAnimations.css';
+import restPhaseSFX from './utils/RestPhaseSFX';
+
+/**
+ * Calculate default position based on HUD corner
+ */
+const getDefaultPosition = (corner, width = 350) => {
+  const hudWidth = 320;
+  const hudHeight = 400;
+  const margin = 20;
+  
+  switch (corner) {
+    case 'bottomLeft':
+      return { 
+        x: hudWidth + margin, 
+        y: window.innerHeight - hudHeight - margin 
+      };
+    case 'bottomRight':
+      return { 
+        x: window.innerWidth - hudWidth - width - margin, 
+        y: window.innerHeight - hudHeight - margin 
+      };
+    case 'topLeft':
+      return { 
+        x: hudWidth + margin, 
+        y: margin + 100 
+      };
+    case 'topRight':
+      return { 
+        x: window.innerWidth - hudWidth - width - margin, 
+        y: margin + 100 
+      };
+    default:
+      return { x: 100, y: 100 };
+  }
+};
+
+/**
+ * HudPopup - Draggable, closable popup window that spawns from player HUDs
+ * 
+ * @param {string} title - Header title text
+ * @param {ReactNode} children - Content to render inside
+ * @param {'topLeft'|'topRight'|'bottomLeft'|'bottomRight'} corner - Parent HUD corner
+ * @param {Function} onClose - Callback when close button clicked
+ * @param {{x: number, y: number}} initialPosition - Optional starting position
+ * @param {number} width - Popup width in pixels (default: 350)
+ * @param {string|number} height - Popup height (default: 'auto')
+ * @param {number} zIndex - Stack order (default: 1000)
+ * @param {string} className - Additional CSS classes
+ * @param {boolean} enableSounds - Whether to play sound effects (default: true)
+ * @param {number} animationDuration - Duration of entrance/exit animations in ms (default: 250)
+ */
+const HudPopup = memo(({ 
+  title,
+  children, 
+  corner = 'bottomLeft',
+  onClose,
+  initialPosition,
+  width = 350,
+  height = 'auto',
+  zIndex = 1000,
+  className = '',
+  enableSounds = true,
+  animationDuration = 250
+}) => {
+  const isRotated = corner === 'topLeft' || corner === 'topRight';
+  const popupRef = useRef(null);
+  
+  const [position, setPosition] = useState(
+    initialPosition || getDefaultPosition(corner, width)
+  );
+  const [isDragging, setIsDragging] = useState(false);
+  const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
+  const [isClosing, setIsClosing] = useState(false);
+  const [isVisible, setIsVisible] = useState(false);
+  
+  // Play open sound and trigger entrance animation
+  useEffect(() => {
+    if (enableSounds) {
+      restPhaseSFX.init();
+      restPhaseSFX.playOpen();
+    }
+    // Small delay to ensure smooth entrance animation
+    const timer = setTimeout(() => setIsVisible(true), 10);
+    return () => clearTimeout(timer);
+  }, [enableSounds]);
+  
+  // Handle close with animation
+  const handleClose = useCallback(() => {
+    if (isClosing) return;
+    
+    setIsClosing(true);
+    if (enableSounds) {
+      restPhaseSFX.playClose();
+    }
+    
+    // Wait for exit animation before calling onClose
+    setTimeout(() => {
+      onClose?.();
+    }, animationDuration);
+  }, [onClose, isClosing, enableSounds, animationDuration]);
+  
+  // Mouse drag handlers
+  const handleMouseDown = useCallback((e) => {
+    // Don't start drag if clicking close button
+    if (e.target.closest('.hud-popup-close')) return;
+    
+    e.preventDefault();
+    setIsDragging(true);
+    setDragOffset({
+      x: e.clientX - position.x,
+      y: e.clientY - position.y
+    });
+  }, [position]);
+  
+  const handleMouseMove = useCallback((e) => {
+    if (!isDragging) return;
+    
+    const newX = Math.max(0, Math.min(window.innerWidth - width, e.clientX - dragOffset.x));
+    const newY = Math.max(0, Math.min(window.innerHeight - 100, e.clientY - dragOffset.y));
+    
+    setPosition({ x: newX, y: newY });
+  }, [isDragging, dragOffset, width]);
+  
+  const handleMouseUp = useCallback(() => {
+    setIsDragging(false);
+  }, []);
+  
+  // Touch drag handlers
+  const handleTouchStart = useCallback((e) => {
+    if (e.target.closest('.hud-popup-close')) return;
+    
+    const touch = e.touches[0];
+    setIsDragging(true);
+    setDragOffset({
+      x: touch.clientX - position.x,
+      y: touch.clientY - position.y
+    });
+  }, [position]);
+  
+  const handleTouchMove = useCallback((e) => {
+    if (!isDragging) return;
+    
+    const touch = e.touches[0];
+    const newX = Math.max(0, Math.min(window.innerWidth - width, touch.clientX - dragOffset.x));
+    const newY = Math.max(0, Math.min(window.innerHeight - 100, touch.clientY - dragOffset.y));
+    
+    setPosition({ x: newX, y: newY });
+  }, [isDragging, dragOffset, width]);
+  
+  // Set up global mouse/touch listeners when dragging
+  useEffect(() => {
+    if (isDragging) {
+      window.addEventListener('mousemove', handleMouseMove);
+      window.addEventListener('mouseup', handleMouseUp);
+      window.addEventListener('touchmove', handleTouchMove, { passive: false });
+      window.addEventListener('touchend', handleMouseUp);
+    }
+    
+    return () => {
+      window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('mouseup', handleMouseUp);
+      window.removeEventListener('touchmove', handleTouchMove);
+      window.removeEventListener('touchend', handleMouseUp);
+    };
+  }, [isDragging, handleMouseMove, handleMouseUp, handleTouchMove]);
+  
+  // Recalculate position on window resize
+  useEffect(() => {
+    const handleResize = () => {
+      setPosition(prev => ({
+        x: Math.min(prev.x, window.innerWidth - width),
+        y: Math.min(prev.y, window.innerHeight - 100)
+      }));
+    };
+    
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [width]);
+  
+  const popupClasses = [
+    'hud-popup',
+    corner,
+    isRotated ? 'rotated' : '',
+    isDragging ? 'dragging' : '',
+    isVisible && !isClosing ? 'visible' : '',
+    isClosing ? 'closing' : '',
+    className
+  ].filter(Boolean).join(' ');
+  
+  const popupStyle = {
+    left: position.x,
+    top: position.y,
+    width,
+    height,
+    zIndex,
+    transform: isRotated ? 'rotate(180deg)' : 'none',
+    '--animation-duration': `${animationDuration}ms`
+  };
+  
+  return createPortal(
+    <div 
+      ref={popupRef}
+      className={popupClasses}
+      style={popupStyle}
+    >
+      <div 
+        className="hud-popup-header"
+        onMouseDown={handleMouseDown}
+        onTouchStart={handleTouchStart}
+      >
+        <span className="hud-popup-title">{title}</span>
+        <button 
+          className="hud-popup-close touch-target" 
+          onClick={handleClose}
+          aria-label="Close"
+        >
+          ✕
+        </button>
+      </div>
+      <div className="hud-popup-content">
+        {children}
+      </div>
+    </div>,
+    document.body
+  );
+});
+
+// Display name for debugging
+HudPopup.displayName = 'HudPopup';
+
+export default HudPopup;

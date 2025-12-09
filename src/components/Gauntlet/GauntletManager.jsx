@@ -7,6 +7,7 @@ import GauntletShop from './GauntletShop';
 import GauntletStoryIntro from './GauntletStoryIntro';
 import TutorialFightManager from './TutorialFight';
 import CrowdFavorBar from './CrowdFavorBar';
+import { RestPhaseScreen } from './RestPhase';
 import { GAUNTLET_MODIFIERS } from './GauntletModifiers';
 import { getRandomGoal, SPONSORS } from './GauntletLogic';
 import { generateWave, generateTheme, generateCuratedWave } from './BattleGenerator';
@@ -806,16 +807,10 @@ const GauntletManager = () => {
       )}
       {step === 'hub' && (
         <>
-            <GauntletHub
-                wave={wave}
-                selectedModifiers={selectedModifiers}
-                onToggleModifier={handleToggleModifier}
+            <RestPhaseScreen
                 onStartCombat={handleStartCombat}
                 onShop={handleShop}
                 onRest={handleRest}
-                nextWaveTheme={nextWaveTheme ? nextWaveTheme.name : "Unknown Threat"}
-                activeSponsor={activeSponsor}
-                onPledge={setActiveSponsor}
             />
             {showShop && (
                 <GauntletShop

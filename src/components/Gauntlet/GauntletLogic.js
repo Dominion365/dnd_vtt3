@@ -33,6 +33,9 @@ export const GAUNTLET_GOALS = {
     ]
 };
 
+// Export alias for backwards compatibility
+export const SECRET_GOALS = GAUNTLET_GOALS;
+
 export const SPONSORS = [
     {
         id: 'house_xalyth',

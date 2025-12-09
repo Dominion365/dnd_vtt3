@@ -1,0 +1,640 @@
+/**
+ * BarFightMinigame.css - Styles for the Bar Fight Mini-game
+ * 
+ * Features fight animations, round tracking, and combat results.
+ */
+
+/* ============================================================================
+   MAIN CONTAINER
+   ============================================================================ */
+
+.barfight-minigame {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 350px;
+}
+
+/* ============================================================================
+   PHASE HEADER
+   ============================================================================ */
+
+.phase-header {
+  text-align: center;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.phase-header h3 {
+  margin: 0 0 8px 0;
+  font-size: 18px;
+  color: #e8e0f0;
+}
+
+.phase-header p {
+  margin: 0;
+  font-size: 13px;
+  color: rgba(232, 224, 240, 0.6);
+}
+
+/* ============================================================================
+   INITIATION PHASE
+   ============================================================================ */
+
+.initiation-phase {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 16px;
+}
+
+.initiation-info {
+  width: 100%;
+  max-width: 280px;
+  text-align: center;
+}
+
+.check-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: 8px;
+  margin-bottom: 12px;
+}
+
+.check-info span {
+  font-size: 14px;
+  color: #e8e0f0;
+}
+
+.check-info .dc {
+  font-weight: 600;
+  color: #f87171;
+}
+
+.warning {
+  padding: 10px;
+  background: rgba(245, 158, 11, 0.1);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  border-radius: 8px;
+  font-size: 12px;
+  color: #fbbf24;
+  margin: 0;
+}
+
+.initiation-actions {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  max-width: 280px;
+}
+
+.cancel-btn {
+  flex: 1;
+  padding: 12px;
+  background: rgba(100, 80, 120, 0.3);
+  border: 1px solid rgba(147, 112, 219, 0.3);
+  border-radius: 8px;
+  color: #c4b5fd;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.cancel-btn:hover {
+  background: rgba(120, 100, 140, 0.4);
+}
+
+.fight-btn {
+  flex: 1.5;
+  padding: 12px;
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.4), rgba(185, 28, 28, 0.4));
+  border: 1px solid rgba(239, 68, 68, 0.5);
+  border-radius: 8px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.fight-btn:hover {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.5), rgba(185, 28, 28, 0.5));
+  transform: translateY(-1px);
+  box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+}
+
+.initiation-failed {
+  text-align: center;
+  padding: 16px;
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: 10px;
+}
+
+.roll-display {
+  padding: 8px 12px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 6px;
+  font-family: 'Courier New', monospace;
+  font-size: 14px;
+  color: #ffd700;
+  margin-bottom: 8px;
+}
+
+/* ============================================================================
+   FIGHT ANIMATION
+   ============================================================================ */
+
+.fight-animation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.fight-frame {
+  font-size: 64px;
+  animation: fightPulse 0.3s ease-in-out infinite alternate;
+}
+
+@keyframes fightPulse {
+  from {
+    transform: scale(1) rotate(-5deg);
+  }
+  to {
+    transform: scale(1.2) rotate(5deg);
+  }
+}
+
+/* ============================================================================
+   OPPONENT PHASE
+   ============================================================================ */
+
+.opponent-phase {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+}
+
+.initiation-success .roll-display {
+  background: rgba(34, 197, 94, 0.2);
+  border: 1px solid rgba(34, 197, 94, 0.3);
+  color: #4ade80;
+}
+
+/* ============================================================================
+   OPPONENT CARD
+   ============================================================================ */
+
+.opponent-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  max-width: 300px;
+  padding: 16px;
+  background: rgba(30, 20, 50, 0.7);
+  border-radius: 12px;
+  position: relative;
+}
+
+.opponent-card.easy {
+  border: 2px solid rgba(34, 197, 94, 0.4);
+  box-shadow: 0 0 15px rgba(34, 197, 94, 0.15);
+}
+
+.opponent-card.medium {
+  border: 2px solid rgba(245, 158, 11, 0.4);
+  box-shadow: 0 0 15px rgba(245, 158, 11, 0.15);
+}
+
+.opponent-card.hard {
+  border: 2px solid rgba(239, 68, 68, 0.4);
+  box-shadow: 0 0 15px rgba(239, 68, 68, 0.15);
+}
+
+.opponent-avatar {
+  font-size: 48px;
+  flex-shrink: 0;
+}
+
+.opponent-info {
+  flex: 1;
+}
+
+.opponent-info h4 {
+  margin: 0 0 4px 0;
+  font-size: 16px;
+  color: #e8e0f0;
+}
+
+.opponent-info p {
+  margin: 0 0 8px 0;
+  font-size: 12px;
+  color: rgba(232, 224, 240, 0.6);
+  line-height: 1.3;
+}
+
+.difficulty-badge {
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.difficulty-badge.easy {
+  background: rgba(34, 197, 94, 0.2);
+  color: #4ade80;
+  border: 1px solid rgba(34, 197, 94, 0.3);
+}
+
+.difficulty-badge.medium {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.difficulty-badge.hard {
+  background: rgba(239, 68, 68, 0.2);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+/* ============================================================================
+   FIGHT PREVIEW
+   ============================================================================ */
+
+.fight-preview {
+  width: 100%;
+  max-width: 260px;
+  padding: 12px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 8px;
+}
+
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  font-size: 13px;
+  color: rgba(232, 224, 240, 0.7);
+}
+
+.stat-row:not(:last-child) {
+  border-bottom: 1px solid rgba(147, 112, 219, 0.15);
+}
+
+.stat-value {
+  font-weight: 600;
+  color: #c4b5fd;
+}
+
+.opponent-actions {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  max-width: 300px;
+}
+
+/* ============================================================================
+   FIGHTING PHASE
+   ============================================================================ */
+
+.fighting-phase {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+}
+
+.score-display {
+  display: flex;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.score-display .wins {
+  padding: 4px 12px;
+  background: rgba(34, 197, 94, 0.2);
+  border: 1px solid rgba(34, 197, 94, 0.3);
+  border-radius: 12px;
+  font-size: 13px;
+  color: #4ade80;
+  font-weight: 600;
+}
+
+.score-display .losses {
+  padding: 4px 12px;
+  background: rgba(239, 68, 68, 0.2);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: 12px;
+  font-size: 13px;
+  color: #f87171;
+  font-weight: 600;
+}
+
+.round-history {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: 320px;
+}
+
+/* ============================================================================
+   ROUND RESULT
+   ============================================================================ */
+
+.round-result {
+  padding: 10px 14px;
+  background: rgba(30, 20, 50, 0.6);
+  border-radius: 8px;
+  animation: roundSlideIn 0.3s ease;
+}
+
+@keyframes roundSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.round-result.won {
+  border-left: 3px solid rgba(34, 197, 94, 0.6);
+}
+
+.round-result.lost {
+  border-left: 3px solid rgba(239, 68, 68, 0.6);
+}
+
+.round-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.round-number {
+  font-size: 12px;
+  color: rgba(232, 224, 240, 0.6);
+  font-weight: 500;
+}
+
+.round-outcome {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.round-outcome.win {
+  color: #4ade80;
+}
+
+.round-outcome.lose {
+  color: #f87171;
+}
+
+.round-rolls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.roll-side {
+  flex: 1;
+  text-align: center;
+}
+
+.roll-side .roll-label {
+  display: block;
+  font-size: 10px;
+  color: rgba(232, 224, 240, 0.5);
+  margin-bottom: 2px;
+}
+
+.roll-side .roll-value {
+  font-family: 'Courier New', monospace;
+  font-size: 12px;
+  color: #ffd700;
+}
+
+.roll-side.player .roll-value {
+  color: #4ade80;
+}
+
+.roll-side.opponent .roll-value {
+  color: #f87171;
+}
+
+.vs {
+  font-size: 11px;
+  color: rgba(232, 224, 240, 0.4);
+  font-weight: 600;
+}
+
+.waiting {
+  font-style: italic;
+  color: rgba(232, 224, 240, 0.5);
+  text-align: center;
+  margin: 0;
+}
+
+/* ============================================================================
+   FINAL RESULT
+   ============================================================================ */
+
+.final-result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 24px;
+  text-align: center;
+  animation: resultFadeIn 0.4s ease;
+}
+
+@keyframes resultFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.result-icon {
+  font-size: 56px;
+}
+
+.final-result.win .result-icon,
+.final-result.critical-win .result-icon {
+  animation: victoryBounce 0.5s ease;
+}
+
+@keyframes victoryBounce {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.3); }
+}
+
+.final-result.lose .result-icon,
+.final-result.critical-lose .result-icon {
+  animation: defeatShake 0.5s ease;
+}
+
+@keyframes defeatShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-10px); }
+  75% { transform: translateX(10px); }
+}
+
+.critical-badge {
+  padding: 6px 16px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  animation: criticalPulse 1.5s ease-in-out infinite;
+}
+
+.final-result.critical-win .critical-badge {
+  background: linear-gradient(135deg, rgba(255, 215, 0, 0.3), rgba(255, 165, 0, 0.3));
+  border: 1px solid rgba(255, 215, 0, 0.5);
+  color: #ffd700;
+}
+
+.final-result.critical-lose .critical-badge {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.3), rgba(185, 28, 28, 0.3));
+  border: 1px solid rgba(239, 68, 68, 0.5);
+  color: #f87171;
+}
+
+@keyframes criticalPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+.final-result h3 {
+  margin: 0;
+  font-size: 24px;
+}
+
+.final-result.win h3,
+.final-result.critical-win h3 {
+  color: #4ade80;
+}
+
+.final-result.lose h3,
+.final-result.critical-lose h3 {
+  color: #f87171;
+}
+
+.final-result .result-message {
+  color: rgba(232, 224, 240, 0.8);
+  font-size: 14px;
+  max-width: 280px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* ============================================================================
+   RESULT REWARDS
+   ============================================================================ */
+
+.result-rewards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: 260px;
+}
+
+.reward-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.reward-item.favor.positive {
+  background: rgba(147, 112, 219, 0.2);
+  border: 1px solid rgba(147, 112, 219, 0.3);
+  color: #c4b5fd;
+}
+
+.reward-item.favor.negative {
+  background: rgba(239, 68, 68, 0.2);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #f87171;
+}
+
+.reward-item.gold {
+  background: rgba(255, 215, 0, 0.2);
+  border: 1px solid rgba(255, 215, 0, 0.3);
+  color: #ffd700;
+}
+
+.reward-item.damage {
+  background: rgba(239, 68, 68, 0.2);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #f87171;
+}
+
+.reward-item.title {
+  background: rgba(168, 85, 247, 0.2);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  color: #c084fc;
+}
+
+.reward-item.debuff {
+  background: rgba(245, 158, 11, 0.2);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  color: #fbbf24;
+}
+
+.reward-icon {
+  font-size: 18px;
+}
+
+.reward-value {
+  font-weight: 600;
+}
+
+/* ============================================================================
+   CLOSE BUTTON
+   ============================================================================ */
+
+.close-btn {
+  margin-top: 8px;
+  padding: 12px 32px;
+  background: linear-gradient(135deg, rgba(147, 112, 219, 0.5), rgba(124, 58, 237, 0.5));
+  border: 1px solid rgba(147, 112, 219, 0.6);
+  border-radius: 8px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.close-btn:hover {
+  background: linear-gradient(135deg, rgba(167, 132, 239, 0.6), rgba(144, 78, 255, 0.6));
+  transform: translateY(-1px);
+}

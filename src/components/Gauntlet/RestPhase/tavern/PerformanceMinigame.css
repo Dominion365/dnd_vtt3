@@ -1,0 +1,520 @@
+/**
+ * PerformanceMinigame.css - Styles for the Performance Mini-game
+ * 
+ * Features animated dice roll, performance selection, and results display.
+ */
+
+/* ============================================================================
+   MAIN CONTAINER
+   ============================================================================ */
+
+.performance-minigame {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 350px;
+}
+
+/* ============================================================================
+   HEADER
+   ============================================================================ */
+
+.performance-header {
+  text-align: center;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(147, 112, 219, 0.2);
+}
+
+.performance-header h3 {
+  margin: 0 0 4px 0;
+  font-size: 18px;
+  color: #e8e0f0;
+}
+
+.performance-header p {
+  margin: 0;
+  font-size: 13px;
+  color: rgba(232, 224, 240, 0.6);
+}
+
+/* ============================================================================
+   PERFORMANCE OPTIONS
+   ============================================================================ */
+
+.performance-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 280px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.performance-options::-webkit-scrollbar {
+  width: 6px;
+}
+
+.performance-options::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 3px;
+}
+
+.performance-options::-webkit-scrollbar-thumb {
+  background: rgba(147, 112, 219, 0.4);
+  border-radius: 3px;
+}
+
+.performance-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  background: rgba(30, 20, 50, 0.5);
+  border: 1px solid rgba(147, 112, 219, 0.2);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.performance-option:hover {
+  background: rgba(50, 35, 80, 0.6);
+  border-color: rgba(147, 112, 219, 0.4);
+}
+
+.performance-option.selected {
+  background: rgba(60, 45, 100, 0.7);
+  border-color: rgba(147, 112, 219, 0.6);
+  box-shadow: 0 0 15px rgba(147, 112, 219, 0.2);
+}
+
+.performance-option.has-bonus {
+  background: linear-gradient(135deg, rgba(30, 20, 50, 0.5), rgba(50, 100, 50, 0.15));
+}
+
+.performance-option.has-bonus.selected {
+  background: linear-gradient(135deg, rgba(60, 45, 100, 0.7), rgba(50, 120, 50, 0.2));
+}
+
+.option-icon {
+  font-size: 28px;
+  width: 40px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.option-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.option-info h4 {
+  margin: 0 0 2px 0;
+  font-size: 14px;
+  color: #e8e0f0;
+  font-weight: 600;
+}
+
+.option-info p {
+  margin: 0 0 6px 0;
+  font-size: 11px;
+  color: rgba(232, 224, 240, 0.6);
+  line-height: 1.3;
+}
+
+.option-details {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.skill-badge {
+  padding: 2px 8px;
+  background: rgba(147, 112, 219, 0.2);
+  border: 1px solid rgba(147, 112, 219, 0.3);
+  border-radius: 10px;
+  font-size: 10px;
+  color: #c4b5fd;
+  text-transform: capitalize;
+}
+
+.class-bonus-badge {
+  padding: 2px 8px;
+  background: rgba(34, 197, 94, 0.2);
+  border: 1px solid rgba(34, 197, 94, 0.3);
+  border-radius: 10px;
+  font-size: 10px;
+  color: #4ade80;
+  font-weight: 600;
+}
+
+.selected-indicator {
+  width: 24px;
+  height: 24px;
+  background: linear-gradient(135deg, rgba(34, 197, 94, 0.4), rgba(22, 163, 74, 0.4));
+  border: 1px solid rgba(34, 197, 94, 0.5);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #4ade80;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+/* ============================================================================
+   PREVIEW
+   ============================================================================ */
+
+.performance-preview {
+  padding: 12px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 8px;
+  text-align: center;
+}
+
+.preview-stats {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.preview-label {
+  font-size: 13px;
+  color: rgba(232, 224, 240, 0.7);
+}
+
+.preview-value {
+  font-size: 18px;
+  font-weight: 700;
+  color: #4ade80;
+}
+
+.preview-dc {
+  font-size: 13px;
+  color: rgba(232, 224, 240, 0.5);
+}
+
+/* ============================================================================
+   ACTIONS
+   ============================================================================ */
+
+.performance-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid rgba(147, 112, 219, 0.2);
+}
+
+.cancel-btn {
+  flex: 1;
+  padding: 12px;
+  background: rgba(100, 80, 120, 0.3);
+  border: 1px solid rgba(147, 112, 219, 0.3);
+  border-radius: 8px;
+  color: #c4b5fd;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.cancel-btn:hover {
+  background: rgba(120, 100, 140, 0.4);
+}
+
+.perform-btn {
+  flex: 2;
+  padding: 12px;
+  background: linear-gradient(135deg, rgba(147, 112, 219, 0.5), rgba(124, 58, 237, 0.5));
+  border: 1px solid rgba(147, 112, 219, 0.6);
+  border-radius: 8px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.perform-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, rgba(167, 132, 239, 0.6), rgba(144, 78, 255, 0.6));
+  transform: translateY(-1px);
+  box-shadow: 0 4px 15px rgba(147, 112, 219, 0.3);
+}
+
+.perform-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ============================================================================
+   ROLLING PHASE
+   ============================================================================ */
+
+.performance-rolling {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 40px 20px;
+  text-align: center;
+}
+
+.performance-rolling h3 {
+  margin: 0;
+  font-size: 18px;
+  color: #e8e0f0;
+}
+
+.rolling-flavor {
+  font-style: italic;
+  color: rgba(232, 224, 240, 0.6);
+  margin: 0;
+}
+
+/* ============================================================================
+   ROLL ANIMATION
+   ============================================================================ */
+
+.roll-animation {
+  width: 80px;
+  height: 80px;
+  background: linear-gradient(135deg, rgba(30, 20, 50, 0.9), rgba(50, 35, 80, 0.9));
+  border: 3px solid rgba(147, 112, 219, 0.5);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+}
+
+.roll-animation .roll-value {
+  font-size: 36px;
+  font-weight: 700;
+  color: #ffd700;
+  font-family: 'Georgia', serif;
+}
+
+.roll-animation.rolling {
+  animation: diceShake 0.1s infinite;
+  border-color: rgba(255, 215, 0, 0.5);
+}
+
+.roll-animation.nat-20 {
+  background: linear-gradient(135deg, rgba(50, 40, 20, 0.9), rgba(80, 60, 30, 0.9));
+  border-color: rgba(255, 215, 0, 0.8);
+  box-shadow: 0 0 30px rgba(255, 215, 0, 0.4);
+  animation: nat20Glow 1s ease-in-out infinite alternate;
+}
+
+.roll-animation.nat-1 {
+  background: linear-gradient(135deg, rgba(50, 20, 20, 0.9), rgba(80, 30, 30, 0.9));
+  border-color: rgba(239, 68, 68, 0.8);
+  box-shadow: 0 0 30px rgba(239, 68, 68, 0.4);
+}
+
+.roll-animation.nat-1 .roll-value {
+  color: #f87171;
+}
+
+@keyframes diceShake {
+  0%, 100% { transform: rotate(-5deg); }
+  50% { transform: rotate(5deg); }
+}
+
+@keyframes nat20Glow {
+  from { box-shadow: 0 0 20px rgba(255, 215, 0, 0.3); }
+  to { box-shadow: 0 0 40px rgba(255, 215, 0, 0.6); }
+}
+
+/* ============================================================================
+   RESULT PHASE
+   ============================================================================ */
+
+.performance-result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  text-align: center;
+  animation: resultSlideIn 0.3s ease;
+}
+
+@keyframes resultSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.performance-result.success {
+  /* Success styling handled by children */
+}
+
+.performance-result.critical {
+  /* Critical styling handled by children */
+}
+
+.result-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.result-title h3 {
+  margin: 0;
+  font-size: 20px;
+  color: #e8e0f0;
+}
+
+.critical-indicator {
+  padding: 6px 16px;
+  background: linear-gradient(135deg, rgba(255, 215, 0, 0.3), rgba(255, 165, 0, 0.3));
+  border: 1px solid rgba(255, 215, 0, 0.5);
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffd700;
+  letter-spacing: 1px;
+  animation: criticalPulse 1.5s ease-in-out infinite;
+}
+
+.failure .critical-indicator {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.3), rgba(185, 28, 28, 0.3));
+  border-color: rgba(239, 68, 68, 0.5);
+  color: #f87171;
+}
+
+@keyframes criticalPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+.result-roll-display {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.roll-breakdown {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 8px;
+  font-family: 'Courier New', monospace;
+}
+
+.roll-base {
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffd700;
+}
+
+.roll-plus, .roll-equals {
+  color: rgba(232, 224, 240, 0.5);
+}
+
+.roll-bonus {
+  font-size: 16px;
+  color: #4ade80;
+}
+
+.roll-total {
+  font-size: 18px;
+  font-weight: 700;
+  color: #c4b5fd;
+}
+
+.roll-vs {
+  font-size: 13px;
+  color: rgba(232, 224, 240, 0.5);
+  margin-left: 4px;
+}
+
+.result-message {
+  color: rgba(232, 224, 240, 0.9);
+  font-size: 14px;
+  line-height: 1.5;
+  max-width: 280px;
+  margin: 0;
+}
+
+/* ============================================================================
+   REWARDS
+   ============================================================================ */
+
+.result-rewards {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.reward-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.reward-item.gold {
+  background: rgba(255, 215, 0, 0.2);
+  border: 1px solid rgba(255, 215, 0, 0.3);
+  color: #ffd700;
+}
+
+.reward-item.favor.positive {
+  background: rgba(147, 112, 219, 0.2);
+  border: 1px solid rgba(147, 112, 219, 0.3);
+  color: #c4b5fd;
+}
+
+.reward-item.favor.negative {
+  background: rgba(239, 68, 68, 0.2);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #f87171;
+}
+
+.reward-icon {
+  font-size: 16px;
+}
+
+.reward-amount {
+  font-weight: 600;
+}
+
+/* ============================================================================
+   CONTINUE BUTTON
+   ============================================================================ */
+
+.continue-btn {
+  margin-top: 8px;
+  padding: 12px 32px;
+  background: linear-gradient(135deg, rgba(147, 112, 219, 0.5), rgba(124, 58, 237, 0.5));
+  border: 1px solid rgba(147, 112, 219, 0.6);
+  border-radius: 8px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.continue-btn:hover {
+  background: linear-gradient(135deg, rgba(167, 132, 239, 0.6), rgba(144, 78, 255, 0.6));
+  transform: translateY(-1px);
+}

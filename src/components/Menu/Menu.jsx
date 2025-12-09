@@ -617,6 +617,7 @@ const Menu = () => {
                 value={state.settings.initiativeTrackerPosition || 'right-center'}
                 onChange={(e) => handleSettingChange('initiativeTrackerPosition', e.target.value)}
               >
+                <option value="hidden">Hidden</option>
                 <option value="left-top">Left Top</option>
                 <option value="left-center">Left Center</option>
                 <option value="left-bottom">Left Bottom</option>

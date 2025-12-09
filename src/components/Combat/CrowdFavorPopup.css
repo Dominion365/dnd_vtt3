@@ -9,7 +9,7 @@
   left: 50%;
   transform: translate(-50%, -50%);
   z-index: 9999;
-  pointer-events: none;
+  pointer-events: all;
   animation: favorPopupEnter 0.4s ease-out forwards;
 }
 
@@ -91,7 +91,50 @@
   text-transform: uppercase;
   letter-spacing: 2px;
   color: rgba(255, 255, 255, 0.8);
+  margin-bottom: 4px;
+}
+
+.favor-popup-total {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.95);
   margin-bottom: 8px;
+  padding: 4px 12px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.favor-popup-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: rgba(220, 38, 38, 0.3);
+  border: 1px solid rgba(220, 38, 38, 0.5);
+  border-radius: 50%;
+  color: #fff;
+  font-size: 18px;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  padding: 0;
+  pointer-events: all;
+  z-index: 10;
+}
+
+.favor-popup-close:hover {
+  background: rgba(220, 38, 38, 0.6);
+  border-color: rgba(220, 38, 38, 0.8);
+  transform: scale(1.1);
+  box-shadow: 0 0 12px rgba(220, 38, 38, 0.6);
+}
+
+.favor-popup-close:active {
+  transform: scale(0.95);
 }
 
 .favor-popup-description {

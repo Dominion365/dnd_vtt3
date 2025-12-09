@@ -1,0 +1,816 @@
+/**
+ * EnhancedMerchantPanel.css - Styles for the Merchant Shopping Interface
+ * 
+ * Uses Glassmorphism styling consistent with the rest of the Gauntlet UI.
+ */
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   CONTAINER
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+.enhanced-merchant-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  min-width: 400px;
+  max-height: 70vh;
+}
+
+.merchant-error {
+  padding: 20px;
+  text-align: center;
+  color: #ef4444;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   MERCHANT HEADER
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+.merchant-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px;
+  background: rgba(147, 112, 219, 0.1);
+  border-radius: 12px;
+  border: 1px solid rgba(147, 112, 219, 0.2);
+}
+
+.merchant-portrait {
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 5, 30, 0.6);
+  border-radius: 50%;
+  border: 2px solid rgba(147, 112, 219, 0.4);
+  flex-shrink: 0;
+}
+
+.merchant-icon {
+  font-size: 2rem;
+}
+
+.merchant-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.merchant-name {
+  margin: 0 0 4px 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #e8dff5;
+}
+
+.merchant-race {
+  margin: 0 0 4px 0;
+  font-size: 0.8rem;
+  color: rgba(232, 223, 245, 0.6);
+}
+
+.merchant-quote {
+  margin: 0;
+  font-size: 0.85rem;
+  font-style: italic;
+  color: rgba(147, 112, 219, 0.8);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.merchant-relation {
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.merchant-relation.discount {
+  background: rgba(34, 197, 94, 0.2);
+  border: 1px solid rgba(34, 197, 94, 0.4);
+  color: #86efac;
+}
+
+.merchant-relation.markup {
+  background: rgba(239, 68, 68, 0.2);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  color: #fca5a5;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   TABS
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+.merchant-tabs {
+  display: flex;
+  gap: 8px;
+  padding: 4px;
+  background: rgba(15, 5, 30, 0.4);
+  border-radius: 10px;
+}
+
+.tab-btn {
+  flex: 1;
+  padding: 10px 20px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  background: transparent;
+  border: none;
+  color: rgba(232, 223, 245, 0.6);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.tab-btn:hover {
+  color: #e8dff5;
+  background: rgba(147, 112, 219, 0.1);
+}
+
+.tab-btn.active {
+  background: rgba(147, 112, 219, 0.3);
+  color: #e8dff5;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   GOLD BAR
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+.gold-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  background: rgba(251, 191, 36, 0.08);
+  border: 1px solid rgba(251, 191, 36, 0.2);
+  border-radius: 8px;
+}
+
+.gold-label {
+  font-size: 0.85rem;
+  color: rgba(232, 223, 245, 0.7);
+}
+
+.gold-value {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #fbbf24;
+}
+
+.storage-indicator {
+  margin-left: auto;
+  font-size: 0.85rem;
+  color: rgba(232, 223, 245, 0.6);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   NOTIFICATION
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+.merchant-notification {
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  text-align: center;
+  animation: slideIn 0.3s ease-out;
+}
+
+.merchant-notification.success {
+  background: rgba(34, 197, 94, 0.2);
+  border: 1px solid rgba(34, 197, 94, 0.4);
+  color: #86efac;
+}
+
+.merchant-notification.error {
+  background: rgba(239, 68, 68, 0.2);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  color: #fca5a5;
+}
+
+.merchant-notification.info {
+  background: rgba(147, 112, 219, 0.2);
+  border: 1px solid rgba(147, 112, 219, 0.4);
+  color: #e8dff5;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   ITEM LIST
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+.item-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  max-height: 350px;
+  padding-right: 4px;
+}
+
+.item-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.item-list::-webkit-scrollbar-track {
+  background: rgba(147, 112, 219, 0.1);
+  border-radius: 3px;
+}
+
+.item-list::-webkit-scrollbar-thumb {
+  background: rgba(147, 112, 219, 0.3);
+  border-radius: 3px;
+}
+
+.item-list::-webkit-scrollbar-thumb:hover {
+  background: rgba(147, 112, 219, 0.5);
+}
+
+.empty-inventory {
+  padding: 40px 20px;
+  text-align: center;
+  color: rgba(232, 223, 245, 0.5);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   ITEM ROW
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+.item-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: rgba(15, 5, 30, 0.5);
+  border: 1px solid rgba(147, 112, 219, 0.2);
+  border-radius: 10px;
+  transition: all 0.2s ease;
+}
+
+.item-row:hover {
+  background: rgba(15, 5, 30, 0.7);
+  border-color: rgba(147, 112, 219, 0.4);
+}
+
+.item-row.cannot-afford {
+  opacity: 0.6;
+}
+
+/* Rarity Borders */
+.item-row.rarity-common {
+  border-left: 3px solid #9ca3af;
+}
+
+.item-row.rarity-uncommon {
+  border-left: 3px solid #22c55e;
+}
+
+.item-row.rarity-rare {
+  border-left: 3px solid #3b82f6;
+}
+
+.item-row.rarity-very-rare {
+  border-left: 3px solid #a855f7;
+}
+
+.item-row.rarity-legendary {
+  border-left: 3px solid #f59e0b;
+}
+
+.item-icon {
+  font-size: 1.8rem;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(147, 112, 219, 0.1);
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.item-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.item-name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.item-name {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #e8dff5;
+}
+
+.limited-badge {
+  font-size: 0.65rem;
+  padding: 2px 6px;
+  background: rgba(245, 158, 11, 0.2);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  color: #fbbf24;
+  border-radius: 4px;
+  text-transform: uppercase;
+}
+
+.faction-badge {
+  font-size: 0.65rem;
+  padding: 2px 6px;
+  background: rgba(147, 112, 219, 0.2);
+  border: 1px solid rgba(147, 112, 219, 0.4);
+  color: #c4b5fd;
+  border-radius: 4px;
+  text-transform: uppercase;
+}
+
+.item-effect {
+  font-size: 0.8rem;
+  color: rgba(232, 223, 245, 0.6);
+  margin-top: 2px;
+}
+
+.item-damage,
+.item-ac {
+  font-size: 0.75rem;
+  color: rgba(232, 223, 245, 0.5);
+}
+
+.item-price {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 12px;
+  flex-shrink: 0;
+}
+
+.item-price .gold-icon {
+  font-size: 1rem;
+}
+
+.item-price .price-value {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #fbbf24;
+}
+
+.item-price .price-value.red {
+  color: #ef4444;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   ITEM ACTIONS
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+.item-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.item-actions button {
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.buy-btn {
+  background: linear-gradient(135deg, rgba(34, 197, 94, 0.3), rgba(22, 163, 74, 0.3));
+  border: 1px solid rgba(34, 197, 94, 0.5);
+  color: #86efac;
+}
+
+.buy-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, rgba(34, 197, 94, 0.5), rgba(22, 163, 74, 0.5));
+  transform: translateY(-1px);
+}
+
+.buy-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.haggle-btn {
+  background: rgba(147, 112, 219, 0.2);
+  border: 1px solid rgba(147, 112, 219, 0.4);
+  color: #c4b5fd;
+}
+
+.haggle-btn:hover {
+  background: rgba(147, 112, 219, 0.4);
+}
+
+.reserve-btn {
+  background: rgba(59, 130, 246, 0.2);
+  border: 1px solid rgba(59, 130, 246, 0.4);
+  color: #93c5fd;
+  padding: 6px 8px !important;
+}
+
+.reserve-btn:hover {
+  background: rgba(59, 130, 246, 0.4);
+}
+
+.sell-btn {
+  background: rgba(245, 158, 11, 0.2);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  color: #fcd34d;
+}
+
+.sell-btn:hover {
+  background: rgba(245, 158, 11, 0.4);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   SELL SECTION
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+.sell-section {
+  padding: 16px;
+}
+
+.sell-info {
+  font-size: 0.85rem;
+  color: rgba(232, 223, 245, 0.7);
+  text-align: center;
+  margin-bottom: 16px;
+  line-height: 1.5;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   HAGGLE MODAL
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+.haggle-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  animation: fadeIn 0.2s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.haggle-modal {
+  background: rgba(20, 10, 40, 0.95);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(147, 112, 219, 0.4);
+  border-radius: 16px;
+  padding: 24px;
+  min-width: 400px;
+  max-width: 500px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+  animation: scaleIn 0.3s ease-out;
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.haggle-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.haggle-header h3 {
+  margin: 0;
+  font-size: 1.2rem;
+  color: #e8dff5;
+}
+
+.haggle-header .close-btn {
+  background: rgba(239, 68, 68, 0.2);
+  border: none;
+  color: #fca5a5;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: all 0.2s ease;
+}
+
+.haggle-header .close-btn:hover {
+  background: rgba(239, 68, 68, 0.4);
+}
+
+.haggle-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  background: rgba(147, 112, 219, 0.1);
+  border-radius: 10px;
+  margin-bottom: 20px;
+}
+
+.haggle-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.haggle-item .item-icon {
+  font-size: 1.5rem;
+}
+
+.haggle-item .item-name {
+  font-weight: 600;
+  color: #e8dff5;
+}
+
+.price-info {
+  font-size: 0.9rem;
+  color: rgba(232, 223, 245, 0.7);
+}
+
+.price-info .price {
+  font-weight: 700;
+  color: #fbbf24;
+}
+
+/* Skill Selection */
+.skill-selection {
+  margin-bottom: 16px;
+}
+
+.skill-prompt {
+  font-size: 0.9rem;
+  color: rgba(232, 223, 245, 0.8);
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+.skill-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.skill-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  background: rgba(15, 5, 30, 0.5);
+  border: 2px solid rgba(147, 112, 219, 0.2);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: left;
+}
+
+.skill-btn:hover {
+  background: rgba(15, 5, 30, 0.8);
+  border-color: rgba(147, 112, 219, 0.4);
+}
+
+.skill-btn.selected {
+  background: rgba(147, 112, 219, 0.2);
+  border-color: rgba(147, 112, 219, 0.6);
+}
+
+.skill-btn .skill-icon {
+  font-size: 1.5rem;
+}
+
+.skill-btn .skill-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.skill-btn .skill-name {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #e8dff5;
+}
+
+.skill-btn .skill-flavor {
+  font-size: 0.8rem;
+  color: rgba(232, 223, 245, 0.5);
+}
+
+.skill-btn .skill-bonus {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #86efac;
+  padding: 4px 10px;
+  background: rgba(34, 197, 94, 0.15);
+  border-radius: 6px;
+}
+
+.haggle-warning {
+  padding: 10px 14px;
+  background: rgba(245, 158, 11, 0.15);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  border-radius: 8px;
+  font-size: 0.85rem;
+  color: #fcd34d;
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.haggle-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+}
+
+.cancel-btn {
+  padding: 10px 20px;
+  font-size: 0.9rem;
+  background: rgba(100, 100, 100, 0.2);
+  border: 1px solid rgba(100, 100, 100, 0.4);
+  color: rgba(232, 223, 245, 0.7);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.cancel-btn:hover {
+  background: rgba(100, 100, 100, 0.4);
+}
+
+.attempt-btn {
+  padding: 10px 24px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  background: linear-gradient(135deg, rgba(147, 112, 219, 0.4), rgba(126, 87, 194, 0.4));
+  border: 1px solid rgba(147, 112, 219, 0.6);
+  color: #e8dff5;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.attempt-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, rgba(147, 112, 219, 0.6), rgba(126, 87, 194, 0.6));
+  transform: translateY(-1px);
+}
+
+.attempt-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   HAGGLE RESULT
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+.haggle-result {
+  text-align: center;
+  padding: 20px;
+}
+
+.haggle-result .result-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.haggle-result.success .result-title {
+  color: #86efac;
+}
+
+.haggle-result.failure .result-title {
+  color: #fca5a5;
+}
+
+.haggle-result.critical .result-title {
+  animation: pulse 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes pulse {
+  from { transform: scale(1); }
+  to { transform: scale(1.05); }
+}
+
+.roll-display {
+  font-size: 1.1rem;
+  font-family: monospace;
+  color: #e8dff5;
+  background: rgba(15, 5, 30, 0.6);
+  padding: 10px 16px;
+  border-radius: 8px;
+  display: inline-block;
+  margin-bottom: 8px;
+}
+
+.dc-display {
+  font-size: 0.9rem;
+  color: rgba(232, 223, 245, 0.6);
+  margin-bottom: 16px;
+}
+
+.merchant-response {
+  font-size: 1rem;
+  font-style: italic;
+  color: rgba(147, 112, 219, 0.9);
+  padding: 12px 16px;
+  background: rgba(147, 112, 219, 0.1);
+  border-radius: 8px;
+  margin-bottom: 16px;
+}
+
+.new-price {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 1rem;
+  margin-bottom: 16px;
+}
+
+.new-price .label {
+  color: rgba(232, 223, 245, 0.7);
+}
+
+.new-price .old-price {
+  color: rgba(232, 223, 245, 0.5);
+  text-decoration: line-through;
+}
+
+.new-price .arrow {
+  color: #86efac;
+}
+
+.new-price .discounted-price {
+  font-weight: 700;
+  color: #86efac;
+  font-size: 1.2rem;
+}
+
+.new-price .savings {
+  font-size: 0.85rem;
+  color: #86efac;
+}
+
+.penalty-warning {
+  padding: 10px 14px;
+  background: rgba(239, 68, 68, 0.15);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: 8px;
+  font-size: 0.9rem;
+  color: #fca5a5;
+  margin-bottom: 16px;
+}
+
+.result-actions {
+  display: flex;
+  justify-content: center;
+}
+
+.confirm-btn {
+  padding: 12px 32px;
+  font-size: 1rem;
+  font-weight: 600;
+  background: linear-gradient(135deg, rgba(34, 197, 94, 0.4), rgba(22, 163, 74, 0.4));
+  border: 1px solid rgba(34, 197, 94, 0.6);
+  color: #86efac;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.confirm-btn:hover {
+  background: linear-gradient(135deg, rgba(34, 197, 94, 0.6), rgba(22, 163, 74, 0.6));
+  transform: translateY(-1px);
+}

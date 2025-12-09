@@ -1,0 +1,427 @@
+/**
+ * GiftPanel.css - Styles for Gift Selection Panel
+ */
+
+/* Overlay */
+.gift-panel-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10002;
+  animation: fadeIn 0.2s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Panel */
+.gift-panel {
+  width: 90%;
+  max-width: 450px;
+  max-height: 80vh;
+  background: rgba(15, 10, 30, 0.98);
+  border: 1px solid rgba(147, 112, 219, 0.4);
+  border-radius: 12px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: slideUp 0.3s ease-out;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Header */
+.gift-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 18px;
+  background: rgba(147, 112, 219, 0.15);
+  border-bottom: 1px solid rgba(147, 112, 219, 0.3);
+}
+
+.gift-panel-header h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  color: #e6d4f7;
+  font-family: 'Cinzel', 'Times New Roman', serif;
+}
+
+.gift-panel-header .close-btn {
+  background: rgba(239, 68, 68, 0.2);
+  border: none;
+  color: #ff6b6b;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.gift-panel-header .close-btn:hover {
+  background: rgba(239, 68, 68, 0.4);
+  transform: scale(1.1);
+}
+
+/* Hint */
+.gift-hint {
+  margin: 0;
+  padding: 12px 18px;
+  background: rgba(59, 130, 246, 0.1);
+  border-bottom: 1px solid rgba(59, 130, 246, 0.2);
+  font-size: 0.85rem;
+  color: #a89cc4;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hint-icon {
+  font-size: 1rem;
+}
+
+/* No Gifts */
+.no-gifts {
+  padding: 40px 20px;
+  text-align: center;
+  color: #8b7faa;
+}
+
+.no-gifts-icon {
+  font-size: 3rem;
+  display: block;
+  margin-bottom: 16px;
+  opacity: 0.6;
+}
+
+.no-gifts p {
+  margin: 0 0 8px 0;
+  font-size: 1rem;
+}
+
+.no-gifts-hint {
+  font-size: 0.85rem;
+  opacity: 0.7;
+}
+
+/* Item Grid */
+.gift-item-grid {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 300px;
+}
+
+.gift-item-grid::-webkit-scrollbar {
+  width: 6px;
+}
+
+.gift-item-grid::-webkit-scrollbar-track {
+  background: rgba(30, 20, 50, 0.4);
+  border-radius: 3px;
+}
+
+.gift-item-grid::-webkit-scrollbar-thumb {
+  background: rgba(147, 112, 219, 0.4);
+  border-radius: 3px;
+}
+
+/* Gift Item */
+.gift-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  background: rgba(30, 20, 50, 0.6);
+  border: 1px solid rgba(100, 80, 140, 0.3);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.gift-item:hover {
+  background: rgba(50, 35, 80, 0.7);
+  border-color: rgba(147, 112, 219, 0.4);
+  transform: translateX(3px);
+}
+
+.gift-item.selected {
+  background: rgba(147, 112, 219, 0.2);
+  border-color: #9370db;
+  box-shadow: 0 0 10px rgba(147, 112, 219, 0.3);
+}
+
+/* Rarity-based border colors */
+.gift-item.common {
+  border-left: 3px solid #9ca3af;
+}
+
+.gift-item.uncommon {
+  border-left: 3px solid #22c55e;
+}
+
+.gift-item.rare {
+  border-left: 3px solid #3b82f6;
+}
+
+.gift-item.very-rare {
+  border-left: 3px solid #a855f7;
+}
+
+.gift-item.legendary {
+  border-left: 3px solid #f59e0b;
+}
+
+/* Item Icon */
+.gift-item .item-icon {
+  font-size: 1.5rem;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(20, 15, 35, 0.5);
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+/* Item Info */
+.gift-item .item-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.gift-item .item-name {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #e0d4f0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Rarity name colors */
+.gift-item .item-name.common {
+  color: #d0d0d0;
+}
+
+.gift-item .item-name.uncommon {
+  color: #4ade80;
+}
+
+.gift-item .item-name.rare {
+  color: #60a5fa;
+}
+
+.gift-item .item-name.very-rare {
+  color: #c084fc;
+}
+
+.gift-item .item-name.legendary {
+  color: #fbbf24;
+}
+
+.gift-item .item-value {
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+/* Rarity Badge */
+.rarity-badge {
+  font-size: 0.65rem;
+  padding: 2px 6px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.rarity-badge.common {
+  background: rgba(156, 163, 175, 0.2);
+  color: #9ca3af;
+}
+
+.rarity-badge.uncommon {
+  background: rgba(34, 197, 94, 0.2);
+  color: #22c55e;
+}
+
+.rarity-badge.rare {
+  background: rgba(59, 130, 246, 0.2);
+  color: #3b82f6;
+}
+
+.rarity-badge.very-rare {
+  background: rgba(168, 85, 247, 0.2);
+  color: #a855f7;
+}
+
+.rarity-badge.legendary {
+  background: rgba(245, 158, 11, 0.2);
+  color: #f59e0b;
+}
+
+/* Gift Preview */
+.gift-preview {
+  margin: 12px;
+  padding: 14px;
+  background: rgba(50, 35, 80, 0.4);
+  border: 1px solid rgba(147, 112, 219, 0.3);
+  border-radius: 8px;
+}
+
+.preview-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.preview-icon {
+  font-size: 1.3rem;
+}
+
+.preview-name {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #e6d4f7;
+}
+
+.preview-value {
+  font-size: 0.9rem;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+.preview-category {
+  font-size: 0.75rem;
+  padding: 4px 10px;
+  border-radius: 4px;
+  display: inline-block;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.preview-category.rejected {
+  background: rgba(220, 20, 60, 0.2);
+  color: #dc143c;
+}
+
+.preview-category.poor {
+  background: rgba(128, 128, 128, 0.2);
+  color: #9ca3af;
+}
+
+.preview-category.adequate {
+  background: rgba(65, 105, 225, 0.2);
+  color: #60a5fa;
+}
+
+.preview-category.impressive {
+  background: rgba(155, 89, 182, 0.2);
+  color: #c084fc;
+}
+
+.preview-category.magnificent {
+  background: rgba(255, 215, 0, 0.2);
+  color: #fbbf24;
+}
+
+/* Actions */
+.gift-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 14px 18px;
+  border-top: 1px solid rgba(147, 112, 219, 0.2);
+  background: rgba(15, 10, 30, 0.5);
+}
+
+.gift-actions button {
+  padding: 8px 18px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: 'Cinzel', serif;
+}
+
+.cancel-btn {
+  background: rgba(100, 80, 140, 0.3);
+  border: 1px solid rgba(100, 80, 140, 0.5);
+  color: #b8a9d4;
+}
+
+.cancel-btn:hover {
+  background: rgba(100, 80, 140, 0.5);
+}
+
+.gift-btn {
+  background: linear-gradient(135deg, rgba(155, 89, 182, 0.4), rgba(103, 58, 183, 0.4));
+  border: 1px solid rgba(155, 89, 182, 0.5);
+  color: #d4a8e8;
+}
+
+.gift-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, rgba(155, 89, 182, 0.6), rgba(103, 58, 183, 0.6));
+  box-shadow: 0 0 12px rgba(155, 89, 182, 0.3);
+}
+
+.gift-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .gift-panel {
+    width: 95%;
+    max-height: 85vh;
+  }
+  
+  .gift-item {
+    padding: 8px 10px;
+    gap: 10px;
+  }
+  
+  .gift-item .item-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 1.2rem;
+  }
+  
+  .gift-item .item-name {
+    font-size: 0.85rem;
+  }
+}

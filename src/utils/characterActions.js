@@ -24,7 +24,7 @@ export const ACTION_TYPES = {
 export const STANDARD_ACTIONS = [
   { id: 'dash', name: 'Dash', icon: '🏃', type: 'DASH', description: 'Double your movement speed this turn.', actionType: 'action' },
   { id: 'dodge', name: 'Dodge', icon: '🛡️', type: 'DODGE', description: 'Attacks against you have disadvantage until your next turn.', actionType: 'action' },
-  { id: 'help', name: 'Help', icon: '🤝', type: 'HELP', description: 'Give an ally advantage on their next attack or ability check.', actionType: 'action' },
+  { id: 'help', name: 'Help', icon: '🤝', type: 'HELP', description: 'Give an ally advantage on their next attack, or stabilize a dying ally with a DC 10 Medicine check.', actionType: 'action' },
   { id: 'hide', name: 'Hide', icon: '👁️', type: 'HIDE', description: 'Make a Stealth check to become hidden.', actionType: 'action' },
   { id: 'ready', name: 'Ready', icon: '⏸️', type: 'READY', description: 'Prepare an action to trigger on a specific condition.', actionType: 'action' },
   { id: 'grapple', name: 'Grapple', icon: '🤼', type: 'GRAPPLE', description: 'Attempt to grapple a creature (replaces one attack).', actionType: 'attack' },
@@ -93,6 +93,8 @@ export function getWeaponAttack(character, weapon, hand = 'mainHand') {
 
 /**
  * Get unarmed strike data
+ * Per 5e rules: "On a hit, an unarmed strike deals bludgeoning damage equal to 1 + your Strength modifier."
+ * You are proficient with your unarmed strikes.
  * @param {Object} character - Character object
  * @returns {Object} - Unarmed strike action data
  */
@@ -103,7 +105,7 @@ export function getUnarmedStrike(character) {
   
   // Check for Monk's Martial Arts
   const isMonk = character.class === 'Monk';
-  let damageDice = '1';
+  let damageDice;
   let abilityMod = strMod;
   let abilityUsed = 'STR';
   
@@ -117,9 +119,20 @@ export function getUnarmedStrike(character) {
     else if (character.level >= 11) damageDice = '1d8';
     else if (character.level >= 5) damageDice = '1d6';
     else damageDice = '1d4';
+  } else {
+    // Non-monk unarmed strike: 1 + STR modifier (5e PHB p.195)
+    // Format as "1d1" so the damage parser can handle it correctly
+    // The damage will be: roll 1d1 (always 1) + abilityMod = 1 + STR mod
+    damageDice = '1d1';
   }
   
   const attackBonus = abilityMod + profBonus;
+  
+  // Calculate total damage for description
+  const minDamage = isMonk ? 1 + abilityMod : 1 + abilityMod;
+  const damageDisplay = isMonk 
+    ? `${damageDice}${abilityMod >= 0 ? '+' : ''}${abilityMod}`
+    : `${1 + abilityMod}`;
   
   return {
     id: 'unarmed-strike',
@@ -133,7 +146,7 @@ export function getUnarmedStrike(character) {
     damageType: 'bludgeoning',
     abilityUsed,
     range: '5 ft',
-    description: `Unarmed strike. +${attackBonus} to hit, ${damageDice}${abilityMod >= 0 ? '+' : ''}${abilityMod} bludgeoning damage.`
+    description: `Unarmed strike. +${attackBonus} to hit, ${damageDisplay} bludgeoning damage.`
   };
 }
 
@@ -198,6 +211,325 @@ export function getSpellAction(character, spell) {
 }
 
 /**
+ * Feature effect type constants
+ * These define what happens when a feature is activated
+ */
+export const FEATURE_EFFECT_TYPES = {
+  SELF_BUFF: 'self_buff',        // Adds condition/buff to self (Rage, Dodge)
+  HEAL_SELF: 'heal_self',        // Heals the user (Second Wind, Lay on Hands on self)
+  HEAL_OTHER: 'heal_other',      // Heals another target (requires targeting)
+  DAMAGE_TARGET: 'damage_target', // Deals damage to target (requires targeting)
+  SAVE_TARGET: 'save_target',     // Forces save on target (requires targeting)
+  UTILITY: 'utility',             // General utility (Cunning Action, etc)
+  PASSIVE: 'passive',             // Always active, no activation needed
+  TOGGLE: 'toggle',               // Toggle on/off (Rage, Wild Shape)
+  RESOURCE_POOL: 'resource_pool'  // Pool of points to spend (Ki, Lay on Hands)
+};
+
+/**
+ * Known class features configuration
+ * Maps feature names to their activation behavior
+ */
+const KNOWN_FEATURES = {
+  // Barbarian
+  'rage': { 
+    actionType: 'bonus', 
+    icon: '😤', 
+    effectType: FEATURE_EFFECT_TYPES.TOGGLE,
+    condition: 'raging',
+    duration: 10 // rounds (1 minute)
+  },
+  'reckless attack': { 
+    actionType: 'free', 
+    icon: '💥', 
+    effectType: FEATURE_EFFECT_TYPES.SELF_BUFF,
+    condition: 'reckless',
+    duration: 1
+  },
+  'danger sense': { actionType: 'passive', icon: '⚠️', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'brutal critical': { actionType: 'passive', icon: '💀', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'relentless rage': { actionType: 'passive', icon: '🔥', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  
+  // Fighter
+  'action surge': { 
+    actionType: 'free', 
+    icon: '⚡', 
+    effectType: FEATURE_EFFECT_TYPES.UTILITY,
+    grantsExtraAction: true
+  },
+  'second wind': { 
+    actionType: 'bonus', 
+    icon: '💨', 
+    effectType: FEATURE_EFFECT_TYPES.HEAL_SELF,
+    healing: { dice: '1d10', addLevel: true }
+  },
+  'indomitable': { 
+    actionType: 'reaction', 
+    icon: '🛡️', 
+    effectType: FEATURE_EFFECT_TYPES.UTILITY 
+  },
+  'fighting style': { actionType: 'passive', icon: '⚔️', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'extra attack': { actionType: 'passive', icon: '⚔️', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  
+  // Rogue
+  'sneak attack': { actionType: 'passive', icon: '🗡️', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'cunning action': { 
+    actionType: 'bonus', 
+    icon: '🏃', 
+    effectType: FEATURE_EFFECT_TYPES.UTILITY,
+    options: ['Dash', 'Disengage', 'Hide']
+  },
+  'uncanny dodge': { 
+    actionType: 'reaction', 
+    icon: '↩️', 
+    effectType: FEATURE_EFFECT_TYPES.UTILITY 
+  },
+  'evasion': { actionType: 'passive', icon: '💨', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'reliable talent': { actionType: 'passive', icon: '🎯', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'blindsense': { actionType: 'passive', icon: '👁️', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'slippery mind': { actionType: 'passive', icon: '🧠', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'elusive': { actionType: 'passive', icon: '🌀', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'stroke of luck': { actionType: 'free', icon: '��', effectType: FEATURE_EFFECT_TYPES.UTILITY },
+  
+  // Monk
+  'ki': { 
+    actionType: 'varies', 
+    icon: '🔮', 
+    effectType: FEATURE_EFFECT_TYPES.RESOURCE_POOL 
+  },
+  'flurry of blows': { 
+    actionType: 'bonus', 
+    icon: '👊', 
+    effectType: FEATURE_EFFECT_TYPES.UTILITY,
+    costKi: 1
+  },
+  'patient defense': { 
+    actionType: 'bonus', 
+    icon: '🛡️', 
+    effectType: FEATURE_EFFECT_TYPES.SELF_BUFF,
+    costKi: 1,
+    condition: 'dodging',
+    duration: 1
+  },
+  'step of the wind': { 
+    actionType: 'bonus', 
+    icon: '💨', 
+    effectType: FEATURE_EFFECT_TYPES.UTILITY,
+    costKi: 1
+  },
+  'stunning strike': { 
+    actionType: 'free', 
+    icon: '✨', 
+    effectType: FEATURE_EFFECT_TYPES.SAVE_TARGET,
+    costKi: 1,
+    condition: 'stunned',
+    saveDC: 'ki'
+  },
+  'deflect missiles': { 
+    actionType: 'reaction', 
+    icon: '🎯', 
+    effectType: FEATURE_EFFECT_TYPES.UTILITY 
+  },
+  'slow fall': { 
+    actionType: 'reaction', 
+    icon: '🍂', 
+    effectType: FEATURE_EFFECT_TYPES.UTILITY 
+  },
+  'martial arts': { actionType: 'passive', icon: '🥋', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'unarmored defense': { actionType: 'passive', icon: '🧘', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'unarmored movement': { actionType: 'passive', icon: '🏃', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'stillness of mind': { actionType: 'action', icon: '🧘', effectType: FEATURE_EFFECT_TYPES.UTILITY },
+  'purity of body': { actionType: 'passive', icon: '✨', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'tongue of the sun and moon': { actionType: 'passive', icon: '🗣️', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'diamond soul': { actionType: 'passive', icon: '💎', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'timeless body': { actionType: 'passive', icon: '⏳', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'empty body': { 
+    actionType: 'action', 
+    icon: '👻', 
+    effectType: FEATURE_EFFECT_TYPES.SELF_BUFF,
+    costKi: 4
+  },
+  'perfect self': { actionType: 'passive', icon: '🌟', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  
+  // Paladin
+  'lay on hands': { 
+    actionType: 'action', 
+    icon: '🤲', 
+    effectType: FEATURE_EFFECT_TYPES.RESOURCE_POOL,
+    canTargetSelf: true,
+    canTargetOther: true
+  },
+  'divine sense': { 
+    actionType: 'action', 
+    icon: '✨', 
+    effectType: FEATURE_EFFECT_TYPES.UTILITY 
+  },
+  'divine smite': { 
+    actionType: 'free', 
+    icon: '⚔️', 
+    effectType: FEATURE_EFFECT_TYPES.DAMAGE_TARGET,
+    spellSlotCost: true
+  },
+  'channel divinity': { 
+    actionType: 'action', 
+    icon: '✝️', 
+    effectType: FEATURE_EFFECT_TYPES.UTILITY,
+    options: ['Sacred Weapon', 'Turn the Unholy', 'Abjure Enemy', 'Vow of Enmity']
+  },
+  'aura of protection': { actionType: 'passive', icon: '🛡️', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'aura of courage': { actionType: 'passive', icon: '❤️', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'improved divine smite': { actionType: 'passive', icon: '⚔️', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'cleansing touch': { 
+    actionType: 'action', 
+    icon: '✋', 
+    effectType: FEATURE_EFFECT_TYPES.UTILITY 
+  },
+  
+  // Cleric
+  'turn undead': { 
+    actionType: 'action', 
+    icon: '☀️', 
+    effectType: FEATURE_EFFECT_TYPES.SAVE_TARGET,
+    areaEffect: true
+  },
+  'destroy undead': { actionType: 'passive', icon: '💀', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'divine intervention': { 
+    actionType: 'action', 
+    icon: '🙏', 
+    effectType: FEATURE_EFFECT_TYPES.UTILITY 
+  },
+  
+  // Wizard
+  'arcane recovery': { 
+    actionType: 'action', 
+    icon: '📚', 
+    effectType: FEATURE_EFFECT_TYPES.UTILITY,
+    restoresSpellSlots: true
+  },
+  'spell mastery': { actionType: 'passive', icon: '📖', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'signature spells': { actionType: 'passive', icon: '✒️', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  
+  // Sorcerer
+  'font of magic': { 
+    actionType: 'bonus', 
+    icon: '💫', 
+    effectType: FEATURE_EFFECT_TYPES.RESOURCE_POOL 
+  },
+  'metamagic': { 
+    actionType: 'free', 
+    icon: '🔮', 
+    effectType: FEATURE_EFFECT_TYPES.UTILITY,
+    options: ['Careful Spell', 'Distant Spell', 'Empowered Spell', 'Extended Spell', 
+              'Heightened Spell', 'Quickened Spell', 'Subtle Spell', 'Twinned Spell']
+  },
+  'sorcerous restoration': { actionType: 'passive', icon: '✨', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  
+  // Warlock
+  'eldritch invocations': { actionType: 'passive', icon: '👁️', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'pact boon': { actionType: 'passive', icon: '📜', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'mystic arcanum': { actionType: 'passive', icon: '🌙', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'eldritch master': { 
+    actionType: 'action', 
+    icon: '🌌', 
+    effectType: FEATURE_EFFECT_TYPES.UTILITY,
+    restoresSpellSlots: true
+  },
+  
+  // Bard
+  'bardic inspiration': { 
+    actionType: 'bonus', 
+    icon: '🎵', 
+    effectType: FEATURE_EFFECT_TYPES.UTILITY,
+    targetsAlly: true
+  },
+  'jack of all trades': { actionType: 'passive', icon: '🃏', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'song of rest': { actionType: 'passive', icon: '🎶', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'countercharm': { 
+    actionType: 'action', 
+    icon: '🎼', 
+    effectType: FEATURE_EFFECT_TYPES.UTILITY 
+  },
+  'magical secrets': { actionType: 'passive', icon: '📖', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'superior inspiration': { actionType: 'passive', icon: '🌟', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  
+  // Druid
+  'wild shape': { 
+    actionType: 'action', 
+    icon: '🐺', 
+    effectType: FEATURE_EFFECT_TYPES.TOGGLE,
+    opensShapeSelector: true
+  },
+  'wild shape (moon)': { 
+    actionType: 'bonus', 
+    icon: '🌙', 
+    effectType: FEATURE_EFFECT_TYPES.TOGGLE,
+    opensShapeSelector: true
+  },
+  'timeless body (druid)': { actionType: 'passive', icon: '🌿', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'beast spells': { actionType: 'passive', icon: '🐾', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'archdruid': { actionType: 'passive', icon: '🌳', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  
+  // Ranger
+  'favored enemy': { actionType: 'passive', icon: '🎯', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'natural explorer': { actionType: 'passive', icon: '🌲', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'primeval awareness': { 
+    actionType: 'action', 
+    icon: '👁️', 
+    effectType: FEATURE_EFFECT_TYPES.UTILITY,
+    spellSlotCost: true
+  },
+  'hide in plain sight': { 
+    actionType: 'action', 
+    icon: '🌿', 
+    effectType: FEATURE_EFFECT_TYPES.SELF_BUFF 
+  },
+  'vanish': { actionType: 'bonus', icon: '👻', effectType: FEATURE_EFFECT_TYPES.UTILITY },
+  'feral senses': { actionType: 'passive', icon: '🐺', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'foe slayer': { actionType: 'passive', icon: '⚔️', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  
+  // Racial features
+  'breath weapon': { 
+    actionType: 'action', 
+    icon: '🐲', 
+    effectType: FEATURE_EFFECT_TYPES.DAMAGE_TARGET,
+    areaEffect: true,
+    saveDC: 'breath'
+  },
+  'relentless endurance': { 
+    actionType: 'reaction', 
+    icon: '💪', 
+    effectType: FEATURE_EFFECT_TYPES.UTILITY 
+  },
+  'savage attacks': { actionType: 'passive', icon: '⚔️', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'lucky': { 
+    actionType: 'free', 
+    icon: '🍀', 
+    effectType: FEATURE_EFFECT_TYPES.UTILITY 
+  },
+  'brave': { actionType: 'passive', icon: '❤️', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'halfling nimbleness': { actionType: 'passive', icon: '🏃', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'darkvision': { actionType: 'passive', icon: '👁️', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'fey ancestry': { actionType: 'passive', icon: '🧝', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'trance': { actionType: 'passive', icon: '💤', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'stonecunning': { actionType: 'passive', icon: '🪨', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'dwarven resilience': { actionType: 'passive', icon: '🛡️', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'gnome cunning': { actionType: 'passive', icon: '🧠', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'hellish rebuke': { 
+    actionType: 'reaction', 
+    icon: '🔥', 
+    effectType: FEATURE_EFFECT_TYPES.DAMAGE_TARGET 
+  },
+  'infernal legacy': { actionType: 'passive', icon: '😈', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'healing hands': { 
+    actionType: 'action', 
+    icon: '🤲', 
+    effectType: FEATURE_EFFECT_TYPES.HEAL_OTHER 
+  },
+  'light bearer': { actionType: 'passive', icon: '💡', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'celestial resistance': { actionType: 'passive', icon: '✨', effectType: FEATURE_EFFECT_TYPES.PASSIVE }
+};
+
+/**
  * Get feature action data
  * @param {Object} character - Character object
  * @param {Object} feature - Feature object
@@ -206,35 +538,59 @@ export function getSpellAction(character, spell) {
 export function getFeatureAction(character, feature) {
   if (!feature) return null;
   
-  // Only include features that have uses or are toggle-able
-  const hasUses = feature.uses && feature.uses.max > 0;
-  const isActivatable = feature.name.match(/Rage|Wild Shape|Action Surge|Second Wind|Ki|Channel Divinity|Breath Weapon|Lay on Hands|Divine Sense/i);
+  const featureNameLower = feature.name?.toLowerCase() || '';
   
-  if (!hasUses && !isActivatable) return null;
+  // Look up known feature configuration
+  const knownConfig = KNOWN_FEATURES[featureNameLower] || 
+                      Object.entries(KNOWN_FEATURES).find(([key]) => 
+                        featureNameLower.includes(key) || key.includes(featureNameLower)
+                      )?.[1];
   
-  // Determine action type
-  let actionType = 'action';
-  if (feature.name.match(/Bonus|Second Wind|Cunning Action|Wild Shape.*Moon/i)) {
-    actionType = 'bonus';
-  } else if (feature.name.match(/Reaction|Riposte|Uncanny Dodge/i)) {
-    actionType = 'reaction';
+  // Skip passive features - they don't need activation
+  if (knownConfig?.effectType === FEATURE_EFFECT_TYPES.PASSIVE) {
+    return null;
   }
   
-  // Get icon based on feature type
-  let icon = '⭐';
-  if (feature.name.includes('Rage')) icon = '😤';
-  else if (feature.name.includes('Wild Shape')) icon = '🐺';
-  else if (feature.name.includes('Action Surge')) icon = '⚡';
-  else if (feature.name.includes('Second Wind')) icon = '💨';
-  else if (feature.name.includes('Ki')) icon = '🔮';
-  else if (feature.name.includes('Sneak Attack')) icon = '🗡️';
-  else if (feature.name.includes('Channel Divinity')) icon = '✝️';
-  else if (feature.name.includes('Breath Weapon')) icon = '🐲';
-  else if (feature.name.includes('Lay on Hands')) icon = '🤲';
-  else if (feature.name.includes('Divine')) icon = '✨';
-  else if (feature.name.includes('Smite')) icon = '⚔️';
+  // Include features that:
+  // 1. Have uses defined (resource-limited features)
+  // 2. Are in the known features list with non-passive effect type
+  // 3. Have an actionType explicitly defined on the feature
+  const hasUses = feature.uses && feature.uses.max > 0;
+  const isKnownActivatable = knownConfig && knownConfig.effectType !== FEATURE_EFFECT_TYPES.PASSIVE;
+  const hasExplicitActionType = feature.actionType && feature.actionType !== 'passive';
   
-  return {
+  if (!hasUses && !isKnownActivatable && !hasExplicitActionType) return null;
+  
+  // Determine action type from known config or feature data
+  let actionType = 'action';
+  if (knownConfig?.actionType && knownConfig.actionType !== 'varies') {
+    actionType = knownConfig.actionType;
+  } else if (feature.actionType) {
+    actionType = feature.actionType.toLowerCase();
+  } else if (feature.time) {
+    // Parse from casting time format
+    const timeStr = typeof feature.time === 'string' ? feature.time : feature.time[0]?.unit;
+    if (timeStr?.includes('bonus')) actionType = 'bonus';
+    else if (timeStr?.includes('reaction')) actionType = 'reaction';
+  }
+  
+  // Get icon from known config or generate based on feature name
+  let icon = knownConfig?.icon || '⭐';
+  if (!knownConfig) {
+    // Fallback icon detection for unknown features
+    if (feature.name.match(/attack|strike|smite/i)) icon = '⚔️';
+    else if (feature.name.match(/heal|restore|recovery/i)) icon = '💚';
+    else if (feature.name.match(/shield|protect|defense/i)) icon = '🛡️';
+    else if (feature.name.match(/fire|flame|burn/i)) icon = '🔥';
+    else if (feature.name.match(/lightning|thunder|storm/i)) icon = '⚡';
+    else if (feature.name.match(/cold|ice|frost/i)) icon = '❄️';
+    else if (feature.name.match(/magic|arcane|spell/i)) icon = '✨';
+    else if (feature.name.match(/stealth|hide|shadow/i)) icon = '👤';
+    else if (feature.name.match(/speed|dash|movement/i)) icon = '🏃';
+  }
+  
+  // Build the feature action data
+  const featureAction = {
     id: `feature-${feature.id || feature.name?.toLowerCase().replace(/\s+/g, '-')}`,
     name: feature.name,
     icon,
@@ -243,8 +599,28 @@ export function getFeatureAction(character, feature) {
     feature,
     uses: feature.uses ? { ...feature.uses } : null,
     source: feature.source,
-    description: feature.description || `Use ${feature.name}.`
+    description: feature.description || feature.entries?.[0] || `Use ${feature.name}.`,
+    // Include effect configuration if known
+    effectType: knownConfig?.effectType || FEATURE_EFFECT_TYPES.UTILITY,
+    effectConfig: knownConfig ? {
+      condition: knownConfig.condition,
+      duration: knownConfig.duration,
+      healing: knownConfig.healing,
+      costKi: knownConfig.costKi,
+      spellSlotCost: knownConfig.spellSlotCost,
+      grantsExtraAction: knownConfig.grantsExtraAction,
+      canTargetSelf: knownConfig.canTargetSelf,
+      canTargetOther: knownConfig.canTargetOther,
+      targetsAlly: knownConfig.targetsAlly,
+      areaEffect: knownConfig.areaEffect,
+      options: knownConfig.options,
+      opensShapeSelector: knownConfig.opensShapeSelector,
+      restoresSpellSlots: knownConfig.restoresSpellSlots,
+      saveDC: knownConfig.saveDC
+    } : null
   };
+  
+  return featureAction;
 }
 
 /**

@@ -263,12 +263,12 @@ export async function loadAllItems() {
     // Recent Releases
     'CM',      // Candlekeep Mysteries
     'DSotDQ',  // Descent into the Lost Caverns of the Underdark
-    'HftT',    // The Hand of Vecna
+    // 'HftT',    // The Hand of Vecna (no items.json file)
     'HotB',    // Hunt for the Thessalhydra
-    'JttRC',    // Journeys through the Radiant Citadel
-    'LLK',     // Locathah Rising
-    'QftIS',   // Quests from the Infinite Stairway
-    'TDCSR',   // The Dragon Citadel: Shadow over Rathmore
+    // 'JttRC',    // Journeys through the Radiant Citadel (no items.json file)
+    // 'LLK',     // Locathah Rising (no items.json file)
+    // 'QftIS',   // Quests from the Infinite Stairway (no items.json file)
+    // 'TDCSR',   // The Dragon Citadel: Shadow over Rathmore (no items.json file)
     'UtHftLH', // Under the Dark Moon
     'VGM',     // Volo's Guide to Monsters (additional)
     'WttHC',    // Waterdeep: The Heist
@@ -302,7 +302,7 @@ export async function loadAllItems() {
     // UA & Playtest
     'SCC',     // Strixhaven: Curriculum of Chaos
     'MOT',     // Mordenkainen's Tome of Foes
-    'MPMM',    // Mordenkainen Presents: Monsters of the Multiverse
+    // 'MPMM',    // Mordenkainen Presents: Monsters of the Multiverse (no items.json file)
     
     // Only include sources that actually have items.json files
     'PSX'      // Plane Shift: Innistrad (verified - has 50 items)

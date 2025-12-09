@@ -251,6 +251,8 @@ const TutorialFightManager = ({
             actions: template.actions || [],
             speed: template.speed || { walk: 30 },
             abilities: template.abilities || {},
+            // Include senses for vision-based AI decisions (darkvision, blindsight, etc.)
+            senses: template.senses || { passive: 10 },
             // AI behavior based on monster type
             role: 'minion',
             aiType: 'aggressive_melee'
@@ -478,21 +480,29 @@ const TutorialFightManager = ({
       message: `Tutorial skipped. Each player received ${TUTORIAL_ENCOUNTER.rewards.skip} GP.`
     });
     
-    // Complete
-    onSkip?.();
-  }, [state.playerCharacters, state.enemies, dispatch, addNotification, onSkip]);
+    // Complete - use onComplete to ensure proper navigation to hub
+    onComplete?.();
+  }, [state.playerCharacters, state.enemies, dispatch, addNotification, onComplete]);
   
   // Handle item pickup
   const handleItemPickup = useCallback((item, playerId) => {
-    // Find the player who picked up the item
+    // Find the player who picked up the item - check both playerCharacters and characters
     let player = null;
+    let characterFromArray = null;
+    
+    // First check playerCharacters Map
     if (state.playerCharacters instanceof Map) {
       player = state.playerCharacters.get(playerId);
     } else if (Array.isArray(state.playerCharacters)) {
       player = state.playerCharacters.find(p => p.id === playerId);
     }
     
-    // If no specific player, use the first one
+    // Also check state.characters array (where tokens are stored in gauntlet mode)
+    if (state.characters) {
+      characterFromArray = state.characters.find(c => c.id === playerId && c.isPlayer);
+    }
+    
+    // If no specific player found by ID, use the first one
     if (!player && state.playerCharacters) {
       if (state.playerCharacters instanceof Map) {
         player = state.playerCharacters.values().next().value;
@@ -501,18 +511,37 @@ const TutorialFightManager = ({
       }
     }
     
-    if (player) {
-      // Add item to inventory
+    // Get character from state.characters if not found yet
+    if (!characterFromArray && state.characters && player) {
+      characterFromArray = state.characters.find(c => c.id === player.id && c.isPlayer);
+    }
+    
+    const targetId = player?.id || characterFromArray?.id;
+    const targetName = player?.name || characterFromArray?.name || 'Character';
+    
+    if (targetId) {
+      const newItem = {
+        ...item,
+        id: `tutorial-${item.id}-${Date.now()}`,
+        equipped: false,
+        isTutorialItem: true // Mark as tutorial item (removed after)
+      };
+      
+      // Add item to playerCharacters Map inventory
       dispatch({
         type: 'ADD_INVENTORY_ITEM',
         payload: {
-          characterId: player.id,
-          item: {
-            ...item,
-            id: `tutorial-${item.id}-${Date.now()}`,
-            equipped: false,
-            isTutorialItem: true // Mark as tutorial item (removed after)
-          }
+          characterId: targetId,
+          item: newItem
+        }
+      });
+      
+      // ALSO update state.characters array (where HUD reads inventory from in gauntlet mode)
+      dispatch({
+        type: 'UPDATE_CHARACTER_INVENTORY',
+        payload: {
+          characterId: targetId,
+          item: newItem
         }
       });
       
@@ -520,7 +549,7 @@ const TutorialFightManager = ({
       dispatch({
         type: 'ADD_CHAT_MESSAGE',
         payload: {
-          sender: player.name,
+          sender: targetName,
           text: `picked up ${item.name}`,
           type: 'action',
           timestamp: Date.now()
@@ -530,7 +559,7 @@ const TutorialFightManager = ({
       // Remove from ground items
       setGroundItems(prev => prev.filter(i => i.id !== item.id));
     }
-  }, [state.playerCharacters, dispatch]);
+  }, [state.playerCharacters, state.characters, dispatch]);
   
   // Monitor combat state for victory/defeat
   useEffect(() => {
@@ -562,6 +591,12 @@ const TutorialFightManager = ({
   // Track if AI turn is currently executing to prevent double-execution
   const aiTurnExecutingRef = React.useRef(false);
   
+  // Keep a ref to always have latest state for AI execution
+  const stateRef = React.useRef(state);
+  useEffect(() => {
+    stateRef.current = state;
+  }, [state]);
+  
   // Monitor turn order and trigger enemy AI when it's an enemy's turn
   useEffect(() => {
     if (phase !== 'combat' || !combatStarted) return;
@@ -587,10 +622,14 @@ const TutorialFightManager = ({
         const executeAI = async () => {
           console.log('[TutorialFight] Executing AI turn for:', enemy.name);
           
+          // Get fresh state from ref to avoid stale closure issues
+          const freshState = stateRef.current;
+          console.log('[TutorialFight] Fresh state characters:', freshState.characters?.length, 'Player chars:', freshState.characters?.filter(c => c.isPlayer)?.length);
+          
           try {
             // Dynamically import the AI controller
             const { executeNewAITurn } = await import('../../../systems/ai/NewAIController');
-            await executeNewAITurn(enemy, state, dispatch);
+            await executeNewAITurn(enemy, freshState, dispatch);
           } catch (error) {
             console.error('[TutorialFight] Error executing AI turn:', error);
           }

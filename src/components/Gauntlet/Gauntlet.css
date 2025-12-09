@@ -81,6 +81,11 @@
     pointer-events: auto;
 }
 
+/* Tutorial fight container should NOT block clicks - allow passthrough to GameBoard */
+.gauntlet-overlay.active-combat > .tutorial-fight-container {
+    pointer-events: none;
+}
+
 /* ═══════════════════════════════════════════════════════════════════════════
    INTRO SEQUENCE
    ═══════════════════════════════════════════════════════════════════════════ */

@@ -1,0 +1,348 @@
+/**
+ * ActionConfirmationPopup.css
+ * Styles for the action confirmation popup
+ */
+
+/* Base popup container */
+.action-confirm-popup {
+  position: fixed;
+  z-index: 99999;
+  pointer-events: auto;
+  
+  /* Glassmorphic styling */
+  background: rgba(20, 30, 50, 0.95);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(100, 200, 255, 0.4);
+  border-radius: 8px;
+  padding: 8px 10px;
+  box-shadow: 
+    0 0 15px rgba(100, 200, 255, 0.2),
+    inset 0 0 8px rgba(100, 200, 255, 0.05);
+  
+  animation: confirmPopupEnter 0.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  
+  /* Compact size */
+  max-width: 220px;
+  font-size: 0.8rem;
+  
+  /* UI Scale support */
+  transform: scale(var(--popup-scale, 1));
+  transform-origin: bottom left;
+}
+
+/* Friendly fire warning styling */
+.action-confirm-popup.friendly-fire-warning {
+  border-color: rgba(255, 165, 0, 0.6);
+  box-shadow: 
+    0 0 30px rgba(255, 165, 0, 0.3),
+    inset 0 0 15px rgba(255, 165, 0, 0.1);
+  animation: warningPulseGlow 1s ease-in-out infinite alternate;
+}
+
+@keyframes warningPulseGlow {
+  0% {
+    box-shadow: 
+      0 0 20px rgba(255, 165, 0, 0.2),
+      inset 0 0 10px rgba(255, 165, 0, 0.05);
+  }
+  100% {
+    box-shadow: 
+      0 0 40px rgba(255, 165, 0, 0.4),
+      inset 0 0 20px rgba(255, 165, 0, 0.1);
+  }
+}
+
+/* Position classes */
+.action-confirm-popup.position-top {
+  bottom: 20px;
+}
+
+.action-confirm-popup.position-bottom {
+  top: 20px;
+}
+
+.action-confirm-popup.align-left {
+  left: 420px;
+}
+
+.action-confirm-popup.align-right {
+  right: 420px;
+}
+
+/* Rotated for top HUDs */
+.action-confirm-popup.rotated {
+  transform: rotate(180deg);
+}
+
+.action-confirm-popup.rotated .action-confirm-content {
+  transform: rotate(180deg);
+}
+
+@keyframes confirmPopupEnter {
+  0% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Content layout */
+.action-confirm-content {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 180px;
+}
+
+/* Friendly fire banner */
+.friendly-fire-banner {
+  background: linear-gradient(135deg, rgba(255, 165, 0, 0.3), rgba(255, 100, 0, 0.3));
+  border: 1px solid rgba(255, 165, 0, 0.6);
+  border-radius: 6px;
+  padding: 8px 12px;
+  text-align: center;
+  font-weight: bold;
+  color: #ffa500;
+  font-size: 0.9rem;
+  animation: bannerPulse 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes bannerPulse {
+  0% { background: linear-gradient(135deg, rgba(255, 165, 0, 0.2), rgba(255, 100, 0, 0.2)); }
+  100% { background: linear-gradient(135deg, rgba(255, 165, 0, 0.4), rgba(255, 100, 0, 0.4)); }
+}
+
+/* Header section */
+.action-confirm-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.action-confirm-actor-token {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid rgba(100, 200, 255, 0.6);
+  object-fit: cover;
+}
+
+.action-confirm-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.action-confirm-action-type {
+  font-size: 0.6rem;
+  color: rgba(255, 255, 255, 0.6);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.action-confirm-action-name {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.95);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.action-icon {
+  font-size: 0.9rem;
+}
+
+/* Target section */
+.action-confirm-target {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 6px;
+}
+
+.action-confirm-target.is-ally {
+  background: rgba(255, 165, 0, 0.15);
+  border: 1px solid rgba(255, 165, 0, 0.4);
+}
+
+.action-confirm-arrow {
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.action-confirm-target-token {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 100, 100, 0.6);
+  object-fit: cover;
+}
+
+.action-confirm-target.is-ally .action-confirm-target-token {
+  border-color: rgba(255, 165, 0, 0.6);
+}
+
+.action-confirm-target-name {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.9);
+  flex: 1;
+}
+
+.ally-badge {
+  background: rgba(255, 165, 0, 0.3);
+  color: #ffa500;
+  font-size: 0.7rem;
+  font-weight: bold;
+  padding: 2px 6px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Action details */
+.action-confirm-details {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.action-detail {
+  display: flex;
+  gap: 4px;
+  font-size: 0.85rem;
+}
+
+.detail-label {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.detail-value {
+  color: rgba(255, 255, 255, 0.9);
+  font-weight: 500;
+}
+
+/* Timer display */
+.action-confirm-timer {
+  display: flex;
+  justify-content: center;
+}
+
+.timer-value {
+  font-size: 0.9rem;
+  font-weight: bold;
+  color: rgba(100, 200, 255, 0.9);
+  text-shadow: 0 0 8px rgba(100, 200, 255, 0.5);
+}
+
+.friendly-fire-warning .timer-value {
+  color: #ffa500;
+  text-shadow: 0 0 10px rgba(255, 165, 0, 0.5);
+}
+
+/* Timeout progress bar */
+.action-timeout-bar {
+  width: 100%;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.action-timeout-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #64c8ff, #00ff88);
+  border-radius: 2px;
+  transition: width 0.1s linear;
+}
+
+.action-timeout-fill.warning {
+  background: linear-gradient(90deg, #ffa500, #ff6600);
+}
+
+/* Buttons */
+.action-confirm-buttons {
+  display: flex;
+  gap: 6px;
+}
+
+.action-confirm-btn {
+  flex: 1;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.action-confirm-btn.confirm {
+  background: linear-gradient(135deg, #28a745, #20803a);
+  color: white;
+  border: 1px solid rgba(40, 167, 69, 0.6);
+}
+
+.action-confirm-btn.confirm:hover {
+  background: linear-gradient(135deg, #32c85a, #28a745);
+  transform: scale(1.02);
+}
+
+.action-confirm-btn.confirm.warning {
+  background: linear-gradient(135deg, #ff8c00, #cc6600);
+  border-color: rgba(255, 165, 0, 0.6);
+}
+
+.action-confirm-btn.confirm.warning:hover {
+  background: linear-gradient(135deg, #ffa500, #ff8c00);
+}
+
+.action-confirm-btn.cancel {
+  background: linear-gradient(135deg, #dc3545, #a71d2a);
+  color: white;
+  border: 1px solid rgba(220, 53, 69, 0.6);
+}
+
+.action-confirm-btn.cancel:hover {
+  background: linear-gradient(135deg, #e4606d, #dc3545);
+  transform: scale(1.02);
+}
+
+/* Touch-friendly sizing */
+@media (pointer: coarse) {
+  .action-confirm-btn {
+    padding: 8px 12px;
+    font-size: 0.8rem;
+  }
+  
+  .action-confirm-content {
+    min-width: 200px;
+  }
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .action-confirm-popup.align-left,
+  .action-confirm-popup.align-right {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+  }
+  
+  .action-confirm-popup.rotated.align-left,
+  .action-confirm-popup.rotated.align-right {
+    transform: translateX(-50%) rotate(180deg);
+  }
+}

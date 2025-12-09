@@ -31,7 +31,24 @@ export const defaultState = {
   bonusMovementSquares: 0,
   bonusMovementSquaresUsedThisTurn: 0,
   movementMode: { active: false, characterId: null },
-  targetingMode: { active: false, attackType: null, characterId: null, range: 0, aoeSize: 0 },
+  targetingMode: { 
+    active: false, 
+    attackType: null, 
+    characterId: null, 
+    range: 0, 
+    aoeSize: 0,
+    // Enhanced action data for Phase 2
+    actionData: null,        // Full action data (weapon, spell, feature info)
+    actionType: null,        // 'WEAPON_ATTACK', 'CAST_SPELL', 'GRAPPLE', etc.
+    actionName: null,        // Display name of the action
+    actionIcon: null,        // Icon for the action
+    damageDice: null,        // Damage dice string (e.g., '1d8+3')
+    damageType: null,        // Type of damage (slashing, fire, etc.)
+    attackBonus: null,       // Attack bonus for display
+    spellLevel: null,        // Spell level if casting a spell
+    hoveredTargetId: null,   // Currently hovered target for highlighting
+    validTargets: []         // Array of valid target IDs within range
+  },
   interactionMode: { active: false, characterId: null, range: 0 },
   gridSize: 55,
   gridOffsetX: 0,
@@ -70,6 +87,8 @@ export const defaultState = {
   selectedMap: 'map1_vid',
   customJsonWallData: null,
   customWalls: [], // User-drawn walls for wall drawing mode
+  // Floor items - items dropped on the map that can be picked up
+  floorItems: [], // Array of { id, name, icon, gridX, gridY, data, droppedBy, timestamp }
   wallDrawingMode: {
     active: false,
     wallType: 'movement', // 'movement' | 'sight' | 'door'
@@ -219,7 +238,7 @@ export const defaultState = {
     dragRulerUnit: 'feet',
     moveConfirmationMode: 'auto',
     initiativeBarOrientation: 'fixed',
-    hitEffect: 'flash',
+    hitEffect: 'pushback',
     anime4KMode: null,
     // Token ring display settings
     enemyRingDisplay: 'red', // 'red', 'colored', 'none'
@@ -306,6 +325,13 @@ export const defaultState = {
   // Combat log for tracking events (used by showboat context)
   combatLog: [],
   pendingMovement: null,
+  // Pending action for confirmation (attacks, spells, etc.)
+  pendingAction: null, // { type, actionData, actorId, actorName, targetId, targetName, isFriendlyFire, timestamp }
+  // Action result popup (shows on both top and bottom of screen)
+  actionResultPopup: null, // { actorName, actionName, roll, result, damage, damageType, success, isCrit, isFumble, timestamp }
+  // Concentration tracking for spells (Phase 4)
+  concentratingCharacters: {}, // { characterId: { spellName, spellId, duration, startedRound, startedTurn } }
+  pendingConcentrationCheck: null, // { characterId, spellName, damage, dc, timestamp }
   currentDiceRoll: null,
   battlemapRotation: 0,
   isDragging: false,

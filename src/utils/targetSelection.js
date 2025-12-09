@@ -16,10 +16,14 @@ export function getEntitiesInRange(caster, range, gameState) {
   const rangeInSquares = Math.ceil(range / 5); // 5 feet per square
   const entities = [];
 
-  // Collect all entities (PCs and monsters)
+  // Collect all entities from both new Map-based storage and legacy array storage
   const allEntities = [
+    // New Map-based storage (used in main game)
     ...Array.from(gameState.playerCharacters?.values() || []),
-    ...Array.from(gameState.entityInstances?.values() || [])
+    ...Array.from(gameState.entityInstances?.values() || []),
+    // Legacy array storage (used in Gauntlet/Tutorial fights)
+    ...(Array.isArray(gameState.characters) ? gameState.characters : []),
+    ...(Array.isArray(gameState.enemies) ? gameState.enemies : [])
   ];
 
   allEntities.forEach(entity => {
@@ -28,6 +32,9 @@ export function getEntitiesInRange(caster, range, gameState) {
 
     // Skip dead entities
     if (entity.hp <= 0) return;
+    
+    // Skip entities without valid grid positions
+    if (entity.gridX === undefined || entity.gridY === undefined) return;
 
     const distance = calculateDistance(caster, entity);
     if (distance <= rangeInSquares) {
@@ -52,6 +59,12 @@ export function getEntitiesInRange(caster, range, gameState) {
 export function filterByLineOfSight(caster, entities, gameState) {
   // If fog of war is disabled, all entities are visible
   if (!gameState.settings?.fogOfWarEnabled) {
+    return entities;
+  }
+  
+  // In Gauntlet Arena mode, dim visibility allows seeing all entities
+  if (gameState.settings?.gauntletArenaMode) {
+    console.log('[filterByLineOfSight] Gauntlet Arena mode - all entities visible');
     return entities;
   }
 
@@ -191,15 +204,22 @@ export function determineSpellIntent(spell) {
  */
 export function getSuggestedTargets(spell, caster, gameState) {
   const range = parseRange(spell.range);
+  console.log('[getSuggestedTargets] Spell:', spell.name, 'Range:', range, 'feet');
+  console.log('[getSuggestedTargets] Caster:', caster.name || caster.role, 'isPlayer:', caster.isPlayer);
   
   // Get entities in range
   let targets = getEntitiesInRange(caster, range, gameState);
+  console.log('[getSuggestedTargets] Entities in range:', targets.length, targets.map(t => ({ name: t.name || t.role, isPlayer: t.isPlayer, distance: t.distanceInFeet })));
   
   // Filter by line of sight
   targets = filterByLineOfSight(caster, targets, gameState);
+  console.log('[getSuggestedTargets] After LoS filter:', targets.length, targets.map(t => t.name || t.role));
   
   // Filter by spell type
+  const spellIntent = determineSpellIntent(spell);
+  console.log('[getSuggestedTargets] Spell intent:', spellIntent);
   targets = filterBySpellType(spell, targets, caster);
+  console.log('[getSuggestedTargets] After spell type filter:', targets.length, targets.map(t => t.name || t.role));
   
   // Sort by distance
   targets.sort((a, b) => a.distance - b.distance);

@@ -1,0 +1,467 @@
+/**
+ * RestActivitiesPanel.css - Styles for the HUD rest activities panel
+ * 
+ * This panel provides access to rest phase activities from the player HUDs.
+ * Enhanced with animations and mobile optimizations.
+ */
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   PANEL CONTAINER
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+.rest-activities-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   HEADER
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+.activities-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(147, 112, 219, 0.2);
+  animation: rest-slide-down 0.3s ease-out;
+}
+
+.activities-character {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.character-mini-portrait {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid rgba(147, 112, 219, 0.4);
+  object-fit: cover;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.character-mini-portrait:hover {
+  border-color: rgba(147, 112, 219, 0.7);
+  transform: scale(1.05);
+}
+
+.character-name {
+  font-weight: 600;
+  color: #e2e8f0;
+  font-size: 0.9rem;
+}
+
+.activities-resources {
+  display: flex;
+  gap: 8px;
+}
+
+.resource-badge {
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.resource-badge:hover {
+  transform: scale(1.05);
+}
+
+.resource-badge.gold {
+  background: rgba(251, 191, 36, 0.15);
+  border: 1px solid rgba(251, 191, 36, 0.3);
+  color: #fbbf24;
+}
+
+.resource-badge.gold:hover {
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.3);
+}
+
+.resource-badge.tokens {
+  background: rgba(59, 130, 246, 0.15);
+  border: 1px solid rgba(59, 130, 246, 0.3);
+  color: #60a5fa;
+}
+
+.resource-badge.tokens:hover {
+  box-shadow: 0 0 10px rgba(59, 130, 246, 0.3);
+}
+
+/* Gold animation effect */
+.resource-badge.gold.updated {
+  animation: rest-gold-sparkle 0.8s ease-out;
+}
+
+@keyframes rest-gold-sparkle {
+  0% { text-shadow: 0 0 0 rgba(251, 191, 36, 0); }
+  50% { text-shadow: 0 0 15px rgba(251, 191, 36, 0.8), 0 0 30px rgba(251, 191, 36, 0.4); }
+  100% { text-shadow: 0 0 0 rgba(251, 191, 36, 0); }
+}
+
+@keyframes rest-slide-down {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   ACTIVITIES LIST
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+.activities-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   ACTIVITY CARD
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+.activity-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: rgba(147, 112, 219, 0.08);
+  border: 1px solid rgba(147, 112, 219, 0.2);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  
+  /* Staggered entrance animation */
+  opacity: 0;
+  animation: rest-card-enter 0.3s ease-out forwards;
+}
+
+/* Staggered animation delays */
+.activity-card:nth-child(1) { animation-delay: 0.05s; }
+.activity-card:nth-child(2) { animation-delay: 0.1s; }
+.activity-card:nth-child(3) { animation-delay: 0.15s; }
+.activity-card:nth-child(4) { animation-delay: 0.2s; }
+.activity-card:nth-child(5) { animation-delay: 0.25s; }
+.activity-card:nth-child(6) { animation-delay: 0.3s; }
+
+@keyframes rest-card-enter {
+  from {
+    opacity: 0;
+    transform: translateX(-15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.activity-card:hover:not(.disabled) {
+  background: rgba(147, 112, 219, 0.15);
+  border-color: rgba(147, 112, 219, 0.35);
+  transform: translateX(4px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.activity-card:active:not(.disabled) {
+  transform: translateX(2px) scale(0.99);
+}
+
+.activity-card.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Variant: Risky */
+.activity-card.risky {
+  border-color: rgba(251, 191, 36, 0.3);
+  background: rgba(251, 191, 36, 0.08);
+}
+
+.activity-card.risky:hover:not(.disabled) {
+  background: rgba(251, 191, 36, 0.15);
+  border-color: rgba(251, 191, 36, 0.5);
+  box-shadow: 0 4px 12px rgba(251, 191, 36, 0.1);
+}
+
+/* Variant: Premium */
+.activity-card.premium {
+  border-color: rgba(59, 130, 246, 0.3);
+  background: rgba(59, 130, 246, 0.08);
+}
+
+.activity-card.premium:hover:not(.disabled) {
+  background: rgba(59, 130, 246, 0.15);
+  border-color: rgba(59, 130, 246, 0.5);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.1);
+}
+
+/* Variant: Locked */
+.activity-card.locked {
+  border-color: rgba(100, 100, 100, 0.3);
+  background: rgba(100, 100, 100, 0.08);
+}
+
+.activity-icon {
+  font-size: 1.5rem;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(147, 112, 219, 0.1);
+  border-radius: 8px;
+  flex-shrink: 0;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.activity-card:hover:not(.disabled) .activity-icon {
+  transform: scale(1.1);
+  background: rgba(147, 112, 219, 0.2);
+}
+
+.activity-card.risky .activity-icon {
+  background: rgba(251, 191, 36, 0.1);
+}
+
+.activity-card.risky:hover:not(.disabled) .activity-icon {
+  background: rgba(251, 191, 36, 0.2);
+}
+
+.activity-card.premium .activity-icon {
+  background: rgba(59, 130, 246, 0.1);
+}
+
+.activity-card.premium:hover:not(.disabled) .activity-icon {
+  background: rgba(59, 130, 246, 0.2);
+}
+
+.activity-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.activity-title {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #e2e8f0;
+}
+
+.activity-desc {
+  margin: 4px 0 0;
+  font-size: 0.75rem;
+  color: #94a3b8;
+  line-height: 1.3;
+}
+
+.activity-btn {
+  padding: 6px 12px;
+  border: 1px solid rgba(147, 112, 219, 0.3);
+  background: rgba(147, 112, 219, 0.15);
+  color: #e2e8f0;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.activity-btn:hover {
+  background: rgba(147, 112, 219, 0.25);
+  border-color: rgba(147, 112, 219, 0.5);
+  transform: scale(1.05);
+}
+
+.activity-btn:active {
+  transform: scale(0.95);
+}
+
+.activity-card.risky .activity-btn {
+  border-color: rgba(251, 191, 36, 0.3);
+  background: rgba(251, 191, 36, 0.15);
+  color: #fbbf24;
+}
+
+.activity-card.risky .activity-btn:hover {
+  background: rgba(251, 191, 36, 0.25);
+  border-color: rgba(251, 191, 36, 0.5);
+}
+
+.activity-card.premium .activity-btn {
+  border-color: rgba(59, 130, 246, 0.3);
+  background: rgba(59, 130, 246, 0.15);
+  color: #60a5fa;
+}
+
+.activity-card.premium .activity-btn:hover {
+  background: rgba(59, 130, 246, 0.25);
+  border-color: rgba(59, 130, 246, 0.5);
+}
+
+.disabled-text {
+  font-size: 0.7rem;
+  color: #64748b;
+  font-style: italic;
+  padding: 6px 10px;
+  background: rgba(100, 100, 100, 0.1);
+  border-radius: 6px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   FOOTER
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+.activities-footer {
+  padding-top: 12px;
+  border-top: 1px solid rgba(147, 112, 219, 0.2);
+  animation: rest-slide-up 0.4s ease-out 0.3s both;
+}
+
+@keyframes rest-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.rest-heal-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid rgba(34, 197, 94, 0.3);
+  background: rgba(34, 197, 94, 0.1);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: left;
+}
+
+.rest-heal-btn:hover {
+  background: rgba(34, 197, 94, 0.2);
+  border-color: rgba(34, 197, 94, 0.5);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(34, 197, 94, 0.15);
+}
+
+.rest-heal-btn:active {
+  transform: translateY(0) scale(0.99);
+}
+
+.rest-heal-icon {
+  font-size: 1.5rem;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(34, 197, 94, 0.15);
+  border-radius: 8px;
+  transition: transform 0.2s ease;
+}
+
+.rest-heal-btn:hover .rest-heal-icon {
+  transform: scale(1.1);
+}
+
+.rest-heal-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rest-heal-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #4ade80;
+}
+
+.rest-heal-desc {
+  font-size: 0.75rem;
+  color: #94a3b8;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   MOBILE/TOUCH OPTIMIZATIONS
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+@media (pointer: coarse) {
+  .activity-card {
+    padding: 14px;
+    min-height: 60px;
+  }
+  
+  .activity-btn {
+    padding: 8px 14px;
+    min-height: 36px;
+  }
+  
+  .rest-heal-btn {
+    padding: 14px;
+    min-height: 60px;
+  }
+  
+  /* Disable hover effects on touch */
+  .activity-card:hover:not(.disabled) {
+    transform: none;
+    box-shadow: none;
+  }
+  
+  .activity-card:active:not(.disabled) {
+    transform: scale(0.98);
+    background: rgba(147, 112, 219, 0.2);
+  }
+  
+  .activity-card.risky:active:not(.disabled) {
+    background: rgba(251, 191, 36, 0.2);
+  }
+  
+  .activity-card.premium:active:not(.disabled) {
+    background: rgba(59, 130, 246, 0.2);
+  }
+  
+  .rest-heal-btn:hover {
+    transform: none;
+    box-shadow: none;
+  }
+  
+  .rest-heal-btn:active {
+    transform: scale(0.98);
+    background: rgba(34, 197, 94, 0.25);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   REDUCED MOTION SUPPORT
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+@media (prefers-reduced-motion: reduce) {
+  .activity-card,
+  .activities-header,
+  .activities-footer,
+  .activity-btn,
+  .rest-heal-btn,
+  .activity-icon,
+  .resource-badge,
+  .character-mini-portrait {
+    animation: none;
+    transition: none;
+  }
+  
+  .activity-card {
+    opacity: 1;
+    transform: none;
+  }
+}

@@ -7,7 +7,7 @@
 import React, { useState, useEffect } from 'react';
 import './CrowdFavorPopup.css';
 
-const CrowdFavorPopup = ({ favorChange, onComplete }) => {
+const CrowdFavorPopup = ({ favorChange, onComplete, currentCrowdFavor = 0 }) => {
   const [isVisible, setIsVisible] = useState(false);
   const [isExiting, setIsExiting] = useState(false);
 
@@ -16,6 +16,9 @@ const CrowdFavorPopup = ({ favorChange, onComplete }) => {
   const isPositive = change > 0;
   const isNegative = change < 0;
   const isNeutral = change === 0;
+  
+  // Calculate new total after this change
+  const newTotal = currentCrowdFavor + (change || 0);
 
   useEffect(() => {
     if (!favorChange) return;
@@ -24,22 +27,31 @@ const CrowdFavorPopup = ({ favorChange, onComplete }) => {
     setIsVisible(true);
     setIsExiting(false);
 
-    // Start exit animation after 2.5 seconds
+    // Start exit animation after 4.5 seconds
     const exitTimer = setTimeout(() => {
       setIsExiting(true);
-    }, 2500);
+    }, 4500);
 
     // Complete and cleanup after animation
     const completeTimer = setTimeout(() => {
       setIsVisible(false);
       if (onComplete) onComplete();
-    }, 3000);
+    }, 5000);
 
     return () => {
       clearTimeout(exitTimer);
       clearTimeout(completeTimer);
     };
   }, [favorChange, onComplete]);
+  
+  // Handle manual close
+  const handleClose = () => {
+    setIsExiting(true);
+    setTimeout(() => {
+      setIsVisible(false);
+      if (onComplete) onComplete();
+    }, 300);
+  };
 
   if (!favorChange || !isVisible) return null;
 
@@ -65,10 +77,20 @@ const CrowdFavorPopup = ({ favorChange, onComplete }) => {
 
   return (
     <div className={popupClasses}>
+      <button 
+        className="favor-popup-close" 
+        onClick={handleClose}
+        title="Close"
+      >
+        ✕
+      </button>
       <div className="favor-popup-content">
         <div className="favor-popup-icon">{getIcon()}</div>
         <div className="favor-popup-change">{changeText}</div>
         <div className="favor-popup-label">Crowd Favor</div>
+        <div className="favor-popup-total">
+          Total: {newTotal}
+        </div>
         <div className="favor-popup-description">{description}</div>
         {characterName && (
           <div className="favor-popup-character">{characterName}</div>

@@ -2,6 +2,32 @@ import React, { useEffect, useRef } from 'react';
 import { useGame } from '../../context/GameContext/index';
 import './InitiativeTracker.css';
 
+/**
+ * Get the injury state based on HP percentage
+ * @param {number} currentHp - Current HP
+ * @param {number} maxHp - Maximum HP
+ * @returns {Object} - { state: string, label: string, color: string }
+ */
+const getInjuryState = (currentHp, maxHp) => {
+  if (!maxHp || maxHp <= 0) return { state: 'unknown', label: 'Unknown', color: '#888' };
+  
+  const hpPercent = (currentHp / maxHp) * 100;
+  
+  if (currentHp <= 0) {
+    return { state: 'dead', label: 'Dead', color: '#2a2a2a' };
+  } else if (hpPercent <= 10) {
+    return { state: 'critical', label: 'Critical', color: '#ff0000' };
+  } else if (hpPercent <= 25) {
+    return { state: 'dying', label: 'Near Death', color: '#ff4400' };
+  } else if (hpPercent <= 50) {
+    return { state: 'bloodied', label: 'Bloodied', color: '#ff8800' };
+  } else if (hpPercent <= 75) {
+    return { state: 'injured', label: 'Injured', color: '#ffcc00' };
+  } else {
+    return { state: 'healthy', label: 'Healthy', color: '#00cc00' };
+  }
+};
+
 const InitiativeTracker = () => {
   const { state, highlightEntity } = useGame();
   const animationTimerRef = useRef(null);
@@ -16,6 +42,11 @@ const InitiativeTracker = () => {
   }, []);
 
   if (state.combatState === 'inactive') {
+    return null;
+  }
+
+  // Hidden position option - don't render at all
+  if (state.settings.initiativeTrackerPosition === 'hidden') {
     return null;
   }
 
@@ -84,26 +115,44 @@ const InitiativeTracker = () => {
       }}
     >
       <div className="turn-list">
-        {state.turnOrder.map((entity, index) => (
-          <div
-            key={entity.id}
-            className={`turn-item ${index === state.currentTurnIndex ? 'active' : ''} ${state.highlightedEntity === entity.id ? 'highlighted' : ''}`}
-            style={{ '--theme-color': entity.themeColor }}
-            onClick={() => handleEntityClick(entity)}
-            title={`${entity.role || entity.name} - Click to locate`}
-          >
-            <div className="turn-portrait">
-              <img src={entity.portraitPath} alt={entity.role || entity.name} />
+        {state.turnOrder.map((entity, index) => {
+          const injuryState = getInjuryState(entity.hp, entity.maxHp);
+          const hpPercent = Math.max(0, Math.min(100, (entity.hp / entity.maxHp) * 100));
+          
+          return (
+            <div
+              key={entity.id}
+              className={`turn-item ${index === state.currentTurnIndex ? 'active' : ''} ${state.highlightedEntity === entity.id ? 'highlighted' : ''} ${injuryState.state}`}
+              style={{ '--theme-color': entity.themeColor, '--injury-color': injuryState.color }}
+              onClick={() => handleEntityClick(entity)}
+              title={`${entity.role || entity.name} - ${injuryState.label} (${entity.hp}/${entity.maxHp} HP) - Click to locate`}
+            >
+              <div className="turn-portrait">
+                <img src={entity.portraitPath} alt={entity.role || entity.name} />
+                {entity.hp <= 0 && <div className="death-overlay">💀</div>}
+              </div>
+              <div className="turn-info">
+                <div className="turn-name">{entity.role || entity.name}</div>
+                <div className="turn-hp-container">
+                  <div 
+                    className="turn-hp-bar"
+                    style={{ 
+                      width: `${hpPercent}%`,
+                      backgroundColor: injuryState.color
+                    }}
+                  />
+                  <span className="turn-hp-text">{entity.hp}/{entity.maxHp}</span>
+                </div>
+                <div className={`turn-injury-state ${injuryState.state}`}>
+                  {injuryState.label}
+                </div>
+              </div>
+              {index === state.currentTurnIndex && (
+                <div className="turn-indicator">▶</div>
+              )}
             </div>
-            <div className="turn-info">
-              <div className="turn-name">{entity.role || entity.name}</div>
-              <div className="turn-hp">HP: {entity.hp}/{entity.maxHp}</div>
-            </div>
-            {index === state.currentTurnIndex && (
-              <div className="turn-indicator">▶</div>
-            )}
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

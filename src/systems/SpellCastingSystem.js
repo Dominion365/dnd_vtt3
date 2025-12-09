@@ -548,9 +548,64 @@ export class SpellCastingSystem {
    * @returns {Object} Damage roll result
    */
   rollSpellDamage(spell, spellLevel, isCrit = false) {
-    if (!spell.damage) return null;
+    if (!spell.damage && !spell.damageInflict) return null;
 
-    let damageFormula = spell.damage;
+    let damageFormula = null;
+    let damageType = 'force';
+
+    // Handle different damage formats
+    if (typeof spell.damage === 'string') {
+      // Simple string format: "2d8"
+      damageFormula = spell.damage;
+      damageType = spell.damageType || 'force';
+    } else if (typeof spell.damage === 'object' && spell.damage !== null) {
+      // Object format from 5e tools: { type: 'thunder', dice: '2d8', scalingDice: [...] }
+      damageType = spell.damage.type || 'force';
+      
+      // Check for scalingDice array (level-based damage)
+      if (spell.damage.scalingDice && Array.isArray(spell.damage.scalingDice)) {
+        // Find the appropriate scaling for the spell level
+        const scalingEntry = spell.damage.scalingDice.find(s => 
+          s.level === spellLevel || (s.scaling && s.scaling.includes(spellLevel))
+        );
+        damageFormula = scalingEntry?.dice || spell.damage.dice;
+      } else {
+        damageFormula = spell.damage.dice;
+      }
+      
+      // If dice is "varies" or missing, try to get from damageInflict
+      if (!damageFormula || damageFormula === 'varies') {
+        // For spells like Thunderwave, damage is often in entries
+        // Default fallback based on spell level
+        const defaultDamage = {
+          0: '1d8',  // Cantrip
+          1: '2d8',  // 1st level
+          2: '3d8',  // 2nd level
+          3: '5d8',  // 3rd level
+          4: '6d8',  // 4th level
+          5: '8d8',  // 5th level
+        };
+        damageFormula = defaultDamage[spell.level] || '2d8';
+      }
+    } else if (spell.damageInflict && Array.isArray(spell.damageInflict)) {
+      // Some spells store damage type in damageInflict array
+      damageType = spell.damageInflict[0] || 'force';
+      // Need to extract damage from spell entries or use default
+      const defaultDamage = {
+        0: '1d8',
+        1: '2d8',
+        2: '3d8',
+        3: '5d8',
+        4: '6d8',
+        5: '8d8',
+      };
+      damageFormula = defaultDamage[spell.level] || '2d8';
+    }
+
+    if (!damageFormula) {
+      console.warn('[SpellCastingSystem] Could not determine damage formula for spell:', spell.name);
+      return null;
+    }
 
     // Apply upcasting
     if (spellLevel > spell.level && spell.damagePerLevel) {
@@ -571,7 +626,7 @@ export class SpellCastingSystem {
 
     return {
       ...damageRoll,
-      damageType: spell.damageType || 'force'
+      damageType
     };
   }
 

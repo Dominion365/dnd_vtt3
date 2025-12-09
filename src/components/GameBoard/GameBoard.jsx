@@ -18,6 +18,7 @@ import {
   drawDoors,
   drawMovementRange,
   drawTargetingRange,
+  drawTargetHighlighting,
   drawLegalMovesOverlay,
   drawDashMovesOverlay,
   drawPath,
@@ -69,6 +70,21 @@ const GameBoard = () => {
   useCanvasResize(state, dispatch, updateSettings, updateFogOfWar, canvasRef, fowManagerRef, realTimeVisionManagerRef);
   useFogOfWarLogic(state, updateFogOfWar, updateExploredCells, canvasRef, explorationCanvasRef, fowManagerRef, realTimeVisionManagerRef);
 
+  // Process hit effects when pendingHitEffect changes
+  useEffect(() => {
+    if (!state.pendingHitEffect || !animationManager) return;
+    
+    const { targetX, targetY, attackerX, attackerY, hitEffect } = state.pendingHitEffect;
+    
+    console.log('[GameBoard] Processing hit effect:', hitEffect, 'at', targetX, targetY);
+    
+    // Play the hit effect using AnimationManager
+    animationManager.playHitImpact(targetX, targetY, hitEffect, attackerX, attackerY);
+    
+    // Clear the pending hit effect
+    dispatch({ type: 'CLEAR_HIT_EFFECT' });
+  }, [state.pendingHitEffect, animationManager, dispatch]);
+  
   // Handle Spell Animations
   useEffect(() => {
     if (!state.lastSpellCast || !animationManager) return;
@@ -757,6 +773,8 @@ const GameBoard = () => {
         const attacker = state.characters.find(c => c.id === state.targetingMode.characterId);
         if (attacker) {
           drawTargetingRange(ctx, state, attacker, state.targetingMode.range, state.targetingMode.attackType);
+          // Draw target highlighting (valid targets with colored rings, friendly-fire warnings)
+          drawTargetHighlighting(ctx, state, attacker);
         }
       }
 

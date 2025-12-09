@@ -1,0 +1,608 @@
+/**
+ * GamblingMinigame.css - Styles for the Gambling Mini-game
+ * 
+ * Features game selection, bet slider, and animated dice rolls.
+ */
+
+/* ============================================================================
+   MAIN CONTAINER
+   ============================================================================ */
+
+.gambling-minigame {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 350px;
+}
+
+/* ============================================================================
+   HEADER
+   ============================================================================ */
+
+.gambling-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(147, 112, 219, 0.2);
+}
+
+.gambling-header h3 {
+  margin: 0;
+  font-size: 18px;
+  color: #e8e0f0;
+}
+
+.gambling-info {
+  display: flex;
+  gap: 12px;
+}
+
+.gold-display {
+  padding: 4px 10px;
+  background: rgba(255, 215, 0, 0.15);
+  border: 1px solid rgba(255, 215, 0, 0.3);
+  border-radius: 12px;
+  font-size: 13px;
+  color: #ffd700;
+  font-weight: 600;
+}
+
+.attempts-display {
+  padding: 4px 10px;
+  background: rgba(147, 112, 219, 0.15);
+  border: 1px solid rgba(147, 112, 219, 0.3);
+  border-radius: 12px;
+  font-size: 13px;
+  color: #c4b5fd;
+}
+
+/* ============================================================================
+   GAMES LIST
+   ============================================================================ */
+
+.games-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 200px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.games-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.games-list::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 3px;
+}
+
+.games-list::-webkit-scrollbar-thumb {
+  background: rgba(147, 112, 219, 0.4);
+  border-radius: 3px;
+}
+
+/* ============================================================================
+   GAME CARD
+   ============================================================================ */
+
+.game-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: rgba(30, 20, 50, 0.5);
+  border: 1px solid rgba(147, 112, 219, 0.2);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.game-card:hover:not(.disabled) {
+  background: rgba(50, 35, 80, 0.6);
+  border-color: rgba(147, 112, 219, 0.4);
+}
+
+.game-card.selected {
+  background: rgba(60, 45, 100, 0.7);
+  border-color: rgba(147, 112, 219, 0.6);
+  box-shadow: 0 0 15px rgba(147, 112, 219, 0.2);
+}
+
+.game-card.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.game-icon {
+  font-size: 32px;
+  width: 48px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.game-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.game-info h4 {
+  margin: 0 0 4px 0;
+  font-size: 15px;
+  color: #e8e0f0;
+  font-weight: 600;
+}
+
+.game-info p {
+  margin: 0 0 8px 0;
+  font-size: 11px;
+  color: rgba(232, 224, 240, 0.6);
+  line-height: 1.3;
+}
+
+.game-stats {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.game-stats span {
+  padding: 2px 8px;
+  border-radius: 8px;
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.bet-range {
+  background: rgba(255, 215, 0, 0.15);
+  color: #fcd34d;
+  border: 1px solid rgba(255, 215, 0, 0.2);
+}
+
+.win-chance {
+  background: rgba(34, 197, 94, 0.15);
+  color: #4ade80;
+  border: 1px solid rgba(34, 197, 94, 0.2);
+}
+
+.multiplier {
+  background: rgba(147, 112, 219, 0.15);
+  color: #c4b5fd;
+  border: 1px solid rgba(147, 112, 219, 0.2);
+}
+
+.selected-check {
+  width: 24px;
+  height: 24px;
+  background: linear-gradient(135deg, rgba(34, 197, 94, 0.4), rgba(22, 163, 74, 0.4));
+  border: 1px solid rgba(34, 197, 94, 0.5);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #4ade80;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.cant-afford {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 4px 8px;
+  background: rgba(239, 68, 68, 0.2);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: 8px;
+  font-size: 10px;
+  color: #f87171;
+}
+
+/* ============================================================================
+   BET SLIDER
+   ============================================================================ */
+
+.bet-slider-container {
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 10px;
+}
+
+.bet-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.bet-label {
+  font-size: 14px;
+  color: rgba(232, 224, 240, 0.7);
+}
+
+.bet-amount {
+  font-size: 20px;
+  font-weight: 700;
+  color: #ffd700;
+}
+
+.bet-slider {
+  width: 100%;
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(147, 112, 219, 0.2);
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.bet-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ffd700, #ffb700);
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(255, 215, 0, 0.4);
+  border: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+.bet-slider::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ffd700, #ffb700);
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(255, 215, 0, 0.4);
+  border: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+.bet-range-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-size: 11px;
+  color: rgba(232, 224, 240, 0.5);
+}
+
+.potential-winnings {
+  margin-top: 12px;
+  text-align: center;
+  font-size: 13px;
+  color: rgba(232, 224, 240, 0.7);
+}
+
+.win-amount {
+  font-weight: 700;
+  color: #4ade80;
+  font-size: 16px;
+}
+
+/* ============================================================================
+   GAMBLING ACTIONS
+   ============================================================================ */
+
+.gambling-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid rgba(147, 112, 219, 0.2);
+}
+
+.cancel-btn {
+  flex: 1;
+  padding: 12px;
+  background: rgba(100, 80, 120, 0.3);
+  border: 1px solid rgba(147, 112, 219, 0.3);
+  border-radius: 8px;
+  color: #c4b5fd;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.cancel-btn:hover {
+  background: rgba(120, 100, 140, 0.4);
+}
+
+.play-btn {
+  flex: 2;
+  padding: 12px;
+  background: linear-gradient(135deg, rgba(255, 215, 0, 0.4), rgba(255, 165, 0, 0.4));
+  border: 1px solid rgba(255, 215, 0, 0.5);
+  border-radius: 8px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.play-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, rgba(255, 215, 0, 0.5), rgba(255, 165, 0, 0.5));
+  transform: translateY(-1px);
+  box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+}
+
+.play-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ============================================================================
+   INSIGHT CHECK PHASE
+   ============================================================================ */
+
+.insight-check-phase {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 24px;
+  text-align: center;
+}
+
+.insight-check-phase h4 {
+  margin: 0;
+  font-size: 18px;
+  color: #e8e0f0;
+}
+
+.insight-check-phase p {
+  margin: 0;
+  font-size: 13px;
+  color: rgba(232, 224, 240, 0.7);
+}
+
+.insight-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 240px;
+}
+
+.insight-btn {
+  padding: 14px;
+  background: linear-gradient(135deg, rgba(147, 112, 219, 0.5), rgba(124, 58, 237, 0.5));
+  border: 1px solid rgba(147, 112, 219, 0.6);
+  border-radius: 8px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.insight-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, rgba(167, 132, 239, 0.6), rgba(144, 78, 255, 0.6));
+  transform: translateY(-1px);
+}
+
+.insight-btn:disabled {
+  opacity: 0.7;
+}
+
+.skip-btn {
+  padding: 10px;
+  background: rgba(100, 80, 120, 0.3);
+  border: 1px solid rgba(147, 112, 219, 0.3);
+  border-radius: 8px;
+  color: #c4b5fd;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.skip-btn:hover {
+  background: rgba(120, 100, 140, 0.4);
+}
+
+.insight-result {
+  padding: 16px;
+  background: rgba(30, 20, 50, 0.6);
+  border-radius: 10px;
+  width: 100%;
+  max-width: 280px;
+}
+
+.insight-result.nat-20 {
+  background: linear-gradient(135deg, rgba(50, 40, 20, 0.8), rgba(80, 60, 30, 0.6));
+  border: 2px solid rgba(255, 215, 0, 0.5);
+  box-shadow: 0 0 20px rgba(255, 215, 0, 0.2);
+}
+
+.insight-result.nat-1 {
+  background: linear-gradient(135deg, rgba(50, 20, 20, 0.8), rgba(80, 30, 30, 0.6));
+  border: 2px solid rgba(239, 68, 68, 0.5);
+}
+
+.insight-result.success {
+  border: 1px solid rgba(34, 197, 94, 0.4);
+}
+
+.roll-display {
+  padding: 8px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 6px;
+  font-family: 'Courier New', monospace;
+  font-size: 14px;
+  color: #ffd700;
+  margin-bottom: 12px;
+}
+
+.result-message {
+  color: rgba(232, 224, 240, 0.9);
+  font-size: 13px;
+  margin: 0 0 12px 0;
+}
+
+.continue-btn {
+  width: 100%;
+  padding: 10px;
+  background: linear-gradient(135deg, rgba(147, 112, 219, 0.4), rgba(124, 58, 237, 0.4));
+  border: 1px solid rgba(147, 112, 219, 0.5);
+  border-radius: 8px;
+  color: #e8e0f0;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.continue-btn:hover {
+  background: linear-gradient(135deg, rgba(147, 112, 219, 0.5), rgba(124, 58, 237, 0.5));
+}
+
+/* ============================================================================
+   PLAYING PHASE
+   ============================================================================ */
+
+.playing-phase {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 40px 20px;
+  text-align: center;
+}
+
+.game-animation {
+  display: flex;
+  gap: 16px;
+}
+
+.rolling-dice {
+  font-size: 48px;
+  animation: diceRoll 0.5s ease-in-out infinite;
+}
+
+.rolling-dice.delay-1 {
+  animation-delay: 0.1s;
+}
+
+.rolling-dice.delay-2 {
+  animation-delay: 0.2s;
+}
+
+@keyframes diceRoll {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(-20deg) scale(1.1); }
+  50% { transform: rotate(0deg) scale(1); }
+  75% { transform: rotate(20deg) scale(1.1); }
+}
+
+.playing-phase h3 {
+  margin: 0;
+  font-size: 18px;
+  color: #e8e0f0;
+}
+
+.bet-reminder {
+  margin: 0;
+  font-size: 14px;
+  color: #ffd700;
+}
+
+/* ============================================================================
+   GAMBLING RESULT
+   ============================================================================ */
+
+.gambling-result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 24px;
+  text-align: center;
+  animation: resultFadeIn 0.3s ease;
+}
+
+@keyframes resultFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.result-icon {
+  font-size: 48px;
+}
+
+.gambling-result h3 {
+  margin: 0;
+  font-size: 22px;
+  color: #e8e0f0;
+}
+
+.gambling-result.win h3 {
+  color: #4ade80;
+}
+
+.gambling-result.lose h3 {
+  color: #f87171;
+}
+
+.gambling-result.caught-cheating h3 {
+  color: #fbbf24;
+}
+
+.gambling-result .result-message {
+  color: rgba(232, 224, 240, 0.8);
+  font-size: 14px;
+  max-width: 280px;
+  margin: 0;
+}
+
+.gold-change {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border-radius: 20px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.gold-change.gain {
+  background: rgba(34, 197, 94, 0.2);
+  border: 2px solid rgba(34, 197, 94, 0.4);
+  color: #4ade80;
+}
+
+.gold-change.loss {
+  background: rgba(239, 68, 68, 0.2);
+  border: 2px solid rgba(239, 68, 68, 0.4);
+  color: #f87171;
+}
+
+.gold-icon {
+  font-size: 24px;
+}
+
+.close-btn {
+  margin-top: 8px;
+  padding: 12px 32px;
+  background: linear-gradient(135deg, rgba(147, 112, 219, 0.5), rgba(124, 58, 237, 0.5));
+  border: 1px solid rgba(147, 112, 219, 0.6);
+  border-radius: 8px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.close-btn:hover {
+  background: linear-gradient(135deg, rgba(167, 132, 239, 0.6), rgba(144, 78, 255, 0.6));
+  transform: translateY(-1px);
+}

@@ -227,16 +227,41 @@ export const useGameBoardInput = ({
       }
 
       // Check if clicking on regular characters or enemies - allow interaction with them too
-      const allEntities = [...state.characters, ...state.enemies];
-      const clickedEntity = allEntities.find(
-        entity => entity.gridX === pos.gridX && entity.gridY === pos.gridY
-      );
+    const allEntities = [...state.characters, ...state.enemies];
+    const clickedEntity = allEntities.find(
+      entity => entity.gridX === pos.gridX && entity.gridY === pos.gridY
+    );
 
-      if (clickedEntity) {
-        selectCharacter(clickedEntity);
+    if (clickedEntity) {
+      // GAUNTLET MODE RESTRICTIONS
+      if (state.gauntletModeActive) {
+        // Cannot select/move monsters in gauntlet mode - AI controls them
+        if (!clickedEntity.isPlayer) {
+          console.log('[Gauntlet] Cannot select monsters - AI controlled');
+          return;
+        }
+        
+        // Cannot select/move player characters out of their turn
+        const currentTurnEntity = state.turnOrder?.[state.currentTurnIndex];
+        if (currentTurnEntity && currentTurnEntity.id !== clickedEntity.id) {
+          console.log('[Gauntlet] Cannot select character out of turn:', clickedEntity.name);
+          dispatch({
+            type: 'ADD_CHAT_MESSAGE',
+            payload: {
+              sender: 'System',
+              content: `It's not ${clickedEntity.name}'s turn!`,
+              type: 'system',
+              timestamp: Date.now()
+            }
+          });
+          return;
+        }
+      }
+      
+      selectCharacter(clickedEntity);
 
-        // Force vision recalculation when selecting a character
-        if (state.settings.fogOfWarEnabled) {
+      // Force vision recalculation when selecting a character
+      if (state.settings.fogOfWarEnabled) {
           if (state.visionSystem === 'realtime_vision') {
             const visionData = realTimeVisionManagerRef.current.calculateRealTimeVision(state, true);
             updateFogOfWar(visionData);
@@ -279,6 +304,31 @@ export const useGameBoardInput = ({
     );
 
     if (clickedEntity) {
+      // GAUNTLET MODE RESTRICTIONS (non-dummy token mode)
+      if (state.gauntletModeActive) {
+        // Cannot select/move monsters in gauntlet mode - AI controls them
+        if (!clickedEntity.isPlayer) {
+          console.log('[Gauntlet] Cannot select monsters - AI controlled');
+          return;
+        }
+        
+        // Cannot select/move player characters out of their turn
+        const currentTurnEntity = state.turnOrder?.[state.currentTurnIndex];
+        if (currentTurnEntity && currentTurnEntity.id !== clickedEntity.id) {
+          console.log('[Gauntlet] Cannot select character out of turn:', clickedEntity.name);
+          dispatch({
+            type: 'ADD_CHAT_MESSAGE',
+            payload: {
+              sender: 'System',
+              content: `It's not ${clickedEntity.name}'s turn!`,
+              type: 'system',
+              timestamp: Date.now()
+            }
+          });
+          return;
+        }
+      }
+      
       selectCharacter(clickedEntity);
 
       // Force vision recalculation when selecting a character
@@ -499,6 +549,17 @@ export const useGameBoardInput = ({
   const handleCanvasMouseUp = async (e) => {
     const pos = getGridPosition(e.clientX, e.clientY, state, canvasRef, videoRef);
 
+    // DEBUG: Log all click events to trace where they're intercepted
+    console.log('[MouseUp Debug] Click received:', {
+      pos: pos ? { gridX: pos.gridX, gridY: pos.gridY } : null,
+      movementMode: state.movementMode,
+      wallDrawingMode: state.wallDrawingMode?.active,
+      dummyTokenMode: state.dummyTokenMode,
+      isPanning,
+      spellCastingActive: state.spellCastingState?.active,
+      targetingModeActive: state.targetingMode?.active
+    });
+
     // Zone Drawing Mode - finalize no-touch zone on release
     if (state.wallDrawingMode?.active && state.wallDrawingMode.currentZone && state.wallDrawingMode.activeZoneMode === 'noTouch') {
       const { currentZone, zoneDrawMode } = state.wallDrawingMode;
@@ -635,13 +696,34 @@ export const useGameBoardInput = ({
 
     // Handle movement mode
     if (state.movementMode?.active && state.movementMode.characterId) {
+      
       // Find character in characters array or playerCharacters Map (Gauntlet mode)
+      // In Gauntlet mode, we need to merge data from state.characters (has gridX/gridY) 
+      // with playerCharacters (has full character sheet data)
       let character = state.characters.find(c => c.id === state.movementMode.characterId);
+      
       if (!character && state.playerCharacters instanceof Map) {
-        character = state.playerCharacters.get(state.movementMode.characterId);
+        const pcChar = state.playerCharacters.get(state.movementMode.characterId);
+        if (pcChar) {
+          // Merge with token data from state.characters if available (for gridX/gridY)
+          const tokenData = state.characters?.find(c => c.id === state.movementMode.characterId);
+          character = tokenData ? { ...pcChar, ...tokenData } : pcChar;
+        }
       }
+      
+      // If still no character and selectedChar matches, use that (has position data from SELECT_CHARACTER)
+      if (!character && state.selectedChar?.id === state.movementMode.characterId) {
+        character = state.selectedChar;
+      }
+      
       if (!character) {
-        console.warn('[Movement] Character not found:', state.movementMode.characterId);
+        console.warn('[Movement] Character not found for movement mode:', state.movementMode.characterId);
+        return;
+      }
+      
+      // Ensure character has position data
+      if (character.gridX === undefined || character.gridY === undefined) {
+        console.warn('[Movement] Character missing gridX/gridY:', character.id, character);
         return;
       }
 
@@ -665,7 +747,6 @@ export const useGameBoardInput = ({
       
       if (hasReachableCells && !reachableCells.has(destinationKey)) {
         // Invalid move - outside reachable range
-        console.log('[Movement] Destination outside reachable cells');
         dispatch({ type: 'CANCEL_PENDING_MOVEMENT' });
         return;
       }
@@ -694,6 +775,14 @@ export const useGameBoardInput = ({
       );
 
       if (path) {
+        console.log('[Movement Input] Path found, dispatching SET_PENDING_MOVEMENT:', {
+          characterId: character.id,
+          characterName: character.name,
+          from: { x: fromX, y: fromY },
+          to: { x: pos.gridX, y: pos.gridY },
+          characterGridPos: { x: character.gridX, y: character.gridY }
+        });
+        
         // Move character immediately (pending)
         moveCharacter(pos.gridX, pos.gridY);
 
@@ -710,11 +799,9 @@ export const useGameBoardInput = ({
           }
         });
         
-        // Log the move
-        console.log(`[Movement] Character ${character.name} moved from (${fromX}, ${fromY}) to (${pos.gridX}, ${pos.gridY})`);
       } else {
+        console.log('[Movement Input] No valid path found, cancelling movement');
         // Invalid path - cannot reach destination
-        console.log('[Movement] No valid path to destination');
         dispatch({ type: 'CANCEL_PENDING_MOVEMENT' });
       }
       return;
@@ -817,7 +904,7 @@ export const useGameBoardInput = ({
       return;
     }
 
-    // Handle targeting mode (Legacy/Grenades)
+    // Handle targeting mode (Enhanced Phase 2 + Legacy/Grenades)
     if (state.targetingMode?.active && state.targetingMode.characterId) {
       const attacker = state.characters.find(c => c.id === state.targetingMode.characterId);
       if (!attacker) return;
@@ -827,32 +914,233 @@ export const useGameBoardInput = ({
         entity => entity.gridX === pos.gridX && entity.gridY === pos.gridY
       );
 
+      // Calculate distance to target using Chebyshev distance for grid-based range
+      // In D&D 5e, diagonal adjacent squares are still 5ft away (1 square)
+      const targetX = clickedTarget ? clickedTarget.gridX : pos.gridX;
+      const targetY = clickedTarget ? clickedTarget.gridY : pos.gridY;
+      const dx = Math.abs(attacker.gridX - targetX);
+      const dy = Math.abs(attacker.gridY - targetY);
+      // Chebyshev distance: diagonals count as 1 square (5ft)
+      const distance = Math.max(dx, dy);
+      const maxRange = state.targetingMode.range || 6;
+      
+      // Range validation
+      if (distance > maxRange) {
+        console.warn(`[GameBoard] Target out of range: ${distance} > ${maxRange}`);
+        return;
+      }
+
+      // ========== HELP ACTION (Phase 5) ==========
+      // Help action can either:
+      // 1. Grant advantage to an ally's next attack (or disadvantage to attacks against an enemy)
+      // 2. Stabilize a dying ally (0 HP or below) with a DC 10 Medicine check
+      if (state.targetingMode.attackType === 'help') {
+        if (!clickedTarget) {
+          console.log('[Help] No target clicked');
+          return;
+        }
+        
+        // Help action grants advantage - can target allies (for their attack) or enemies (to help allies attack them)
+        const isFriendly = clickedTarget.isPlayer === attacker.isPlayer;
+        
+        // Check if target is dying (0 HP or below) - can attempt to stabilize
+        const targetCurrentHP = clickedTarget.hp ?? clickedTarget.hitPoints?.current ?? 0;
+        const isDying = targetCurrentHP <= 0 && isFriendly;
+        
+        if (isDying) {
+          // STABILIZE A DYING ALLY - DC 10 Medicine check
+          // Calculate Medicine modifier for the helper
+          const wisMod = Math.floor(((attacker.abilityScores?.wisdom?.base || attacker.abilityScores?.wisdom || 10) - 10) / 2);
+          const profBonus = attacker.proficiencyBonus || Math.ceil(1 + (attacker.level || 1) / 4);
+          const hasMedicineProficiency = attacker.skills?.medicine?.proficient || false;
+          const medicineBonus = wisMod + (hasMedicineProficiency ? profBonus : 0);
+          
+          // Roll the Medicine check
+          const medicineRoll = Math.floor(Math.random() * 20) + 1;
+          const medicineTotal = medicineRoll + medicineBonus;
+          const isCrit = medicineRoll === 20;
+          const isFumble = medicineRoll === 1;
+          const DC = 10;
+          const success = isCrit || (!isFumble && medicineTotal >= DC);
+          
+          if (success) {
+            // Stabilize the target - remove dying condition, set to stable
+            dispatch({
+              type: 'ADD_CONDITION',
+              payload: {
+                entityId: clickedTarget.id,
+                condition: 'stable',
+                duration: -1, // Until healed or takes damage
+                source: 'Stabilized by Help Action'
+              }
+            });
+            
+            // Remove unconscious/dying if present (they're stable now but still at 0 HP)
+            dispatch({
+              type: 'REMOVE_CONDITION',
+              payload: {
+                entityId: clickedTarget.id,
+                condition: 'dying'
+              }
+            });
+          }
+          
+          // Use the action
+          dispatch({ type: 'USE_ACTION' });
+          
+          // Show result popup
+          dispatch({
+            type: 'SHOW_ACTION_RESULT_POPUP',
+            payload: {
+              actorName: attacker.name || attacker.role,
+              actionName: 'Stabilize',
+              actionIcon: '🩹',
+              targetName: clickedTarget.name || clickedTarget.role,
+              result: isCrit ? 'CRITICAL SUCCESS!' : isFumble ? 'CRITICAL FAILURE!' : 
+                      success ? `Stabilized! (${medicineTotal} vs DC ${DC})` : `Failed! (${medicineTotal} vs DC ${DC})`,
+              isSuccess: success,
+              rollDetails: {
+                roll: medicineRoll,
+                modifier: medicineBonus,
+                total: medicineTotal,
+                dc: DC
+              }
+            }
+          });
+          
+          // Log to chat with roll data
+          dispatch({
+            type: 'ADD_CHAT_MESSAGE',
+            payload: {
+              sender: attacker.name || 'Character',
+              content: success 
+                ? `stabilizes ${clickedTarget.name || 'the dying ally'}!`
+                : `fails to stabilize ${clickedTarget.name || 'the dying ally'}...`,
+              type: 'combat',
+              timestamp: Date.now(),
+              rollData: {
+                dice: '1d20',
+                rolls: [medicineRoll],
+                modifier: medicineBonus,
+                total: medicineTotal,
+                isCrit,
+                isFumble,
+                dc: DC,
+                success
+              }
+            }
+          });
+          
+          // Clear targeting mode
+          dispatch({ type: 'CANCEL_ALL_MODES' });
+          return;
+        }
+        
+        // STANDARD HELP - Grant advantage
+        // Apply the help advantage
+        dispatch({
+          type: 'APPLY_HELP_ADVANTAGE',
+          payload: {
+            targetId: clickedTarget.id,
+            helperId: attacker.id,
+            duration: 1 // Until target's next attack or end of helper's next turn
+          }
+        });
+        
+        // Use the action
+        dispatch({ type: 'USE_ACTION' });
+        
+        // Show result popup
+        dispatch({
+          type: 'SHOW_ACTION_RESULT_POPUP',
+          payload: {
+            actorName: attacker.name || attacker.role,
+            actionName: 'Help',
+            actionIcon: '🤝',
+            targetName: clickedTarget.name || clickedTarget.role,
+            result: isFriendly 
+              ? `${clickedTarget.name || 'Ally'} has advantage on their next attack!`
+              : `Allies have advantage attacking ${clickedTarget.name || 'Target'}!`,
+            isSuccess: true
+          }
+        });
+        
+        // Log to chat
+        dispatch({
+          type: 'ADD_CHAT_MESSAGE',
+          payload: {
+            sender: attacker.name || 'Character',
+            content: isFriendly 
+              ? `helps ${clickedTarget.name || 'an ally'}! They have advantage on their next attack.`
+              : `distracts ${clickedTarget.name || 'the enemy'}! Allies have advantage attacking them.`,
+            type: 'combat',
+            timestamp: Date.now()
+          }
+        });
+        
+        // Clear targeting mode
+        dispatch({ type: 'CANCEL_ALL_MODES' });
+        return;
+      }
+
+      // ========== ENHANCED TARGETING (Phase 2) ==========
+      // If targeting mode has enhanced action data, use pending action confirmation system
+      if (state.targetingMode.actionData || state.targetingMode.actionType) {
+        // Must click on a valid target (entity)
+        if (!clickedTarget) {
+          console.log('[Targeting] No target entity clicked');
+          return;
+        }
+        
+        // Determine if this is friendly fire
+        const isFriendlyFire = clickedTarget.isPlayer === attacker.isPlayer;
+        
+        // Create pending action for confirmation popup
+        const pendingAction = {
+          type: state.targetingMode.actionType || state.targetingMode.attackType?.toUpperCase() || 'WEAPON_ATTACK',
+          actionData: state.targetingMode.actionData,
+          actorId: attacker.id,
+          actorName: attacker.name || attacker.role,
+          actorToken: attacker.portraitPath,
+          targetId: clickedTarget.id,
+          targetName: clickedTarget.name || clickedTarget.role,
+          targetToken: clickedTarget.portraitPath,
+          isFriendlyFire,
+          actionIcon: state.targetingMode.actionIcon,
+          actionName: state.targetingMode.actionName || state.targetingMode.actionData?.name,
+          damage: state.targetingMode.damageDice,
+          damageType: state.targetingMode.damageType,
+          range: `${Math.round(distance * 5)} ft`,
+          spellLevel: state.targetingMode.spellLevel,
+          attackBonus: state.targetingMode.attackBonus
+        };
+        
+        console.log('[Targeting] Setting pending action:', pendingAction);
+        
+        // Dispatch pending action - confirmation popup will appear
+        dispatch({
+          type: 'SET_PENDING_ACTION',
+          payload: pendingAction
+        });
+        
+        return;
+      }
+
+      // ========== LEGACY TARGETING (Grenades, etc.) ==========
       if (state.targetingMode.attackType === 'grenade') {
         // Allow targeting either a grid position or an entity's position
-        let targetX = pos.gridX;
-        let targetY = pos.gridY;
+        let grenadeTargetX = pos.gridX;
+        let grenadeTargetY = pos.gridY;
 
         // If clicked on an entity, use its grid position
         if (clickedTarget) {
-          targetX = clickedTarget.gridX;
-          targetY = clickedTarget.gridY;
-        }
-
-        // Validate grenade range
-        const distance = Math.sqrt(
-          Math.pow(attacker.gridX - targetX, 2) +
-          Math.pow(attacker.gridY - targetY, 2)
-        );
-
-        const maxRange = state.targetingMode.range || 6;
-        if (distance > maxRange) {
-          console.warn(`[GameBoard] Grenade target out of range: ${distance} > ${maxRange}`);
-          return;
+          grenadeTargetX = clickedTarget.gridX;
+          grenadeTargetY = clickedTarget.gridY;
         }
 
         // Grenade targeting - can target location or entity
         const combatSystem = new CombatSystem(state, dispatch, animationManager);
-        const grenadeResult = await combatSystem.performThrowGrenade(attacker, targetX, targetY);
+        const grenadeResult = await combatSystem.performThrowGrenade(attacker, grenadeTargetX, grenadeTargetY);
 
         // Trigger grenade animation
         if (grenadeResult?.success && animationManager) {
@@ -887,19 +1175,7 @@ export const useGameBoardInput = ({
         // Clear targeting mode
         dispatch({ type: 'CANCEL_ALL_MODES' });
       } else if (clickedTarget && !clickedTarget.isPlayer) {
-        // Handle ranged/melee attacks on enemy tokens
-        // Validate range
-        const distance = Math.sqrt(
-          Math.pow(attacker.gridX - clickedTarget.gridX, 2) +
-          Math.pow(attacker.gridY - clickedTarget.gridY, 2)
-        );
-
-        const maxRange = state.targetingMode.range || 6;
-        if (distance > maxRange) {
-          console.warn(`[GameBoard] Target out of range: ${distance} > ${maxRange}`);
-          return;
-        }
-
+        // Legacy ranged/melee attacks on enemy tokens (without enhanced action data)
         // Execute attack based on type
         const combatSystem = new CombatSystem(state, dispatch, animationManager);
 
@@ -969,6 +1245,27 @@ export const useGameBoardInput = ({
       );
 
       if (!clickedEntity && state.selectedChar) {
+        // In gauntlet mode, check if character has already moved this turn (unless Dash was used)
+        if (state.gauntletModeActive) {
+          const charSpeed = typeof state.selectedChar.speed === 'object' ? (state.selectedChar.speed?.walk || 30) : (state.selectedChar.speed || 30);
+          const hasDashed = state.turnState?.movementMax > charSpeed;
+          const hasAlreadyMoved = (state.turnState?.movementUsed || 0) > 0;
+          
+          if (hasAlreadyMoved && !hasDashed) {
+            console.log('[Gauntlet] Character has already moved this turn via click movement. Use Dash for extra movement.');
+            dispatch({
+              type: 'ADD_CHAT_MESSAGE',
+              payload: {
+                sender: 'System',
+                content: `${state.selectedChar.name || 'Character'} has already moved this turn! Use Dash for extra movement.`,
+                type: 'system',
+                timestamp: Date.now()
+              }
+            });
+            return;
+          }
+        }
+        
         // Validate movement with pathfinding
         const path = findPath(
           state.selectedChar.gridX,
@@ -989,7 +1286,27 @@ export const useGameBoardInput = ({
         );
 
         if (path) {
-          moveCharacter(pos.gridX, pos.gridY);
+          // In gauntlet mode, show confirmation popup instead of moving immediately
+          if (state.gauntletModeActive) {
+            const fromX = state.selectedChar.gridX;
+            const fromY = state.selectedChar.gridY;
+            
+            moveCharacter(pos.gridX, pos.gridY);
+            
+            dispatch({
+              type: 'SET_PENDING_MOVEMENT',
+              payload: {
+                characterId: state.selectedChar.id,
+                fromX,
+                fromY,
+                toX: pos.gridX,
+                toY: pos.gridY,
+                timestamp: Date.now()
+              }
+            });
+          } else {
+            moveCharacter(pos.gridX, pos.gridY);
+          }
         }
       }
     }
@@ -1021,7 +1338,27 @@ export const useGameBoardInput = ({
         );
 
         if (path) {
-          moveCharacter(pos.gridX, pos.gridY);
+          // In gauntlet mode, show confirmation popup instead of moving immediately
+          if (state.gauntletModeActive) {
+            const fromX = state.selectedChar.gridX;
+            const fromY = state.selectedChar.gridY;
+            
+            moveCharacter(pos.gridX, pos.gridY);
+            
+            dispatch({
+              type: 'SET_PENDING_MOVEMENT',
+              payload: {
+                characterId: state.selectedChar.id,
+                fromX,
+                fromY,
+                toX: pos.gridX,
+                toY: pos.gridY,
+                timestamp: Date.now()
+              }
+            });
+          } else {
+            moveCharacter(pos.gridX, pos.gridY);
+          }
         }
       }
     }
@@ -1095,7 +1432,27 @@ export const useGameBoardInput = ({
         }
 
         if (path) {
-          moveCharacter(finalGridX, finalGridY);
+          // In gauntlet mode, show confirmation popup instead of moving immediately
+          if (state.gauntletModeActive) {
+            const fromX = draggedCharacter.gridX;
+            const fromY = draggedCharacter.gridY;
+            
+            moveCharacter(finalGridX, finalGridY);
+            
+            dispatch({
+              type: 'SET_PENDING_MOVEMENT',
+              payload: {
+                characterId: draggedCharacter.id,
+                fromX,
+                fromY,
+                toX: finalGridX,
+                toY: finalGridY,
+                timestamp: Date.now()
+              }
+            });
+          } else {
+            moveCharacter(finalGridX, finalGridY);
+          }
         } else {
           console.warn('Pathfinding failed, token not moved');
         }

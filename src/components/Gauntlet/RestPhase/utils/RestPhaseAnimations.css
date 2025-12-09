@@ -1,0 +1,514 @@
+/**
+ * RestPhaseAnimations.css - Shared animations for Rest Phase components
+ * 
+ * Contains reusable keyframe animations and animation utility classes
+ * for consistent visual feedback across all rest phase UI elements.
+ */
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   KEYFRAME ANIMATIONS
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+/* Entrance animations */
+@keyframes rest-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes rest-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes rest-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes rest-scale-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+@keyframes rest-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes rest-slide-down {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes rest-slide-left {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes rest-slide-right {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Panel-specific entrance */
+@keyframes rest-panel-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes rest-panel-exit {
+  from {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.95) translateY(10px);
+  }
+}
+
+/* Card animations */
+@keyframes rest-card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(15px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes rest-card-hover {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+/* Button animations */
+@keyframes rest-button-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(147, 112, 219, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(147, 112, 219, 0);
+  }
+}
+
+@keyframes rest-button-glow {
+  0%, 100% {
+    box-shadow: 0 0 10px rgba(147, 112, 219, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(147, 112, 219, 0.5);
+  }
+}
+
+@keyframes rest-button-press {
+  0% { transform: scale(1); }
+  50% { transform: scale(0.95); }
+  100% { transform: scale(1); }
+}
+
+/* Gold animations */
+@keyframes rest-gold-sparkle {
+  0% {
+    text-shadow: 0 0 0 rgba(251, 191, 36, 0);
+  }
+  50% {
+    text-shadow: 0 0 10px rgba(251, 191, 36, 0.8), 0 0 20px rgba(251, 191, 36, 0.4);
+  }
+  100% {
+    text-shadow: 0 0 0 rgba(251, 191, 36, 0);
+  }
+}
+
+@keyframes rest-gold-gain {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.8);
+    color: #22c55e;
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-5px) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-20px) scale(1);
+  }
+}
+
+@keyframes rest-gold-lose {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.8);
+    color: #ef4444;
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(5px) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(20px) scale(1);
+  }
+}
+
+/* Success/Error feedback */
+@keyframes rest-success-flash {
+  0% {
+    background-color: transparent;
+  }
+  30% {
+    background-color: rgba(34, 197, 94, 0.3);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+@keyframes rest-error-flash {
+  0% {
+    background-color: transparent;
+  }
+  30% {
+    background-color: rgba(239, 68, 68, 0.3);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+@keyframes rest-error-shake {
+  0%, 100% { transform: translateX(0); }
+  10%, 30%, 50%, 70%, 90% { transform: translateX(-4px); }
+  20%, 40%, 60%, 80% { transform: translateX(4px); }
+}
+
+/* Item animations */
+@keyframes rest-item-purchase {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.8;
+    box-shadow: 0 0 20px rgba(34, 197, 94, 0.5);
+  }
+  100% {
+    transform: scale(0);
+    opacity: 0;
+  }
+}
+
+@keyframes rest-item-sell {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.9);
+    opacity: 0.8;
+    box-shadow: 0 0 20px rgba(251, 191, 36, 0.5);
+  }
+  100% {
+    transform: scale(0);
+    opacity: 0;
+  }
+}
+
+@keyframes rest-item-add {
+  0% {
+    transform: scale(0) translateY(20px);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.05) translateY(-5px);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Dice roll animation */
+@keyframes rest-dice-roll {
+  0% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(90deg) scale(1.1); }
+  50% { transform: rotate(180deg) scale(1); }
+  75% { transform: rotate(270deg) scale(1.1); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+
+@keyframes rest-dice-bounce {
+  0%, 100% { transform: translateY(0); }
+  25% { transform: translateY(-10px) rotate(-5deg); }
+  50% { transform: translateY(-15px) rotate(5deg); }
+  75% { transform: translateY(-5px) rotate(-3deg); }
+}
+
+/* Loading animations */
+@keyframes rest-loading-pulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+
+@keyframes rest-loading-dots {
+  0%, 20% { content: '.'; }
+  40% { content: '..'; }
+  60%, 100% { content: '...'; }
+}
+
+/* Progress bar animation */
+@keyframes rest-progress-fill {
+  from { width: 0%; }
+  to { width: var(--progress-width, 100%); }
+}
+
+@keyframes rest-progress-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+/* Notification animations */
+@keyframes rest-notification-slide {
+  0% {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+  10% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  90% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+}
+
+/* Stagger delay helpers */
+@keyframes rest-stagger-1 { 0%, 100% { opacity: 1; } }
+@keyframes rest-stagger-2 { 0%, 100% { opacity: 1; } }
+@keyframes rest-stagger-3 { 0%, 100% { opacity: 1; } }
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   ANIMATION UTILITY CLASSES
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+/* Entrance animations */
+.anim-fade-in { animation: rest-fade-in 0.3s ease-out forwards; }
+.anim-fade-out { animation: rest-fade-out 0.3s ease-out forwards; }
+.anim-scale-in { animation: rest-scale-in 0.25s ease-out forwards; }
+.anim-scale-out { animation: rest-scale-out 0.25s ease-out forwards; }
+.anim-slide-up { animation: rest-slide-up 0.3s ease-out forwards; }
+.anim-slide-down { animation: rest-slide-down 0.3s ease-out forwards; }
+.anim-slide-left { animation: rest-slide-left 0.3s ease-out forwards; }
+.anim-slide-right { animation: rest-slide-right 0.3s ease-out forwards; }
+.anim-panel-enter { animation: rest-panel-enter 0.35s ease-out forwards; }
+.anim-panel-exit { animation: rest-panel-exit 0.25s ease-out forwards; }
+.anim-card-enter { animation: rest-card-enter 0.3s ease-out forwards; }
+
+/* Interactive animations */
+.anim-button-pulse { animation: rest-button-pulse 2s ease-in-out infinite; }
+.anim-button-glow { animation: rest-button-glow 2s ease-in-out infinite; }
+.anim-button-press { animation: rest-button-press 0.15s ease-out; }
+
+/* Feedback animations */
+.anim-success-flash { animation: rest-success-flash 0.5s ease-out; }
+.anim-error-flash { animation: rest-error-flash 0.5s ease-out; }
+.anim-error-shake { animation: rest-error-shake 0.5s ease-out; }
+
+/* Gold animations */
+.anim-gold-sparkle { animation: rest-gold-sparkle 1s ease-in-out; }
+.anim-gold-gain { animation: rest-gold-gain 1s ease-out forwards; }
+.anim-gold-lose { animation: rest-gold-lose 1s ease-out forwards; }
+
+/* Item animations */
+.anim-item-purchase { animation: rest-item-purchase 0.5s ease-out forwards; }
+.anim-item-sell { animation: rest-item-sell 0.5s ease-out forwards; }
+.anim-item-add { animation: rest-item-add 0.4s ease-out forwards; }
+
+/* Dice animations */
+.anim-dice-roll { animation: rest-dice-roll 0.6s ease-out; }
+.anim-dice-bounce { animation: rest-dice-bounce 0.8s ease-in-out; }
+
+/* Loading animations */
+.anim-loading-pulse { animation: rest-loading-pulse 1.5s ease-in-out infinite; }
+
+/* Stagger delays for lists */
+.anim-stagger-1 { animation-delay: 0.05s; }
+.anim-stagger-2 { animation-delay: 0.1s; }
+.anim-stagger-3 { animation-delay: 0.15s; }
+.anim-stagger-4 { animation-delay: 0.2s; }
+.anim-stagger-5 { animation-delay: 0.25s; }
+.anim-stagger-6 { animation-delay: 0.3s; }
+.anim-stagger-7 { animation-delay: 0.35s; }
+.anim-stagger-8 { animation-delay: 0.4s; }
+
+/* Duration modifiers */
+.anim-fast { animation-duration: 0.15s !important; }
+.anim-normal { animation-duration: 0.3s !important; }
+.anim-slow { animation-duration: 0.5s !important; }
+.anim-slower { animation-duration: 0.8s !important; }
+
+/* Timing function modifiers */
+.anim-ease { animation-timing-function: ease !important; }
+.anim-ease-in { animation-timing-function: ease-in !important; }
+.anim-ease-out { animation-timing-function: ease-out !important; }
+.anim-ease-in-out { animation-timing-function: ease-in-out !important; }
+.anim-bounce { animation-timing-function: cubic-bezier(0.68, -0.55, 0.265, 1.55) !important; }
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   TRANSITION UTILITY CLASSES
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+.trans-all { transition: all 0.25s ease; }
+.trans-fast { transition: all 0.15s ease; }
+.trans-slow { transition: all 0.4s ease; }
+.trans-colors { transition: color 0.25s ease, background-color 0.25s ease, border-color 0.25s ease; }
+.trans-transform { transition: transform 0.25s ease; }
+.trans-opacity { transition: opacity 0.25s ease; }
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   HOVER EFFECT CLASSES
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+.hover-lift {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.hover-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.hover-scale {
+  transition: transform 0.2s ease;
+}
+
+.hover-scale:hover {
+  transform: scale(1.02);
+}
+
+.hover-glow {
+  transition: box-shadow 0.2s ease;
+}
+
+.hover-glow:hover {
+  box-shadow: 0 0 15px rgba(147, 112, 219, 0.4);
+}
+
+.hover-brighten {
+  transition: filter 0.2s ease;
+}
+
+.hover-brighten:hover {
+  filter: brightness(1.1);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   ACTIVE/PRESSED EFFECT CLASSES
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+.active-press:active {
+  transform: scale(0.98);
+}
+
+.active-dim:active {
+  opacity: 0.8;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   MOBILE/TOUCH OPTIMIZATIONS
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+@media (pointer: coarse) {
+  /* Larger touch targets on touch devices */
+  .touch-target {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  
+  /* Disable hover animations on touch devices */
+  .hover-lift:hover,
+  .hover-scale:hover,
+  .hover-glow:hover,
+  .hover-brighten:hover {
+    transform: none;
+    box-shadow: none;
+    filter: none;
+  }
+  
+  /* Faster transitions for touch */
+  .trans-all,
+  .trans-fast,
+  .trans-slow {
+    transition-duration: 0.1s !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   REDUCED MOTION SUPPORT
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

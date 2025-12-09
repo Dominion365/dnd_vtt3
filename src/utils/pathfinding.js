@@ -41,6 +41,12 @@ function heuristic(x1, y1, x2, y2) {
 export function wallBlocksMovement(wall, fromX, fromY, toX, toY, gridSize, gridOffsetX, gridOffsetY, mapDataDimensions, isFreeGrid, canvas, gridConfig = null) {
   if (!wall || !wall.c || wall.c.length !== 4) return false;
   
+  // Early validation of input coordinates - if any are invalid, skip this wall check
+  if (!Number.isFinite(fromX) || !Number.isFinite(fromY) || 
+      !Number.isFinite(toX) || !Number.isFinite(toY)) {
+    return false;
+  }
+  
   // Doors that are open don't block movement
   const isDoor = wall.door === 1 || wall.door === 2;
   if (isDoor && wall.ds === 1) return false; // Open door
@@ -50,17 +56,34 @@ export function wallBlocksMovement(wall, fromX, fromY, toX, toY, gridSize, gridO
   
   const [wx1, wy1, wx2, wy2] = wall.c;
   
+  // Validate wall coordinates are numeric
+  if (!Number.isFinite(wx1) || !Number.isFinite(wy1) || 
+      !Number.isFinite(wx2) || !Number.isFinite(wy2)) {
+    return false;
+  }
+  
   // Use normalized grid configuration for consistent behavior
   const config = normalizeGridConfig(gridConfig, mapDataDimensions, gridSize);
-  const effectiveGridSize = config.gridCellSize;
-  const effectiveOffsetX = config.gridOffsetX || gridOffsetX;
-  const effectiveOffsetY = config.gridOffsetY || gridOffsetY;
+  const effectiveGridSize = config.gridCellSize || 60; // Fallback to 60 if undefined
+  const effectiveOffsetX = Number.isFinite(config.gridOffsetX) ? config.gridOffsetX : (Number.isFinite(gridOffsetX) ? gridOffsetX : 0);
+  const effectiveOffsetY = Number.isFinite(config.gridOffsetY) ? config.gridOffsetY : (Number.isFinite(gridOffsetY) ? gridOffsetY : 0);
+  
+  // Ensure effectiveGridSize is valid
+  if (!Number.isFinite(effectiveGridSize) || effectiveGridSize <= 0) {
+    return false;
+  }
   
   // Convert grid coordinates to canvas pixel coordinates (center of cells)
   const fromCenterX = effectiveOffsetX + fromX * effectiveGridSize + effectiveGridSize / 2;
   const fromCenterY = effectiveOffsetY + fromY * effectiveGridSize + effectiveGridSize / 2;
   const toCenterX = effectiveOffsetX + toX * effectiveGridSize + effectiveGridSize / 2;
   const toCenterY = effectiveOffsetY + toY * effectiveGridSize + effectiveGridSize / 2;
+  
+  // Validate movement center coordinates
+  if (!Number.isFinite(fromCenterX) || !Number.isFinite(fromCenterY) ||
+      !Number.isFinite(toCenterX) || !Number.isFinite(toCenterY)) {
+    return false;
+  }
   
   // Convert wall coordinates from map space to canvas space using unified transformation
   let p1, p2;
@@ -80,13 +103,13 @@ export function wallBlocksMovement(wall, fromX, fromY, toX, toY, gridSize, gridO
       isFreeGrid
     );
     
-    // Validate transformed coordinates
-    if (!p1 || !p2 || isNaN(p1.x) || isNaN(p1.y) || isNaN(p2.x) || isNaN(p2.y)) {
-      console.warn('Invalid wall coordinates after transformation, skipping wall check');
+    // Validate transformed coordinates - silently skip invalid walls
+    if (!p1 || !p2 || !Number.isFinite(p1.x) || !Number.isFinite(p1.y) || 
+        !Number.isFinite(p2.x) || !Number.isFinite(p2.y)) {
       return false;
     }
   } catch (error) {
-    console.warn('Error transforming wall coordinates:', error);
+    // Silently skip walls that can't be transformed
     return false;
   }
   
@@ -99,15 +122,9 @@ export function wallBlocksMovement(wall, fromX, fromY, toX, toY, gridSize, gridO
 
 /**
  * Check if two line segments intersect
+ * Note: All coordinate validation should be done BEFORE calling this function
  */
 function lineSegmentsIntersect(x1, y1, x2, y2, x3, y3, x4, y4) {
-  // Validate input coordinates
-  if (isNaN(x1) || isNaN(y1) || isNaN(x2) || isNaN(y2) ||
-      isNaN(x3) || isNaN(y3) || isNaN(x4) || isNaN(y4)) {
-    console.warn('Invalid coordinates in line segment intersection check');
-    return false;
-  }
-  
   const denom = (y4 - y3) * (x2 - x1) - (x4 - x3) * (y2 - y1);
   
   // Check for parallel or collinear lines
@@ -116,9 +133,8 @@ function lineSegmentsIntersect(x1, y1, x2, y2, x3, y3, x4, y4) {
   const ua = ((x4 - x3) * (y1 - y3) - (y4 - y3) * (x1 - x3)) / denom;
   const ub = ((x2 - x1) * (y1 - y3) - (y2 - y1) * (x1 - x3)) / denom;
   
-  // Check for numerical errors in calculations
-  if (isNaN(ua) || isNaN(ub)) {
-    console.warn('Numerical error in line segment intersection calculation');
+  // Check for numerical errors in calculations - silently return false
+  if (!Number.isFinite(ua) || !Number.isFinite(ub)) {
     return false;
   }
   
@@ -132,12 +148,24 @@ function lineSegmentsIntersect(x1, y1, x2, y2, x3, y3, x4, y4) {
 function isMovementBlocked(fromX, fromY, toX, toY, walls, gridSize, gridOffsetX, gridOffsetY, mapDataDimensions, isFreeGrid, canvas, gridConfig = null) {
   if (!walls) return false;
   
+  // Validate input coordinates are finite numbers
+  if (!Number.isFinite(fromX) || !Number.isFinite(fromY) ||
+      !Number.isFinite(toX) || !Number.isFinite(toY)) {
+    return true; // Block movement for invalid coordinates
+  }
+  
   // Use normalized grid configuration for boundary checks
   const config = normalizeGridConfig(gridConfig, mapDataDimensions, gridSize);
   
   // Check if coordinates are within grid bounds
   const effectiveGridWidth = config.gridColumns;
   const effectiveGridHeight = config.gridRows;
+  
+  // Ensure grid dimensions are valid
+  if (!Number.isFinite(effectiveGridWidth) || !Number.isFinite(effectiveGridHeight) ||
+      effectiveGridWidth <= 0 || effectiveGridHeight <= 0) {
+    return true; // Block movement if grid dimensions are invalid
+  }
   
   if (fromX < 0 || fromX >= effectiveGridWidth || fromY < 0 || fromY >= effectiveGridHeight ||
       toX < 0 || toX >= effectiveGridWidth || toY < 0 || toY >= effectiveGridHeight) {

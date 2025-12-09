@@ -282,6 +282,67 @@ export const combatReducer = (state, action) => {
       }
       return { ...state, pendingMovement: null };
     
+    // ========================================================================
+    // PENDING ACTION SYSTEM (for attack/spell confirmation)
+    // ========================================================================
+    
+    case 'SET_PENDING_ACTION':
+      // Set a pending action that needs confirmation
+      return {
+        ...state,
+        pendingAction: {
+          ...action.payload,
+          timestamp: Date.now()
+        }
+      };
+    
+    case 'CONFIRM_PENDING_ACTION':
+      // Confirm and clear the pending action (execution happens in component)
+      return {
+        ...state,
+        pendingAction: null
+      };
+    
+    case 'CANCEL_PENDING_ACTION':
+      // Cancel the pending action without executing
+      return {
+        ...state,
+        pendingAction: null,
+        targetingMode: { active: false, attackType: null, characterId: null, range: 0, aoeSize: 0 }
+      };
+    
+    case 'SHOW_ACTION_RESULT_POPUP':
+      // Show the action result popup (on both top and bottom of screen)
+      return {
+        ...state,
+        actionResultPopup: {
+          ...action.payload,
+          timestamp: Date.now()
+        }
+      };
+    
+    case 'HIDE_ACTION_RESULT_POPUP':
+      return {
+        ...state,
+        actionResultPopup: null
+      };
+    
+    case 'SHOW_AI_ACTION':
+      // Show AI action notification (what the monster is doing)
+      return {
+        ...state,
+        aiActionNotification: {
+          ...action.payload,
+          timestamp: Date.now()
+        }
+      };
+    
+    case 'HIDE_AI_ACTION':
+      return {
+        ...state,
+        aiActionNotification: null
+      };
+    
     case 'RELOAD_WEAPON':
       return {
         ...state,
@@ -316,14 +377,276 @@ export const combatReducer = (state, action) => {
       };
     
     case 'SET_TARGETING_MODE':
+      // Enhanced targeting mode with full action data for Phase 2
       return {
         ...state,
         targetingMode: {
           active: action.payload.active,
           attackType: action.payload.attackType,
           characterId: action.payload.characterId,
-          range: action.payload.range,
-          aoeSize: action.payload.aoeSize
+          range: action.payload.range || 0,
+          aoeSize: action.payload.aoeSize || 0,
+          // Enhanced action data
+          actionData: action.payload.actionData || action.payload.attackData || null,
+          actionType: action.payload.actionType || action.payload.type || null,
+          actionName: action.payload.actionName || action.payload.actionData?.name || null,
+          actionIcon: action.payload.actionIcon || action.payload.actionData?.icon || null,
+          damageDice: action.payload.damageDice || action.payload.actionData?.damageDice || null,
+          damageType: action.payload.damageType || action.payload.actionData?.damageType || null,
+          attackBonus: action.payload.attackBonus || action.payload.actionData?.attackBonus || null,
+          spellLevel: action.payload.spellLevel || null,
+          hoveredTargetId: null,
+          validTargets: action.payload.validTargets || []
+        }
+      };
+    
+    // ========================================================================
+    // SPELL TARGETING MODE (Phase 4)
+    // ========================================================================
+    
+    case 'START_SPELL_TARGETING': {
+      // Set up targeting mode for spell casting
+      const { spell, slotLevel, casterId, casterName } = action.payload;
+      
+      // Find the caster to get position for range calculations
+      const spellCaster = state.characters.find(c => c.id === casterId) ||
+                          state.turnOrder.find(t => t.id === casterId);
+      
+      // Determine targeting type from spell data
+      const spellRange = spell.range?.distance?.amount || 0;
+      const isAoE = spell.areaTags?.includes('sphere') || 
+                    spell.areaTags?.includes('cone') || 
+                    spell.areaTags?.includes('line') ||
+                    spell.areaTags?.includes('cube') ||
+                    spell.range?.distance?.type === 'self';
+      const aoeSize = spell.areaTags ? (spell.range?.distance?.amount || 20) : 0;
+      
+      // Calculate AoE size from spell entries if available
+      let effectRadius = 0;
+      if (spell.areaTags?.includes('sphere') && spell.entries) {
+        // Try to extract radius from spell description
+        const radiusMatch = JSON.stringify(spell.entries).match(/(\d+)-foot[- ]radius/i);
+        if (radiusMatch) {
+          effectRadius = parseInt(radiusMatch[1]);
+        }
+      }
+      
+      return {
+        ...state,
+        targetingMode: {
+          active: true,
+          attackType: isAoE ? 'spell_aoe' : 'spell',
+          characterId: casterId,
+          range: spellRange / 5 || 12, // Convert feet to grid squares, default 60ft range
+          aoeSize: effectRadius || aoeSize,
+          aoeShape: spell.areaTags?.[0] || null, // 'sphere', 'cone', 'line', 'cube'
+          // Enhanced action data for confirmation popup
+          actionData: spell,
+          actionType: slotLevel === 0 ? 'CAST_CANTRIP' : 'CAST_SPELL',
+          actionName: spell.name,
+          actionIcon: '✨',
+          damageDice: null, // Will be calculated when targeting completes
+          damageType: null,
+          attackBonus: null,
+          spellLevel: slotLevel,
+          hoveredTargetId: null,
+          validTargets: [],
+          // Spell-specific data
+          requiresConcentration: spell.concentration || spell.duration?.[0]?.concentration || false,
+          isRitual: spell.ritual || false
+        },
+        spellCastingState: {
+          active: true,
+          casterId: casterId,
+          caster: spellCaster,
+          spell: spell,
+          spellLevel: slotLevel,
+          casterStats: null,
+          targetingMode: {
+            type: isAoE ? 'aoe' : (spell.range?.distance?.type === 'self' ? 'self' : 'single'),
+            range: spellRange,
+            size: effectRadius || aoeSize,
+            shape: spell.areaTags?.[0] || null
+          }
+        }
+      };
+    }
+    
+    case 'CANCEL_SPELL_TARGETING':
+      return {
+        ...state,
+        targetingMode: { active: false, attackType: null, characterId: null, range: 0, aoeSize: 0 },
+        spellCastingState: {
+          active: false,
+          casterId: null,
+          caster: null,
+          spell: null,
+          spellLevel: null,
+          casterStats: null,
+          targetingMode: null
+        }
+      };
+    
+    case 'TRIGGER_SPELL_ANIMATION':
+      // Connect spell animation dispatch to lastSpellCast state for GameBoard to render
+      return {
+        ...state,
+        lastSpellCast: {
+          spellName: action.payload.spellName,
+          animationConfig: action.payload.animationConfig,
+          caster: action.payload.caster,
+          targets: action.payload.targets,
+          timestamp: Date.now()
+        }
+      };
+    
+    case 'CLEAR_SPELL_ANIMATION':
+      return {
+        ...state,
+        lastSpellCast: null
+      };
+    
+    case 'TRIGGER_HIT_EFFECT':
+      // Store hit effect data for GameBoard/AnimationManager to consume
+      return {
+        ...state,
+        pendingHitEffect: {
+          targetX: action.payload.targetX,
+          targetY: action.payload.targetY,
+          attackerX: action.payload.attackerX,
+          attackerY: action.payload.attackerY,
+          hitEffect: action.payload.hitEffect || 'pushback',
+          timestamp: Date.now()
+        }
+      };
+    
+    case 'CLEAR_HIT_EFFECT':
+      return {
+        ...state,
+        pendingHitEffect: null
+      };
+    
+    // ========================================================================
+    // CONCENTRATION TRACKING (Phase 4)
+    // ========================================================================
+    
+    case 'START_CONCENTRATION': {
+      const { characterId, spellName, spellId, duration } = action.payload;
+      
+      // If character is already concentrating, end the previous concentration
+      const existingConcentration = state.concentratingCharacters?.[characterId];
+      
+      return {
+        ...state,
+        concentratingCharacters: {
+          ...state.concentratingCharacters,
+          [characterId]: {
+            spellName,
+            spellId,
+            duration: duration || 'until broken',
+            startedRound: state.rightPanel?.round || 1,
+            startedTurn: state.currentTurnIndex
+          }
+        }
+      };
+    }
+    
+    case 'END_CONCENTRATION': {
+      const { characterId, reason } = action.payload;
+      const concentratingCharacters = { ...state.concentratingCharacters };
+      const endedSpell = concentratingCharacters[characterId];
+      delete concentratingCharacters[characterId];
+      
+      return {
+        ...state,
+        concentratingCharacters,
+        combatLog: endedSpell ? [
+          ...state.combatLog,
+          {
+            type: 'concentration_ended',
+            characterId,
+            spellName: endedSpell.spellName,
+            reason: reason || 'ended',
+            timestamp: Date.now(),
+            round: state.rightPanel?.round || 1
+          }
+        ] : state.combatLog
+      };
+    }
+    
+    case 'CHECK_CONCENTRATION': {
+      // Called when character takes damage - they must make a CON save
+      const { characterId, damage, dc } = action.payload;
+      const concentration = state.concentratingCharacters?.[characterId];
+      
+      if (!concentration) return state;
+      
+      // DC is higher of 10 or half damage taken
+      const concentrationDC = dc || Math.max(10, Math.floor(damage / 2));
+      
+      return {
+        ...state,
+        pendingConcentrationCheck: {
+          characterId,
+          spellName: concentration.spellName,
+          damage,
+          dc: concentrationDC,
+          timestamp: Date.now()
+        }
+      };
+    }
+    
+    case 'RESOLVE_CONCENTRATION_CHECK': {
+      const { characterId, success } = action.payload;
+      
+      if (success) {
+        // Concentration maintained
+        return {
+          ...state,
+          pendingConcentrationCheck: null
+        };
+      }
+      
+      // Concentration broken
+      const concentratingCharacters = { ...state.concentratingCharacters };
+      const brokenSpell = concentratingCharacters[characterId];
+      delete concentratingCharacters[characterId];
+      
+      return {
+        ...state,
+        concentratingCharacters,
+        pendingConcentrationCheck: null,
+        combatLog: brokenSpell ? [
+          ...state.combatLog,
+          {
+            type: 'concentration_broken',
+            characterId,
+            spellName: brokenSpell.spellName,
+            reason: 'failed save',
+            timestamp: Date.now(),
+            round: state.rightPanel?.round || 1
+          }
+        ] : state.combatLog
+      };
+    }
+    
+    case 'SET_HOVERED_TARGET':
+      // Update the currently hovered target for visual highlighting
+      return {
+        ...state,
+        targetingMode: {
+          ...state.targetingMode,
+          hoveredTargetId: action.payload
+        }
+      };
+    
+    case 'UPDATE_VALID_TARGETS':
+      // Update the list of valid targets within range
+      return {
+        ...state,
+        targetingMode: {
+          ...state.targetingMode,
+          validTargets: action.payload || []
         }
       };
     
@@ -1073,6 +1396,115 @@ export const combatReducer = (state, action) => {
       };
     
     // ========================================================================
+    // READY ACTION STATE
+    // ========================================================================
+    
+    case 'SET_READY_ACTION':
+      // Store a readied action for a character
+      const { characterId: readyCharId, readiedAt, trigger } = action.payload;
+      return {
+        ...state,
+        readiedActions: {
+          ...state.readiedActions,
+          [readyCharId]: {
+            readiedAt,
+            trigger,
+            // The actual action to take when trigger occurs
+            action: action.payload.action || null,
+            // Track if the readied action has been used
+            used: false
+          }
+        }
+      };
+    
+    case 'TRIGGER_READY_ACTION':
+      // Fire a readied action when its trigger condition is met
+      const { characterId: triggerCharId } = action.payload;
+      const readiedAction = state.readiedActions?.[triggerCharId];
+      
+      if (!readiedAction || readiedAction.used) {
+        return state;
+      }
+      
+      // Mark as used
+      return {
+        ...state,
+        readiedActions: {
+          ...state.readiedActions,
+          [triggerCharId]: {
+            ...readiedAction,
+            used: true
+          }
+        }
+      };
+    
+    case 'CLEAR_READY_ACTION':
+      // Clear a readied action (e.g., at start of character's next turn)
+      const { characterId: clearReadyCharId } = action.payload;
+      const updatedReadiedActions = { ...state.readiedActions };
+      delete updatedReadiedActions[clearReadyCharId];
+      
+      return {
+        ...state,
+        readiedActions: updatedReadiedActions
+      };
+    
+    case 'CLEAR_ALL_READY_ACTIONS':
+      // Clear all readied actions (e.g., at end of combat)
+      return {
+        ...state,
+        readiedActions: {}
+      };
+    
+    // ========================================================================
+    // HELP ACTION STATE
+    // ========================================================================
+    
+    case 'APPLY_HELP_ADVANTAGE':
+      // Grant advantage to an ally from the Help action
+      const { targetId: helpTargetId, helperId, duration: helpDuration } = action.payload;
+      return {
+        ...state,
+        helpAdvantage: {
+          ...state.helpAdvantage,
+          [helpTargetId]: {
+            helperId,
+            grantedAt: Date.now(),
+            duration: helpDuration || 1, // Lasts until target's next attack or end of helper's next turn
+            used: false
+          }
+        }
+      };
+    
+    case 'CONSUME_HELP_ADVANTAGE':
+      // Use up the help advantage (when target makes their attack)
+      const { targetId: consumeTargetId } = action.payload;
+      const updatedHelpAdvantage = { ...state.helpAdvantage };
+      delete updatedHelpAdvantage[consumeTargetId];
+      
+      return {
+        ...state,
+        helpAdvantage: updatedHelpAdvantage
+      };
+    
+    case 'CLEAR_EXPIRED_HELP':
+      // Clear help advantages that have expired
+      const helpCurrentRound = state.rightPanel?.round || 1;
+      const filteredHelp = {};
+      
+      Object.entries(state.helpAdvantage || {}).forEach(([targetId, helpData]) => {
+        // Keep if not used and not expired
+        if (!helpData.used) {
+          filteredHelp[targetId] = helpData;
+        }
+      });
+      
+      return {
+        ...state,
+        helpAdvantage: filteredHelp
+      };
+    
+    // ========================================================================
     // SHOWBOAT ACTIONS
     // ========================================================================
     
@@ -1617,6 +2049,356 @@ export const combatReducer = (state, action) => {
         characters: state.characters.map(clearConditionsFromEntity),
         enemies: state.enemies.map(clearConditionsFromEntity)
       };
+    
+    // ========================================================================
+    // CLASS FEATURE ACTIONS (Phase 7)
+    // ========================================================================
+    
+    // ========================================================================
+    // FLOOR ITEM ACTIONS (Item Pickup System)
+    // ========================================================================
+    
+    case 'DROP_FLOOR_ITEM':
+      // Drop an item on the floor at a specific grid position
+      const { item: dropItem, gridX: dropX, gridY: dropY, droppedBy } = action.payload;
+      return {
+        ...state,
+        floorItems: [
+          ...state.floorItems,
+          {
+            id: `floor-item-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+            name: dropItem.name,
+            icon: dropItem.icon || '📦',
+            gridX: dropX,
+            gridY: dropY,
+            data: dropItem,
+            droppedBy: droppedBy || null,
+            timestamp: Date.now()
+          }
+        ]
+      };
+    
+    case 'PICKUP_FLOOR_ITEM':
+      // Pick up an item from the floor and add to character inventory
+      const { itemId: pickupItemId, characterId: pickupCharId } = action.payload;
+      const pickedUpItem = state.floorItems.find(item => item.id === pickupItemId);
+      
+      if (!pickedUpItem) {
+        console.warn('[Floor Items] Item not found:', pickupItemId);
+        return state;
+      }
+      
+      // Add item to character's inventory
+      const updateCharInventory = (entity) => {
+        if (entity.id !== pickupCharId) return entity;
+        const currentInventory = entity.inventory?.items || entity.items || [];
+        return {
+          ...entity,
+          inventory: {
+            ...entity.inventory,
+            items: [...currentInventory, pickedUpItem.data]
+          },
+          items: [...(entity.items || []), pickedUpItem.data]
+        };
+      };
+      
+      return {
+        ...state,
+        floorItems: state.floorItems.filter(item => item.id !== pickupItemId),
+        characters: state.characters.map(updateCharInventory),
+        // Show result popup
+        actionResultPopup: {
+          actorName: state.characters.find(c => c.id === pickupCharId)?.name || 'Character',
+          actionName: 'Pick Up',
+          actionIcon: '✋',
+          result: `Picked up ${pickedUpItem.name}!`,
+          isSuccess: true,
+          timestamp: Date.now()
+        }
+      };
+    
+    case 'REMOVE_FLOOR_ITEM':
+      // Remove an item from the floor without adding to inventory
+      const { itemId: removeItemId } = action.payload;
+      return {
+        ...state,
+        floorItems: state.floorItems.filter(item => item.id !== removeItemId)
+      };
+    
+    case 'CLEAR_FLOOR_ITEMS':
+      // Clear all floor items
+      return {
+        ...state,
+        floorItems: []
+      };
+    
+    case 'CLEAR_FLOOR_ITEMS_AT_POSITION':
+      // Clear floor items at a specific position
+      const { gridX: clearX, gridY: clearY } = action.payload;
+      return {
+        ...state,
+        floorItems: state.floorItems.filter(item => 
+          item.gridX !== clearX || item.gridY !== clearY
+        )
+      };
+    
+    case 'UPDATE_CHARACTER_INVENTORY':
+      // Add an item to a character's inventory in the characters array
+      // This is used by gauntlet mode where HUD reads from state.characters
+      const { characterId: invCharId, item: invItem } = action.payload;
+      
+      const updateCharacterWithItem = (entity) => {
+        if (entity.id !== invCharId) return entity;
+        
+        // Get current inventory items from various possible locations
+        const currentItems = entity.inventory?.items || entity.items || [];
+        
+        return {
+          ...entity,
+          inventory: {
+            ...(entity.inventory || {}),
+            items: [...currentItems, invItem]
+          },
+          // Also update top-level items array if it exists
+          items: [...(entity.items || []), invItem]
+        };
+      };
+      
+      return {
+        ...state,
+        characters: state.characters.map(updateCharacterWithItem),
+        // Also update turnOrder if the character is in it
+        turnOrder: state.turnOrder.map(entry => {
+          if (entry.id === invCharId) {
+            return updateCharacterWithItem(entry);
+          }
+          return entry;
+        })
+      };
+    
+    // ========================================================================
+    // CLASS FEATURE ACTIONS (Phase 7)
+    // ========================================================================
+    
+    case 'USE_CHARACTER_FEATURE': {
+      const { characterId, featureId, featureName, featureData } = action.payload;
+      
+      // Find the character
+      const featureCharacter = state.characters.find(c => c.id === characterId) ||
+                               state.turnOrder.find(t => t.id === characterId);
+      
+      if (!featureCharacter) {
+        console.warn('[Combat] USE_CHARACTER_FEATURE: Character not found:', characterId);
+        return state;
+      }
+      
+      // Find the feature on the character
+      const feature = featureCharacter.features?.find(f => 
+        f.id === featureId || f.name === featureName
+      );
+      
+      if (!feature) {
+        console.warn('[Combat] USE_CHARACTER_FEATURE: Feature not found:', featureName);
+        // Still allow activation for features without explicit data
+      }
+      
+      // Check if feature has uses and if any remain
+      if (feature?.uses && feature.uses.current <= 0) {
+        console.log('[Combat] USE_CHARACTER_FEATURE: No uses remaining for:', featureName);
+        return state;
+      }
+      
+      // Get effect configuration from featureData if available
+      const effectConfig = featureData?.effectConfig || null;
+      const effectType = featureData?.effectType || 'utility';
+      
+      // Initialize result tracking
+      let updatedCharacters = state.characters;
+      let resultPopupData = null;
+      let usedAction = false;
+      let usedBonusAction = false;
+      let usedReaction = false;
+      
+      // Decrement feature uses
+      const decrementFeatureUses = (entity) => {
+        if (entity.id !== characterId) return entity;
+        return {
+          ...entity,
+          features: entity.features?.map(f => {
+            if ((f.id === featureId || f.name === featureName) && f.uses) {
+              return {
+                ...f,
+                uses: {
+                  ...f.uses,
+                  current: Math.max(0, f.uses.current - 1)
+                }
+              };
+            }
+            return f;
+          })
+        };
+      };
+      
+      // Apply condition to entity
+      const applyConditionToEntity = (entity, condition, duration, source) => {
+        const currentConditions = entity.conditions || [];
+        if (currentConditions.includes(condition)) return entity;
+        return {
+          ...entity,
+          conditions: [...currentConditions, condition],
+          conditionSources: {
+            ...(entity.conditionSources || {}),
+            [condition]: { source, duration, appliedRound: state.rightPanel?.round || 1 }
+          }
+        };
+      };
+      
+      // Handle different effect types
+      switch (effectType) {
+        case 'self_buff':
+        case 'toggle': {
+          const condition = effectConfig?.condition;
+          const duration = effectConfig?.duration || 1;
+          
+          if (condition) {
+            updatedCharacters = state.characters.map(c => {
+              if (c.id === characterId) {
+                return applyConditionToEntity(
+                  decrementFeatureUses(c), 
+                  condition, 
+                  duration, 
+                  featureName
+                );
+              }
+              return c;
+            });
+          } else {
+            updatedCharacters = state.characters.map(decrementFeatureUses);
+          }
+          
+          resultPopupData = {
+            actorName: featureCharacter.name || 'Character',
+            actionName: featureName,
+            actionIcon: featureData?.icon || '⭐',
+            result: condition ? `${condition.charAt(0).toUpperCase() + condition.slice(1)}!` : 'Activated!',
+            isSuccess: true
+          };
+          usedAction = featureData?.actionType === 'action';
+          usedBonusAction = featureData?.actionType === 'bonus';
+          break;
+        }
+        
+        case 'heal_self': {
+          const healingConfig = effectConfig?.healing;
+          let healAmount = 0;
+          
+          if (healingConfig?.dice) {
+            const diceMatch = healingConfig.dice.match(/(\d+)d(\d+)/i);
+            if (diceMatch) {
+              const numDice = parseInt(diceMatch[1]);
+              const dieSize = parseInt(diceMatch[2]);
+              for (let i = 0; i < numDice; i++) {
+                healAmount += Math.floor(Math.random() * dieSize) + 1;
+              }
+            }
+            if (healingConfig.addLevel) {
+              healAmount += featureCharacter.level || 1;
+            }
+          }
+          
+          updatedCharacters = state.characters.map(c => {
+            if (c.id === characterId) {
+              const updatedC = decrementFeatureUses(c);
+              const currentHP = updatedC.hitPoints?.current || updatedC.hp || 0;
+              const maxHP = updatedC.hitPoints?.max || updatedC.maxHp || 1;
+              const newHP = Math.min(maxHP, currentHP + healAmount);
+              
+              if (updatedC.hitPoints) {
+                return { ...updatedC, hitPoints: { ...updatedC.hitPoints, current: newHP } };
+              }
+              return { ...updatedC, hp: newHP };
+            }
+            return c;
+          });
+          
+          resultPopupData = {
+            actorName: featureCharacter.name || 'Character',
+            actionName: featureName,
+            actionIcon: featureData?.icon || '💚',
+            result: `Healed for ${healAmount} HP!`,
+            isSuccess: true
+          };
+          usedBonusAction = featureData?.actionType === 'bonus';
+          usedAction = featureData?.actionType === 'action';
+          break;
+        }
+        
+        case 'utility': {
+          updatedCharacters = state.characters.map(decrementFeatureUses);
+          
+          if (effectConfig?.grantsExtraAction) {
+            resultPopupData = {
+              actorName: featureCharacter.name || 'Character',
+              actionName: featureName,
+              actionIcon: featureData?.icon || '⚡',
+              result: 'Extra Action Granted!',
+              isSuccess: true
+            };
+          } else {
+            resultPopupData = {
+              actorName: featureCharacter.name || 'Character',
+              actionName: featureName,
+              actionIcon: featureData?.icon || '⭐',
+              result: 'Activated!',
+              isSuccess: true
+            };
+            usedAction = featureData?.actionType === 'action';
+            usedBonusAction = featureData?.actionType === 'bonus';
+            usedReaction = featureData?.actionType === 'reaction';
+          }
+          break;
+        }
+        
+        default: {
+          updatedCharacters = state.characters.map(decrementFeatureUses);
+          resultPopupData = {
+            actorName: featureCharacter.name || 'Character',
+            actionName: featureName,
+            actionIcon: featureData?.icon || '⭐',
+            result: 'Activated!',
+            isSuccess: true
+          };
+          usedAction = featureData?.actionType === 'action';
+          usedBonusAction = featureData?.actionType === 'bonus';
+          usedReaction = featureData?.actionType === 'reaction';
+        }
+      }
+      
+      // Build updated turn state
+      const updatedTurnState = { ...state.turnState };
+      if (usedAction) updatedTurnState.actionUsed = true;
+      if (usedBonusAction) updatedTurnState.bonusActionUsed = true;
+      if (usedReaction) updatedTurnState.reactionUsed = true;
+      
+      return {
+        ...state,
+        characters: updatedCharacters,
+        turnState: updatedTurnState,
+        combatLog: [...(state.combatLog || []), {
+          type: 'feature_use',
+          characterId,
+          characterName: featureCharacter.name,
+          featureName,
+          effectType,
+          timestamp: Date.now(),
+          round: state.rightPanel?.round || 1
+        }],
+        actionResultPopup: resultPopupData ? {
+          ...resultPopupData,
+          timestamp: Date.now()
+        } : state.actionResultPopup
+      };
+    }
     
     default:
       return null; // Return null to indicate this reducer didn't handle the action

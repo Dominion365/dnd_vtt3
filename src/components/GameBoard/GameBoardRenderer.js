@@ -366,6 +366,9 @@ export const drawTargetingRange = (ctx, state, character, range, attackType) => 
   } else if (attackType === 'grenade') {
     rangeColor = 'rgba(255, 255, 0, 0.15)'; // Yellow for grenade
     borderColor = 'rgba(255, 255, 0, 0.5)';
+  } else if (attackType === 'grapple' || attackType === 'shove') {
+    rangeColor = 'rgba(147, 112, 219, 0.2)'; // Purple for grapple/shove
+    borderColor = 'rgba(147, 112, 219, 0.6)';
   }
 
   // Draw range circle
@@ -381,6 +384,194 @@ export const drawTargetingRange = (ctx, state, character, range, attackType) => 
   ctx.stroke();
   ctx.setLineDash([]);
 
+  ctx.restore();
+};
+
+/**
+ * Draw target highlighting for entities within targeting range
+ * Highlights valid targets with colored rings and shows friendly-fire warnings
+ * @param {CanvasRenderingContext2D} ctx - Canvas context
+ * @param {Object} state - Game state
+ * @param {Object} attacker - The attacking character
+ */
+export const drawTargetHighlighting = (ctx, state, attacker) => {
+  if (!state.targetingMode?.active || !attacker) return;
+  
+  const { zoomScale, panOffsetX, panOffsetY, characters, enemies } = state;
+  const gridSize = state.gridConfiguration?.gridCellSize || state.gridSize || 50;
+  const gridOffsetX = state.gridConfiguration?.gridOffsetX || state.gridOffsetX || 0;
+  const gridOffsetY = state.gridConfiguration?.gridOffsetY || state.gridOffsetY || 0;
+  const range = state.targetingMode.range || 1;
+  const hoveredTargetId = state.targetingMode.hoveredTargetId;
+  
+  ctx.save();
+  ctx.translate(panOffsetX, panOffsetY);
+  ctx.scale(zoomScale, zoomScale);
+  
+  const allEntities = [...characters, ...enemies];
+  const attackerId = state.targetingMode.characterId;
+  
+  allEntities.forEach(entity => {
+    // Skip self
+    if (entity.id === attackerId) return;
+    
+    // Calculate distance to target
+    const dx = entity.gridX - attacker.gridX;
+    const dy = entity.gridY - attacker.gridY;
+    const distance = Math.sqrt(dx * dx + dy * dy);
+    
+    // Skip if out of range
+    if (distance > range) return;
+    
+    const entityCenterX = gridOffsetX + entity.gridX * gridSize + gridSize / 2;
+    const entityCenterY = gridOffsetY + entity.gridY * gridSize + gridSize / 2;
+    const tokenRadius = gridSize * 0.45;
+    
+    // Determine if this is an ally (friendly fire)
+    const isAlly = entity.isPlayer === attacker.isPlayer;
+    const isHovered = entity.id === hoveredTargetId;
+    
+    // Draw highlight ring
+    ctx.beginPath();
+    ctx.arc(entityCenterX, entityCenterY, tokenRadius + 8, 0, Math.PI * 2);
+    
+    if (isAlly) {
+      // Friendly fire warning - yellow/orange pulsing ring
+      const time = Date.now() / 300;
+      const pulse = Math.sin(time) * 0.3 + 0.7;
+      ctx.strokeStyle = `rgba(255, 200, 0, ${pulse})`;
+      ctx.lineWidth = isHovered ? 5 : 3;
+      
+      // Draw warning triangles around ally targets
+      ctx.stroke();
+      drawFriendlyFireWarning(ctx, entityCenterX, entityCenterY, tokenRadius + 15);
+    } else {
+      // Enemy target - red ring
+      if (isHovered) {
+        // Bright highlight when hovered
+        ctx.strokeStyle = 'rgba(255, 50, 50, 1.0)';
+        ctx.lineWidth = 5;
+        ctx.shadowColor = '#FF0000';
+        ctx.shadowBlur = 15;
+      } else {
+        // Normal valid target indicator
+        ctx.strokeStyle = 'rgba(255, 100, 100, 0.7)';
+        ctx.lineWidth = 3;
+      }
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+    }
+    
+    // Draw crosshair reticle for hovered targets
+    if (isHovered) {
+      drawTargetReticle(ctx, entityCenterX, entityCenterY, tokenRadius + 12, isAlly);
+    }
+  });
+  
+  ctx.restore();
+};
+
+/**
+ * Draw a friendly-fire warning indicator around an ally target
+ */
+const drawFriendlyFireWarning = (ctx, centerX, centerY, radius) => {
+  const time = Date.now() / 500;
+  const rotation = time % (Math.PI * 2);
+  
+  ctx.save();
+  ctx.translate(centerX, centerY);
+  ctx.rotate(rotation);
+  
+  // Draw warning triangles at cardinal positions
+  ctx.fillStyle = 'rgba(255, 200, 0, 0.9)';
+  const triangleSize = 8;
+  
+  for (let i = 0; i < 4; i++) {
+    const angle = (i * Math.PI / 2);
+    const x = Math.cos(angle) * radius;
+    const y = Math.sin(angle) * radius;
+    
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle + Math.PI / 2);
+    
+    // Draw exclamation mark style triangle
+    ctx.beginPath();
+    ctx.moveTo(0, -triangleSize);
+    ctx.lineTo(triangleSize * 0.6, triangleSize * 0.5);
+    ctx.lineTo(-triangleSize * 0.6, triangleSize * 0.5);
+    ctx.closePath();
+    ctx.fill();
+    
+    ctx.restore();
+  }
+  
+  ctx.restore();
+};
+
+/**
+ * Draw a targeting reticle around the hovered target
+ */
+const drawTargetReticle = (ctx, centerX, centerY, radius, isFriendly) => {
+  const time = Date.now() / 1000;
+  const rotation = time * 0.5;
+  
+  ctx.save();
+  ctx.translate(centerX, centerY);
+  ctx.rotate(rotation);
+  
+  // Reticle color based on target type
+  const reticleColor = isFriendly ? 'rgba(255, 200, 0, 0.9)' : 'rgba(255, 50, 50, 0.9)';
+  ctx.strokeStyle = reticleColor;
+  ctx.lineWidth = 2;
+  
+  // Draw corner brackets of reticle
+  const bracketLength = radius * 0.4;
+  const gap = Math.PI / 8;
+  
+  for (let i = 0; i < 4; i++) {
+    const startAngle = (i * Math.PI / 2) + gap;
+    const endAngle = ((i + 1) * Math.PI / 2) - gap;
+    
+    ctx.beginPath();
+    ctx.arc(0, 0, radius, startAngle, endAngle);
+    ctx.stroke();
+    
+    // Draw tick marks at corners
+    const tickAngle = startAngle - gap / 2;
+    const innerRadius = radius - 5;
+    const outerRadius = radius + 5;
+    
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(tickAngle) * innerRadius, Math.sin(tickAngle) * innerRadius);
+    ctx.lineTo(Math.cos(tickAngle) * outerRadius, Math.sin(tickAngle) * outerRadius);
+    ctx.stroke();
+  }
+  
+  // Draw crosshair lines for friendly fire warning
+  if (isFriendly) {
+    ctx.strokeStyle = 'rgba(255, 200, 0, 0.6)';
+    ctx.setLineDash([4, 4]);
+    
+    // Horizontal line
+    ctx.beginPath();
+    ctx.moveTo(-radius * 1.3, 0);
+    ctx.lineTo(-radius * 0.6, 0);
+    ctx.moveTo(radius * 0.6, 0);
+    ctx.lineTo(radius * 1.3, 0);
+    ctx.stroke();
+    
+    // Vertical line
+    ctx.beginPath();
+    ctx.moveTo(0, -radius * 1.3);
+    ctx.lineTo(0, -radius * 0.6);
+    ctx.moveTo(0, radius * 0.6);
+    ctx.lineTo(0, radius * 1.3);
+    ctx.stroke();
+    
+    ctx.setLineDash([]);
+  }
+  
   ctx.restore();
 };
 

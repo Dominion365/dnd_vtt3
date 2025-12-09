@@ -22,6 +22,8 @@ import GauntletManager from './components/Gauntlet/GauntletManager';
 import WallDrawingPanel from './components/WallDrawing/WallDrawingPanel';
 import WallDetectionPanel from './components/WallDrawing/WallDetectionPanel';
 import { ContestResultOverlay, CrowdFavorPopup } from './components/Combat';
+import ActionConfirmationPopup from './components/GauntletHUD/components/ActionConfirmationPopup';
+import ActionResultPopup from './components/GauntletHUD/components/ActionResultPopup';
 import useChoiceDialog from './hooks/useChoiceDialog.jsx';
 import useGlobalTouchKeyboard from './hooks/useGlobalTouchKeyboard.jsx';
 import TouchKeyboard from './components/GauntletHUD/components/TouchKeyboard.jsx';
@@ -148,7 +150,7 @@ function AppContent() {
       <RightSidePanel />
       <CharacterSheetViewer />
       <PCSheetManager />
-      <SpellCastingOverlay />
+      {!state.gauntletModeActive && <SpellCastingOverlay />}
       <DemoAdventureManager />
       <GauntletManager />
       {state.wallDrawingMode?.active && <WallDrawingPanel />}
@@ -236,7 +238,361 @@ function AppContent() {
       {state.crowdFavorPopup && (
         <CrowdFavorPopup
           favorChange={state.crowdFavorPopup}
+          currentCrowdFavor={state.crowdFavor[state.crowdFavorPopup.characterId]?.current || 0}
           onComplete={() => dispatch({ type: 'CLEAR_CROWD_FAVOR_POPUP' })}
+        />
+      )}
+      
+      {/* Action Confirmation Popup - Shows when a target is selected for attack/spell */}
+      {state.pendingAction && (
+        <ActionConfirmationPopup
+          pendingAction={state.pendingAction}
+          uiScale={state.settings.uiScale || 1}
+          onConfirm={() => {
+            // Execute the action
+            const { pendingAction } = state;
+            if (!pendingAction) return;
+            
+            // Get attacker and target from state
+            const attacker = state.characters.find(c => c.id === pendingAction.actorId) ||
+                            state.enemies.find(e => e.id === pendingAction.actorId);
+            const target = state.characters.find(c => c.id === pendingAction.targetId) ||
+                          state.enemies.find(e => e.id === pendingAction.targetId);
+            
+            if (!attacker || !target) {
+              console.error('[Action] Could not find attacker or target');
+              dispatch({ type: 'CANCEL_PENDING_ACTION' });
+              return;
+            }
+            
+            // ========== CONTEST ACTIONS (GRAPPLE/SHOVE) ==========
+            if (pendingAction.type === 'GRAPPLE' || pendingAction.type === 'SHOVE') {
+              // Dispatch contest resolution
+              dispatch({
+                type: 'RESOLVE_CONTEST',
+                payload: {
+                  contestType: pendingAction.type.toLowerCase(),
+                  initiatorId: attacker.id,
+                  targetId: target.id,
+                  shoveType: pendingAction.actionData?.shoveType || 'prone' // For shove: 'prone' or 'push'
+                }
+              });
+              
+              // Clear targeting mode and pending action
+              dispatch({ type: 'CONFIRM_PENDING_ACTION' });
+              dispatch({ type: 'CANCEL_ALL_MODES' });
+              dispatch({ type: 'USE_ACTION' });
+              return;
+            }
+            
+            // ========== SPELL CASTING ==========
+            if (pendingAction.type === 'CAST_SPELL' || pendingAction.type === 'CAST_CANTRIP') {
+              console.log('[Spell Confirm] Processing spell cast:', pendingAction);
+              const spell = pendingAction.actionData;
+              if (!spell) {
+                console.error('[Spell] No spell data in pending action');
+                dispatch({ type: 'CANCEL_PENDING_ACTION' });
+                return;
+              }
+              
+              // Get caster stats for spell attack/save DC
+              const spellcasting = attacker.spellcasting || {};
+              const spellAbility = spellcasting.ability || 'intelligence';
+              const abilityScore = attacker.abilityScores?.[spellAbility]?.base || 10;
+              const abilityMod = Math.floor((abilityScore - 10) / 2);
+              const profBonus = attacker.proficiencyBonus || 2;
+              const spellAttackBonus = abilityMod + profBonus;
+              const spellSaveDC = 8 + abilityMod + profBonus;
+              
+              // Determine if spell uses attack roll
+              const isSpellAttack = spell.spellAttack || spell.attackRoll || 
+                                    spell.entries?.some(e => typeof e === 'string' && e.toLowerCase().includes('spell attack'));
+              
+              let isHit = false;
+              let isCrit = false;
+              let isFumble = false;
+              let attackRoll = 0;
+              let attackTotal = 0;
+              let damage = 0;
+              let damageRolls = [];
+              const targetAC = target.ac || target.stats?.ac || 10;
+              
+              if (isSpellAttack) {
+                // Roll spell attack
+                attackRoll = Math.floor(Math.random() * 20) + 1;
+                isCrit = attackRoll === 20;
+                isFumble = attackRoll === 1;
+                attackTotal = attackRoll + spellAttackBonus;
+                isHit = isCrit || (!isFumble && attackTotal >= targetAC);
+              } else if (spell.savingThrow) {
+                // Saving throw spell - target rolls save
+                const saveType = Array.isArray(spell.savingThrow) ? spell.savingThrow[0] : spell.savingThrow;
+                const saveMod = target.savingThrows?.[saveType]?.modifier || 0;
+                const saveRoll = Math.floor(Math.random() * 20) + 1;
+                const saveTotal = saveRoll + saveMod;
+                isHit = saveTotal < spellSaveDC; // Failed save = hit
+              } else {
+                // Auto-hit spell (like Magic Missile)
+                isHit = true;
+              }
+              
+              // Roll damage if hit
+              if (isHit) {
+                let damageDice = pendingAction.damage || spell.damage?.dice || '1d8';
+                
+                // Handle damage object format
+                if (typeof spell.damage === 'object' && spell.damage?.dice) {
+                  damageDice = spell.damage.dice;
+                }
+                
+                // Parse and roll damage
+                const diceMatch = damageDice.match(/(\d+)?d(\d+)(?:\s*\+\s*(\d+))?/i);
+                if (diceMatch) {
+                  const numDice = parseInt(diceMatch[1] || 1);
+                  const dieSize = parseInt(diceMatch[2]);
+                  const damageBonus = parseInt(diceMatch[3] || 0);
+                  
+                  const rollCount = isCrit ? numDice * 2 : numDice;
+                  for (let i = 0; i < rollCount; i++) {
+                    const roll = Math.floor(Math.random() * dieSize) + 1;
+                    damageRolls.push(roll);
+                    damage += roll;
+                  }
+                  damage += damageBonus;
+                }
+              }
+              
+              // Apply damage
+              if (isHit && damage > 0) {
+                const newHp = Math.max(0, (target.hp || target.hitPoints?.current || 0) - damage);
+                dispatch({
+                  type: 'UPDATE_HP',
+                  payload: { entityId: target.id, newHp }
+                });
+                
+                // Trigger hit effect on target token
+                dispatch({
+                  type: 'TRIGGER_HIT_EFFECT',
+                  payload: {
+                    targetX: target.gridX,
+                    targetY: target.gridY,
+                    attackerX: attacker.gridX,
+                    attackerY: attacker.gridY,
+                    hitEffect: state.settings.hitEffect || 'pushback'
+                  }
+                });
+              }
+              
+              // Get animation config and trigger spell animation
+              const damageType = spell.damageInflict?.[0] || spell.damage?.type || 'force';
+              const animationColor = {
+                fire: { primary: '#FF4500', secondary: '#FFD700' },
+                cold: { primary: '#87CEEB', secondary: '#FFFFFF' },
+                lightning: { primary: '#FFD700', secondary: '#FFFFFF' },
+                thunder: { primary: '#9370DB', secondary: '#E6E6FA' },
+                acid: { primary: '#32CD32', secondary: '#ADFF2F' },
+                poison: { primary: '#9ACD32', secondary: '#006400' },
+                necrotic: { primary: '#4B0082', secondary: '#8B008B' },
+                radiant: { primary: '#FFD700', secondary: '#FFFACD' },
+                force: { primary: '#9370DB', secondary: '#DDA0DD' },
+                psychic: { primary: '#FF69B4', secondary: '#FFB6C1' }
+              }[damageType] || { primary: '#9370DB', secondary: '#DDA0DD' };
+              
+              // Dispatch spell animation
+              console.log('[Spell Animation] Dispatching TRIGGER_SPELL_ANIMATION:', {
+                spellName: spell.name,
+                caster: { gridX: attacker.gridX, gridY: attacker.gridY },
+                target: { gridX: target.gridX, gridY: target.gridY },
+                isHit,
+                damageType,
+                animationColor
+              });
+              
+              dispatch({
+                type: 'TRIGGER_SPELL_ANIMATION',
+                payload: {
+                  spellName: spell.name,
+                  animationConfig: {
+                    type: 'projectile', // Default to projectile for single-target spells
+                    color: animationColor,
+                    projectile: true
+                  },
+                  caster: {
+                    id: attacker.id,
+                    gridX: attacker.gridX,
+                    gridY: attacker.gridY
+                  },
+                  targets: [{
+                    id: target.id,
+                    gridX: target.gridX,
+                    gridY: target.gridY,
+                    hit: isHit,
+                    missed: !isHit
+                  }]
+                }
+              });
+              
+              // Show result popup
+              dispatch({
+                type: 'SHOW_ACTION_RESULT_POPUP',
+                payload: {
+                  actorName: pendingAction.actorName,
+                  actorToken: pendingAction.actorToken,
+                  actionName: spell.name,
+                  actionIcon: pendingAction.actionIcon || '✨',
+                  targetName: pendingAction.targetName,
+                  targetToken: pendingAction.targetToken,
+                  roll: isSpellAttack ? attackRoll : undefined,
+                  modifier: isSpellAttack ? spellAttackBonus : undefined,
+                  total: isSpellAttack ? attackTotal : undefined,
+                  damage: isHit ? damage : undefined,
+                  damageType: damageType,
+                  success: isHit,
+                  isCrit,
+                  isFumble,
+                  isFriendlyFire: pendingAction.isFriendlyFire
+                }
+              });
+              
+              // Clear modes and use action
+              dispatch({ type: 'CONFIRM_PENDING_ACTION' });
+              dispatch({ type: 'CANCEL_ALL_MODES' });
+              dispatch({ type: 'CANCEL_SPELL_TARGETING' });
+              dispatch({ type: 'USE_ACTION' });
+              return;
+            }
+            
+            // ========== WEAPON ATTACKS ==========
+            // Roll attack (d20 + attack bonus)
+            const attackBonus = pendingAction.attackBonus || pendingAction.actionData?.attackBonus || 0;
+            const attackRoll = Math.floor(Math.random() * 20) + 1;
+            const isCrit = attackRoll === 20;
+            const isFumble = attackRoll === 1;
+            const attackTotal = attackRoll + attackBonus;
+            
+            // Get target AC
+            const targetAC = target.ac || target.stats?.ac || 10;
+            
+            // Determine hit/miss
+            const isHit = isCrit || (!isFumble && attackTotal >= targetAC);
+            
+            let damage = 0;
+            let damageRolls = [];
+            
+            if (isHit) {
+              // Roll damage
+              const damageDice = pendingAction.damage || pendingAction.actionData?.damageDice || '1d6';
+              
+              // Parse damage dice (e.g., "1d8+3" or "2d6")
+              const diceMatch = damageDice.match(/(\d+)?d(\d+)(?:\s*\+\s*(\d+))?/i);
+              if (diceMatch) {
+                const numDice = parseInt(diceMatch[1] || 1);
+                const dieSize = parseInt(diceMatch[2]);
+                const damageBonus = parseInt(diceMatch[3] || 0);
+                
+                // Roll dice (double on crit)
+                const rollCount = isCrit ? numDice * 2 : numDice;
+                for (let i = 0; i < rollCount; i++) {
+                  const roll = Math.floor(Math.random() * dieSize) + 1;
+                  damageRolls.push(roll);
+                  damage += roll;
+                }
+                damage += damageBonus;
+              } else {
+                // Fallback: simple number
+                damage = parseInt(damageDice) || 5;
+              }
+            }
+            
+            // Apply damage to target
+            if (isHit && damage > 0) {
+              const newHp = Math.max(0, (target.hp || target.hitPoints?.current || 0) - damage);
+              dispatch({
+                type: 'UPDATE_HP',
+                payload: {
+                  entityId: target.id,
+                  newHp
+                }
+              });
+              
+              // Trigger hit effect on target token
+              dispatch({
+                type: 'TRIGGER_HIT_EFFECT',
+                payload: {
+                  targetX: target.gridX,
+                  targetY: target.gridY,
+                  attackerX: attacker.gridX,
+                  attackerY: attacker.gridY,
+                  hitEffect: state.settings.hitEffect || 'pushback'
+                }
+              });
+            }
+            
+            // Log the attack
+            dispatch({
+              type: 'ADD_CHAT_MESSAGE',
+              payload: {
+                sender: pendingAction.actorName,
+                content: isHit 
+                  ? `hits ${pendingAction.targetName} with ${pendingAction.actionName} for ${damage} ${pendingAction.damageType || 'damage'}!${isCrit ? ' CRITICAL HIT!' : ''}`
+                  : `misses ${pendingAction.targetName} with ${pendingAction.actionName}!${isFumble ? ' Critical Miss!' : ''}`,
+                type: 'combat',
+                timestamp: Date.now(),
+                rollData: {
+                  dice: '1d20',
+                  rolls: [attackRoll],
+                  modifier: attackBonus,
+                  total: attackTotal,
+                  isCrit,
+                  isFumble,
+                  damage: isHit ? damage : undefined,
+                  damageType: isHit ? (pendingAction.damageType || 'damage') : undefined
+                }
+              }
+            });
+            
+            // Show action result popup
+            dispatch({
+              type: 'SHOW_ACTION_RESULT_POPUP',
+              payload: {
+                actorName: pendingAction.actorName,
+                actorToken: pendingAction.actorToken,
+                actionName: pendingAction.actionName,
+                actionIcon: pendingAction.actionIcon || '⚔️',
+                targetName: pendingAction.targetName,
+                targetToken: pendingAction.targetToken,
+                roll: attackRoll,
+                modifier: attackBonus,
+                total: attackTotal,
+                damage: isHit ? damage : undefined,
+                damageType: pendingAction.damageType,
+                success: isHit,
+                isCrit,
+                isFumble,
+                isFriendlyFire: pendingAction.isFriendlyFire
+              }
+            });
+            
+            // Clear targeting mode and pending action
+            dispatch({ type: 'CONFIRM_PENDING_ACTION' });
+            dispatch({ type: 'CANCEL_ALL_MODES' });
+            dispatch({ type: 'USE_ACTION' });
+          }}
+          onCancel={() => {
+            dispatch({ type: 'CANCEL_PENDING_ACTION' });
+          }}
+          isRotated={false}
+          corner="bottomLeft"
+        />
+      )}
+      
+      {/* Action Result Popup - Shows attack/spell results on both top and bottom */}
+      {state.actionResultPopup && (
+        <ActionResultPopup
+          result={state.actionResultPopup}
+          onDismiss={() => dispatch({ type: 'HIDE_ACTION_RESULT_POPUP' })}
+          duration={3000}
+          uiScale={state.settings.uiScale || 1}
         />
       )}
       

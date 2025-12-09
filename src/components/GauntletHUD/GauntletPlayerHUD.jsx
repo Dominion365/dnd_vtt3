@@ -20,6 +20,7 @@ import SpellPreparationPanel from './panels/SpellPreparationPanel';
 import MerchantPanel from './panels/MerchantPanel';
 import ShowboatPanel from './panels/ShowboatPanel';
 import CompendiumItemWindow from '../Compendium/CompendiumItemWindow';
+import SpellCastingInfo from './components/SpellCastingInfo';
 import './GauntletPlayerHUD.css';
 
 // Tab icons
@@ -149,18 +150,31 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
   // Try to find character by ID or by corner mapping
   let character = null;
   
-  // First try by assigned ID
-  if (assignedId && state.playerCharacters?.has(assignedId)) {
-    character = state.playerCharacters.get(assignedId);
+  // PRIORITY 1: Check state.characters array FIRST (has gridX/gridY from tokens in gauntlet mode)
+  if (assignedId) {
+    character = state.characters?.find(c => c.id === assignedId);
   }
   
-  // If not found, try to find by hudCorner property
+  // PRIORITY 2: If not in characters array, try playerCharacters Map
+  if (!character && assignedId && state.playerCharacters?.has(assignedId)) {
+    const pcChar = state.playerCharacters.get(assignedId);
+    // Merge with any token data from state.characters if available
+    const tokenData = state.characters?.find(c => c.id === assignedId);
+    character = tokenData ? { ...pcChar, ...tokenData } : pcChar;
+  }
+  
+  // PRIORITY 3: Try to find by hudCorner property in playerCharacters
   if (!character && characterId) {
     const characters = Array.from(state.playerCharacters?.values() || []);
-    character = characters.find(char => char.hudCorner === characterId);
+    const pcByCorner = characters.find(char => char.hudCorner === characterId);
+    if (pcByCorner) {
+      // Merge with token data if available
+      const tokenData = state.characters?.find(c => c.id === pcByCorner.id);
+      character = tokenData ? { ...pcByCorner, ...tokenData } : pcByCorner;
+    }
   }
   
-  // If still not found, try to find by matching corner name variations
+  // PRIORITY 4: Try matching corner name variations
   if (!character && characterId) {
     const cornerVariations = {
       'top-left': 'topLeft',
@@ -171,22 +185,12 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
     
     const normalizedCorner = cornerVariations[characterId] || characterId;
     const characters = Array.from(state.playerCharacters?.values() || []);
-    character = characters.find(char => char.hudCorner === normalizedCorner);
-  }
-  
-  // BUGFIX: Also check state.characters array (used in tutorial/gauntlet token mode)
-  if (!character && assignedId) {
-    character = state.characters?.find(c => c.id === assignedId);
-  }
-  
-  // Debug logging
-  if (!character && state.playerCharacters?.size > 0) {
-    console.log(`HUD (${corner}) - Character lookup failed:`, {
-      assignedId,
-      characterId,
-      availableCharacters: Array.from(state.playerCharacters.keys()),
-      availableHudCorners: Array.from(state.playerCharacters.values()).map(c => c.hudCorner)
-    });
+    const pcByNormCorner = characters.find(char => char.hudCorner === normalizedCorner);
+    if (pcByNormCorner) {
+      // Merge with token data if available
+      const tokenData = state.characters?.find(c => c.id === pcByNormCorner.id);
+      character = tokenData ? { ...pcByNormCorner, ...tokenData } : pcByNormCorner;
+    }
   }
   
   // Check if it's this character's turn
@@ -330,6 +334,19 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
     setManualRoll(null);
   };
   
+  // Handle movement confirmation
+  const handleConfirmMovement = () => {
+    dispatch({ type: 'CONFIRM_MOVEMENT' });
+    dispatch({ type: 'CANCEL_ALL_MODES' });
+    dispatch({ type: 'INCREMENT_ACTIONS' }); // Consume action point for movement
+  };
+  
+  // Handle movement cancellation
+  const handleCancelMovement = () => {
+    dispatch({ type: 'CANCEL_PENDING_MOVEMENT' });
+    dispatch({ type: 'CANCEL_ALL_MODES' });
+  };
+  
   // Handle action - dispatches actual game actions
   const handleAction = (actionType, actionData = null) => {
     if (!isCurrentTurn && actionType !== 'END_TURN') {
@@ -357,11 +374,36 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
         
       // Movement
       case 'MOVE':
+        if (!character) {
+          return;
+        }
+        
+        // In gauntlet mode, check if character has already moved this turn (unless Dash was used)
+        if (state.gauntletModeActive) {
+          const charSpeed = typeof character.speed === 'object' ? (character.speed?.walk || 30) : (character.speed || 30);
+          const hasDashed = state.turnState?.movementMax > charSpeed;
+          const hasAlreadyMoved = (state.turnState?.movementUsed || 0) > 0;
+          
+          if (hasAlreadyMoved && !hasDashed) {
+            console.log('[Gauntlet] Character has already moved this turn. Use Dash for extra movement.');
+            dispatch({
+              type: 'ADD_CHAT_MESSAGE',
+              payload: {
+                sender: 'System',
+                content: `${character.name || 'Character'} has already moved this turn! Use Dash for extra movement.`,
+                type: 'system',
+                timestamp: Date.now()
+              }
+            });
+            return;
+          }
+        }
+        
         dispatch({
           type: 'SET_MOVEMENT_MODE',
           payload: {
             active: true,
-            characterId: character?.id
+            characterId: character.id
           }
         });
         dispatch({
@@ -372,7 +414,7 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
           type: 'ADD_CHAT_MESSAGE',
           payload: {
             sender: 'System',
-            content: `${character?.name || 'Character'} is moving. Click a destination.`,
+            content: `${character.name || 'Character'} is moving. Click a destination.`,
             type: 'system',
             timestamp: Date.now()
           }
@@ -436,20 +478,27 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
         
       // Features
       case 'USE_FEATURE':
-        if (actionData?.feature) {
+        if (actionData) {
+          // Pass full feature data including effect configuration
           dispatch({
             type: 'USE_CHARACTER_FEATURE',
             payload: {
               characterId: character?.id,
-              featureId: actionData.feature.id || actionData.id,
-              featureName: actionData.feature.name || actionData.name
+              featureId: actionData.feature?.id || actionData.id,
+              featureName: actionData.feature?.name || actionData.name,
+              featureData: {
+                effectType: actionData.effectType,
+                effectConfig: actionData.effectConfig,
+                actionType: actionData.actionType,
+                icon: actionData.icon
+              }
             }
           });
           dispatch({
             type: 'ADD_CHAT_MESSAGE',
             payload: {
               sender: character?.name || 'Character',
-              content: `uses ${actionData.feature.name || actionData.name}!`,
+              content: `uses ${actionData.feature?.name || actionData.name}!`,
               type: 'combat',
               timestamp: Date.now()
             }
@@ -521,37 +570,117 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
         break;
         
       case 'HELP':
+        // Help action requires selecting a target ally or enemy to help against
+        dispatch({
+          type: 'SET_TARGETING_MODE',
+          payload: {
+            active: true,
+            attackType: 'help',
+            characterId: character?.id,
+            range: 1, // Must be within 5 feet
+            actionData: actionData,
+            actionType: 'HELP',
+            actionName: 'Help',
+            actionIcon: '🤝',
+            validTargets: [] // Will be populated with allies and enemies in range
+          }
+        });
         dispatch({
           type: 'ADD_CHAT_MESSAGE',
           payload: {
-            sender: character?.name || 'Character',
-            content: `takes the Help action! An ally has advantage on their next attack.`,
-            type: 'combat',
+            sender: 'System',
+            content: `${character?.name || 'Character'} is preparing to Help. Click a creature within 5 feet.`,
+            type: 'system',
             timestamp: Date.now()
           }
         });
-        dispatch({ type: 'USE_ACTION' });
         break;
         
       case 'HIDE':
-        dispatch({
-          type: 'ADD_CHAT_MESSAGE',
-          payload: {
-            sender: character?.name || 'Character',
-            content: `attempts to Hide! Make a Stealth check.`,
-            type: 'combat',
-            timestamp: Date.now()
-          }
-        });
-        dispatch({ type: 'USE_ACTION' });
+        // Hide action triggers a Stealth check
+        {
+          const stealthBonus = calculateSkillModifier(character, 'stealth') || 0;
+          const stealthRoll = Math.floor(Math.random() * 20) + 1;
+          const stealthTotal = stealthRoll + stealthBonus;
+          const isCrit = stealthRoll === 20;
+          const isFumble = stealthRoll === 1;
+          
+          dispatch({
+            type: 'ADD_CONDITION',
+            payload: {
+              entityId: character?.id,
+              condition: 'hidden',
+              duration: -1, // Until detected or revealed
+              source: 'Hide Action',
+              stealthResult: stealthTotal // Store the stealth result for passive perception checks
+            }
+          });
+          
+          dispatch({
+            type: 'ADD_CHAT_MESSAGE',
+            payload: {
+              sender: character?.name || 'Character',
+              content: `attempts to Hide!`,
+              type: 'combat',
+              timestamp: Date.now(),
+              rollData: {
+                dice: '1d20',
+                rolls: [stealthRoll],
+                modifier: stealthBonus,
+                total: stealthTotal,
+                isCrit,
+                isFumble
+              }
+            }
+          });
+          
+          // Show result popup
+          dispatch({
+            type: 'SHOW_ACTION_RESULT_POPUP',
+            payload: {
+              actorName: character?.name || 'Character',
+              actionName: 'Hide',
+              actionIcon: '👁️',
+              result: isCrit ? 'CRITICAL!' : isFumble ? 'FUMBLE!' : `Stealth: ${stealthTotal}`,
+              isSuccess: !isFumble,
+              rollDetails: {
+                roll: stealthRoll,
+                modifier: stealthBonus,
+                total: stealthTotal
+              }
+            }
+          });
+          
+          dispatch({ type: 'USE_ACTION' });
+        }
         break;
         
       case 'READY':
+        // Ready action - store the action to be triggered later
+        dispatch({
+          type: 'SET_READY_ACTION',
+          payload: {
+            characterId: character?.id,
+            readiedAt: Date.now(),
+            // The actual action to ready would come from a selection UI
+            // For now, we just mark the character as having readied
+            trigger: actionData?.trigger || 'When an enemy comes within range'
+          }
+        });
+        dispatch({
+          type: 'ADD_CONDITION',
+          payload: {
+            entityId: character?.id,
+            condition: 'readied',
+            duration: 1, // Until start of next turn
+            source: 'Ready Action'
+          }
+        });
         dispatch({
           type: 'ADD_CHAT_MESSAGE',
           payload: {
             sender: character?.name || 'Character',
-            content: `readies an action.`,
+            content: `readies an action! (Trigger: ${actionData?.trigger || 'custom condition'})`,
             type: 'combat',
             timestamp: Date.now()
           }
@@ -566,14 +695,23 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
             active: true,
             attackType: 'grapple',
             characterId: character?.id,
-            range: 1
+            range: 1,
+            // Enhanced action data for confirmation popup
+            actionType: 'GRAPPLE',
+            actionName: 'Grapple',
+            actionIcon: '🤼',
+            actionData: {
+              type: 'GRAPPLE',
+              name: 'Grapple',
+              description: 'Attempt to grapple a creature. Athletics vs Athletics/Acrobatics contest.'
+            }
           }
         });
         dispatch({
           type: 'ADD_CHAT_MESSAGE',
           payload: {
             sender: 'System',
-            content: `${character?.name || 'Character'} is attempting to grapple. Click a target.`,
+            content: `${character?.name || 'Character'} is attempting to grapple. Click a target within 5 feet.`,
             type: 'system',
             timestamp: Date.now()
           }
@@ -587,14 +725,25 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
             active: true,
             attackType: 'shove',
             characterId: character?.id,
-            range: 1
+            range: 1,
+            // Enhanced action data for confirmation popup
+            actionType: 'SHOVE',
+            actionName: 'Shove',
+            actionIcon: '💪',
+            actionData: {
+              type: 'SHOVE',
+              name: 'Shove',
+              description: 'Attempt to shove a creature prone or push them 5 feet. Athletics vs Athletics/Acrobatics contest.',
+              // Default to prone, can be changed in confirmation
+              shoveType: 'prone'
+            }
           }
         });
         dispatch({
           type: 'ADD_CHAT_MESSAGE',
           payload: {
             sender: 'System',
-            content: `${character?.name || 'Character'} is attempting to shove. Click a target.`,
+            content: `${character?.name || 'Character'} is attempting to shove. Click a target within 5 feet.`,
             type: 'system',
             timestamp: Date.now()
           }
@@ -670,10 +819,105 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
   const isRestPhase = gauntletState.phase === 'rest' || gauntletState.isRestPhase || false;
   const merchantAvailable = gauntletState.merchantAvailable || isRestPhase;
   
+  // Check for pending movement (movement confirmation)
+  const hasPendingMovement = state.pendingMovement?.characterId === character?.id;
+  const isManualConfirm = state.settings?.moveConfirmationMode === 'manual' || true; // Default to manual for gauntlet
+  
+  // Movement confirmation timeout (8 seconds)
+  const MOVEMENT_TIMEOUT_MS = 8000;
+  const [movementTimeRemaining, setMovementTimeRemaining] = useState(MOVEMENT_TIMEOUT_MS);
+  
+  // Timer effect for movement confirmation timeout
+  useEffect(() => {
+    if (!hasPendingMovement) {
+      setMovementTimeRemaining(MOVEMENT_TIMEOUT_MS);
+      return;
+    }
+    
+    // Reset timer when new pending movement starts
+    setMovementTimeRemaining(MOVEMENT_TIMEOUT_MS);
+    
+    const startTime = Date.now();
+    const intervalId = setInterval(() => {
+      const elapsed = Date.now() - startTime;
+      const remaining = Math.max(0, MOVEMENT_TIMEOUT_MS - elapsed);
+      setMovementTimeRemaining(remaining);
+      
+      if (remaining <= 0) {
+        // Time's up - cancel the movement
+        console.log('[Movement Timeout] 8 seconds expired, cancelling movement');
+        dispatch({ type: 'CANCEL_PENDING_MOVEMENT' });
+        dispatch({ type: 'CANCEL_ALL_MODES' });
+        dispatch({
+          type: 'ADD_CHAT_MESSAGE',
+          payload: {
+            sender: 'System',
+            content: `Movement cancelled - confirmation timed out`,
+            type: 'system',
+            timestamp: Date.now()
+          }
+        });
+        clearInterval(intervalId);
+      }
+    }, 100); // Update every 100ms for smooth countdown
+    
+    return () => clearInterval(intervalId);
+  }, [hasPendingMovement, dispatch, state.pendingMovement?.timestamp]);
+  
+  // Debug logging for movement confirmation
+  if (state.pendingMovement || state.movementMode?.active) {
+    console.log('[HUD Movement Debug]', {
+      corner,
+      characterId: character?.id,
+      characterName: character?.name,
+      pendingMovement: state.pendingMovement,
+      movementMode: state.movementMode,
+      hasPendingMovement,
+      isManualConfirm,
+      turnOrderCurrentId: state.turnOrder?.[state.currentTurnIndex]?.id,
+      isCurrentTurn
+    });
+  }
+  
+  // Calculate distance moved for confirmation display
+  const getMovementDistance = () => {
+    if (!state.pendingMovement) return 0;
+    const { fromX, fromY, toX, toY } = state.pendingMovement;
+    const dx = Math.abs(toX - fromX);
+    const dy = Math.abs(toY - fromY);
+    // D&D movement: diagonal counts as 5ft (simplified)
+    return Math.max(dx, dy) * 5;
+  };
+  
+  // Get timeout progress percentage (for visual countdown)
+  const getTimeoutProgress = () => {
+    return (movementTimeRemaining / MOVEMENT_TIMEOUT_MS) * 100;
+  };
+  
   // Get items at this character's position (for pickup actions)
-  const itemsAtPosition = character?.id 
-    ? (gauntletState.itemsAtPlayerPositions?.[character.id] || [])
-    : [];
+  // Check both gauntlet-specific items and general floor items from state
+  const itemsAtPosition = useMemo(() => {
+    if (!character) return [];
+    
+    const charX = character.gridX;
+    const charY = character.gridY;
+    
+    // Get floor items at character's position
+    const floorItemsAtPos = (state.floorItems || []).filter(item => 
+      item.gridX === charX && item.gridY === charY
+    );
+    
+    // Also check gauntlet-specific items
+    const gauntletItems = gauntletState.itemsAtPlayerPositions?.[character.id] || [];
+    
+    // Combine and deduplicate by id
+    const combined = [...floorItemsAtPos, ...gauntletItems];
+    const uniqueItems = combined.filter((item, index, self) => 
+      index === self.findIndex(i => i.id === item.id)
+    );
+    
+    return uniqueItems;
+  }, [character, state.floorItems, gauntletState.itemsAtPlayerPositions]);
   
   // Auto-open Level Up panel when pendingLevelUp is set for this character
   useEffect(() => {
@@ -982,6 +1226,9 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
   
   return (
     <>
+      {/* Spell Casting Info - Shows next to HUD during spell targeting */}
+      <SpellCastingInfo corner={corner} isRotated={isRotated} />
+      
       {/* Settings Slide-out - OUTSIDE HUD */}
       {showSettings && (
         <SlideOutPanel
@@ -1197,6 +1444,7 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
               onAction={handleAction}
               gauntletMode={state.gauntletModeActive}
               itemsAtPosition={itemsAtPosition}
+              dispatch={dispatch}
             />
           )}
         </div>
@@ -1274,6 +1522,9 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
           <SlideOutPanel
             title="Showboat"
             direction={getSlideDirection(corner)}
+            corner={corner}
+            isRotated={isRotated}
+            hudRef={hudRef}
             onClose={() => setShowShowboat(false)}
             className="showboat-slideout"
           >
@@ -1294,6 +1545,52 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
               }}
             />
           </SlideOutPanel>
+        )}
+        
+        {/* Movement Confirmation Panel */}
+        {hasPendingMovement && isManualConfirm && (
+          <div className={`movement-confirm-panel ${isRotated ? 'rotated' : ''}`}>
+            <div className="movement-confirm-content">
+              <div className="movement-confirm-info">
+                <span className="movement-confirm-icon">🏃</span>
+                <span className="movement-confirm-distance">
+                  Moved {getMovementDistance()} ft
+                </span>
+                <span className="movement-confirm-timer">
+                  {Math.ceil(movementTimeRemaining / 1000)}s
+                </span>
+              </div>
+              {/* Timeout Progress Bar */}
+              <div className="movement-timeout-bar">
+                <div 
+                  className="movement-timeout-fill"
+                  style={{ width: `${getTimeoutProgress()}%` }}
+                />
+              </div>
+              <div className="movement-confirm-buttons">
+                <button
+                  className="movement-confirm-btn confirm"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleConfirmMovement();
+                  }}
+                  title="Confirm Movement"
+                >
+                  ✓ Confirm
+                </button>
+                <button
+                  className="movement-confirm-btn cancel"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleCancelMovement();
+                  }}
+                  title="Cancel Movement"
+                >
+                  ✕ Cancel
+                </button>
+              </div>
+            </div>
+          </div>
         )}
       </div>
       
@@ -2633,15 +2930,38 @@ const SpellsTab = ({ character, onOpenSpellPrep, isRestPhase, corner, isRotated 
 };
 
 // Actions Tab Component - Dynamic actions based on character equipment, spells, and features
-const ActionsTab = ({ character, isCurrentTurn, onAction, gauntletMode, itemsAtPosition = [] }) => {
+const ActionsTab = ({ character, isCurrentTurn, onAction, gauntletMode, itemsAtPosition = [], dispatch }) => {
   // Get all character actions dynamically
   const actions = useMemo(() => {
     return getCharacterActions(character);
   }, [character]);
   
-  // Handle pickup action
+  // Handle pickup action (FREE action - doesn't consume action economy)
   const handlePickup = (item) => {
-    if (window.gauntletPickupItem && character?.id) {
+    if (!character?.id || !dispatch) return;
+    
+    // Use reducer action for floor items
+    dispatch({
+      type: 'PICKUP_FLOOR_ITEM',
+      payload: {
+        itemId: item.id,
+        characterId: character.id
+      }
+    });
+    
+    // Log the pickup
+    dispatch({
+      type: 'ADD_CHAT_MESSAGE',
+      payload: {
+        sender: character.name || 'Character',
+        content: `picked up ${item.name}!`,
+        type: 'system',
+        timestamp: Date.now()
+      }
+    });
+    
+    // Also call legacy gauntlet pickup if available
+    if (window.gauntletPickupItem) {
       window.gauntletPickupItem(item.id, character.id);
     }
   };

@@ -166,9 +166,134 @@
   color: #ffd700;
 }
 
+/* HP Container with bar */
+.turn-hp-container {
+  position: relative;
+  height: 14px;
+  background: rgba(0, 0, 0, 0.4);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 2px;
+}
+
+.turn-hp-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.3s ease, background-color 0.3s ease;
+}
+
+.turn-hp-text {
+  position: relative;
+  z-index: 1;
+  font-size: 10px;
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+  display: block;
+  text-align: center;
+  line-height: 14px;
+}
+
 .turn-hp {
   font-size: 11px;
   color: #cccccc;
+}
+
+/* Injury State Label */
+.turn-injury-state {
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 1px 4px;
+  border-radius: 2px;
+  text-align: center;
+}
+
+.turn-injury-state.healthy {
+  color: #00cc00;
+  background: rgba(0, 204, 0, 0.1);
+}
+
+.turn-injury-state.injured {
+  color: #ffcc00;
+  background: rgba(255, 204, 0, 0.1);
+}
+
+.turn-injury-state.bloodied {
+  color: #ff8800;
+  background: rgba(255, 136, 0, 0.15);
+}
+
+.turn-injury-state.dying {
+  color: #ff4400;
+  background: rgba(255, 68, 0, 0.15);
+  animation: pulse-critical 1s ease-in-out infinite;
+}
+
+.turn-injury-state.critical {
+  color: #ff0000;
+  background: rgba(255, 0, 0, 0.2);
+  animation: pulse-critical 0.5s ease-in-out infinite;
+}
+
+.turn-injury-state.dead {
+  color: #666666;
+  background: rgba(0, 0, 0, 0.3);
+}
+
+/* Turn item states based on injury */
+.turn-item.dead {
+  opacity: 0.5;
+  filter: grayscale(80%);
+}
+
+.turn-item.critical {
+  border-color: rgba(255, 0, 0, 0.5);
+  animation: critical-glow 0.5s ease-in-out infinite alternate;
+}
+
+.turn-item.dying {
+  border-color: rgba(255, 68, 0, 0.4);
+}
+
+.turn-item.bloodied {
+  border-color: rgba(255, 136, 0, 0.3);
+}
+
+/* Death overlay on portrait */
+.turn-portrait {
+  position: relative;
+}
+
+.death-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.6);
+  font-size: 18px;
+  border-radius: 50%;
+}
+
+@keyframes pulse-critical {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+@keyframes critical-glow {
+  from {
+    box-shadow: 0 0 5px rgba(255, 0, 0, 0.3);
+  }
+  to {
+    box-shadow: 0 0 15px rgba(255, 0, 0, 0.6);
+  }
 }
 
 .turn-indicator {

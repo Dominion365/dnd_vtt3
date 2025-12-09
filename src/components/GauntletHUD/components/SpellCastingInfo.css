@@ -1,0 +1,257 @@
+/**
+ * SpellCastingInfo.css
+ * Styles for the spell casting information popup in Gauntlet mode
+ */
+
+.spell-casting-info {
+  position: fixed;
+  z-index: 9000; /* Above HUD (8000) but below modals (10000) */
+  
+  background: linear-gradient(135deg, rgba(20, 15, 35, 0.98), rgba(35, 25, 50, 0.98));
+  border: 2px solid rgba(138, 43, 226, 0.6);
+  border-radius: 12px;
+  box-shadow: 
+    0 8px 32px rgba(0, 0, 0, 0.6),
+    0 0 20px rgba(138, 43, 226, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  
+  min-width: 300px;
+  max-width: 350px;
+  
+  padding: 12px;
+  
+  font-family: 'Cinzel', 'Georgia', serif;
+  color: #e0d5f0;
+  
+  pointer-events: all;
+  
+  animation: spellInfoSlideIn 0.3s ease-out;
+}
+
+@keyframes spellInfoSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-20px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+/* Position based on HUD corner */
+.spell-casting-info.bottomLeft,
+.spell-casting-info.topLeft {
+  left: 420px; /* HUD width ~400px + spacing */
+}
+
+.spell-casting-info.bottomRight,
+.spell-casting-info.topRight {
+  right: 420px;
+}
+
+.spell-casting-info.bottomLeft,
+.spell-casting-info.bottomRight {
+  bottom: 20px;
+}
+
+.spell-casting-info.topLeft,
+.spell-casting-info.topRight {
+  top: 20px;
+}
+
+/* Rotated positioning for top HUDs */
+.spell-casting-info.rotated {
+  transform-origin: center;
+  transform: rotate(180deg);
+}
+
+.spell-casting-info.rotated .spell-cancel-btn,
+.spell-casting-info.rotated .spell-school-icon {
+  transform: rotate(180deg);
+}
+
+/* Header */
+.spell-casting-info-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(138, 43, 226, 0.3);
+}
+
+.spell-school-icon {
+  font-size: 28px;
+  line-height: 1;
+  filter: drop-shadow(0 0 8px rgba(138, 43, 226, 0.6));
+}
+
+.spell-casting-info-title {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.spell-name {
+  font-size: 18px;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 2px 8px rgba(138, 43, 226, 0.8);
+  letter-spacing: 0.5px;
+}
+
+.spell-level {
+  font-size: 11px;
+  color: #b8a8d0;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.spell-cancel-btn {
+  background: rgba(220, 38, 38, 0.2);
+  border: 1px solid rgba(220, 38, 38, 0.4);
+  border-radius: 6px;
+  color: #fca5a5;
+  font-size: 18px;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  padding: 0;
+}
+
+.spell-cancel-btn:hover {
+  background: rgba(220, 38, 38, 0.4);
+  border-color: rgba(220, 38, 38, 0.6);
+  transform: scale(1.1);
+  box-shadow: 0 0 12px rgba(220, 38, 38, 0.4);
+}
+
+.spell-cancel-btn:active {
+  transform: scale(0.95);
+}
+
+/* Content */
+.spell-casting-info-content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.spell-info-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.spell-info-row.targeting-rules {
+  flex-direction: column;
+  gap: 4px;
+}
+
+.spell-info-label {
+  font-weight: 600;
+  color: #a78bfa;
+  min-width: 70px;
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+}
+
+.spell-info-row.targeting-rules .spell-info-label {
+  min-width: auto;
+}
+
+.spell-info-value {
+  color: #e0d5f0;
+  flex: 1;
+  line-height: 1.4;
+}
+
+.spell-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  background: rgba(138, 43, 226, 0.2);
+  border: 1px solid rgba(138, 43, 226, 0.4);
+  border-radius: 4px;
+  font-size: 11px;
+  color: #c4b5fd;
+  margin-top: 4px;
+}
+
+.spell-tag.concentration {
+  background: rgba(59, 130, 246, 0.2);
+  border-color: rgba(59, 130, 246, 0.4);
+  color: #93c5fd;
+}
+
+/* Footer */
+.spell-casting-info-footer {
+  padding-top: 8px;
+  border-top: 1px solid rgba(138, 43, 226, 0.2);
+}
+
+.spell-instruction {
+  font-size: 12px;
+  color: #a78bfa;
+  text-align: center;
+  font-style: italic;
+  animation: pulseGlow 2s ease-in-out infinite;
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    opacity: 0.8;
+    text-shadow: 0 0 8px rgba(167, 139, 250, 0.4);
+  }
+  50% {
+    opacity: 1;
+    text-shadow: 0 0 12px rgba(167, 139, 250, 0.6);
+  }
+}
+
+/* Responsive adjustments for smaller screens */
+@media (max-width: 1200px) {
+  .spell-casting-info {
+    min-width: 250px;
+    max-width: 280px;
+  }
+  
+  .spell-casting-info.bottomLeft,
+  .spell-casting-info.topLeft {
+    left: 350px;
+  }
+  
+  .spell-casting-info.bottomRight,
+  .spell-casting-info.topRight {
+    right: 350px;
+  }
+}
+
+/* Mobile adjustments */
+@media (max-width: 768px) {
+  .spell-casting-info {
+    left: 10px !important;
+    right: auto !important;
+    max-width: calc(100vw - 20px);
+  }
+  
+  .spell-casting-info.topLeft,
+  .spell-casting-info.topRight {
+    top: 10px;
+  }
+  
+  .spell-casting-info.bottomLeft,
+  .spell-casting-info.bottomRight {
+    bottom: 10px;
+  }
+}

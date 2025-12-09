@@ -59,6 +59,19 @@ const SpellCastingOverlay = () => {
   }
 
   const { spell, caster, spellLevel, casterStats, targetingMode } = spellCastState;
+  
+  // Early return if critical data is missing
+  if (!spell || !caster) {
+    console.error('[SpellCastingOverlay] Missing critical spell casting data:', { spell, caster });
+    return null;
+  }
+  
+  // Provide safe defaults for casterStats if not provided
+  const safeCasterStats = casterStats || {
+    spellSaveDC: 8 + (caster.proficiencyBonus || 2) + (caster.spellcastingMod || 0),
+    spellAttackBonus: (caster.proficiencyBonus || 2) + (caster.spellcastingMod || 0)
+  };
+  
   const spellIntent = determineSpellIntent(spell);
 
   /**
@@ -278,7 +291,7 @@ const SpellCastingOverlay = () => {
           </div>
           <div className="caster-info">
             <p>Cast by: {caster.name || caster.role}</p>
-            <p>Spell DC: {casterStats.spellSaveDC} | Attack: +{casterStats.spellAttackBonus}</p>
+            <p>Spell DC: {safeCasterStats.spellSaveDC} | Attack: +{safeCasterStats.spellAttackBonus}</p>
           </div>
         </div>
 
