@@ -13,7 +13,7 @@
   position: fixed;
   top: 50%;
   left: 50%;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%) scale(0.8);
   width: 600px;
   max-width: 90vw;
   max-height: 80vh;
@@ -24,7 +24,7 @@
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid rgba(147, 112, 219, 0.3);
   border-radius: 16px;
-  box-shadow: 
+  box-shadow:
     0 8px 32px rgba(0, 0, 0, 0.5),
     0 0 60px rgba(147, 112, 219, 0.2),
     inset 0 1px 0 rgba(255, 255, 255, 0.05);
@@ -33,7 +33,7 @@
   flex-direction: column;
   overflow: hidden;
   animation: rest-screen-appear 0.3s ease-out;
-  z-index: 500;
+  z-index: 100;
   font-family: 'Segoe UI', system-ui, sans-serif;
 }
 
@@ -50,7 +50,7 @@
 
 /* Rotated state for shared table play */
 .rest-phase-screen.rotated {
-  transform: translate(-50%, -50%) rotate(180deg);
+  transform: translate(-50%, -50%) scale(0.8) rotate(180deg);
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════════

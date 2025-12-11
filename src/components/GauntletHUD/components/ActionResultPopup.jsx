@@ -105,8 +105,30 @@ const ActionResultPopup = ({
     isCrit,
     isFumble,
     effectDescription,
-    isFriendlyFire
+    isFriendlyFire,
+    // Saving throw data
+    isSavingThrowSpell,
+    saveType,
+    saveRoll,
+    saveMod,
+    saveTotal,
+    savePassed,
+    saveDC
   } = result;
+  
+  // Format save type for display (e.g., "dexterity" -> "DEX")
+  const formatSaveType = (type) => {
+    if (!type) return '';
+    const abbrevMap = {
+      'strength': 'STR',
+      'dexterity': 'DEX',
+      'constitution': 'CON',
+      'intelligence': 'INT',
+      'wisdom': 'WIS',
+      'charisma': 'CHA'
+    };
+    return abbrevMap[type.toLowerCase()] || type.toUpperCase().slice(0, 3);
+  };
   
   // Build the result display
   const renderContent = (isTop) => (
@@ -147,7 +169,7 @@ const ActionResultPopup = ({
         </div>
       )}
       
-      {/* Roll Result */}
+      {/* Roll Result (Attack Rolls) */}
       {roll !== undefined && (
         <div className={`action-result-roll ${isCrit ? 'crit' : ''} ${isFumble ? 'fumble' : ''}`}>
           <span className="roll-dice">🎲</span>
@@ -161,6 +183,32 @@ const ActionResultPopup = ({
           <span className="roll-total">{total}</span>
           {isCrit && <span className="roll-crit-badge">CRITICAL!</span>}
           {isFumble && <span className="roll-fumble-badge">FUMBLE!</span>}
+        </div>
+      )}
+      
+      {/* Saving Throw Result */}
+      {isSavingThrowSpell && saveType && (
+        <div className={`action-result-save ${savePassed ? 'passed' : 'failed'}`}>
+          <div className="save-header">
+            <span className="save-label">🛡️ {formatSaveType(saveType)} Save</span>
+            <span className="save-dc">DC {saveDC}</span>
+          </div>
+          <div className="save-roll-section">
+            <span className="roll-dice">🎲</span>
+            <span className="roll-value">{saveRoll}</span>
+            {saveMod !== 0 && (
+              <span className="roll-modifier">
+                {saveMod >= 0 ? '+' : ''}{saveMod}
+              </span>
+            )}
+            <span className="roll-equals">=</span>
+            <span className={`roll-total ${savePassed ? 'save-passed' : 'save-failed'}`}>
+              {saveTotal}
+            </span>
+          </div>
+          <div className={`save-result-badge ${savePassed ? 'passed' : 'failed'}`}>
+            {savePassed ? '✓ SAVED!' : '✗ FAILED!'}
+          </div>
         </div>
       )}
       

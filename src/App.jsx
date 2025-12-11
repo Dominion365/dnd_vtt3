@@ -141,7 +141,11 @@ function AppContent() {
 
   return (
     <div className="app-container">
-      <GameBoard />
+      {/* Fully unmount GameBoard during gauntlet hub/intro phases to prevent memory leaks */}
+      {(!state.gauntletModeActive ||
+        !['intro', 'selection', 'story_intro', 'hub'].includes(state.gauntletState?.step)) && (
+        <GameBoard />
+      )}
       <HUDContainer />
       <InitiativeTracker />
       <Menu />
@@ -317,6 +321,14 @@ function AppContent() {
               let damageRolls = [];
               const targetAC = target.ac || target.stats?.ac || 10;
               
+              // Saving throw tracking
+              let isSavingThrowSpell = false;
+              let saveType = null;
+              let saveRoll = 0;
+              let saveMod = 0;
+              let saveTotal = 0;
+              let savePassed = false;
+              
               if (isSpellAttack) {
                 // Roll spell attack
                 attackRoll = Math.floor(Math.random() * 20) + 1;
@@ -326,11 +338,13 @@ function AppContent() {
                 isHit = isCrit || (!isFumble && attackTotal >= targetAC);
               } else if (spell.savingThrow) {
                 // Saving throw spell - target rolls save
-                const saveType = Array.isArray(spell.savingThrow) ? spell.savingThrow[0] : spell.savingThrow;
-                const saveMod = target.savingThrows?.[saveType]?.modifier || 0;
-                const saveRoll = Math.floor(Math.random() * 20) + 1;
-                const saveTotal = saveRoll + saveMod;
-                isHit = saveTotal < spellSaveDC; // Failed save = hit
+                isSavingThrowSpell = true;
+                saveType = Array.isArray(spell.savingThrow) ? spell.savingThrow[0] : spell.savingThrow;
+                saveMod = target.savingThrows?.[saveType]?.modifier || 0;
+                saveRoll = Math.floor(Math.random() * 20) + 1;
+                saveTotal = saveRoll + saveMod;
+                savePassed = saveTotal >= spellSaveDC;
+                isHit = !savePassed; // Failed save = hit
               } else {
                 // Auto-hit spell (like Magic Missile)
                 isHit = true;
@@ -450,7 +464,15 @@ function AppContent() {
                   success: isHit,
                   isCrit,
                   isFumble,
-                  isFriendlyFire: pendingAction.isFriendlyFire
+                  isFriendlyFire: pendingAction.isFriendlyFire,
+                  // Saving throw data for spells like Sacred Flame
+                  isSavingThrowSpell,
+                  saveType,
+                  saveRoll,
+                  saveMod,
+                  saveTotal,
+                  savePassed,
+                  saveDC: isSavingThrowSpell ? spellSaveDC : undefined
                 }
               });
               

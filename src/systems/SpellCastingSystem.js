@@ -831,9 +831,10 @@ export class SpellCastingSystem {
     results.targets.forEach(targetResult => {
       const target = targetResult.target;
 
-      // Apply damage
+      // Apply damage - handle both hp and hitPoints.current formats
       if (targetResult.damage && targetResult.damage.total > 0) {
-        const newHp = Math.max(0, target.hp - targetResult.damage.total);
+        const currentHp = target.hp ?? target.hitPoints?.current ?? 0;
+        const newHp = Math.max(0, currentHp - targetResult.damage.total);
         
         this.dispatch({
           type: 'UPDATE_HP',

@@ -13,6 +13,12 @@
   --theme-primary-dark: #8e44ad;
   --theme-primary-glow: rgba(155, 89, 182, 0.5);
   --theme-tint-bg: rgba(30, 20, 40, 0.95);
+  
+  --accent-purple: var(--theme-primary);
+  --accent-purple-dark: var(--theme-primary-dark);
+  --accent-purple-glow: var(--theme-primary-glow);
+  --hud-tint-bg: var(--theme-tint-bg);
+  --border-active: rgba(155, 89, 182, 0.6);
 }
 
 /* ============================================
@@ -151,6 +157,9 @@
   --accent-purple-glow: var(--theme-primary-glow);
   --hud-tint-bg: var(--theme-tint-bg);
   --border-active: rgba(241, 196, 15, 0.6);
+  /* Gold theme has lighter accent - ensure text is readable */
+  --text-primary: rgba(255, 255, 255, 0.95);
+  --text-secondary: rgba(255, 255, 255, 0.8);
 }
 
 /* ============================================

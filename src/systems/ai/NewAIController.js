@@ -460,7 +460,10 @@ export class NewAIController {
     } else {
         // Fallback for legacy/simple entities
         let damage = context.actor.attackDamage || 2;
-        const allies = this.gameState.enemies.filter(e => e.id !== context.actor.id && e.hp > 0);
+        const allies = this.gameState.enemies.filter(e => {
+          const eHp = e.hp ?? e.hitPoints?.current ?? 0;
+          return e.id !== context.actor.id && eHp > 0;
+        });
         const hasAdjacentAlly = allies.some(ally => this.calculateDistance(ally, target) <= 1.5);
         const role = context.actor.aiProfile?.role;
         const profileId = context.actor.aiProfile?.id;
@@ -469,12 +472,13 @@ export class NewAIController {
             damage += 2;
         }
 
-        const newHp = Math.max(0, target.hp - damage);
+        const targetCurrentHp = target.hp ?? target.hitPoints?.current ?? 0;
+        const newHp = Math.max(0, targetCurrentHp - damage);
         this.dispatch({ type: 'UPDATE_HP', payload: { entityId: target.id, newHp: newHp } });
         this.dispatch({ type: 'ADD_MESSAGE', payload: `[AI] ${context.actor.name} attacks ${target.name} for ${damage} damage!` });
     }
 
-    await this.delay(800); // Animation delay
+    await this.delay(2500); // Animation delay - give player time to read popup
     return NodeStatus.SUCCESS;
   }
 
@@ -565,6 +569,35 @@ export class NewAIController {
     
     // Get all occupied cells (by living creatures) to avoid ending on them
     const occupiedCells = this.getOccupiedCells();
+    
+    // Show movement notification with flavor text
+    const movementFlavors = [
+      'advances toward',
+      'moves closer to',
+      'stalks toward',
+      'approaches',
+      'closes in on',
+      'rushes toward',
+      'charges toward',
+      'creeps toward'
+    ];
+    const flavorText = movementFlavors[Math.floor(Math.random() * movementFlavors.length)];
+    
+    this.dispatch({
+      type: 'SHOW_ACTION_RESULT_POPUP',
+      payload: {
+        actorName: context.actor.name,
+        actorToken: context.actor.portraitPath,
+        actionName: 'Move',
+        actionIcon: '🏃',
+        targetName: target.name,
+        targetToken: target.portraitPath,
+        result: `${context.actor.name} ${flavorText} ${target.name}`,
+        effectDescription: `Moving ${Math.min(maxSteps, path.length - 1) * 5}ft`,
+        isAIAction: true,
+        requireConfirmation: false
+      }
+    });
 
     // Move step by step up to speed
     let lastValidStep = null;
@@ -625,9 +658,10 @@ export class NewAIController {
         
         // Notify what monster is doing (only once, not per step)
 
-        await this.delay(300);
+        await this.delay(400);
     }
 
+    await this.delay(1500); // Give player time to see move result
     return NodeStatus.SUCCESS;
   }
   
@@ -653,7 +687,8 @@ export class NewAIController {
     if (this.gameState.enemies) {
       this.gameState.enemies.forEach(e => {
         if (e.gridX !== undefined && e.gridY !== undefined) {
-          if (e.hp > 0) { // Only living creatures block
+          const eHp = e.hp ?? e.hitPoints?.current ?? 0;
+          if (eHp > 0) { // Only living creatures block
             occupied.add(`${e.gridX},${e.gridY}`);
           }
         }
@@ -678,7 +713,9 @@ export class NewAIController {
     });
 
     // Option 2: Retreat (only if low HP)
-    if (context.actor.hp / context.actor.maxHp < 0.3) {
+    const actorCurrentHp = context.actor.hp ?? context.actor.hitPoints?.current ?? 0;
+    const actorMaxHp = context.actor.maxHp ?? context.actor.hitPoints?.max ?? 1;
+    if (actorCurrentHp / actorMaxHp < 0.3) {
         candidates.push({
             type: 'retreat',
             target: target,
@@ -711,13 +748,17 @@ export class NewAIController {
       const target = context.perception.closestTarget;
       if (!target) return NodeStatus.FAILURE;
 
-      // Simple retreat: Move to a neighbor further from target
+      // Simple retreat: Move to a neighbor further from target (8-directional including diagonals)
       const actor = context.actor;
       const neighbors = [
-          { x: actor.gridX + 1, y: actor.gridY },
-          { x: actor.gridX - 1, y: actor.gridY },
-          { x: actor.gridX, y: actor.gridY + 1 },
-          { x: actor.gridX, y: actor.gridY - 1 }
+          { x: actor.gridX + 1, y: actor.gridY },     // East
+          { x: actor.gridX - 1, y: actor.gridY },     // West
+          { x: actor.gridX, y: actor.gridY + 1 },     // South
+          { x: actor.gridX, y: actor.gridY - 1 },     // North
+          { x: actor.gridX + 1, y: actor.gridY + 1 }, // Southeast
+          { x: actor.gridX - 1, y: actor.gridY + 1 }, // Southwest
+          { x: actor.gridX + 1, y: actor.gridY - 1 }, // Northeast
+          { x: actor.gridX - 1, y: actor.gridY - 1 }  // Northwest
       ];
 
       const currentDist = this.calculateDistance(actor, target);
@@ -743,6 +784,34 @@ export class NewAIController {
 
       if (bestSpot) {
            console.log(`[AI] Retreating to (${bestSpot.x}, ${bestSpot.y})`);
+           
+           // Show retreat notification with flavor text
+           const retreatFlavors = [
+             'falls back from',
+             'retreats from',
+             'backs away from',
+             'flees from',
+             'withdraws from',
+             'scrambles away from'
+           ];
+           const flavorText = retreatFlavors[Math.floor(Math.random() * retreatFlavors.length)];
+           
+           this.dispatch({
+             type: 'SHOW_ACTION_RESULT_POPUP',
+             payload: {
+               actorName: context.actor.name,
+               actorToken: context.actor.portraitPath,
+               actionName: 'Retreat',
+               actionIcon: '🏃‍♂️',
+               targetName: target.name,
+               targetToken: target.portraitPath,
+               result: `${context.actor.name} ${flavorText} ${target.name}!`,
+               effectDescription: 'Low HP - seeking safety',
+               isAIAction: true,
+               requireConfirmation: false
+             }
+           });
+           
            this.dispatch({ type: 'SELECT_CHARACTER', payload: context.actor });
            this.dispatch({
             type: 'MOVE_CHARACTER',
@@ -751,7 +820,7 @@ export class NewAIController {
               gridY: bestSpot.y
             }
            });
-           await this.delay(500);
+           await this.delay(2000); // Give player time to see retreat
            return NodeStatus.SUCCESS;
       }
 
@@ -760,10 +829,11 @@ export class NewAIController {
   }
 
   calculateDistance(entity1, entity2) {
-    return Math.sqrt(
-      Math.pow(entity1.gridX - entity2.gridX, 2) +
-      Math.pow(entity1.gridY - entity2.gridY, 2)
-    );
+    // Use Chebyshev distance for grid-based range calculations
+    // In D&D 5e, diagonal adjacent squares are still 5ft away (1 square)
+    const dx = Math.abs(entity1.gridX - entity2.gridX);
+    const dy = Math.abs(entity1.gridY - entity2.gridY);
+    return Math.max(dx, dy);
   }
 
   calculatePath(start, end) {

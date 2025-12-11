@@ -5,14 +5,14 @@
  * and personal backstories displayed in each player's HUD corner
  */
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useGame } from '../../context/GameContext';
 import { STORY_INTRO_SLIDES, TITLE_SCREEN, getCharacterBackstory } from './GauntletBackstories';
 import './GauntletStoryIntro.css';
 
-const GauntletStoryIntro = ({ 
+const GauntletStoryIntro = ({
   selectedCharacters, // { topLeft: {id, name, ...}, topRight: {...}, bottomLeft: {...}, bottomRight: {...} }
-  onComplete 
+  onComplete
 }) => {
   const { state } = useGame();
   const hudScale = state.settings?.hudScale || 1;
@@ -22,28 +22,64 @@ const GauntletStoryIntro = ({
   const [fadeState, setFadeState] = useState('visible'); // 'visible', 'fading', 'hidden'
   const [showTitle, setShowTitle] = useState(false);
   const [titleFadeIn, setTitleFadeIn] = useState(false);
+  const [isTransitioning, setIsTransitioning] = useState(false);
 
   const totalSlides = STORY_INTRO_SLIDES?.length || 0;
+  const transitionTimerRef = useRef(null);
+
+  // Dust particle array for the overlay effect
+  const dustParticles = Array.from({ length: 20 }, (_, i) => i);
+  
+  // Cleanup timers on unmount
+  useEffect(() => {
+    return () => {
+      if (transitionTimerRef.current) {
+        clearTimeout(transitionTimerRef.current);
+      }
+    };
+  }, []);
+  
+  // Determine pan direction based on slide index for variety
+  const getPanDirection = (slideIndex) => {
+    const directions = ['', 'pan-left', 'pan-right', 'pan-up'];
+    return directions[slideIndex % directions.length];
+  };
 
   const goToNextSlide = useCallback(() => {
+    // Prevent multiple simultaneous transitions
+    if (isTransitioning) return;
+    
+    setIsTransitioning(true);
+    
+    // Clear any existing timer
+    if (transitionTimerRef.current) {
+      clearTimeout(transitionTimerRef.current);
+    }
+    
     if (currentSlide < totalSlides - 1) {
       // Fade out
       setFadeState('fading');
-      setTimeout(() => {
+      transitionTimerRef.current = setTimeout(() => {
         setCurrentSlide(prev => prev + 1);
         setFadeState('visible');
+        setIsTransitioning(false);
       }, 500);
     } else {
       // Show title screen
       setFadeState('fading');
-      setTimeout(() => {
+      transitionTimerRef.current = setTimeout(() => {
         setShowTitle(true);
-        setTimeout(() => setTitleFadeIn(true), 100);
+        setTimeout(() => {
+          setTitleFadeIn(true);
+          setIsTransitioning(false);
+        }, 100);
       }, 500);
     }
-  }, [currentSlide, totalSlides]);
+  }, [currentSlide, totalSlides, isTransitioning]);
 
   const handleContinue = () => {
+    if (isTransitioning) return; // Prevent spam clicking
+    
     if (showTitle) {
       onComplete();
     } else {
@@ -84,6 +120,13 @@ const GauntletStoryIntro = ({
         <div className={`title-background ${titleFadeIn ? 'visible' : ''}`}>
           <img src={TITLE_SCREEN?.image || '/assets/campaign/gauntlet/story/webp/gauntlet_title_1.webp'} alt="The Gauntlet" />
         </div>
+
+        {/* Dust Particle Overlay for Title Screen */}
+        <div className="dust-overlay">
+          {dustParticles.map((i) => (
+            <div key={i} className="dust-particle" />
+          ))}
+        </div>
         
         <div 
           className={`title-content ${titleFadeIn ? 'visible' : ''}`}
@@ -121,13 +164,24 @@ const GauntletStoryIntro = ({
         '--hud-scale': hudScale
       }}
     >
-      {/* Background Image */}
-      <div className={`story-background ${fadeState}`}>
+      {/* Background Image with Ken Burns pan effect */}
+      {/* Key forces re-mount on slide change to restart animation smoothly */}
+      <div 
+        key={`slide-bg-${currentSlide}`}
+        className={`story-background ${fadeState} ${getPanDirection(currentSlide)}`}
+      >
         <img 
           src={currentStorySlide?.image || '/assets/campaign/gauntlet/story/webp/gauntlet_intro_1.webp'} 
           alt={`Story ${currentSlide + 1}`} 
         />
         <div className="story-vignette" />
+      </div>
+
+      {/* Dust Particle Overlay */}
+      <div className="dust-overlay">
+        {dustParticles.map((i) => (
+          <div key={i} className="dust-particle" />
+        ))}
       </div>
 
       {/* Bottom Text Bubble (Normal orientation) */}

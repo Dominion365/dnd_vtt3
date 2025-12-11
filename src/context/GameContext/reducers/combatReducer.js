@@ -214,18 +214,27 @@ export const combatReducer = (state, action) => {
           }
       }
 
+      // Helper to update HP on entity (handles both hp and hitPoints formats)
+      const updateEntityHp = (entity, newHp) => {
+        if (entity.id !== action.payload.entityId) return entity;
+        const maxHp = entity.maxHp ?? entity.hitPoints?.max ?? 100;
+        const clampedHp = Math.max(0, Math.min(maxHp, newHp));
+        return {
+          ...entity,
+          hp: clampedHp,
+          hitPoints: entity.hitPoints ? {
+            ...entity.hitPoints,
+            current: clampedHp
+          } : undefined
+        };
+      };
+
       return {
         ...state,
-        characters: state.characters.map(char =>
-          char.id === action.payload.entityId
-            ? { ...char, hp: Math.max(0, Math.min(char.maxHp, action.payload.newHp)) }
-            : char
-        ),
-        enemies: state.enemies.map(enemy =>
-          enemy.id === action.payload.entityId
-            ? { ...enemy, hp: Math.max(0, Math.min(enemy.maxHp, action.payload.newHp)) }
-            : enemy
-        ),
+        characters: state.characters.map(char => updateEntityHp(char, action.payload.newHp)),
+        enemies: state.enemies.map(enemy => updateEntityHp(enemy, action.payload.newHp)),
+        // Also update turnOrder if entity is there (gauntlet mode keeps entities in turnOrder)
+        turnOrder: state.turnOrder.map(entity => updateEntityHp(entity, action.payload.newHp)),
         gauntletState: gauntletStateUpdateHP
       };
     

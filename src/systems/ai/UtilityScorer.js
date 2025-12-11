@@ -67,14 +67,18 @@ export class UtilityScorer {
     let score = 0;
 
     if (action.type === 'heal') {
-      const hpDeficit = actor.maxHp - actor.hp;
+      const actorHp = actor.hp ?? actor.hitPoints?.current ?? 0;
+      const actorMaxHp = actor.maxHp ?? actor.hitPoints?.max ?? 1;
+      const hpDeficit = actorMaxHp - actorHp;
       const healAmount = Math.min(action.amount || 0, hpDeficit);
       score += healAmount * 1.5; // Healing is valuable
     }
 
     if (action.type === 'move' || action.type === 'retreat') {
       // If low HP, moving away is good
-      if (actor.hp / actor.maxHp < 0.3) {
+      const currentHp = actor.hp ?? actor.hitPoints?.current ?? 0;
+      const maxHp = actor.maxHp ?? actor.hitPoints?.max ?? 1;
+      if (currentHp / maxHp < 0.3) {
          // Check if destination is safer (simplified)
          score += 10;
       }
@@ -88,7 +92,9 @@ export class UtilityScorer {
 
     if (action.target && action.target.isPlayer) {
       // Prioritize low HP targets
-      if (action.target.hp / action.target.maxHp < 0.25) {
+      const targetHp = action.target.hp ?? action.target.hitPoints?.current ?? 0;
+      const targetMaxHp = action.target.maxHp ?? action.target.hitPoints?.max ?? 1;
+      if (targetHp / targetMaxHp < 0.25) {
         score += 5;
       }
       // Prioritize healers (simplified check)

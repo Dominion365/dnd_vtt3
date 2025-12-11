@@ -1,12 +1,14 @@
 /**
  * GauntletHUD Actions Tab Styles
  * Combat actions, pickup items, and action economy
+ * Updated for visual consistency with Spells tab
  */
 
 .actions-tab-content {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  padding: 4px 0;
 }
 
 /* Pickup Section - Items at player position */
@@ -111,18 +113,65 @@
   background: linear-gradient(135deg, #388e3c, #2e7d32);
 }
 
-/* Quick Actions Bar */
+/* Quick Actions Bar - Enhanced with pop-out functionality */
+.quick-actions-bar-container {
+  background: linear-gradient(135deg, rgba(155, 89, 182, 0.15), rgba(74, 158, 255, 0.1));
+  border: 1px solid rgba(155, 89, 182, 0.4);
+  border-radius: 8px;
+  padding: 8px;
+  margin-bottom: 4px;
+}
+
+.quick-actions-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(155, 89, 182, 0.3);
+}
+
+.quick-actions-title {
+  font-size: 0.65rem;
+  color: var(--accent-purple);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.quick-actions-popout-btn {
+  background: rgba(155, 89, 182, 0.2);
+  border: 1px solid rgba(155, 89, 182, 0.4);
+  border-radius: 4px;
+  padding: 3px 8px;
+  font-size: 0.6rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.quick-actions-popout-btn:hover {
+  background: rgba(155, 89, 182, 0.4);
+  border-color: var(--accent-purple);
+  color: var(--text-primary);
+}
+
 .quick-actions-bar {
   display: flex;
   gap: 6px;
-  padding: 8px;
-  border-radius: 8px;
-  background: rgba(40, 40, 60, 0.3);
+  flex-wrap: wrap;
+  justify-content: center;
 }
 
 .quick-action-slot {
-  width: 44px;
-  height: 44px;
+  width: 48px;
+  height: 48px;
   border-radius: 8px;
   background: rgba(60, 60, 80, 0.5);
   border: 1px solid var(--border-subtle);
@@ -132,24 +181,90 @@
   justify-content: center;
   cursor: pointer;
   transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
 }
 
 .quick-action-slot:hover {
   background: rgba(155, 89, 182, 0.3);
   border-color: var(--border-active);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(155, 89, 182, 0.3);
 }
 
 .quick-action-slot.empty {
   border-style: dashed;
+  border-color: rgba(155, 89, 182, 0.3);
+}
+
+.quick-action-slot.empty:hover {
+  border-style: solid;
+}
+
+.quick-action-slot.filled {
+  background: linear-gradient(135deg, rgba(155, 89, 182, 0.25), rgba(74, 158, 255, 0.2));
+  border-color: rgba(155, 89, 182, 0.5);
+}
+
+.quick-action-slot.filled .quick-action-icon-img {
+  width: 32px;
+  height: 32px;
+  border-radius: 4px;
+  object-fit: contain;
 }
 
 .quick-action-icon {
-  font-size: 18px;
+  font-size: 20px;
 }
 
 .quick-action-label {
+  font-size: 0.45rem;
+  color: var(--text-muted);
+  text-align: center;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0 2px;
+}
+
+.quick-action-slot-number {
+  position: absolute;
+  top: 2px;
+  left: 4px;
   font-size: 0.5rem;
   color: var(--text-muted);
+  opacity: 0.6;
+}
+
+/* Long-press indicator */
+.quick-action-slot.long-pressing {
+  animation: longPressGlow 0.5s ease-out;
+}
+
+@keyframes longPressGlow {
+  0% { box-shadow: 0 0 0 0 rgba(155, 89, 182, 0.6); }
+  100% { box-shadow: 0 0 0 8px rgba(155, 89, 182, 0); }
+}
+
+/* Assignment Mode Overlay */
+.quick-action-assignment-mode {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  z-index: 10;
+}
+
+.quick-action-assignment-text {
+  font-size: 0.5rem;
+  color: var(--accent-purple);
+  text-align: center;
+  padding: 4px;
 }
 
 /* Actions Section */
@@ -295,12 +410,12 @@
   font-size: 24px;
 }
 
-/* Spell button variant */
+/* Spell button variant - with icon support */
 .action-btn.spell-btn {
   flex-direction: row;
   justify-content: flex-start;
   gap: 10px;
-  padding: 10px 12px;
+  padding: 8px 12px;
   background: rgba(74, 158, 255, 0.1);
   border-color: rgba(74, 158, 255, 0.3);
 }
@@ -312,6 +427,56 @@
 
 .action-btn.spell-btn .action-icon {
   font-size: 20px;
+}
+
+/* Spell icon container for Actions tab - matches Spells tab styling */
+.action-spell-icon-container {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.action-spell-icon-img {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  object-fit: contain;
+  background: rgba(155, 89, 182, 0.15);
+  border: 1px solid rgba(155, 89, 182, 0.3);
+}
+
+.action-spell-icon-fallback {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  background: rgba(155, 89, 182, 0.15);
+  border: 1px solid rgba(155, 89, 182, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+
+/* Cantrip specific styling */
+.action-btn.cantrip-btn {
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 8px 12px;
+  background: linear-gradient(135deg, rgba(74, 255, 122, 0.1), rgba(74, 158, 255, 0.1));
+  border-color: rgba(74, 255, 122, 0.3);
+}
+
+.action-btn.cantrip-btn:hover:not(.disabled):not(.unavailable) {
+  background: linear-gradient(135deg, rgba(74, 255, 122, 0.2), rgba(74, 158, 255, 0.2));
+  border-color: rgba(74, 255, 122, 0.5);
+}
+
+.action-btn.cantrip-btn .action-spell-icon-img {
+  border-color: rgba(74, 255, 122, 0.3);
 }
 
 /* Feature button variant */
@@ -409,4 +574,244 @@
 .end-turn-btn:hover {
   background: linear-gradient(135deg, rgba(255, 215, 0, 0.5), rgba(255, 180, 0, 0.5));
   box-shadow: 0 0 15px var(--accent-gold-glow);
+}
+
+/* =====================================================
+   FLOATING QUICKBAR STYLES
+   Pop-out action bar that can be positioned anywhere
+   ===================================================== */
+
+.floating-quickbar-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  pointer-events: none;
+}
+
+.floating-quickbar {
+  position: fixed;
+  z-index: 1001;
+  pointer-events: auto;
+  background: linear-gradient(135deg, rgba(30, 30, 50, 0.95), rgba(40, 40, 60, 0.95));
+  border: 2px solid rgba(155, 89, 182, 0.6);
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), 0 0 20px rgba(155, 89, 182, 0.3);
+  backdrop-filter: blur(10px);
+  min-width: 320px;
+  user-select: none;
+}
+
+.floating-quickbar.rotated {
+  transform: rotate(180deg);
+}
+
+.floating-quickbar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  background: linear-gradient(135deg, rgba(155, 89, 182, 0.3), rgba(74, 158, 255, 0.2));
+  border-bottom: 1px solid rgba(155, 89, 182, 0.4);
+  border-radius: 10px 10px 0 0;
+  cursor: grab;
+}
+
+.floating-quickbar-header:active {
+  cursor: grabbing;
+}
+
+.floating-quickbar-title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--accent-purple);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.floating-quickbar-controls {
+  display: flex;
+  gap: 6px;
+}
+
+.floating-quickbar-close-btn {
+  background: rgba(255, 100, 100, 0.2);
+  border: 1px solid rgba(255, 100, 100, 0.4);
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-size: 0.65rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.floating-quickbar-close-btn:hover {
+  background: rgba(255, 100, 100, 0.4);
+  border-color: rgba(255, 100, 100, 0.6);
+  color: var(--text-primary);
+}
+
+.floating-quickbar-content {
+  padding: 12px;
+}
+
+.floating-quickbar-slots {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.floating-quickbar .quick-action-slot {
+  width: 52px;
+  height: 52px;
+}
+
+.floating-quickbar .quick-action-slot .quick-action-icon {
+  font-size: 24px;
+}
+
+/* Action Selection Modal for Quick Slots */
+.action-selection-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.action-selection-modal {
+  background: linear-gradient(135deg, rgba(30, 30, 50, 0.98), rgba(40, 40, 60, 0.98));
+  border: 2px solid rgba(155, 89, 182, 0.6);
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+  max-width: 400px;
+  max-height: 80vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.action-selection-modal.rotated {
+  transform: rotate(180deg);
+}
+
+.action-selection-header {
+  padding: 12px 16px;
+  background: linear-gradient(135deg, rgba(155, 89, 182, 0.3), rgba(74, 158, 255, 0.2));
+  border-bottom: 1px solid rgba(155, 89, 182, 0.4);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.action-selection-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.action-selection-close-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1rem;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.action-selection-close-btn:hover {
+  color: var(--text-primary);
+}
+
+.action-selection-content {
+  padding: 12px;
+  overflow-y: auto;
+  max-height: 60vh;
+}
+
+.action-selection-section {
+  margin-bottom: 12px;
+}
+
+.action-selection-section-title {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 6px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.action-selection-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+.action-selection-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: rgba(60, 60, 80, 0.4);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.action-selection-item:hover {
+  background: rgba(155, 89, 182, 0.3);
+  border-color: var(--accent-purple);
+}
+
+.action-selection-item-icon {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+
+.action-selection-item-icon img {
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  object-fit: contain;
+}
+
+.action-selection-item-name {
+  font-size: 0.7rem;
+  color: var(--text-primary);
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Clear slot option */
+.action-selection-clear {
+  width: 100%;
+  padding: 10px;
+  margin-top: 8px;
+  background: rgba(255, 100, 100, 0.1);
+  border: 1px solid rgba(255, 100, 100, 0.3);
+  border-radius: 6px;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: center;
+}
+
+.action-selection-clear:hover {
+  background: rgba(255, 100, 100, 0.2);
+  border-color: rgba(255, 100, 100, 0.5);
 }

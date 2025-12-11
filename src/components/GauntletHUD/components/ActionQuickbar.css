@@ -1,0 +1,102 @@
+/**
+ * ActionQuickbar.css
+ * Styles for the floating quickbar component
+ * Note: Most styles are in ../styles/tabs/actions.css
+ * This file contains additional component-specific styles
+ */
+
+/* Import main action styles for shared classes */
+/* The floating quickbar styles are defined in actions.css */
+
+/* Additional quickbar-specific styles */
+.floating-quickbar.dragging {
+  cursor: grabbing;
+  user-select: none;
+}
+
+/* Touch-optimized quick slots */
+@media (pointer: coarse) {
+  .floating-quickbar .quick-action-slot {
+    width: 56px;
+    height: 56px;
+  }
+  
+  .floating-quickbar .quick-action-icon {
+    font-size: 26px;
+  }
+  
+  .quick-action-slot {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+}
+
+/* Animation for slot assignment success */
+@keyframes slotAssigned {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.15); box-shadow: 0 0 20px rgba(155, 89, 182, 0.8); }
+  100% { transform: scale(1); }
+}
+
+.quick-action-slot.just-assigned {
+  animation: slotAssigned 0.3s ease-out;
+}
+
+/* Disabled state for non-turn actions */
+.quick-action-slot.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.quick-action-slot.disabled:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+/* Hover tooltip improvements */
+.quick-action-slot[title] {
+  position: relative;
+}
+
+/* Floating quickbar responsive positioning */
+@media (max-width: 768px) {
+  .floating-quickbar {
+    min-width: 280px;
+    max-width: 90vw;
+  }
+  
+  .floating-quickbar-slots {
+    gap: 6px;
+  }
+}
+
+/* High contrast mode for accessibility */
+@media (prefers-contrast: high) {
+  .floating-quickbar {
+    border-width: 3px;
+  }
+  
+  .quick-action-slot {
+    border-width: 2px;
+  }
+  
+  .quick-action-slot.filled {
+    border-color: var(--accent-purple);
+  }
+}
+
+/* Reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  .quick-action-slot {
+    transition: none;
+  }
+  
+  .quick-action-slot.long-pressing {
+    animation: none;
+    box-shadow: 0 0 8px rgba(155, 89, 182, 0.6);
+  }
+  
+  .quick-action-slot.just-assigned {
+    animation: none;
+  }
+}

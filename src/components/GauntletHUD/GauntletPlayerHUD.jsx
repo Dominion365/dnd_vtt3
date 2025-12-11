@@ -21,6 +21,12 @@ import MerchantPanel from './panels/MerchantPanel';
 import ShowboatPanel from './panels/ShowboatPanel';
 import CompendiumItemWindow from '../Compendium/CompendiumItemWindow';
 import SpellCastingInfo from './components/SpellCastingInfo';
+import { FloatingQuickbar, QuickActionSlot, ActionSelectionModal } from './components/ActionQuickbar';
+import RestActivitiesPanel from '../Gauntlet/RestPhase/RestActivitiesPanel';
+import TavernPanel from '../Gauntlet/RestPhase/tavern/TavernPanel';
+import WalkTheGroundsPanel from '../Gauntlet/RestPhase/encounters/WalkTheGroundsPanel';
+import SponsorDialoguePanel from '../Gauntlet/RestPhase/sponsors/SponsorDialoguePanel';
+import StoragePanel from '../Gauntlet/RestPhase/storage/StoragePanel';
 import './GauntletPlayerHUD.css';
 
 // Tab icons
@@ -131,6 +137,11 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
   const [showSpellPrep, setShowSpellPrep] = useState(false);
   const [showMerchant, setShowMerchant] = useState(false);
   const [showShowboat, setShowShowboat] = useState(false);
+  const [showRestActivities, setShowRestActivities] = useState(true); // Auto-show during rest phase
+  const [showTavern, setShowTavern] = useState(false);
+  const [showWalkGrounds, setShowWalkGrounds] = useState(false);
+  const [showSponsors, setShowSponsors] = useState(false);
+  const [showStorage, setShowStorage] = useState(false);
   const [showKeyboard, setShowKeyboard] = useState(false);
   const [keyboardValue, setKeyboardValue] = useState('');
   const [chatSubTab, setChatSubTab] = useState('chat');
@@ -791,9 +802,11 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
     isRotated ? 'rotated' : '',
     isMinimized ? 'minimized' : '',
     isCurrentTurn ? 'active-turn' : '',
-    `font-${hudSettings.fontSize}`,
-    `tint-${hudSettings.colorTint}`
+    `font-${hudSettings.fontSize}`
   ].filter(Boolean).join(' ');
+  
+  // Get the theme color (colorTint from settings)
+  const hudTheme = hudSettings.colorTint || 'purple';
   
   // Build HUD style - apply global HUD scale via CSS variable
   // The CSS handles rotation and scaling via .rotated class with var(--hud-scale)
@@ -816,7 +829,8 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
   const crowdFavor = gauntletState.crowdFavor || 0;
   const secretGoal = character ? gauntletState.goals?.[character.id] : null;
   const pendingLevelUp = gauntletState.pendingLevelUp || null;
-  const isRestPhase = gauntletState.phase === 'rest' || gauntletState.isRestPhase || false;
+  // Check for rest phase - can be indicated by phase, isRestPhase, or step === 'hub'
+  const isRestPhase = gauntletState.phase === 'rest' || gauntletState.isRestPhase || gauntletState.step === 'hub' || false;
   const merchantAvailable = gauntletState.merchantAvailable || isRestPhase;
   
   // Check for pending movement (movement confirmation)
@@ -864,20 +878,6 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
     return () => clearInterval(intervalId);
   }, [hasPendingMovement, dispatch, state.pendingMovement?.timestamp]);
   
-  // Debug logging for movement confirmation
-  if (state.pendingMovement || state.movementMode?.active) {
-    console.log('[HUD Movement Debug]', {
-      corner,
-      characterId: character?.id,
-      characterName: character?.name,
-      pendingMovement: state.pendingMovement,
-      movementMode: state.movementMode,
-      hasPendingMovement,
-      isManualConfirm,
-      turnOrderCurrentId: state.turnOrder?.[state.currentTurnIndex]?.id,
-      isCurrentTurn
-    });
-  }
   
   // Calculate distance moved for confirmation display
   const getMovementDistance = () => {
@@ -1248,7 +1248,7 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
         </SlideOutPanel>
       )}
       
-      <div ref={hudRef} className={hudClasses} style={hudStyle}>
+      <div ref={hudRef} className={hudClasses} style={hudStyle} data-theme={hudTheme}>
         {/* Header */}
         <div className="hud-header">
           <div className="hud-header-controls">
@@ -1286,14 +1286,14 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
                   ⬆️
                 </button>
               )}
-              {/* Merchant Indicator */}
-              {merchantAvailable && (
+              {/* Rest Activities Indicator - During rest phase */}
+              {isRestPhase && (
                 <button 
-                  className="hud-control-btn merchant-indicator"
-                  onClick={() => setShowMerchant(true)}
-                  title="Visit Merchant"
+                  className="hud-control-btn rest-activities-indicator"
+                  onClick={() => setShowRestActivities(!showRestActivities)}
+                  title={showRestActivities ? "Hide Activities" : "Show Activities"}
                 >
-                  🏪
+                  {showRestActivities ? '📋' : '📋'}
                 </button>
               )}
               {/* Settings Button - Always Last */}
@@ -1445,6 +1445,8 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
               gauntletMode={state.gauntletModeActive}
               itemsAtPosition={itemsAtPosition}
               dispatch={dispatch}
+              corner={corner}
+              isRotated={isRotated}
             />
           )}
         </div>
@@ -1631,6 +1633,56 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
           mode={manualRoll.mode}
           onConfirm={confirmManualRoll}
           onCancel={() => setManualRoll(null)}
+        />
+      )}
+      
+      {/* Rest Activities Panel - Shows during rest phase next to HUD */}
+      {isRestPhase && showRestActivities && character && (
+        <RestActivitiesPanel
+          corner={corner}
+          character={character}
+          onClose={() => setShowRestActivities(false)}
+          onOpenMerchant={() => setShowMerchant(true)}
+          onOpenTavern={() => setShowTavern(true)}
+          onOpenWalkGrounds={() => setShowWalkGrounds(true)}
+          onOpenSponsors={() => setShowSponsors(true)}
+          onOpenStorage={() => setShowStorage(true)}
+        />
+      )}
+      
+      {/* Tavern Panel */}
+      {showTavern && character && (
+        <TavernPanel
+          corner={corner}
+          character={character}
+          onClose={() => setShowTavern(false)}
+        />
+      )}
+      
+      {/* Walk the Grounds Panel */}
+      {showWalkGrounds && character && (
+        <WalkTheGroundsPanel
+          corner={corner}
+          character={character}
+          onClose={() => setShowWalkGrounds(false)}
+        />
+      )}
+      
+      {/* Sponsors Panel */}
+      {showSponsors && character && (
+        <SponsorDialoguePanel
+          corner={corner}
+          character={character}
+          onClose={() => setShowSponsors(false)}
+        />
+      )}
+      
+      {/* Storage Panel */}
+      {showStorage && character && (
+        <StoragePanel
+          corner={corner}
+          character={character}
+          onClose={() => setShowStorage(false)}
         />
       )}
     </>
@@ -2930,11 +2982,74 @@ const SpellsTab = ({ character, onOpenSpellPrep, isRestPhase, corner, isRotated 
 };
 
 // Actions Tab Component - Dynamic actions based on character equipment, spells, and features
-const ActionsTab = ({ character, isCurrentTurn, onAction, gauntletMode, itemsAtPosition = [], dispatch }) => {
+const ActionsTab = ({ character, isCurrentTurn, onAction, gauntletMode, itemsAtPosition = [], dispatch, corner, isRotated }) => {
   // Get all character actions dynamically
   const actions = useMemo(() => {
     return getCharacterActions(character);
   }, [character]);
+  
+  // Quick action slots state (6 slots)
+  const [quickSlots, setQuickSlots] = useState([null, null, null, null, null, null]);
+  const [showQuickbarPopout, setShowQuickbarPopout] = useState(false);
+  const [showActionSelection, setShowActionSelection] = useState(null);
+  
+  // Load quick slots from character data or localStorage
+  useEffect(() => {
+    if (character?.id) {
+      const savedSlots = localStorage.getItem(`quickSlots_${character.id}`);
+      if (savedSlots) {
+        try {
+          const parsed = JSON.parse(savedSlots);
+          // Validate and restore slots by matching action IDs
+          const restoredSlots = parsed.map(savedAction => {
+            if (!savedAction) return null;
+            // Find matching action in current actions
+            const allActions = [
+              ...actions.attacks,
+              ...actions.cantrips,
+              ...actions.spells,
+              ...actions.features,
+              ...actions.standard,
+              ...actions.bonus,
+              ...actions.reactions
+            ];
+            return allActions.find(a => a.id === savedAction.id) || savedAction;
+          });
+          setQuickSlots(restoredSlots);
+        } catch (e) {
+          console.warn('Failed to parse quick slots:', e);
+        }
+      }
+    }
+  }, [character?.id, actions]);
+  
+  // Save quick slots when changed
+  useEffect(() => {
+    if (character?.id && quickSlots.some(s => s !== null)) {
+      localStorage.setItem(`quickSlots_${character.id}`, JSON.stringify(quickSlots));
+    }
+  }, [quickSlots, character?.id]);
+  
+  // Handle quick slot assignment
+  const handleSlotAssign = (index, action) => {
+    setQuickSlots(prev => {
+      const newSlots = [...prev];
+      newSlots[index] = action;
+      return newSlots;
+    });
+    setShowActionSelection(null);
+  };
+  
+  // Handle using a quick slot action
+  const handleQuickSlotUse = (action) => {
+    if (!isCurrentTurn || !action) return;
+    onAction(action.type, action);
+  };
+  
+  // Handle slot long-press for assignment
+  const handleSlotLongPress = (index) => {
+    setShowActionSelection(index);
+  };
   
   // Handle pickup action (FREE action - doesn't consume action economy)
   const handlePickup = (item) => {
@@ -3026,20 +3141,42 @@ const ActionsTab = ({ character, isCurrentTurn, onAction, gauntletMode, itemsAtP
     );
   };
   
-  // Render spell button with slot info
-  const renderSpellButton = (spell) => {
+  // Render spell button with slot info and proper icons
+  const renderSpellButton = (spell, isCantrip = false) => {
     const canCast = spell.spellLevel === 0 || canCastSpell(character, spell.spellLevel);
     const slotInfo = spell.spellLevel > 0 ? getSpellSlotDisplay(spell.spellLevel) : null;
+    const iconPath = spell.spell ? getSpellIcon(spell.spell) : null;
     
     return (
       <button
         key={spell.id}
-        className={`action-btn spell-btn ${!isCurrentTurn ? 'disabled' : ''} ${!canCast ? 'unavailable' : ''}`}
+        className={`action-btn ${isCantrip ? 'cantrip-btn' : 'spell-btn'} ${!isCurrentTurn ? 'disabled' : ''} ${!canCast ? 'unavailable' : ''}`}
         onClick={() => onAction(spell.type, spell)}
         disabled={!isCurrentTurn || !canCast}
         title={spell.description}
       >
-        <span className="action-icon">{spell.icon}</span>
+        <div className="action-spell-icon-container">
+          {iconPath ? (
+            <>
+              <img 
+                src={iconPath}
+                alt={spell.name}
+                className="action-spell-icon-img"
+                onError={(e) => {
+                  e.target.style.display = 'none';
+                  if (e.target.nextSibling) {
+                    e.target.nextSibling.style.display = 'flex';
+                  }
+                }}
+              />
+              <span className="action-spell-icon-fallback" style={{display: 'none'}}>
+                {spell.icon}
+              </span>
+            </>
+          ) : (
+            <span className="action-spell-icon-fallback">{spell.icon}</span>
+          )}
+        </div>
         <div className="action-details">
           <span className="action-name">{spell.name}</span>
           <span className="action-meta">
@@ -3126,14 +3263,56 @@ const ActionsTab = ({ character, isCurrentTurn, onAction, gauntletMode, itemsAtP
         </div>
       )}
       
-      {/* Quick Actions Bar */}
-      <div className="quick-actions-bar">
-        {[0, 1, 2, 3, 4, 5].map(i => (
-          <div key={i} className="quick-action-slot empty">
-            <span className="quick-action-icon">+</span>
-          </div>
-        ))}
+      {/* Quick Actions Bar - Enhanced with functionality */}
+      <div className="quick-actions-bar-container">
+        <div className="quick-actions-header">
+          <span className="quick-actions-title">⚡ Quick Actions</span>
+          <button 
+            className="quick-actions-popout-btn"
+            onClick={() => setShowQuickbarPopout(true)}
+            title="Pop out quickbar"
+          >
+            📤 Pop Out
+          </button>
+        </div>
+        <div className="quick-actions-bar">
+          {quickSlots.map((action, idx) => (
+            <QuickActionSlot
+              key={idx}
+              index={idx}
+              action={action}
+              onUse={handleQuickSlotUse}
+              onLongPress={handleSlotLongPress}
+              isCurrentTurn={isCurrentTurn}
+            />
+          ))}
+        </div>
       </div>
+      
+      {/* Action Selection Modal */}
+      <ActionSelectionModal
+        isOpen={showActionSelection !== null}
+        onClose={() => setShowActionSelection(null)}
+        onSelect={(action) => handleSlotAssign(showActionSelection, action)}
+        actions={actions}
+        slotIndex={showActionSelection}
+        isRotated={isRotated}
+        currentAction={showActionSelection !== null ? quickSlots[showActionSelection] : null}
+      />
+      
+      {/* Floating Quickbar (Pop-out) */}
+      <FloatingQuickbar
+        isOpen={showQuickbarPopout}
+        onClose={() => setShowQuickbarPopout(false)}
+        quickSlots={quickSlots}
+        onSlotUse={handleQuickSlotUse}
+        onSlotAssign={handleSlotAssign}
+        actions={actions}
+        isCurrentTurn={isCurrentTurn}
+        isRotated={isRotated}
+        corner={corner}
+        characterName={character?.name}
+      />
       
       {/* Attacks Section */}
       {actions.attacks.length > 0 && (
@@ -3154,7 +3333,7 @@ const ActionsTab = ({ character, isCurrentTurn, onAction, gauntletMode, itemsAtP
             <span className="section-icon">✨</span> Cantrips
           </div>
           <div className="actions-list">
-            {actions.cantrips.map(cantrip => renderSpellButton(cantrip))}
+            {actions.cantrips.map(cantrip => renderSpellButton(cantrip, true))}
           </div>
         </div>
       )}
@@ -3180,7 +3359,7 @@ const ActionsTab = ({ character, isCurrentTurn, onAction, gauntletMode, itemsAtP
             )}
           </div>
           <div className="actions-list">
-            {actions.spells.map(spell => renderSpellButton(spell))}
+            {actions.spells.map(spell => renderSpellButton(spell, false))}
           </div>
         </div>
       )}

@@ -1135,7 +1135,13 @@ export const uiReducer = (state, action) => {
         pcSheets: new Map(),
         characterSheets: new Map(),
         // Clear any stale dice results
-        currentDiceRoll: null
+        currentDiceRoll: null,
+        // Clear all HUD chat/dice/combat logs for the new Gauntlet run
+        rightPanel: {
+          ...state.rightPanel,
+          chatLogs: [],
+          diceRolls: []
+        }
       };
 
     case 'LOAD_SAVED_GAME':

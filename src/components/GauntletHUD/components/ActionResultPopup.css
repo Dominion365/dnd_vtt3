@@ -363,6 +363,96 @@
   box-shadow: 0 2px 8px rgba(76, 175, 80, 0.3);
 }
 
+/* Saving Throw Result Section */
+.action-result-save {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  width: 100%;
+}
+
+.action-result-save.passed {
+  background: linear-gradient(135deg, rgba(76, 175, 80, 0.2), rgba(56, 142, 60, 0.2));
+  border: 1px solid rgba(76, 175, 80, 0.5);
+}
+
+.action-result-save.failed {
+  background: linear-gradient(135deg, rgba(255, 100, 100, 0.2), rgba(200, 50, 50, 0.2));
+  border: 1px solid rgba(255, 100, 100, 0.5);
+}
+
+.save-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 12px;
+}
+
+.save-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.save-dc {
+  font-size: 0.85rem;
+  font-weight: bold;
+  color: #ffd700;
+  background: rgba(0, 0, 0, 0.3);
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.save-roll-section {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 6px;
+}
+
+.roll-total.save-passed {
+  color: #4caf50;
+  text-shadow: 0 0 8px rgba(76, 175, 80, 0.5);
+}
+
+.roll-total.save-failed {
+  color: #ff6464;
+  text-shadow: 0 0 8px rgba(255, 100, 100, 0.5);
+}
+
+.save-result-badge {
+  font-size: 0.9rem;
+  font-weight: bold;
+  padding: 4px 12px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.save-result-badge.passed {
+  background: linear-gradient(135deg, #4caf50, #388e3c);
+  color: #fff;
+  animation: saveBadgePulse 0.3s ease-in-out;
+}
+
+.save-result-badge.failed {
+  background: linear-gradient(135deg, #ff6464, #c83232);
+  color: #fff;
+  animation: saveBadgePulse 0.3s ease-in-out;
+}
+
+@keyframes saveBadgePulse {
+  0% { transform: scale(0.8); opacity: 0; }
+  50% { transform: scale(1.1); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
 /* Responsive adjustments */
 @media (max-width: 768px) {
   .action-result-popup {

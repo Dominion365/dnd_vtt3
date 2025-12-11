@@ -515,7 +515,9 @@ export class CombatSystem {
   }
 
   applyDamage(target, damage) {
-    const newHp = Math.max(0, target.hp - damage);
+    // Handle both hp and hitPoints.current formats
+    const currentHp = target.hp ?? target.hitPoints?.current ?? 0;
+    const newHp = Math.max(0, currentHp - damage);
     
     this.dispatch({
       type: 'UPDATE_HP',
@@ -535,7 +537,10 @@ export class CombatSystem {
   }
 
   applyHealing(target, healAmount) {
-    const newHp = Math.min(target.maxHp, target.hp + healAmount);
+    // Handle both hp/maxHp and hitPoints formats
+    const currentHp = target.hp ?? target.hitPoints?.current ?? 0;
+    const maxHp = target.maxHp ?? target.hitPoints?.max ?? currentHp;
+    const newHp = Math.min(maxHp, currentHp + healAmount);
     
     this.dispatch({
       type: 'UPDATE_HP',
@@ -814,7 +819,9 @@ export class CombatSystem {
     const halfSize = Math.floor(size / 2);
     
     return entities.filter(entity => {
-      if (entity.hp <= 0) return false;
+      // Handle both hp and hitPoints.current formats
+      const currentHp = entity.hp ?? entity.hitPoints?.current ?? 0;
+      if (currentHp <= 0) return false;
       
       const inRangeX = entity.gridX >= centerX - halfSize && entity.gridX <= centerX + halfSize;
       const inRangeY = entity.gridY >= centerY - halfSize && entity.gridY <= centerY + halfSize;
@@ -876,7 +883,9 @@ export class CombatSystem {
     const entities = [...this.gameState.characters, ...this.gameState.enemies];
     
     return entities.filter(entity => {
-      if (entity.hp <= 0) return false;
+      // Handle both hp and hitPoints.current formats
+      const currentHp = entity.hp ?? entity.hitPoints?.current ?? 0;
+      if (currentHp <= 0) return false;
       const distance = Math.sqrt(
         Math.pow(entity.gridX - centerX, 2) + 
         Math.pow(entity.gridY - centerY, 2)
@@ -940,7 +949,9 @@ export class CombatSystem {
 
   canAttack(attacker, target, attackType = 'melee') {
     if (!attacker || !target) return false;
-    if (target.hp <= 0) return false;
+    // Handle both hp and hitPoints.current formats
+    const targetHp = target.hp ?? target.hitPoints?.current ?? 0;
+    if (targetHp <= 0) return false;
 
     const maxRange = attackType === 'melee' ? 1.5 : 6;
     return this.isInRange(attacker, target, maxRange);
