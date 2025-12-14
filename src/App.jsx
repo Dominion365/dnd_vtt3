@@ -28,6 +28,7 @@ import useChoiceDialog from './hooks/useChoiceDialog.jsx';
 import useGlobalTouchKeyboard from './hooks/useGlobalTouchKeyboard.jsx';
 import TouchKeyboard from './components/GauntletHUD/components/TouchKeyboard.jsx';
 import './App.css';
+import './styles/touch-optimizations.css';
 
 function AppContent() {
   const { state, dispatch, updateSettings, advanceTurn, toggleRightPanel, resetZoom } = useGame();

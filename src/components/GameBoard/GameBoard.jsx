@@ -1,5 +1,6 @@
 
 import React, { useRef, useEffect, useState } from 'react';
+import TokenContextMenu from './TokenContextMenu';
 import { useGame } from '../../context/GameContext';
 import { FogOfWarManager } from '../../systems/FogOfWarManager';
 import { RealTimeVisionManager } from '../../systems/RealTimeVisionManager';
@@ -73,17 +74,52 @@ const GameBoard = () => {
   // Process hit effects when pendingHitEffect changes
   useEffect(() => {
     if (!state.pendingHitEffect || !animationManager) return;
-    
+
     const { targetX, targetY, attackerX, attackerY, hitEffect } = state.pendingHitEffect;
-    
+
     console.log('[GameBoard] Processing hit effect:', hitEffect, 'at', targetX, targetY);
-    
+
     // Play the hit effect using AnimationManager
     animationManager.playHitImpact(targetX, targetY, hitEffect, attackerX, attackerY);
-    
+
     // Clear the pending hit effect
     dispatch({ type: 'CLEAR_HIT_EFFECT' });
   }, [state.pendingHitEffect, animationManager, dispatch]);
+
+  // Handle spell charge animations
+  useEffect(() => {
+    if (!state.spellCharge || !animationManager) return;
+
+    const { casterPosition, chargeEffectType, colorConfig } = state.spellCharge;
+
+    console.log('[GameBoard] Processing spell charge animation:', chargeEffectType);
+
+    // Play the appropriate charge animation based on type
+    switch (chargeEffectType) {
+      case ANIMATION_TYPES.SPELL_CHARGE_AURA:
+        animationManager.playSpellChargeAura(casterPosition.gridX, casterPosition.gridY, colorConfig);
+        break;
+      case ANIMATION_TYPES.SPELL_CHARGE_VORTEX:
+        animationManager.playSpellChargeVortex(casterPosition.gridX, casterPosition.gridY, colorConfig);
+        break;
+      case ANIMATION_TYPES.SPELL_CHARGE_RUNES:
+        animationManager.playSpellChargeRunes(casterPosition.gridX, casterPosition.gridY, colorConfig);
+        break;
+      case ANIMATION_TYPES.SPELL_CHARGE_SURGE:
+        animationManager.playSpellChargeSurge(casterPosition.gridX, casterPosition.gridY, colorConfig);
+        break;
+      case ANIMATION_TYPES.SPELL_CHARGE_RADIANCE:
+        animationManager.playSpellChargeRadiance(casterPosition.gridX, casterPosition.gridY, colorConfig);
+        break;
+      default:
+        console.warn('[GameBoard] Unknown spell charge effect type:', chargeEffectType);
+        // Fallback to aura charge
+        animationManager.playSpellChargeAura(casterPosition.gridX, casterPosition.gridY, colorConfig);
+    }
+
+    // Clear the spell charge effect after it's triggered
+    dispatch({ type: 'CLEAR_SPELL_CHARGE' });
+  }, [state.spellCharge, animationManager, dispatch]);
   
   // Handle Spell Animations
   useEffect(() => {
@@ -209,7 +245,9 @@ const GameBoard = () => {
     handleWheel,
     handleTouchStart,
     handleTouchMove,
-    handleTouchEnd
+    handleTouchEnd,
+    contextMenu,
+    setContextMenu
   } = useGameBoardInput({
     canvasRef,
     videoRef,
@@ -255,6 +293,52 @@ const GameBoard = () => {
     allWalls,
     allDoors
   });
+
+  // Handle context menu actions
+  const handleContextMenuAction = (action, entity) => {
+    switch (action) {
+      case 'remove':
+        removeCharacter(entity.id);
+        setContextMenu(null);
+        break;
+
+      case 'bigger':
+        // Get current size and find next bigger size
+        const sizeOrder = ['T', 'S', 'M', 'L', 'H', 'G'];
+        const currentIndex = sizeOrder.indexOf(entity.size);
+        if (currentIndex < sizeOrder.length - 1) {
+          const newSize = sizeOrder[currentIndex + 1];
+          dispatch({ type: 'CHANGE_TOKEN_SIZE', payload: { entityId: entity.id, newSize } });
+        }
+        setContextMenu(null);
+        break;
+
+      case 'smaller':
+        // Get current size and find next smaller size
+        const sizeOrderSmaller = ['T', 'S', 'M', 'L', 'H', 'G'];
+        const currentIndexSmaller = sizeOrderSmaller.indexOf(entity.size);
+        if (currentIndexSmaller > 0) {
+          const newSize = sizeOrderSmaller[currentIndexSmaller - 1];
+          dispatch({ type: 'CHANGE_TOKEN_SIZE', payload: { entityId: entity.id, newSize } });
+        }
+        setContextMenu(null);
+        break;
+
+      case 'add-to-combat':
+        dispatch({ type: 'ADD_TO_COMBAT', payload: { entityId: entity.id } });
+        setContextMenu(null);
+        break;
+
+      case 'remove-from-combat':
+        dispatch({ type: 'REMOVE_FROM_COMBAT', payload: { entityId: entity.id } });
+        setContextMenu(null);
+        break;
+
+      default:
+        setContextMenu(null);
+        break;
+    }
+  };
 
   // Register screenshot callback
   useEffect(() => {
@@ -917,6 +1001,16 @@ const GameBoard = () => {
             rotated={true}
           />
         </>
+      )}
+
+      {/* Token Context Menu */}
+      {contextMenu && (
+        <TokenContextMenu
+          position={contextMenu.position}
+          entity={contextMenu.entity}
+          onClose={() => setContextMenu(null)}
+          onAction={(action) => handleContextMenuAction(action, contextMenu.entity)}
+        />
       )}
     </div>
   );

@@ -1,0 +1,78 @@
+.token-context-menu {
+  background-color: rgba(30, 30, 30, 0.95);
+  border-radius: 8px;
+  padding: 8px 0;
+  min-width: 180px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(100, 100, 100, 0.3);
+  backdrop-filter: blur(5px);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  color: #ffffff;
+  user-select: none;
+  transform: translate(-50%, -50%);
+}
+
+.context-menu-header {
+  padding: 8px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  margin-bottom: 4px;
+}
+
+.entity-name {
+  font-weight: 600;
+  font-size: 14px;
+  display: block;
+}
+
+.entity-size {
+  font-size: 11px;
+  color: #a0a0a0;
+  display: block;
+  margin-top: 2px;
+}
+
+.context-menu-items {
+  display: flex;
+  flex-direction: column;
+}
+
+.context-menu-item {
+  background: none;
+  border: none;
+  color: #ffffff;
+  padding: 8px 12px;
+  text-align: left;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+  display: flex;
+  align-items: center;
+}
+
+.context-menu-item:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.context-menu-item:active {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+.context-menu-item:focus {
+  outline: none;
+  background-color: rgba(255, 255, 255, 0.15);
+}
+
+/* Add some spacing between items */
+.context-menu-item + .context-menu-item {
+  margin-top: 2px;
+}
+
+/* Disabled state for size buttons when at limits */
+.context-menu-item[disabled] {
+  color: #666666;
+  cursor: not-allowed;
+}
+
+.context-menu-item[disabled]:hover {
+  background-color: transparent;
+}

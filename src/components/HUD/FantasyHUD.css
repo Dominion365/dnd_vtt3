@@ -112,14 +112,7 @@
   overflow-x: hidden;
   padding: 0;
   position: relative;
-  /* Enable touch scrolling */
-  touch-action: pan-y;
   -webkit-overflow-scrolling: touch;
-  /* Allow scrolling but prevent text selection */
-  -webkit-user-select: none;
-  -moz-user-select: none;
-  -ms-user-select: none;
-  user-select: none;
 }
 
 /* Chat Tab specific styling */
@@ -131,22 +124,15 @@
 }
 
 .chat-messages-list {
-  flex: 1;
   padding: 10px;
-  overflow-y: auto;
+  overflow-y: visible; /* Don't create own scrollbar */
   overflow-x: hidden;
   display: flex;
   flex-direction: column;
   gap: 8px;
   margin-bottom: 50px; /* Space for input area */
-  /* Enable touch scrolling */
-  touch-action: pan-y;
-  -webkit-overflow-scrolling: touch;
-  /* Allow scrolling but prevent text selection */
-  -webkit-user-select: none;
-  -moz-user-select: none;
-  -ms-user-select: none;
-  user-select: none;
+  min-height: 100%;
+  flex: 1;
 }
 
 .chat-message {
@@ -261,19 +247,11 @@
 
 .skills-list {
   flex: 1;
-  overflow-y: auto;
+  overflow-y: visible; /* Don't create own scrollbar */
   overflow-x: hidden;
   padding: 8px 4px 8px 8px; /* Extra space for scrollbar */
   display: flex;
   flex-direction: column;
-  /* Enable touch scrolling */
-  touch-action: pan-y;
-  -webkit-overflow-scrolling: touch;
-  /* Allow scrolling but prevent text selection */
-  -webkit-user-select: none;
-  -moz-user-select: none;
-  -ms-user-select: none;
-  user-select: none;
 }
 
 .skill-row {
@@ -361,6 +339,9 @@
   grid-template-columns: repeat(2, 1fr);
   gap: 8px;
   padding: 10px;
+  height: 100%;
+  overflow-y: visible; /* Don't create own scrollbar */
+  overflow-x: hidden;
 }
 
 .action-card {
@@ -419,11 +400,6 @@
 .hud-move-btn {
   top: 8px; /* Moved inside the HUD */
   right: 12px;
-  cursor: grab;
-}
-
-.hud-move-btn:active {
-  cursor: grabbing;
 }
 
 .hud-settings-btn {
@@ -434,6 +410,9 @@
 /* Inventory/Items */
 .inventory-list {
   padding: 8px;
+  height: 100%;
+  overflow-y: visible; /* Don't create own scrollbar */
+  overflow-x: hidden;
 }
 
 .item-row {
@@ -479,6 +458,9 @@
 /* Initiative Tab */
 .initiative-list {
   padding: 0;
+  height: 100%;
+  overflow-y: visible; /* Don't create own scrollbar */
+  overflow-x: hidden;
 }
 
 .initiative-row {

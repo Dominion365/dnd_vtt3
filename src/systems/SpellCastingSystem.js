@@ -8,7 +8,7 @@
 
 import { rollDice } from '../utils/dice';
 import { calculateAbilityModifier } from '../models/PlayerCharacter';
-import { getSpellAnimationConfig } from '../utils/spellEffects';
+import { getSpellAnimationConfig, getSpellChargeEffectType, getSpellColor } from '../utils/spellEffects';
 
 /**
  * SpellCastingSystem
@@ -142,6 +142,9 @@ export class SpellCastingSystem {
     // Determine targeting requirements
     const targetingMode = this.getTargetingMode(spell);
 
+    // Trigger spell charge animation
+    this.triggerSpellChargeAnimation(caster, spell);
+
     // Dispatch to GameContext to activate spell casting overlay
     this.dispatch({
       type: 'INITIATE_SPELL_CAST',
@@ -161,6 +164,35 @@ export class SpellCastingSystem {
       casterStats,
       targetingMode
     };
+  }
+
+  /**
+   * Trigger spell charge animation before the actual spell cast
+   * @param {Object} caster - Caster entity
+   * @param {Object} spell - Spell object
+   */
+  triggerSpellChargeAnimation(caster, spell) {
+    // Determine charge effect type based on spell properties
+    const chargeEffectType = getSpellChargeEffectType(spell);
+
+    // Get appropriate colors for this spell type
+    const damageType = spell.damageType || (spell.damageInflict && spell.damageInflict[0]);
+    const colorConfig = getSpellColor(damageType, spell.school);
+
+    // Dispatch charge animation event
+    this.dispatch({
+      type: 'TRIGGER_SPELL_CHARGE',
+      payload: {
+        casterId: caster.id,
+        casterPosition: {
+          gridX: caster.gridX,
+          gridY: caster.gridY
+        },
+        spellName: spell.name,
+        chargeEffectType,
+        colorConfig
+      }
+    });
   }
 
   /**

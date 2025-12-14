@@ -1,0 +1,628 @@
+/**
+ * Global Touch Optimizations
+ * CSS styles for touch-optimized interactions across the application
+ */
+
+/* =================================
+   GLOBAL TOUCH OPTIMIZATIONS
+   ================================= */
+
+/* Prevent text selection during touch interactions */
+.touch-active {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Prevent default touch behaviors where needed */
+.no-touch-action {
+  touch-action: none;
+}
+
+/* Allow only specific touch actions */
+.touch-pan-y {
+  touch-action: pan-y;
+}
+
+.touch-pan-x {
+  touch-action: pan-x;
+}
+
+.touch-manipulation {
+  touch-action: manipulation; /* Allow pan/zoom but prevent double-tap zoom */
+}
+
+/* =================================
+   TOUCH TARGET SIZES
+   ================================= */
+
+/* Minimum touch target size (WCAG 2.1 recommends 44x44px) */
+.touch-target {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.touch-target-large {
+  min-width: 48px;
+  min-height: 48px;
+}
+
+.touch-target-xl {
+  min-width: 56px;
+  min-height: 56px;
+}
+
+/* =================================
+   TOUCH FEEDBACK STATES
+   ================================= */
+
+/* Touch feedback - scale down on press */
+.touch-feedback:active {
+  transform: scale(0.95);
+  opacity: 0.8;
+}
+
+.touch-feedback-subtle:active {
+  transform: scale(0.98);
+  opacity: 0.9;
+}
+
+/* Ripple effect container */
+.touch-ripple {
+  position: relative;
+  overflow: hidden;
+}
+
+.touch-ripple::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition: width 0.3s, height 0.3s, opacity 0.3s;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.touch-ripple:active::after {
+  width: 200%;
+  height: 200%;
+  opacity: 1;
+}
+
+/* Dark ripple variant */
+.touch-ripple-dark::after {
+  background: rgba(0, 0, 0, 0.2);
+}
+
+/* =================================
+   SCROLLABLE AREAS
+   ================================= */
+
+.touch-scrollable {
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch; /* Momentum scrolling on iOS */
+  overscroll-behavior: contain; /* Prevent scroll chaining */
+}
+
+.touch-scrollable-x {
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+
+.touch-scrollable-both {
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+/* Hide scrollbar but keep functionality */
+.touch-scrollable::-webkit-scrollbar {
+  width: 4px;
+}
+
+.touch-scrollable::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 2px;
+}
+
+.touch-scrollable::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.touch-scrollable-x::-webkit-scrollbar {
+  height: 4px;
+}
+
+.touch-scrollable-x::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 2px;
+}
+
+/* =================================
+   DRAG HANDLE INDICATOR
+   ================================= */
+
+.drag-handle {
+  width: 40px;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 2px;
+  margin: 8px auto;
+}
+
+.drag-handle-small {
+  width: 30px;
+  height: 3px;
+}
+
+.drag-handle-vertical {
+  width: 4px;
+  height: 40px;
+}
+
+/* =================================
+   TOUCH-OPTIMIZED BUTTONS
+   ================================= */
+
+button.touch-btn,
+.touch-btn {
+  padding: 12px 24px;
+  min-height: 44px;
+  font-size: 16px; /* Prevent iOS zoom on focus */
+  border-radius: 8px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+}
+
+button.touch-btn-small,
+.touch-btn-small {
+  padding: 8px 16px;
+  min-height: 36px;
+  font-size: 14px;
+}
+
+button.touch-btn-large,
+.touch-btn-large {
+  padding: 16px 32px;
+  min-height: 56px;
+  font-size: 18px;
+}
+
+/* Icon-only touch button */
+button.touch-btn-icon,
+.touch-btn-icon {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+/* =================================
+   TOUCH-OPTIMIZED INPUTS
+   ================================= */
+
+input.touch-input,
+textarea.touch-textarea,
+select.touch-select {
+  font-size: 16px; /* Prevent iOS zoom */
+  padding: 12px;
+  min-height: 44px;
+  border-radius: 8px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* Touch-friendly checkbox */
+.touch-checkbox {
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  min-height: 24px;
+  touch-action: manipulation;
+}
+
+/* Touch-friendly slider/range */
+input[type="range"].touch-slider {
+  height: 32px;
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+}
+
+input[type="range"].touch-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #fff;
+  cursor: pointer;
+}
+
+input[type="range"].touch-slider::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* =================================
+   TOGGLE SWITCHES
+   ================================= */
+
+.touch-toggle {
+  position: relative;
+  width: 52px;
+  height: 28px;
+  min-width: 52px;
+  min-height: 28px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 14px;
+  cursor: pointer;
+  transition: background 0.2s;
+  touch-action: manipulation;
+}
+
+.touch-toggle.active {
+  background: #4caf50;
+}
+
+.touch-toggle::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 24px;
+  height: 24px;
+  background: #fff;
+  border-radius: 50%;
+  transition: transform 0.2s;
+}
+
+.touch-toggle.active::after {
+  transform: translateX(24px);
+}
+
+/* =================================
+   PREVENT CALLOUTS AND HIGHLIGHTS
+   ================================= */
+
+/* Prevent callouts on long-press (iOS) */
+.no-callout {
+  -webkit-touch-callout: none;
+}
+
+/* Remove tap highlight color globally */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Prevent text selection on touch elements */
+.no-select {
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+}
+
+/* =================================
+   GAMEBOARD TOUCH STYLES
+   ================================= */
+
+.game-board-container {
+  touch-action: none; /* We handle all touch events */
+}
+
+.game-board-container.panning {
+  cursor: grabbing;
+}
+
+/* Token touch styles */
+.token {
+  touch-action: none;
+}
+
+.token.touch-selected {
+  box-shadow: 0 0 20px rgba(0, 255, 255, 0.8);
+  transform: scale(1.1);
+}
+
+.token.touch-dragging {
+  opacity: 0.8;
+  transform: scale(1.15);
+  z-index: 1000;
+}
+
+.token.long-press-active {
+  animation: token-pulse 0.5s ease-in-out;
+}
+
+@keyframes token-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+/* =================================
+   HUD TOUCH STYLES
+   ================================= */
+
+.gauntlet-player-hud {
+  touch-action: none; /* Prevent browser gestures on HUD */
+}
+
+.hud-tab-btn {
+  min-width: 44px;
+  min-height: 44px;
+  touch-action: manipulation;
+}
+
+.hud-content-area {
+  touch-action: pan-y; /* Allow vertical scrolling */
+}
+
+/* =================================
+   RIGHT PANEL TOUCH STYLES
+   ================================= */
+
+.right-side-panel {
+  touch-action: none;
+}
+
+.panel-tab-content {
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* =================================
+   POPUP TOUCH STYLES
+   ================================= */
+
+.popup-header {
+  touch-action: none; /* Draggable */
+  cursor: grab;
+}
+
+.popup-header:active {
+  cursor: grabbing;
+}
+
+.popup-content {
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Slide-out panel touch */
+.slide-out-panel {
+  touch-action: pan-x; /* Allow swipe to close */
+}
+
+.slide-out-content {
+  touch-action: pan-y;
+}
+
+/* =================================
+   ACTION BUTTONS
+   ================================= */
+
+.action-btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 12px;
+  touch-action: manipulation;
+}
+
+.quick-action-slot {
+  min-width: 48px;
+  min-height: 48px;
+  touch-action: manipulation;
+}
+
+/* =================================
+   SWIPE INDICATORS
+   ================================= */
+
+.swipe-indicator {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+.swipe-indicator-left,
+.swipe-indicator-right {
+  top: 50%;
+  transform: translateY(-50%);
+  width: 4px;
+  height: 60px;
+}
+
+.swipe-indicator-left {
+  left: 4px;
+}
+
+.swipe-indicator-right {
+  right: 4px;
+}
+
+.swipe-indicator-top,
+.swipe-indicator-bottom {
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60px;
+  height: 4px;
+}
+
+.swipe-indicator-top {
+  top: 4px;
+}
+
+.swipe-indicator-bottom {
+  bottom: 4px;
+}
+
+/* =================================
+   PULL TO REFRESH INDICATOR
+   ================================= */
+
+.pull-to-refresh-indicator {
+  position: absolute;
+  top: -50px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  transition: transform 0.2s;
+}
+
+.pull-to-refresh-indicator.active {
+  animation: pull-refresh-spin 1s linear infinite;
+}
+
+@keyframes pull-refresh-spin {
+  from { transform: translateX(-50%) rotate(0deg); }
+  to { transform: translateX(-50%) rotate(360deg); }
+}
+
+/* =================================
+   SCROLL INDICATORS
+   ================================= */
+
+.scroll-indicator {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 2px;
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+
+.scroll-indicator.visible {
+  opacity: 1;
+}
+
+.scroll-indicator-vertical {
+  right: 2px;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+}
+
+.scroll-indicator-horizontal {
+  bottom: 2px;
+  left: 0;
+  right: 0;
+  height: 4px;
+}
+
+.scroll-indicator-thumb {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.5);
+  border-radius: 2px;
+}
+
+/* =================================
+   HAPTIC FEEDBACK ANIMATIONS
+   ================================= */
+
+/* Haptic tap animation */
+@keyframes haptic-tap {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+
+/* Haptic double-tap animation */
+@keyframes haptic-double-tap {
+  0%, 100% { transform: translateY(0); }
+  25% { transform: translateY(-2px); }
+  50% { transform: translateY(0); }
+  75% { transform: translateY(-2px); }
+}
+
+/* Haptic long-press animation */
+@keyframes haptic-long-press {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(0.98); }
+}
+
+/* Haptic success animation */
+@keyframes haptic-success {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+/* Haptic error animation */
+@keyframes haptic-error {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-3px); }
+  50% { transform: translateX(3px); }
+  75% { transform: translateX(-3px); }
+}
+
+/* Haptic end animation */
+@keyframes haptic-end {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(0.99); }
+}
+
+/* =================================
+   RESPONSIVE TOUCH ADJUSTMENTS
+   ================================= */
+
+/* Larger touch targets on mobile */
+@media (max-width: 768px), (pointer: coarse) {
+  button.touch-btn,
+  .touch-btn {
+    min-height: 48px;
+    padding: 14px 28px;
+  }
+
+  button.touch-btn-icon,
+  .touch-btn-icon {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    min-height: 48px;
+  }
+
+  .touch-target {
+    min-width: 48px;
+    min-height: 48px;
+  }
+
+  .action-btn {
+    min-height: 48px;
+    min-width: 48px;
+  }
+
+  .quick-action-slot {
+    min-width: 52px;
+    min-height: 52px;
+  }
+}
+
+/* Extra large screens / touch monitors */
+@media (min-width: 1920px) and (pointer: coarse) {
+  button.touch-btn,
+  .touch-btn {
+    min-height: 56px;
+    padding: 16px 32px;
+    font-size: 18px;
+  }
+}

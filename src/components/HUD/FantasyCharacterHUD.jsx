@@ -364,6 +364,7 @@ const FantasyCharacterHUD = ({ character, corner }) => {
   const [manualRollData, setManualRollData] = useState(null); // { type, modifier, notation, onComplete }
 
   const hudRef = useRef(null);
+  const contentAreaRef = useRef(null);
 
   // HUD Instance Settings (from context or defaults)
   const hudSettings = state.hudSettings?.[corner] || {};
@@ -614,7 +615,7 @@ const FantasyCharacterHUD = ({ character, corner }) => {
         </div>
       </div>
 
-      <div className="hud-content-area">
+      <div className="hud-content-area" ref={contentAreaRef}>
         {renderTabContent()}
       </div>
 
@@ -655,6 +656,7 @@ const ChatTabContent = ({ character, state }) => {
   const [input, setInput] = useState('');
   const messages = state.rightPanel?.chatLogs || [];
   const messagesRef = useRef(null);
+  const chatInputRef = useRef(null);
 
   useEffect(() => {
     if (messagesRef.current) {
@@ -694,7 +696,7 @@ const ChatTabContent = ({ character, state }) => {
           </div>
         ))}
       </div>
-      <div className="chat-input-area">
+      <div className="chat-input-area" ref={chatInputRef}>
         <input
             type="text"
             className="chat-input-field"
@@ -710,6 +712,7 @@ const ChatTabContent = ({ character, state }) => {
 
 const InitiativeTabContent = ({ character, state }) => {
   const turnOrder = state.turnOrder || [];
+  const initiativeRef = useRef(null);
 
   if (!character) {
     return (
@@ -722,7 +725,7 @@ const InitiativeTabContent = ({ character, state }) => {
   }
 
   return (
-    <div className="initiative-list">
+    <div className="initiative-list" ref={initiativeRef}>
         {turnOrder.length === 0 && <div style={{padding:10, textAlign:'center', color:'#aaa'}}>No combat active</div>}
         {turnOrder.map((entity, idx) => (
             <div key={entity.id || idx} className={`initiative-row ${idx === state.currentTurnIndex ? 'active' : ''}`}>
@@ -743,6 +746,7 @@ const SkillsTabContent = ({ character, dispatch, settings, requestManualRoll }) 
     insight: 10,
     investigation: 10
   });
+  const skillsRef = useRef(null);
 
   // Update passive scores when character changes
   useEffect(() => {
@@ -824,7 +828,7 @@ const SkillsTabContent = ({ character, dispatch, settings, requestManualRoll }) 
   };
 
   return (
-    <div className="skills-list-container">
+    <div className="skills-list-container" ref={skillsRef}>
       <div className="skills-list">
         {SKILLS_CONFIG.map((config) => {
           const skillData = calculateSkillModifier(character, config.key);
@@ -862,6 +866,8 @@ const SkillsTabContent = ({ character, dispatch, settings, requestManualRoll }) 
 };
 
 const InventoryTabContent = ({ character }) => {
+    const inventoryRef = useRef(null);
+
     if (!character) {
         return (
             <div className="inventory-list">
@@ -874,7 +880,7 @@ const InventoryTabContent = ({ character }) => {
 
     const items = character.inventory?.items || [];
     return (
-        <div className="inventory-list">
+        <div className="inventory-list" ref={inventoryRef}>
              {items.length === 0 && <div style={{padding:10, textAlign:'center', color:'#aaa'}}>Empty Inventory</div>}
              {items.map((item, i) => (
                  <div key={i} className={`item-row ${item.rarity === 'rare' ? 'rare' : ''}`}>
@@ -890,6 +896,8 @@ const InventoryTabContent = ({ character }) => {
 };
 
 const EquipmentTabContent = ({ character }) => {
+    const equipmentRef = useRef(null);
+
     if (!character) {
         return (
             <div className="inventory-list">
@@ -904,7 +912,7 @@ const EquipmentTabContent = ({ character }) => {
     const slots = ['main_hand', 'off_hand', 'armor', 'head'];
 
     return (
-        <div className="inventory-list">
+        <div className="inventory-list" ref={equipmentRef}>
             {slots.map(slot => (
                 <div key={slot} className="item-row">
                     <div className="item-icon"><Icons.Equipment /></div>
@@ -920,6 +928,7 @@ const EquipmentTabContent = ({ character }) => {
 
 const ActionsTabContent = ({ character, dispatch, isCurrentTurn, state, animationManager, corner, onAssignCharacter }) => {
     const actions = character ? getCharacterActions(character) : [];
+    const actionsRef = useRef(null);
 
     const handleAction = (actionItem) => {
       if (!isCurrentTurn && character) {
@@ -1074,7 +1083,7 @@ const ActionsTabContent = ({ character, dispatch, isCurrentTurn, state, animatio
     }
 
     return (
-        <div className="actions-container-wrapper">
+        <div className="actions-container-wrapper" ref={actionsRef}>
              {state.gauntletModeActive && gauntletGoal && (
                  <div className="secret-goal-widget">
                      <span className="goal-title">Secret Goal</span>
@@ -1085,11 +1094,9 @@ const ActionsTabContent = ({ character, dispatch, isCurrentTurn, state, animatio
                  </div>
              )}
             <div className="actions-grid">
-            {actions.map((action, i) => {
-                // Filter out Showboat if not in Gauntlet mode
-                if (action.action === 'SHOWBOAT' && !state.gauntletModeActive) return null;
-
-                return (
+            {actions
+              .filter(action => !(action.action === 'SHOWBOAT' && !state.gauntletModeActive))
+              .map((action, i) => (
                     <div
                       key={action.id || i}
                       className={`action-card ${!isCurrentTurn ? 'disabled' : ''} type-${action.type}`}
@@ -1102,8 +1109,7 @@ const ActionsTabContent = ({ character, dispatch, isCurrentTurn, state, animatio
                         </span>
                         <span className="action-name">{action.name}</span>
                     </div>
-                );
-            })}
+            ))}
         </div>
         </div>
     );

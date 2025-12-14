@@ -8,6 +8,17 @@
   z-index: 10;
 }
 
+/* Default mode - same pointer events behavior as gauntlet mode */
+.hud-container-wrapper.default-mode {
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* Allow individual HUD panels in default mode to receive clicks */
+.hud-container-wrapper.default-mode .gauntlet-player-hud {
+  pointer-events: auto;
+}
+
 /* Gauntlet mode - only HUD panels should capture clicks, not the wrapper */
 .hud-container-wrapper.gauntlet-mode {
   pointer-events: none; /* Wrapper doesn't block clicks */

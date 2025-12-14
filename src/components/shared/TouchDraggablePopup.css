@@ -1,0 +1,479 @@
+/**
+ * TouchDraggablePopup Styles
+ * Styles for touch-optimized popup components
+ */
+
+/* =================================
+   TOUCH DRAGGABLE POPUP
+   ================================= */
+
+.touch-draggable-popup {
+  position: fixed;
+  background: linear-gradient(180deg, #2a2a3a 0%, #1a1a2a 100%);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  max-height: 80vh;
+  touch-action: none;
+}
+
+.touch-draggable-popup.dragging {
+  opacity: 0.95;
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.6);
+}
+
+/* Size variants */
+.touch-draggable-popup.size-small {
+  width: 280px;
+  max-width: 90vw;
+}
+
+.touch-draggable-popup.size-medium {
+  width: 400px;
+  max-width: 90vw;
+}
+
+.touch-draggable-popup.size-large {
+  width: 600px;
+  max-width: 95vw;
+}
+
+.touch-draggable-popup.size-auto {
+  width: auto;
+  max-width: 95vw;
+}
+
+/* Popup Header */
+.popup-header {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  background: rgba(0, 0, 0, 0.2);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  min-height: 48px;
+}
+
+.popup-header:active {
+  cursor: grabbing;
+}
+
+/* Drag indicator */
+.popup-drag-indicator {
+  width: 40px;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 2px;
+  margin: 0 auto 8px;
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* Popup Title */
+.popup-title {
+  flex: 1;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Close Button */
+.popup-close-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  border-radius: 8px;
+  color: rgba(255, 255, 255, 0.7);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-left: 8px;
+  touch-action: manipulation;
+}
+
+.popup-close-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+.popup-close-btn:active {
+  transform: scale(0.95);
+  background: rgba(255, 100, 100, 0.3);
+}
+
+/* Popup Content */
+.popup-content {
+  flex: 1;
+  padding: 16px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+
+/* Custom scrollbar for popup content */
+.popup-content::-webkit-scrollbar {
+  width: 6px;
+}
+
+.popup-content::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.popup-content::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 3px;
+}
+
+.popup-content::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* =================================
+   POPUP BACKDROP
+   ================================= */
+
+.popup-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+  touch-action: none;
+}
+
+/* =================================
+   TOUCH MODAL
+   ================================= */
+
+.touch-modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.touch-modal {
+  background: linear-gradient(180deg, #2a2a3a 0%, #1a1a2a 100%);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 16px;
+  box-shadow: 0 16px 64px rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+  max-height: 85vh;
+  animation: slideUp 0.3s ease;
+  overflow: hidden;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Modal sizes */
+.touch-modal.size-small {
+  width: 320px;
+  max-width: 90vw;
+}
+
+.touch-modal.size-medium {
+  width: 480px;
+  max-width: 90vw;
+}
+
+.touch-modal.size-large {
+  width: 720px;
+  max-width: 95vw;
+}
+
+/* Modal Header */
+.modal-header {
+  display: flex;
+  align-items: center;
+  padding: 16px 20px;
+  background: rgba(0, 0, 0, 0.2);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  min-height: 56px;
+}
+
+.modal-title {
+  flex: 1;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.modal-close-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  border-radius: 8px;
+  color: rgba(255, 255, 255, 0.7);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  touch-action: manipulation;
+}
+
+.modal-close-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+.modal-close-btn:active {
+  transform: scale(0.95);
+}
+
+/* Modal Content */
+.modal-content {
+  flex: 1;
+  padding: 20px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+
+/* =================================
+   SLIDE OUT PANEL
+   ================================= */
+
+.slide-out-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+}
+
+.touch-slide-out-panel {
+  position: fixed;
+  background: linear-gradient(180deg, #2a2a3a 0%, #1a1a2a 100%);
+  box-shadow: 0 0 32px rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.1s ease-out, opacity 0.1s ease-out;
+  touch-action: pan-x;
+}
+
+/* Direction variants */
+.touch-slide-out-panel.direction-right {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 350px;
+  max-width: 85vw;
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+  animation: slideInRight 0.3s ease;
+}
+
+@keyframes slideInRight {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+.touch-slide-out-panel.direction-left {
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 350px;
+  max-width: 85vw;
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+  animation: slideInLeft 0.3s ease;
+}
+
+@keyframes slideInLeft {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+
+.touch-slide-out-panel.direction-bottom {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 60vh;
+  max-height: 80vh;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px 16px 0 0;
+  animation: slideInBottom 0.3s ease;
+  touch-action: pan-y;
+}
+
+@keyframes slideInBottom {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+.touch-slide-out-panel.direction-top {
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 60vh;
+  max-height: 80vh;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0 0 16px 16px;
+  animation: slideInTop 0.3s ease;
+  touch-action: pan-y;
+}
+
+@keyframes slideInTop {
+  from { transform: translateY(-100%); }
+  to { transform: translateY(0); }
+}
+
+/* Slide Out Header */
+.slide-out-header {
+  display: flex;
+  align-items: center;
+  padding: 16px 20px;
+  background: rgba(0, 0, 0, 0.2);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  min-height: 56px;
+  position: relative;
+}
+
+.slide-out-drag-indicator {
+  width: 40px;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 2px;
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.slide-out-title {
+  flex: 1;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.slide-out-close-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  border-radius: 8px;
+  color: rgba(255, 255, 255, 0.7);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  touch-action: manipulation;
+}
+
+.slide-out-close-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+.slide-out-close-btn:active {
+  transform: scale(0.95);
+}
+
+/* Slide Out Content */
+.slide-out-content {
+  flex: 1;
+  padding: 20px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+
+/* =================================
+   RESPONSIVE ADJUSTMENTS
+   ================================= */
+
+@media (max-width: 768px) {
+  .touch-draggable-popup.size-medium,
+  .touch-draggable-popup.size-large {
+    width: 95vw;
+  }
+
+  .touch-modal.size-medium,
+  .touch-modal.size-large {
+    width: 95vw;
+  }
+
+  .touch-slide-out-panel.direction-right,
+  .touch-slide-out-panel.direction-left {
+    width: 90vw;
+  }
+}
+
+/* =================================
+   TOUCH FEEDBACK
+   ================================= */
+
+.touch-draggable-popup button:active,
+.touch-modal button:active,
+.touch-slide-out-panel button:active {
+  transform: scale(0.95);
+}
+
+/* Ensure tap highlight is removed */
+.touch-draggable-popup *,
+.touch-modal *,
+.touch-slide-out-panel * {
+  -webkit-tap-highlight-color: transparent;
+}

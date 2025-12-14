@@ -1,5 +1,6 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useGame } from '../../context/GameContext/index';
+import { useDragScroll } from '../../hooks/useDragScroll';
 import './InitiativeTracker.css';
 
 /**
@@ -29,8 +30,18 @@ const getInjuryState = (currentHp, maxHp) => {
 };
 
 const InitiativeTracker = () => {
-  const { state, highlightEntity } = useGame();
+  const { state, highlightEntity, dispatch } = useGame();
   const animationTimerRef = useRef(null);
+  const [draggedItem, setDraggedItem] = useState(null);
+  const [dragOverIndex, setDragOverIndex] = useState(null);
+  const turnListRef = useRef(null);
+
+  // Add touch scrolling to initiative list
+  useDragScroll({
+    containerRef: turnListRef,
+    enabled: true,
+    direction: 'vertical'
+  });
 
   // Cleanup timer on unmount
   useEffect(() => {
@@ -49,6 +60,59 @@ const InitiativeTracker = () => {
   if (state.settings.initiativeTrackerPosition === 'hidden') {
     return null;
   }
+
+  /**
+   * Handle touch drag start for reordering
+   */
+  const handleDragStart = (index, e) => {
+    e.preventDefault();
+    setDraggedItem(state.turnOrder[index]);
+    setDragOverIndex(index);
+  };
+
+  /**
+   * Handle touch drag over for reordering
+   */
+  const handleDragOver = (index, e) => {
+    e.preventDefault();
+    setDragOverIndex(index);
+  };
+
+  /**
+   * Handle touch drag end for reordering
+   */
+  const handleDragEnd = (index, e) => {
+    e.preventDefault();
+    if (draggedItem && dragOverIndex !== null && dragOverIndex !== index) {
+      // Create new turn order with reordered items
+      const newTurnOrder = [...state.turnOrder];
+      newTurnOrder.splice(index, 1); // Remove from original position
+      newTurnOrder.splice(dragOverIndex, 0, draggedItem); // Insert at new position
+
+      // Update current turn index if needed
+      let newCurrentTurnIndex = state.currentTurnIndex;
+      if (state.currentTurnIndex === index) {
+        newCurrentTurnIndex = dragOverIndex;
+      } else if (index < dragOverIndex && state.currentTurnIndex > index && state.currentTurnIndex <= dragOverIndex) {
+        newCurrentTurnIndex = state.currentTurnIndex - 1;
+      } else if (index > dragOverIndex && state.currentTurnIndex >= dragOverIndex && state.currentTurnIndex < index) {
+        newCurrentTurnIndex = state.currentTurnIndex + 1;
+      }
+
+      // Dispatch reorder action
+      dispatch({
+        type: 'REORDER_TURN_ORDER',
+        payload: {
+          newTurnOrder,
+          newCurrentTurnIndex
+        }
+      });
+    }
+
+    // Reset drag state
+    setDraggedItem(null);
+    setDragOverIndex(null);
+  };
 
   const handleEntityClick = (entity) => {
     // Clear any existing animation timer
@@ -114,19 +178,25 @@ const InitiativeTracker = () => {
         transform: getTransform()
       }}
     >
-      <div className="turn-list">
+      <div ref={turnListRef} className="turn-list">
         {state.turnOrder.map((entity, index) => {
           const injuryState = getInjuryState(entity.hp, entity.maxHp);
           const hpPercent = Math.max(0, Math.min(100, (entity.hp / entity.maxHp) * 100));
-          
+          const isDragging = draggedItem && draggedItem.id === entity.id;
+          const isDragOver = dragOverIndex === index;
+
           return (
             <div
               key={entity.id}
-              className={`turn-item ${index === state.currentTurnIndex ? 'active' : ''} ${state.highlightedEntity === entity.id ? 'highlighted' : ''} ${injuryState.state}`}
+              className={`turn-item ${index === state.currentTurnIndex ? 'active' : ''} ${state.highlightedEntity === entity.id ? 'highlighted' : ''} ${injuryState.state} ${isDragging ? 'dragging' : ''} ${isDragOver ? 'drag-over' : ''}`}
               style={{ '--theme-color': entity.themeColor, '--injury-color': injuryState.color }}
               onClick={() => handleEntityClick(entity)}
-              title={`${entity.role || entity.name} - ${injuryState.label} (${entity.hp}/${entity.maxHp} HP) - Click to locate`}
+              onTouchStart={(e) => handleDragStart(index, e)}
+              onTouchMove={(e) => handleDragOver(index, e)}
+              onTouchEnd={(e) => handleDragEnd(index, e)}
+              title={`${entity.role || entity.name} - ${injuryState.label} (${entity.hp}/${entity.maxHp} HP) - Click to locate, Long press to reorder`}
             >
+              <div className="turn-drag-handle" />
               <div className="turn-portrait">
                 <img src={entity.portraitPath} alt={entity.role || entity.name} />
                 {entity.hp <= 0 && <div className="death-overlay">💀</div>}
@@ -134,9 +204,9 @@ const InitiativeTracker = () => {
               <div className="turn-info">
                 <div className="turn-name">{entity.role || entity.name}</div>
                 <div className="turn-hp-container">
-                  <div 
+                  <div
                     className="turn-hp-bar"
-                    style={{ 
+                    style={{
                       width: `${hpPercent}%`,
                       backgroundColor: injuryState.color
                     }}

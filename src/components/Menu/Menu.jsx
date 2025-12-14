@@ -3,6 +3,7 @@ import { useGame } from '../../context/GameContext/index';
 import { useCharactermancer } from '../Charactermancer/CharactermancerContext';
 import { useMusicScanner, flattenMusicTracks } from '../../utils/musicScanner';
 import { useSharedMusicPlayer } from '../../hooks/useSharedMusicPlayer';
+import { useDragScroll } from '../../hooks/useDragScroll';
 import sfxManager from '../../utils/sfxManager';
 import DummyTokenConfig from '../DummyToken/DummyTokenConfig';
 import { createLevel10Fighter, createSampleFighter } from '../../models/PlayerCharacter';
@@ -52,6 +53,22 @@ const Menu = () => {
   const [availableJsonFiles, setAvailableJsonFiles] = useState([]);
   const [selectedJsonFile, setSelectedJsonFile] = useState('');
   const [loadingJson, setLoadingJson] = useState(false);
+  const menuContentRef = useRef(null);
+  const saveListRef = useRef(null);
+
+  // Add touch scrolling to menu content
+  useDragScroll({
+    containerRef: menuContentRef,
+    enabled: true,
+    direction: 'vertical'
+  });
+
+  // Add touch scrolling to save list
+  useDragScroll({
+    containerRef: saveListRef,
+    enabled: true,
+    direction: 'vertical'
+  });
   
   // We don't use musicPlayerState prop anymore, we use the hook inside components
   // But for legacy controls in menu, we can use the hook directly here if needed.
@@ -885,6 +902,25 @@ const Menu = () => {
               />
               Enable Touch Feedback Animations
             </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={state.settings.hapticFeedbackEnabled !== false}
+                onChange={(e) => handleSettingChange('hapticFeedbackEnabled', e.target.checked)}
+              />
+              Enable Haptic Feedback (Vibration)
+            </label>
+            <label>
+              Haptic Intensity: {(state.settings.hapticIntensity || 0.7).toFixed(1)}
+              <input
+                type="range"
+                min="0.1"
+                max="1.0"
+                step="0.1"
+                value={state.settings.hapticIntensity || 0.7}
+                onChange={(e) => handleSettingChange('hapticIntensity', parseFloat(e.target.value))}
+              />
+            </label>
             <div style={{ marginTop: '10px', padding: '10px', backgroundColor: 'rgba(0,0,0,0.2)', borderRadius: '4px' }}>
               <div style={{ fontSize: '0.9em', color: '#ccc', marginBottom: '5px' }}>
                 <strong>Touch Features Active:</strong>
@@ -898,6 +934,133 @@ const Menu = () => {
                 {state.settings.enableTouchKeyboard !== false && '✅ Touch keyboard for text input'}
               </div>
             </div>
+          </div>
+
+          <div className="menu-section">
+            <h3>Gesture Customization</h3>
+            <label>
+              <input
+                type="checkbox"
+                checked={state.settings.gestureDoubleTapEnabled !== false}
+                onChange={(e) => handleSettingChange('gestureDoubleTapEnabled', e.target.checked)}
+              />
+              Enable Double-Tap Gestures
+              <div style={{ marginLeft: '1rem', fontSize: '0.9em', color: '#aaa' }}>
+                ℹ️ Double-tap to zoom, open menus, etc.
+              </div>
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={state.settings.gestureLongPressEnabled !== false}
+                onChange={(e) => handleSettingChange('gestureLongPressEnabled', e.target.checked)}
+              />
+              Enable Long-Press Gestures
+              <div style={{ marginLeft: '1rem', fontSize: '0.9em', color: '#aaa' }}>
+                ℹ️ Long-press for drag operations and context menus
+              </div>
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={state.settings.gestureSwipeEnabled !== false}
+                onChange={(e) => handleSettingChange('gestureSwipeEnabled', e.target.checked)}
+              />
+              Enable Swipe Gestures
+              <div style={{ marginLeft: '1rem', fontSize: '0.9em', color: '#aaa' }}>
+                ℹ️ Swipe to navigate between tabs and panels
+              </div>
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={state.settings.gesturePinchEnabled !== false}
+                onChange={(e) => handleSettingChange('gesturePinchEnabled', e.target.checked)}
+              />
+              Enable Pinch Gestures
+              <div style={{ marginLeft: '1rem', fontSize: '0.9em', color: '#aaa' }}>
+                ℹ️ Pinch-to-zoom on game board and maps
+              </div>
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={state.settings.gestureRotateEnabled !== false}
+                onChange={(e) => handleSettingChange('gestureRotateEnabled', e.target.checked)}
+              />
+              Enable Rotate Gestures (Experimental)
+              <div style={{ marginLeft: '1rem', fontSize: '0.9em', color: '#aaa' }}>
+                ℹ️ Two-finger rotation for map orientation
+              </div>
+            </label>
+          </div>
+
+          <div className="menu-section">
+            <h3>Touch Performance Optimization</h3>
+            <label>
+              Performance Mode:
+              <select
+                value={state.settings.touchPerformanceMode || 'balanced'}
+                onChange={(e) => handleSettingChange('touchPerformanceMode', e.target.value)}
+              >
+                <option value="performance">Performance (60fps priority)</option>
+                <option value="balanced">Balanced (recommended)</option>
+                <option value="quality">Quality (smoothest animations)</option>
+              </select>
+              <div style={{ marginLeft: '1rem', fontSize: '0.9em', color: '#aaa' }}>
+                ℹ️ Adjusts touch processing for different device capabilities
+              </div>
+            </label>
+            <label>
+              Touch Debounce Delay: {state.settings.touchDebounceDelay || 16}ms
+              <input
+                type="range"
+                min="8"
+                max="32"
+                step="4"
+                value={state.settings.touchDebounceDelay || 16}
+                onChange={(e) => handleSettingChange('touchDebounceDelay', parseInt(e.target.value))}
+              />
+              <div style={{ marginLeft: '1rem', fontSize: '0.9em', color: '#aaa' }}>
+                ℹ️ Lower = more responsive, higher = better performance
+              </div>
+            </label>
+            <label>
+              Touch Throttle Rate: {state.settings.touchThrottleRate || 60} events/sec
+              <input
+                type="range"
+                min="30"
+                max="120"
+                step="10"
+                value={state.settings.touchThrottleRate || 60}
+                onChange={(e) => handleSettingChange('touchThrottleRate', parseInt(e.target.value))}
+              />
+              <div style={{ marginLeft: '1rem', fontSize: '0.9em', color: '#aaa' }}>
+                ℹ️ Maximum touch events processed per second
+              </div>
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={state.settings.enableTouchPrediction !== false}
+                onChange={(e) => handleSettingChange('enableTouchPrediction', e.target.checked)}
+              />
+              Enable Touch Prediction
+              <div style={{ marginLeft: '1rem', fontSize: '0.9em', color: '#aaa' }}>
+                ℹ️ Predicts touch end positions for smoother movement
+              </div>
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={state.settings.enableTouchSmoothing !== false}
+                onChange={(e) => handleSettingChange('enableTouchSmoothing', e.target.checked)}
+              />
+              Enable Touch Smoothing
+              <div style={{ marginLeft: '1rem', fontSize: '0.9em', color: '#aaa' }}>
+                ℹ️ Smooths touch input for better precision
+              </div>
+            </label>
           </div>
 
           <div className="menu-section">
@@ -1091,7 +1254,7 @@ const Menu = () => {
   const renderLoadView = () => (
       <div className="menu-section">
           <h3>Load Game</h3>
-          <div className="save-list" style={{ maxHeight: '400px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+          <div ref={saveListRef} className="save-list" style={{ maxHeight: '400px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '10px' }}>
               {saves.length === 0 && <p style={{ color: '#aaa', fontStyle: 'italic' }}>No saved games found.</p>}
               {saves.map(save => (
                   <div key={save.metadata.id} className="save-slot" style={{ background: 'rgba(0,0,0,0.3)', padding: '10px', borderRadius: '4px', border: '1px solid #444' }}>
@@ -1133,7 +1296,7 @@ const Menu = () => {
           <button className="close-button" onClick={() => toggleMenu(false)}>×</button>
         </div>
 
-        <div className="menu-content">
+        <div ref={menuContentRef} className="menu-content">
             {view === 'main' && renderMainView()}
             {view === 'save' && renderSaveView()}
             {view === 'load' && renderLoadView()}

@@ -586,13 +586,19 @@
   border: 2px solid var(--theme-color);
   width: 0;
   opacity: 0;
-  overflow: hidden;
+  overflow-y: auto;
+  overflow-x: hidden;
   transition: all 0.4s ease;
   top: 0;
   height: 100%;
   box-shadow: 0 0 20px var(--theme-color);
   display: flex;
   flex-direction: column;
+  /* Enable touch scrolling */
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+  /* Ensure minimum height for scrollable content */
+  min-height: 200px;
 }
 
 .skills-panel.open {
@@ -727,6 +733,10 @@
   height: 100%;
   box-shadow: 0 0 20px var(--theme-color);
   -webkit-overflow-scrolling: touch;
+  /* Enable touch scrolling */
+  touch-action: pan-y;
+  /* Ensure minimum height for scrollable content */
+  min-height: 200px;
 }
 
 .equipment-panel.open {

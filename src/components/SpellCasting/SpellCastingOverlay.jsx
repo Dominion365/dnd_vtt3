@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useGame } from '../../context/GameContext';
 import { SpellCastingSystem } from '../../systems/SpellCastingSystem';
 import AoETemplate from './AoETemplate';
 import { getSuggestedTargets, determineSpellIntent } from '../../utils/targetSelection';
+import { useDragScroll } from '../../hooks/useDragScroll';
 import './SpellCastingOverlay.css';
 
 /**
@@ -158,6 +159,22 @@ const SpellCastingOverlay = () => {
     dispatch({ type: 'COMPLETE_SPELL_CAST' });
   };
 
+  // Add touch scrolling to target list
+  const targetListRef = useRef(null);
+  useDragScroll({
+    containerRef: targetListRef,
+    enabled: true,
+    direction: 'vertical'
+  });
+
+  // Add touch scrolling to resolution content
+  const resolutionRef = useRef(null);
+  useDragScroll({
+    containerRef: resolutionRef,
+    enabled: true,
+    direction: 'vertical'
+  });
+
   /**
    * Render target list
    */
@@ -171,7 +188,7 @@ const SpellCastingOverlay = () => {
     }
 
     return (
-      <div className="spell-target-list">
+      <div ref={targetListRef} className="spell-target-list">
         <h4>Select Target{targetingMode.type === 'multi' ? 's' : ''}</h4>
         {targetingMode.type === 'multi' && (
           <p className="spell-target-count">
@@ -182,16 +199,17 @@ const SpellCastingOverlay = () => {
           {suggestedTargets.map(target => {
             const isSelected = selectedTargets.find(t => t.id === target.id);
             const isAlly = target.isPlayer === caster.isPlayer;
-            
+
             return (
               <li
                 key={target.id}
                 className={`
-                  spell-target-item 
-                  ${isSelected ? 'selected' : ''} 
+                  spell-target-item
+                  ${isSelected ? 'selected' : ''}
                   ${isAlly ? 'ally' : 'enemy'}
                 `}
                 onClick={() => handleTargetClick(target)}
+                onTouchEnd={(e) => { e.preventDefault(); handleTargetClick(target); }}
               >
                 <span className="target-name">{target.name || target.role}</span>
                 <span className="target-distance">{target.distanceInFeet} ft</span>
@@ -213,19 +231,19 @@ const SpellCastingOverlay = () => {
     return (
       <div className="spell-resolution">
         <h3>Spell Results</h3>
-        <div className="spell-resolution-content">
+        <div ref={resolutionRef} className="spell-resolution-content">
           {resolution.targets.map((targetResult, index) => {
             const target = targetResult.target;
-            
+
             return (
               <div key={target.id || index} className="spell-target-result">
                 <h4>{target.name || target.role}</h4>
-                
+
                 {/* Attack roll */}
                 {targetResult.attackRoll && (
                   <div className="spell-attack-roll">
                     <span className={targetResult.hit ? 'hit' : 'miss'}>
-                      Attack: {targetResult.attackRoll.total} 
+                      Attack: {targetResult.attackRoll.total}
                       {targetResult.attackRoll.crit && ' (CRIT!)'}
                       {targetResult.attackRoll.critFail && ' (MISS!)'}
                     </span>
@@ -268,7 +286,11 @@ const SpellCastingOverlay = () => {
         </div>
 
         <div className="spell-resolution-actions">
-          <button className="spell-complete-button" onClick={handleComplete}>
+          <button
+            className="spell-complete-button"
+            onClick={handleComplete}
+            onTouchEnd={(e) => { e.preventDefault(); handleComplete(); }}
+          >
             Done
           </button>
         </div>
@@ -300,18 +322,20 @@ const SpellCastingOverlay = () => {
           {phase === 'targeting' && (
             <>
               {renderTargetList()}
-              
+
               <div className="spell-casting-actions">
-                <button 
+                <button
                   className="spell-cast-button"
                   onClick={handleCastSpell}
+                  onTouchEnd={(e) => { e.preventDefault(); handleCastSpell(); }}
                   disabled={selectedTargets.length === 0}
                 >
                   Cast Spell
                 </button>
-                <button 
+                <button
                   className="spell-cancel-button"
                   onClick={handleCancel}
+                  onTouchEnd={(e) => { e.preventDefault(); handleCancel(); }}
                 >
                   Cancel
                 </button>

@@ -504,6 +504,12 @@ export const GameProvider = ({ children }) => {
       type: 'UPDATE_EXHAUSTION', 
       payload: { instanceId, exhaustionLevel } 
     }),
+
+    // Token context menu actions
+    changeTokenSize: (entityId, newSize) => dispatch({ type: 'CHANGE_TOKEN_SIZE', payload: { entityId, newSize } }),
+    addToCombat: (entityId) => dispatch({ type: 'ADD_TO_COMBAT', payload: { entityId } }),
+    removeFromCombat: (entityId) => dispatch({ type: 'REMOVE_FROM_COMBAT', payload: { entityId } }),
+    removeToken: (entityId) => dispatch({ type: 'REMOVE_TOKEN', payload: { entityId } }),
     
     // Status effect actions
     addStatusEffect: (characterId, effect) => dispatch({ 

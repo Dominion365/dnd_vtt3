@@ -19,18 +19,19 @@ import {
 } from '../../../systems/ContestSystem';
 import { updateGridConfiguration } from '../../../utils/coordinateTransform';
 
-/**
- * Combat and map-related action types handled by this reducer:
- * - SELECT_CHARACTER, HIGHLIGHT_ENTITY, MOVE_CHARACTER
- * - START_COMBAT, END_COMBAT, ADVANCE_TURN, INCREMENT_ACTIONS
- * - UPDATE_HEALTH, UPDATE_HP, UPDATE_STAMINA, COMBAT_LOG, ENTITY_DEFEATED
- * - SET_MOVEMENT_MODE, SET_TARGETING_MODE, SET_INTERACTION_MODE
- * - CANCEL_ALL_MODES, SET_PENDING_MOVEMENT, CONFIRM_MOVEMENT, CANCEL_PENDING_MOVEMENT
- * - RELOAD_WEAPON
- * - UPDATE_FOW, SET_VISION_SYSTEM, UPDATE_EXPLORED_CELLS, CLEAR_EXPLORED_CELLS
- * - SET_MAP, UPDATE_GRID_CONFIGURATION, LOAD_MAP_DATA
- * - TOGGLE_DOOR
- */
+    /**
+     * Combat and map-related action types handled by this reducer:
+     * - SELECT_CHARACTER, HIGHLIGHT_ENTITY, MOVE_CHARACTER
+     * - START_COMBAT, END_COMBAT, ADVANCE_TURN, INCREMENT_ACTIONS
+     * - UPDATE_HEALTH, UPDATE_HP, UPDATE_STAMINA, COMBAT_LOG, ENTITY_DEFEATED
+     * - SET_MOVEMENT_MODE, SET_TARGETING_MODE, SET_INTERACTION_MODE
+     * - CANCEL_ALL_MODES, SET_PENDING_MOVEMENT, CONFIRM_MOVEMENT, CANCEL_PENDING_MOVEMENT
+     * - RELOAD_WEAPON
+     * - UPDATE_FOW, SET_VISION_SYSTEM, UPDATE_EXPLORED_CELLS, CLEAR_EXPLORED_CELLS
+     * - SET_MAP, UPDATE_GRID_CONFIGURATION, LOAD_MAP_DATA
+     * - TOGGLE_DOOR
+     * - CHANGE_TOKEN_SIZE, ADD_TO_COMBAT, REMOVE_FROM_COMBAT, REMOVE_TOKEN
+     */
 
 export const combatReducer = (state, action) => {
   switch (action.type) {
@@ -99,6 +100,14 @@ export const combatReducer = (state, action) => {
         turnOrder: action.payload,
         combatState: 'active'
       };
+
+    case 'REORDER_TURN_ORDER':
+      // Reorder turn order via touch drag-and-drop
+      return {
+        ...state,
+        turnOrder: action.payload.newTurnOrder,
+        currentTurnIndex: action.payload.newCurrentTurnIndex
+      };
     
     case 'SET_CURRENT_TURN':
       // Set the current turn to a specific combatant
@@ -161,7 +170,6 @@ export const combatReducer = (state, action) => {
     case 'END_AI_TURN':
       // Handle end of AI turn - the turn advancement is handled by the calling code
       // This action is dispatched by NewAIController after completing AI actions
-      console.log('[Combat] AI turn ended for:', action.payload?.enemyId);
       return {
         ...state,
         // Mark that AI has finished its turn - can be used by TutorialFightManager to trigger ADVANCE_TURN
@@ -508,6 +516,25 @@ export const combatReducer = (state, action) => {
           timestamp: Date.now()
         }
       };
+
+    case 'TRIGGER_SPELL_CHARGE':
+      // Trigger spell charge animation before the actual spell cast
+      return {
+        ...state,
+        spellCharge: {
+          casterPosition: action.payload.casterPosition,
+          chargeEffectType: action.payload.chargeEffectType,
+          colorConfig: action.payload.colorConfig,
+          spellName: action.payload.spellName,
+          timestamp: Date.now()
+        }
+      };
+
+    case 'CLEAR_SPELL_CHARGE':
+      return {
+        ...state,
+        spellCharge: null
+      };
     
     case 'CLEAR_SPELL_ANIMATION':
       return {
@@ -766,9 +793,8 @@ export const combatReducer = (state, action) => {
         action.payload.gridRows !== undefined ||
         action.payload.gridOffsetX !== undefined ||
         action.payload.gridOffsetY !== undefined;
-      
+
       if (gridDimensionsChanged && state.mapWalls && state.mapDataDimensions) {
-        console.log('[GridConfig] Recalculating sight blocking grid due to configuration change');
         recalculatedSightBlockingGrid = new Map();
         const gridMaxX = (action.payload.gridColumns || state.gridConfiguration.gridColumns) - 1;
         const gridMaxY = (action.payload.gridRows || state.gridConfiguration.gridRows) - 1;
@@ -2191,43 +2217,42 @@ export const combatReducer = (state, action) => {
     
     case 'USE_CHARACTER_FEATURE': {
       const { characterId, featureId, featureName, featureData } = action.payload;
-      
+
       // Find the character
       const featureCharacter = state.characters.find(c => c.id === characterId) ||
                                state.turnOrder.find(t => t.id === characterId);
-      
+
       if (!featureCharacter) {
         console.warn('[Combat] USE_CHARACTER_FEATURE: Character not found:', characterId);
         return state;
       }
-      
+
       // Find the feature on the character
-      const feature = featureCharacter.features?.find(f => 
+      const feature = featureCharacter.features?.find(f =>
         f.id === featureId || f.name === featureName
       );
-      
+
       if (!feature) {
         console.warn('[Combat] USE_CHARACTER_FEATURE: Feature not found:', featureName);
         // Still allow activation for features without explicit data
       }
-      
+
       // Check if feature has uses and if any remain
       if (feature?.uses && feature.uses.current <= 0) {
-        console.log('[Combat] USE_CHARACTER_FEATURE: No uses remaining for:', featureName);
         return state;
       }
-      
+
       // Get effect configuration from featureData if available
       const effectConfig = featureData?.effectConfig || null;
       const effectType = featureData?.effectType || 'utility';
-      
+
       // Initialize result tracking
       let updatedCharacters = state.characters;
       let resultPopupData = null;
       let usedAction = false;
       let usedBonusAction = false;
       let usedReaction = false;
-      
+
       // Decrement feature uses
       const decrementFeatureUses = (entity) => {
         if (entity.id !== characterId) return entity;
@@ -2247,7 +2272,7 @@ export const combatReducer = (state, action) => {
           })
         };
       };
-      
+
       // Apply condition to entity
       const applyConditionToEntity = (entity, condition, duration, source) => {
         const currentConditions = entity.conditions || [];
@@ -2261,21 +2286,21 @@ export const combatReducer = (state, action) => {
           }
         };
       };
-      
+
       // Handle different effect types
       switch (effectType) {
         case 'self_buff':
         case 'toggle': {
           const condition = effectConfig?.condition;
           const duration = effectConfig?.duration || 1;
-          
+
           if (condition) {
             updatedCharacters = state.characters.map(c => {
               if (c.id === characterId) {
                 return applyConditionToEntity(
-                  decrementFeatureUses(c), 
-                  condition, 
-                  duration, 
+                  decrementFeatureUses(c),
+                  condition,
+                  duration,
                   featureName
                 );
               }
@@ -2284,7 +2309,7 @@ export const combatReducer = (state, action) => {
           } else {
             updatedCharacters = state.characters.map(decrementFeatureUses);
           }
-          
+
           resultPopupData = {
             actorName: featureCharacter.name || 'Character',
             actionName: featureName,
@@ -2296,11 +2321,11 @@ export const combatReducer = (state, action) => {
           usedBonusAction = featureData?.actionType === 'bonus';
           break;
         }
-        
+
         case 'heal_self': {
           const healingConfig = effectConfig?.healing;
           let healAmount = 0;
-          
+
           if (healingConfig?.dice) {
             const diceMatch = healingConfig.dice.match(/(\d+)d(\d+)/i);
             if (diceMatch) {
@@ -2314,14 +2339,14 @@ export const combatReducer = (state, action) => {
               healAmount += featureCharacter.level || 1;
             }
           }
-          
+
           updatedCharacters = state.characters.map(c => {
             if (c.id === characterId) {
               const updatedC = decrementFeatureUses(c);
               const currentHP = updatedC.hitPoints?.current || updatedC.hp || 0;
               const maxHP = updatedC.hitPoints?.max || updatedC.maxHp || 1;
               const newHP = Math.min(maxHP, currentHP + healAmount);
-              
+
               if (updatedC.hitPoints) {
                 return { ...updatedC, hitPoints: { ...updatedC.hitPoints, current: newHP } };
               }
@@ -2329,7 +2354,7 @@ export const combatReducer = (state, action) => {
             }
             return c;
           });
-          
+
           resultPopupData = {
             actorName: featureCharacter.name || 'Character',
             actionName: featureName,
@@ -2341,10 +2366,10 @@ export const combatReducer = (state, action) => {
           usedAction = featureData?.actionType === 'action';
           break;
         }
-        
+
         case 'utility': {
           updatedCharacters = state.characters.map(decrementFeatureUses);
-          
+
           if (effectConfig?.grantsExtraAction) {
             resultPopupData = {
               actorName: featureCharacter.name || 'Character',
@@ -2367,7 +2392,7 @@ export const combatReducer = (state, action) => {
           }
           break;
         }
-        
+
         default: {
           updatedCharacters = state.characters.map(decrementFeatureUses);
           resultPopupData = {
@@ -2382,13 +2407,13 @@ export const combatReducer = (state, action) => {
           usedReaction = featureData?.actionType === 'reaction';
         }
       }
-      
+
       // Build updated turn state
       const updatedTurnState = { ...state.turnState };
       if (usedAction) updatedTurnState.actionUsed = true;
       if (usedBonusAction) updatedTurnState.bonusActionUsed = true;
       if (usedReaction) updatedTurnState.reactionUsed = true;
-      
+
       return {
         ...state,
         characters: updatedCharacters,
@@ -2406,6 +2431,192 @@ export const combatReducer = (state, action) => {
           ...resultPopupData,
           timestamp: Date.now()
         } : state.actionResultPopup
+      };
+    }
+
+    // ========================================================================
+    // TOKEN CONTEXT MENU ACTIONS
+    // ========================================================================
+
+    case 'CHANGE_TOKEN_SIZE': {
+      const { entityId, newSize } = action.payload;
+
+      // Get size configuration
+      const sizeScale = getSizeScale(newSize) || 1.0;
+      const sizeOccupation = getSizeSpaceOccupation(newSize);
+
+      // Update entity size in characters array
+      const updatedCharacters = state.characters.map(char => {
+        if (char.id === entityId) {
+          return {
+            ...char,
+            size: newSize,
+            sizeScale: sizeScale,
+            sizeOccupation: sizeOccupation
+          };
+        }
+        return char;
+      });
+
+      // Update entity size in enemies array
+      const updatedEnemies = state.enemies.map(enemy => {
+        if (enemy.id === entityId) {
+          return {
+            ...enemy,
+            size: newSize,
+            sizeScale: sizeScale,
+            sizeOccupation: sizeOccupation
+          };
+        }
+        return enemy;
+      });
+
+      // Update entity size in turnOrder if present
+      const updatedTurnOrder = state.turnOrder.map(entity => {
+        if (entity.id === entityId) {
+          return {
+            ...entity,
+            size: newSize,
+            sizeScale: sizeScale,
+            sizeOccupation: sizeOccupation
+          };
+        }
+        return entity;
+      });
+
+      return {
+        ...state,
+        characters: updatedCharacters,
+        enemies: updatedEnemies,
+        turnOrder: updatedTurnOrder
+      };
+    }
+
+    case 'ADD_TO_COMBAT': {
+      const { entityId } = action.payload;
+
+      // Find the entity in characters or enemies
+      const entity = state.characters.find(c => c.id === entityId) ||
+                     state.enemies.find(e => e.id === entityId);
+
+      if (!entity) {
+        console.warn('[Combat] ADD_TO_COMBAT: Entity not found:', entityId);
+        return state;
+      }
+
+      // Check if entity is already in combat
+      const alreadyInCombat = state.turnOrder.some(e => e.id === entityId);
+      if (alreadyInCombat) {
+        return state;
+      }
+
+      // Roll initiative for the entity
+      const initiativeRoll = Math.floor(Math.random() * 20) + 1;
+      const initiative = initiativeRoll + (entity.stats?.dexterity?.modifier || 0);
+
+      // Add to turn order
+      const newTurnOrder = [...state.turnOrder, {
+        ...entity,
+        initiative: initiative,
+        initiativeRoll: initiativeRoll
+      }];
+
+      // Sort turn order by initiative (highest first)
+      newTurnOrder.sort((a, b) => b.initiative - a.initiative);
+
+      // Update the entity's combat status
+      const updatedCharacters = state.characters.map(char => {
+        if (char.id === entityId) {
+          return { ...char, inCombat: true };
+        }
+        return char;
+      });
+
+      const updatedEnemies = state.enemies.map(enemy => {
+        if (enemy.id === entityId) {
+          return { ...enemy, inCombat: true };
+        }
+        return enemy;
+      });
+
+      return {
+        ...state,
+        characters: updatedCharacters,
+        enemies: updatedEnemies,
+        turnOrder: newTurnOrder,
+        combatState: state.combatState === 'inactive' ? 'active' : state.combatState
+      };
+    }
+
+    case 'REMOVE_FROM_COMBAT': {
+      const { entityId } = action.payload;
+
+      // Remove from turn order
+      const newTurnOrder = state.turnOrder.filter(entity => entity.id !== entityId);
+
+      // Update the entity's combat status
+      const updatedCharacters = state.characters.map(char => {
+        if (char.id === entityId) {
+          return { ...char, inCombat: false };
+        }
+        return char;
+      });
+
+      const updatedEnemies = state.enemies.map(enemy => {
+        if (enemy.id === entityId) {
+          return { ...enemy, inCombat: false };
+        }
+        return enemy;
+      });
+
+      // If combat is now empty, end combat
+      const combatStillActive = newTurnOrder.length > 0;
+      const newCombatState = combatStillActive ? state.combatState : 'inactive';
+
+      return {
+        ...state,
+        characters: updatedCharacters,
+        enemies: updatedEnemies,
+        turnOrder: newTurnOrder,
+        combatState: newCombatState,
+        currentTurnIndex: newTurnOrder.length > 0 ? Math.min(state.currentTurnIndex, newTurnOrder.length - 1) : -1
+      };
+    }
+
+    case 'REMOVE_TOKEN': {
+      const { entityId } = action.payload;
+
+      // Remove from characters or enemies array
+      const updatedCharacters = state.characters.filter(char => char.id !== entityId);
+      const updatedEnemies = state.enemies.filter(enemy => enemy.id !== entityId);
+
+      // Remove from turn order if in combat
+      const updatedTurnOrder = state.turnOrder.filter(entity => entity.id !== entityId);
+
+      // If the removed entity was the current turn, adjust current turn index
+      let newCurrentTurnIndex = state.currentTurnIndex;
+      if (state.turnOrder[state.currentTurnIndex]?.id === entityId) {
+        newCurrentTurnIndex = Math.max(0, state.currentTurnIndex - 1);
+        if (newCurrentTurnIndex >= updatedTurnOrder.length) {
+          newCurrentTurnIndex = updatedTurnOrder.length - 1;
+        }
+      }
+
+      // If combat is now empty, end combat
+      const combatStillActive = updatedTurnOrder.length > 0;
+      const newCombatState = combatStillActive ? state.combatState : 'inactive';
+
+      // If the removed entity was selected, deselect it
+      const newSelectedChar = state.selectedChar?.id === entityId ? null : state.selectedChar;
+
+      return {
+        ...state,
+        characters: updatedCharacters,
+        enemies: updatedEnemies,
+        turnOrder: updatedTurnOrder,
+        currentTurnIndex: newCurrentTurnIndex,
+        combatState: newCombatState,
+        selectedChar: newSelectedChar
       };
     }
     

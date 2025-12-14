@@ -25,7 +25,7 @@ export const useTouchFeedback = () => {
   const [activeRipples, setActiveRipples] = useState(new Map());
   const [touchTrails, setTouchTrails] = useState(new Map());
   const [zoneStates, setZoneStates] = useState(new Map());
-  const [hapticFeedbackEnabled, setHapticFeedbackEnabled] = useState(true);
+  const [hapticFeedbackEnabled, setHapticFeedbackEnabled] = useState(false);
   const rippleCounter = useRef(0);
   const trailCounter = useRef(0);
 
@@ -178,7 +178,7 @@ export const useTouchFeedback = () => {
     return zoneId;
   }, []);
 
-  // Simulate haptic feedback (visual)
+  // Enhanced haptic feedback with real device vibration
   const simulateHapticFeedback = useCallback((intensity = TOUCH_FEEDBACK_CONFIG.hapticIntensity, pattern = 'tap') => {
     if (!hapticFeedbackEnabled) return;
 
@@ -192,10 +192,47 @@ export const useTouchFeedback = () => {
 
     // Apply CSS-based vibration effect to body
     document.body.style.animation = `haptic-${pattern} ${Math.floor(intensity * 100)}ms ease-in-out`;
-    
+
     setTimeout(() => {
       document.body.style.animation = '';
     }, Math.floor(intensity * 100));
+
+    // Real device vibration using Vibration API
+    try {
+      if ('vibrate' in navigator) {
+        let vibrationPattern = [];
+
+        // Different vibration patterns based on pattern type
+        switch (pattern) {
+          case 'tap':
+            vibrationPattern = [Math.floor(intensity * 20)];
+            break;
+          case 'double-tap':
+            vibrationPattern = [Math.floor(intensity * 15), 50, Math.floor(intensity * 15)];
+            break;
+          case 'long-press':
+            vibrationPattern = [Math.floor(intensity * 40)];
+            break;
+          case 'success':
+            vibrationPattern = [Math.floor(intensity * 10), 30, Math.floor(intensity * 20)];
+            break;
+          case 'error':
+            vibrationPattern = [Math.floor(intensity * 30), 50, Math.floor(intensity * 30)];
+            break;
+          case 'end':
+            vibrationPattern = [Math.floor(intensity * 10)];
+            break;
+          default:
+            vibrationPattern = [Math.floor(intensity * 20)];
+        }
+
+        // Apply vibration with intensity scaling
+        navigator.vibrate(vibrationPattern);
+      }
+    } catch (error) {
+      console.warn('Haptic feedback failed:', error);
+      // Fallback to visual feedback only
+    }
 
     // Also create ripple at center of screen for visual feedback
     const centerX = window.innerWidth / 2;

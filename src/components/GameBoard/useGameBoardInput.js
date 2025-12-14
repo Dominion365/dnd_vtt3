@@ -2,9 +2,10 @@
  * Game Board Input Hook - handles all user interactions on the game board
  * Updated: 2025-11-25
  */
-import { useCallback, useRef } from 'react';
-import { getGridPosition, checkDoorClick, constrainPan } from './GameBoardInputHelpers';
-import { findPath } from '../../utils/pathfinding';
+import { useCallback, useRef, useState } from 'react';
+import { getGridPosition, checkDoorClick, constrainPan, isClickWithinLargeCreature, isClickWithinTokenBounds } from './GameBoardInputHelpers';
+import { findPath, isMovementBlocked } from '../../utils/pathfinding';
+import { canLargeCreatureOccupyPosition } from '../../utils/largeCreatureMovement';
 import { CombatSystem } from '../../systems/CombatSystem';
 import { canvasToMapCoords, findWallAtPoint } from '../../utils/wallDrawing/wallDrawingUtils';
 
@@ -54,9 +55,19 @@ export const useGameBoardInput = ({
   allDoors
 }) => {
 
+  // Long press detection state
+  const longPressTimeoutRef = useRef(null);
+  const [contextMenu, setContextMenu] = useState(null);
+
   const handleCanvasMouseDown = (e) => {
     const pos = getGridPosition(e.clientX, e.clientY, state, canvasRef, videoRef);
     if (!pos) return;
+
+    // Clear any existing long press timeout
+    if (longPressTimeoutRef.current) {
+      clearTimeout(longPressTimeoutRef.current);
+      longPressTimeoutRef.current = null;
+    }
 
     // Wall Drawing Mode - takes priority over other interactions
     if (state.wallDrawingMode?.active) {
@@ -171,7 +182,7 @@ export const useGameBoardInput = ({
     }
 
     // If any other action modes are active, don't start dragging tokens
-    if (state.movementMode?.active || state.interactionMode?.active) {
+    if (state.interactionMode?.active) {
       return; // Let the click be handled by handleCanvasMouseUp
     }
 
@@ -228,8 +239,9 @@ export const useGameBoardInput = ({
 
       // Check if clicking on regular characters or enemies - allow interaction with them too
     const allEntities = [...state.characters, ...state.enemies];
+    // First check if click is within any token's visual bounds
     const clickedEntity = allEntities.find(
-      entity => entity.gridX === pos.gridX && entity.gridY === pos.gridY
+      entity => isClickWithinTokenBounds(pos.worldX, pos.worldY, entity, state)
     );
 
     if (clickedEntity) {
@@ -240,7 +252,7 @@ export const useGameBoardInput = ({
           console.log('[Gauntlet] Cannot select monsters - AI controlled');
           return;
         }
-        
+
         // Cannot select/move player characters out of their turn
         const currentTurnEntity = state.turnOrder?.[state.currentTurnIndex];
         if (currentTurnEntity && currentTurnEntity.id !== clickedEntity.id) {
@@ -257,7 +269,26 @@ export const useGameBoardInput = ({
           return;
         }
       }
-      
+
+      // Check if this is a long press (context menu trigger)
+      if (!state.gauntletModeActive) { // Only allow context menu in normal mode
+        longPressTimeoutRef.current = setTimeout(() => {
+          // Calculate menu position near the token
+          const canvas = canvasRef.current;
+          if (canvas) {
+            const rect = canvas.getBoundingClientRect();
+            const menuX = e.clientX - rect.left + pos.worldX - state.panOffsetX;
+            const menuY = e.clientY - rect.top + pos.worldY - state.panOffsetY;
+
+            // Set context menu state
+            setContextMenu({
+              position: { x: menuX, y: menuY },
+              entity: clickedEntity
+            });
+          }
+        }, 500); // 500ms for long press
+      }
+
       selectCharacter(clickedEntity);
 
       // Force vision recalculation when selecting a character
@@ -299,8 +330,9 @@ export const useGameBoardInput = ({
     }
 
     const allEntities = [...state.characters, ...state.enemies];
+    // First check if click is within any token's visual bounds
     const clickedEntity = allEntities.find(
-      entity => entity.gridX === pos.gridX && entity.gridY === pos.gridY
+      entity => isClickWithinTokenBounds(pos.worldX, pos.worldY, entity, state)
     );
 
     if (clickedEntity) {
@@ -692,6 +724,12 @@ export const useGameBoardInput = ({
     setPanStartOffset(null);
     panDragThresholdPassed.current = false;
 
+    // Clear any pending long press timeout
+    if (longPressTimeoutRef.current) {
+      clearTimeout(longPressTimeoutRef.current);
+      longPressTimeoutRef.current = null;
+    }
+
     if (!pos) return;
 
     // Handle movement mode
@@ -819,7 +857,7 @@ export const useGameBoardInput = ({
       // If single target or multi target, we need to select an entity
       const allEntities = [...state.characters, ...state.enemies];
       const clickedTarget = allEntities.find(
-        entity => entity.gridX === pos.gridX && entity.gridY === pos.gridY
+        entity => isClickWithinTokenBounds(pos.worldX, pos.worldY, entity, state)
       );
 
       if (range > 0 && distance > range + 5) { // +5ft grace
@@ -911,7 +949,7 @@ export const useGameBoardInput = ({
 
       const allEntities = [...state.characters, ...state.enemies];
       const clickedTarget = allEntities.find(
-        entity => entity.gridX === pos.gridX && entity.gridY === pos.gridY
+        entity => isClickWithinTokenBounds(pos.worldX, pos.worldY, entity, state)
       );
 
       // Calculate distance to target using Chebyshev distance for grid-based range
@@ -1241,7 +1279,7 @@ export const useGameBoardInput = ({
     if (state.settings.movementMode === 'click') {
       const allEntities = [...state.characters, ...state.enemies];
       const clickedEntity = allEntities.find(
-        entity => entity.gridX === pos.gridX && entity.gridY === pos.gridY
+        entity => isClickWithinLargeCreature(pos.gridX, pos.gridY, entity)
       );
 
       if (!clickedEntity && state.selectedChar) {
@@ -1286,13 +1324,40 @@ export const useGameBoardInput = ({
         );
 
         if (path) {
+          // Check if this is a large creature that occupies multiple squares
+          const creatureSize = state.selectedChar.size;
+          const isLargeCreature = creatureSize && ['L', 'H', 'G'].includes(creatureSize.toUpperCase());
+
+          if (isLargeCreature) {
+            // Validate that the large creature can occupy the target position
+            const canOccupy = canLargeCreatureOccupyPosition(
+              pos.gridX, pos.gridY, creatureSize,
+              allWalls, state.gridSize, state.gridOffsetX, state.gridOffsetY,
+              state.mapDataDimensions, state.settings.physicalGridSize === 'freegrid',
+              canvasRef.current, state.gridConfiguration
+            );
+
+            if (!canOccupy) {
+              console.warn('Large creature cannot occupy target position - some squares are blocked');
+              dispatch({
+                type: 'SHOW_NOTIFICATION',
+                payload: {
+                  message: 'Cannot move large creature - target area is blocked!',
+                  type: 'warning',
+                  duration: 3000
+                }
+              });
+              return;
+            }
+          }
+
           // In gauntlet mode, show confirmation popup instead of moving immediately
           if (state.gauntletModeActive) {
             const fromX = state.selectedChar.gridX;
             const fromY = state.selectedChar.gridY;
-            
+
             moveCharacter(pos.gridX, pos.gridY);
-            
+
             dispatch({
               type: 'SET_PENDING_MOVEMENT',
               payload: {
@@ -1314,7 +1379,7 @@ export const useGameBoardInput = ({
     if (state.settings.movementMode === 'click_drag' && !isDragging && state.selectedChar) {
       const allEntities = [...state.characters, ...state.enemies];
       const clickedEntity = allEntities.find(
-        entity => entity.gridX === pos.gridX && entity.gridY === pos.gridY
+        entity => isClickWithinLargeCreature(pos.gridX, pos.gridY, entity)
       );
 
       if (!clickedEntity) {
@@ -1432,13 +1497,40 @@ export const useGameBoardInput = ({
         }
 
         if (path) {
+          // Check if this is a large creature that occupies multiple squares
+          const creatureSize = draggedCharacter.size;
+          const isLargeCreature = creatureSize && ['L', 'H', 'G'].includes(creatureSize.toUpperCase());
+
+          if (isLargeCreature) {
+            // Validate that the large creature can occupy the target position
+            const canOccupy = canLargeCreatureOccupyPosition(
+              finalGridX, finalGridY, creatureSize,
+              allWalls, state.gridSize, state.gridOffsetX, state.gridOffsetY,
+              state.mapDataDimensions, state.settings.physicalGridSize === 'freegrid',
+              canvasRef.current, state.gridConfiguration
+            );
+
+            if (!canOccupy) {
+              console.warn('Large creature cannot occupy target position - some squares are blocked');
+              dispatch({
+                type: 'SHOW_NOTIFICATION',
+                payload: {
+                  message: 'Cannot move large creature - target area is blocked!',
+                  type: 'warning',
+                  duration: 3000
+                }
+              });
+              return;
+            }
+          }
+
           // In gauntlet mode, show confirmation popup instead of moving immediately
           if (state.gauntletModeActive) {
             const fromX = draggedCharacter.gridX;
             const fromY = draggedCharacter.gridY;
-            
+
             moveCharacter(finalGridX, finalGridY);
-            
+
             dispatch({
               type: 'SET_PENDING_MOVEMENT',
               payload: {
@@ -1723,6 +1815,8 @@ export const useGameBoardInput = ({
     handleWheel,
     handleTouchStart,
     handleTouchMove,
-    handleTouchEnd
+    handleTouchEnd,
+    contextMenu,
+    setContextMenu
   };
 };

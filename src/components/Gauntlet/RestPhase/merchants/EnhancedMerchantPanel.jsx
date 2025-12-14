@@ -8,19 +8,20 @@
  * - Reserve items for later purchase
  */
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useGauntlet } from '../../../../context/GauntletContext';
 import { getMerchant, getRarityClass, formatPrice } from './MerchantData';
 import { generateMerchantInventory } from './MerchantInventoryGenerator';
-import { 
-  attemptHaggle, 
-  canHaggle, 
-  HAGGLE_SKILLS, 
+import {
+  attemptHaggle,
+  canHaggle,
+  HAGGLE_SKILLS,
   formatHaggleResult,
   getMerchantResponse,
   getSkillBonus
 } from './HaggleSystem';
 import { canAddToStorage, getStorageStats } from '../storage/StorageSystem';
+import { useDragScroll } from '../../../../hooks/useDragScroll';
 import './EnhancedMerchantPanel.css';
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -428,7 +429,7 @@ const EnhancedMerchantPanel = ({
       showNotification(check.reason, 'error');
       return;
     }
-    
+
     dispatch({
       type: 'ADD_TO_STORAGE',
       payload: {
@@ -438,10 +439,19 @@ const EnhancedMerchantPanel = ({
         price
       }
     });
-    
+
     showNotification(`Reserved ${item.name} for later purchase`, 'success');
   };
-  
+
+  // Add touch scrolling to item list
+  const itemListRef = useRef(null);
+  useDragScroll({
+    containerRef: itemListRef,
+    enabled: true,
+    direction: 'vertical',
+    friction: 0.92
+  });
+
   if (!merchant) {
     return <div className="merchant-error">Merchant not found</div>;
   }
@@ -484,7 +494,7 @@ const EnhancedMerchantPanel = ({
       )}
       
       {/* Item List */}
-      <div className="item-list">
+      <div className="item-list" ref={itemListRef}>
         {activeTab === 'buy' ? (
           displayInventory.filter(i => !i.purchased).length > 0 ? (
             displayInventory

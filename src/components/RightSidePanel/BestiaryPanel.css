@@ -82,9 +82,9 @@
   flex-direction: column;
   gap: 6px;
   padding-right: 4px;
-  /* Ensure the container has a minimum height and proper overflow context */
-  min-height: 300px;
-  max-height: calc(100vh - 200px);
+  /* Let flex: 1 handle the height - no max-height constraint */
+  /* This allows the list to fill available space regardless of UI scale */
+  min-height: 200px;
   position: relative;
 }
 

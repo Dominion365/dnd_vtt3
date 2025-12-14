@@ -824,13 +824,14 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
     hudStyle.bottom = 'auto';
   }
   
-  // Get gauntlet state
+  // Get gauntlet state (only relevant in gauntlet mode)
   const gauntletState = state.gauntletState || {};
+  const isGauntletMode = state.gauntletModeActive || false;
   const crowdFavor = gauntletState.crowdFavor || 0;
   const secretGoal = character ? gauntletState.goals?.[character.id] : null;
   const pendingLevelUp = gauntletState.pendingLevelUp || null;
-  // Check for rest phase - can be indicated by phase, isRestPhase, or step === 'hub'
-  const isRestPhase = gauntletState.phase === 'rest' || gauntletState.isRestPhase || gauntletState.step === 'hub' || false;
+  // Check for rest phase - can be indicated by phase, isRestPhase, or step === 'hub' (gauntlet mode only)
+  const isRestPhase = isGauntletMode && (gauntletState.phase === 'rest' || gauntletState.isRestPhase || gauntletState.step === 'hub' || false);
   const merchantAvailable = gauntletState.merchantAvailable || isRestPhase;
   
   // Check for pending movement (movement confirmation)
@@ -1957,6 +1958,15 @@ const ChatTab = ({ character, state, dispatch, subTab, setSubTab, onOpenKeyboard
 const InitiativeTab = ({ state, currentCharacter, onHighlightEntity }) => {
   const turnOrder = state.turnOrder || [];
   const animationTimerRef = useRef(null);
+  const initiativeRef = useRef(null);
+  
+  // Add drag scroll to initiative list
+  useDragScroll({
+    containerRef: initiativeRef,
+    enabled: true,
+    friction: 0.95,
+    threshold: 5
+  });
   
   // Handle entity click to highlight on map
   const handleEntityClick = useCallback((entity) => {
@@ -1999,7 +2009,7 @@ const InitiativeTab = ({ state, currentCharacter, onHighlightEntity }) => {
   };
   
   return (
-    <div className="initiative-tab-content">
+    <div className="initiative-tab-content" ref={initiativeRef}>
       {turnOrder.length === 0 ? (
         <div className="chat-message system">No combat active</div>
       ) : (
@@ -2059,6 +2069,16 @@ const InitiativeTab = ({ state, currentCharacter, onHighlightEntity }) => {
 
 // Skills Tab Component
 const SkillsTab = ({ character, onRoll, dispatch, hudSettings, corner }) => {
+  const skillsRef = useRef(null);
+  
+  // Add drag scroll to skills tab
+  useDragScroll({
+    containerRef: skillsRef,
+    enabled: true,
+    friction: 0.95,
+    threshold: 5
+  });
+  
   if (!character) {
     return <div className="chat-message system">Assign a character to view skills.</div>;
   }
@@ -2189,6 +2209,16 @@ const SkillsTab = ({ character, onRoll, dispatch, hudSettings, corner }) => {
 
 // Inventory Tab Component
 const InventoryTab = ({ character }) => {
+  const inventoryRef = useRef(null);
+  
+  // Add drag scroll to inventory list
+  useDragScroll({
+    containerRef: inventoryRef,
+    enabled: true,
+    friction: 0.95,
+    threshold: 5
+  });
+  
   if (!character) {
     return <div className="chat-message system">Assign a character to view inventory.</div>;
   }
@@ -2197,7 +2227,7 @@ const InventoryTab = ({ character }) => {
   const gold = character.inventory?.gold || character.gold || 0;
   
   return (
-    <div className="inventory-tab-content">
+    <div className="inventory-tab-content" ref={inventoryRef}>
       <div className="inventory-header">
         <span>Inventory</span>
         <span className="inventory-gold">💰 {gold} gp</span>

@@ -2,6 +2,7 @@ import { transformMapCoordsToCanvas, transformMapCoordsToCanvasFreeGrid } from '
 import { calculateGridPath, calculatePathDistance, formatDistance, getPathMidpoint } from '../../utils/dragRuler';
 import { findPath } from '../../utils/pathfinding';
 import { hexToRgb, hexToRgba } from './GameBoardHelpers';
+import { getSizeScale, getSizeSpaceOccupation } from '../../config/sizeModifiers';
 
 // Re-export for convenience if needed, but mainly used internally
 export { hexToRgb, hexToRgba };
@@ -656,23 +657,33 @@ export const drawCharacters = (ctx, state, canvasRef, loadedImages, isDragging, 
 };
 
 export const drawToken = (ctx, state, entity, gridOffsetX, gridOffsetY, gridSize, isSelected, loadedImages, frameRotation, opacity = 1.0) => {
-  let x = gridOffsetX + entity.gridX * gridSize + gridSize / 2;
-  let y = gridOffsetY + entity.gridY * gridSize + gridSize / 2;
-  
+  // Get size information for the entity
+  const sizeScale = entity.sizeScale || getSizeScale(entity.size) || 1.0;
+  const sizeOccupation = entity.sizeOccupation || getSizeSpaceOccupation(entity.size);
+
+  // Calculate token position based on size (center of occupied space)
+  const occupationWidth = sizeOccupation.width || 1;
+  const occupationHeight = sizeOccupation.height || 1;
+
+  // For multi-square creatures, position at center of occupied space
+  let x = gridOffsetX + entity.gridX * gridSize + (occupationWidth * gridSize) / 2;
+  let y = gridOffsetY + entity.gridY * gridSize + (occupationHeight * gridSize) / 2;
+
   // Determine if ring should be drawn for sizing calculation
   const isPlayer = entity.isPlayer;
   const enemyRingDisplay = state.settings.enemyRingDisplay || 'red';
   const playerRingDisplay = state.settings.playerRingDisplay || 'colored';
-  
+
   let shouldDrawRing = false;
   if (isPlayer) {
     shouldDrawRing = playerRingDisplay !== 'none';
   } else {
     shouldDrawRing = enemyRingDisplay !== 'none';
   }
-  
-  // Make token 10% larger when ring is disabled to compensate for missing ring size
-  const tokenSize = shouldDrawRing ? gridSize * 0.85 : gridSize * 0.94; // 0.85 + 10% = 0.935, rounded to 0.94
+
+  // Apply size-based scaling to token
+  const baseTokenSize = shouldDrawRing ? gridSize * 0.85 : gridSize * 0.94;
+  const tokenSize = baseTokenSize * sizeScale;
 
   // Apply shake effect from animations
   const animationManager = state.animationManager; // Assuming it's passed in state or we should pass it separately.
@@ -857,21 +868,25 @@ export const drawDraggingCharacter = (ctx, state, draggedCharacter, dragCurrentP
 
   const x = dragCurrentPos.worldX;
   const y = dragCurrentPos.worldY;
-  
+
+  // Get size information for the dragged character
+  const sizeScale = draggedCharacter.sizeScale || getSizeScale(draggedCharacter.size) || 1.0;
+
   // Determine if ring should be drawn for sizing calculation
   const isPlayer = draggedCharacter.isPlayer;
   const enemyRingDisplay = state.settings.enemyRingDisplay || 'red';
   const playerRingDisplay = state.settings.playerRingDisplay || 'colored';
-  
+
   let shouldDrawRing = false;
   if (isPlayer) {
     shouldDrawRing = playerRingDisplay !== 'none';
   } else {
     shouldDrawRing = enemyRingDisplay !== 'none';
   }
-  
-  // Make token 10% larger when ring is disabled to compensate for missing ring size
-  const tokenSize = shouldDrawRing ? gridSize * 0.85 : gridSize * 0.94;
+
+  // Apply size-based scaling to token
+  const baseTokenSize = shouldDrawRing ? gridSize * 0.85 : gridSize * 0.94;
+  const tokenSize = baseTokenSize * sizeScale;
 
   ctx.globalAlpha = 0.7;
 
@@ -1670,42 +1685,86 @@ export const drawZones = (ctx, state) => {
   ctx.restore();
 };
 
+/**
+ * Draw space occupation for large creatures
+ * This draws semi-transparent overlays to show which spaces are occupied
+ * by creatures larger than medium size
+ */
+export const drawSpaceOccupation = (ctx, state, characters, enemies) => {
+  const { zoomScale, panOffsetX, panOffsetY } = state;
+  const gridSize = state.gridConfiguration?.gridCellSize || state.gridSize || 50;
+  const gridOffsetX = state.gridConfiguration?.gridOffsetX || state.gridOffsetX || 0;
+  const gridOffsetY = state.gridConfiguration?.gridOffsetY || state.gridOffsetY || 0;
+
+  ctx.save();
+  ctx.translate(panOffsetX, panOffsetY);
+  ctx.scale(zoomScale, zoomScale);
+
+  const allEntities = [...characters, ...enemies];
+
+  allEntities.forEach(entity => {
+    // Only draw occupation for creatures that occupy multiple squares
+    const sizeOccupation = entity.sizeOccupation || getSizeSpaceOccupation(entity.size);
+    const occupationWidth = sizeOccupation.width || 1;
+    const occupationHeight = sizeOccupation.height || 1;
+
+    if (occupationWidth <= 1 && occupationHeight <= 1) return;
+
+    // Calculate the occupied area
+    const startX = gridOffsetX + entity.gridX * gridSize;
+    const startY = gridOffsetY + entity.gridY * gridSize;
+    const occupiedWidth = occupationWidth * gridSize;
+    const occupiedHeight = occupationHeight * gridSize;
+
+    // Draw semi-transparent overlay for occupied area
+    ctx.fillStyle = 'rgba(255, 0, 0, 0.05)';
+    ctx.fillRect(startX, startY, occupiedWidth, occupiedHeight);
+
+    // Draw border around occupied area
+    ctx.strokeStyle = 'rgba(255, 0, 0, 0.2)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(startX, startY, occupiedWidth, occupiedHeight);
+  });
+
+  ctx.restore();
+};
+
 export const drawSpellTemplate = (ctx, state, canvasRef) => {
   if (!state.spellCastingState?.active || !state.spellCastingState.targetingMode) return;
-  
+
   const { spell, caster, targetingMode } = state.spellCastingState;
   const { zoomScale, panOffsetX, panOffsetY } = state;
   const gridSize = state.gridConfiguration?.gridCellSize || state.gridSize || 50;
   const gridOffsetX = state.gridConfiguration?.gridOffsetX || state.gridOffsetX || 0;
   const gridOffsetY = state.gridConfiguration?.gridOffsetY || state.gridOffsetY || 0;
-  
+
   ctx.save();
   ctx.translate(panOffsetX, panOffsetY);
   ctx.scale(zoomScale, zoomScale);
-  
+
   if (targetingMode.type === 'aoe') {
     // Draw AoE template at mouse position
     const mouseX = state.mousePosition?.x || 0;
     const mouseY = state.mousePosition?.y || 0;
-    
+
     // Convert mouse position to grid coordinates
     const gridX = Math.floor((mouseX - panOffsetX - gridOffsetX) / (gridSize * zoomScale));
     const gridY = Math.floor((mouseY - panOffsetY - gridOffsetY) / (gridSize * zoomScale));
-    
+
     const centerX = gridOffsetX + gridX * gridSize + gridSize / 2;
     const centerY = gridOffsetY + gridY * gridSize + gridSize / 2;
-    
+
     // Determine template type and size
     const templateType = targetingMode.shape || 'circle';
     const templateSize = targetingMode.size || 10; // Default 10ft radius
     const radiusInCells = Math.ceil(templateSize / 5); // Convert feet to grid cells (5ft per cell)
     const radiusInPixels = radiusInCells * gridSize;
-    
+
     ctx.fillStyle = 'rgba(255, 0, 0, 0.2)';
     ctx.strokeStyle = 'rgba(255, 0, 0, 0.8)';
     ctx.lineWidth = 2;
     ctx.setLineDash([5, 5]);
-    
+
     switch (templateType) {
       case 'circle':
         ctx.beginPath();
@@ -1713,13 +1772,13 @@ export const drawSpellTemplate = (ctx, state, canvasRef) => {
         ctx.fill();
         ctx.stroke();
         break;
-        
+
       case 'cone':
         // Calculate cone direction based on caster position
         const casterX = gridOffsetX + caster.gridX * gridSize + gridSize / 2;
         const casterY = gridOffsetY + caster.gridY * gridSize + gridSize / 2;
         const angle = Math.atan2(centerY - casterY, centerX - casterX);
-        
+
         ctx.beginPath();
         ctx.moveTo(casterX, casterY);
         ctx.arc(casterX, casterY, radiusInPixels * 2, angle - Math.PI / 6, angle + Math.PI / 6);
@@ -1727,12 +1786,12 @@ export const drawSpellTemplate = (ctx, state, canvasRef) => {
         ctx.fill();
         ctx.stroke();
         break;
-        
+
       case 'line':
         const lineLength = radiusInPixels * 2;
         const endX = casterX + Math.cos(angle) * lineLength;
         const endY = casterY + Math.sin(angle) * lineLength;
-        
+
         ctx.lineWidth = radiusInPixels;
         ctx.strokeStyle = 'rgba(255, 0, 0, 0.3)';
         ctx.beginPath();
@@ -1740,13 +1799,13 @@ export const drawSpellTemplate = (ctx, state, canvasRef) => {
         ctx.lineTo(endX, endY);
         ctx.stroke();
         break;
-        
+
       case 'cube':
         const cubeSize = radiusInPixels * 2;
         ctx.fillRect(centerX - cubeSize / 2, centerY - cubeSize / 2, cubeSize, cubeSize);
         ctx.strokeRect(centerX - cubeSize / 2, centerY - cubeSize / 2, cubeSize, cubeSize);
         break;
-        
+
       default:
         // Default to circle
         ctx.beginPath();
@@ -1755,9 +1814,9 @@ export const drawSpellTemplate = (ctx, state, canvasRef) => {
         ctx.stroke();
         break;
     }
-    
+
     ctx.setLineDash([]);
   }
-  
+
   ctx.restore();
 };

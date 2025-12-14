@@ -220,6 +220,8 @@ export const defaultState = {
     enableTouchGestures: true, // Enable advanced touch gestures
     touchSensitivity: 1.0, // Touch sensitivity multiplier (0.5-2.0)
     touchFeedbackEnabled: true, // Enable touch feedback animations
+    hapticFeedbackEnabled: false, // Enable haptic feedback (vibration) - DEFAULT: OFF
+    hapticIntensity: 0.7, // Haptic feedback intensity (0.1-1.0)
     showFPS: false,
     visionSystem: 'shadowcast',
     showMapWalls: false,
@@ -243,7 +245,19 @@ export const defaultState = {
     // Token ring display settings
     enemyRingDisplay: 'red', // 'red', 'colored', 'none'
     playerRingDisplay: 'colored', // 'colored', 'none'
-    linkVision: true // Link vision between all character tokens and dummy tokens
+    linkVision: true, // Link vision between all character tokens and dummy tokens
+    // Touch gesture customization
+    gestureDoubleTapEnabled: true, // Enable double-tap gestures
+    gestureLongPressEnabled: true, // Enable long-press gestures
+    gestureSwipeEnabled: true, // Enable swipe gestures
+    gesturePinchEnabled: true, // Enable pinch gestures
+    gestureRotateEnabled: false, // Enable rotate gestures (experimental)
+    // Performance optimization settings
+    touchPerformanceMode: 'balanced', // 'performance', 'balanced', 'quality'
+    touchDebounceDelay: 16, // ms (16ms = 1 frame at 60fps)
+    touchThrottleRate: 60, // max events per second
+    enableTouchPrediction: true, // Predict touch end positions for smoother movement
+    enableTouchSmoothing: true // Smooth touch input for better precision
   },
   // Shared music player state
   musicPlayerState: {

@@ -76,7 +76,14 @@ export const ANIMATION_TYPES = {
   DARK_TENDRILS: 'dark_tendrils',
   GLITTER_BURST: 'glitter_burst',
   SANCTUARY_SHIELD: 'sanctuary_shield',
-  RESTORATIVE_GLOW: 'restorative_glow'
+  RESTORATIVE_GLOW: 'restorative_glow',
+
+  // Spell Charging Effects
+  SPELL_CHARGE_AURA: 'spell_charge_aura',
+  SPELL_CHARGE_VORTEX: 'spell_charge_vortex',
+  SPELL_CHARGE_RUNES: 'spell_charge_runes',
+  SPELL_CHARGE_SURGE: 'spell_charge_surge',
+  SPELL_CHARGE_RADIANCE: 'spell_charge_radiance'
 };
 
 export const HIT_EFFECT_TYPES = {
@@ -128,6 +135,11 @@ const RENDER_MAP = {
 
     [ANIMATION_TYPES.AURA_SPIN]: AuraEffects.renderAuraSpin,
     [ANIMATION_TYPES.SPIRIT_GUARDIANS]: AuraEffects.renderSpiritGuardians,
+    [ANIMATION_TYPES.SPELL_CHARGE_AURA]: AuraEffects.renderSpellChargeAura,
+    [ANIMATION_TYPES.SPELL_CHARGE_VORTEX]: AuraEffects.renderSpellChargeVortex,
+    [ANIMATION_TYPES.SPELL_CHARGE_RUNES]: AuraEffects.renderSpellChargeRunes,
+    [ANIMATION_TYPES.SPELL_CHARGE_SURGE]: AuraEffects.renderSpellChargeSurge,
+    [ANIMATION_TYPES.SPELL_CHARGE_RADIANCE]: AuraEffects.renderSpellChargeRadiance,
 
     [ANIMATION_TYPES.GROUND_EFFECT]: GroundEffects.renderGroundEffect,
     [ANIMATION_TYPES.ACID_SPLATTER]: GroundEffects.renderAcidSplatter,
@@ -586,6 +598,57 @@ export class AnimationManager {
       y,
       radius: radius || 3,
       duration: 2000,
+      color: colorConfig.primary,
+      secondaryColor: colorConfig.secondary
+    });
+  }
+
+  // Spell Charge Effects
+  playSpellChargeAura(x, y, colorConfig, duration = 1500) {
+    this.createAnimation(ANIMATION_TYPES.SPELL_CHARGE_AURA, {
+      x,
+      y,
+      duration,
+      color: colorConfig.primary,
+      secondaryColor: colorConfig.secondary
+    });
+  }
+
+  playSpellChargeVortex(x, y, colorConfig, duration = 1800) {
+    this.createAnimation(ANIMATION_TYPES.SPELL_CHARGE_VORTEX, {
+      x,
+      y,
+      duration,
+      color: colorConfig.primary,
+      secondaryColor: colorConfig.secondary
+    });
+  }
+
+  playSpellChargeRunes(x, y, colorConfig, duration = 2000) {
+    this.createAnimation(ANIMATION_TYPES.SPELL_CHARGE_RUNES, {
+      x,
+      y,
+      duration,
+      color: colorConfig.primary,
+      secondaryColor: colorConfig.secondary
+    });
+  }
+
+  playSpellChargeSurge(x, y, colorConfig, duration = 1600) {
+    this.createAnimation(ANIMATION_TYPES.SPELL_CHARGE_SURGE, {
+      x,
+      y,
+      duration,
+      color: colorConfig.primary,
+      secondaryColor: colorConfig.secondary
+    });
+  }
+
+  playSpellChargeRadiance(x, y, colorConfig, duration = 1900) {
+    this.createAnimation(ANIMATION_TYPES.SPELL_CHARGE_RADIANCE, {
+      x,
+      y,
+      duration,
       color: colorConfig.primary,
       secondaryColor: colorConfig.secondary
     });

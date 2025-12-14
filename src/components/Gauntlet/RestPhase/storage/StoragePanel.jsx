@@ -5,15 +5,16 @@
  * Allows purchasing or removing reserved items.
  */
 
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { useGauntletOptional } from '../../../../context/GauntletContext';
-import { 
-  getStorageStats, 
+import {
+  getStorageStats,
   formatStorageSlot,
   getMerchantDisplayName,
   STORAGE_CONFIG
 } from './StorageSystem';
 import { getRarityClass } from '../merchants/MerchantData';
+import { useDragScroll } from '../../../../hooks/useDragScroll';
 import './StoragePanel.css';
 
 /**
@@ -146,15 +147,24 @@ const StoragePanel = ({
   const handleRemove = (slotIndex) => {
     const slot = storage[slotIndex];
     if (!slot) return;
-    
-    dispatch({ 
-      type: 'REMOVE_FROM_STORAGE', 
-      payload: { characterId, slotIndex } 
+
+    dispatch({
+      type: 'REMOVE_FROM_STORAGE',
+      payload: { characterId, slotIndex }
     });
-    
+
     showNotification(`Removed ${slot.item.name} from storage`, 'info');
   };
-  
+
+  // Add touch scrolling to storage grid
+  const storageGridRef = useRef(null);
+  useDragScroll({
+    containerRef: storageGridRef,
+    enabled: true,
+    direction: 'vertical',
+    friction: 0.92
+  });
+
   // Render slot array (always show 4 slots)
   const renderSlots = () => {
     const slots = [];
@@ -200,7 +210,7 @@ const StoragePanel = ({
       )}
       
       {/* Storage Grid */}
-      <div className="storage-grid">
+      <div className="storage-grid" ref={storageGridRef}>
         {renderSlots()}
       </div>
       

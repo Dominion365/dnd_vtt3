@@ -1,4 +1,5 @@
 import { getAIProfile, AI_ROLES } from '../models/AIProfile';
+import { getSizeScale, getSizeSpaceOccupation, getSizeDisplayName } from '../config/sizeModifiers';
 
 /**
  * Monster Data Parser for 5etools Format
@@ -369,37 +370,46 @@ export function parse5eToolsMonster(monsterData) {
  */
 export function createEntityInstance(templateId, template, overrides = {}) {
   const instanceId = overrides.id || `${templateId}-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-  
+
+  // Get size information from template
+  const sizeData = getSizeSpaceOccupation(template.size || 'M');
+  const sizeScale = getSizeScale(template.size || 'M');
+
   return {
     id: instanceId,
     templateId,
-    
+
     // Runtime state
     currentHP: overrides.currentHP !== undefined ? overrides.currentHP : template.hp.average,
     maxHP: overrides.maxHP !== undefined ? overrides.maxHP : template.hp.average,
     tempHP: overrides.tempHP || 0,
-    
+
     // Conditions
     conditions: overrides.conditions || [],
-    
+
     // Death saves
     deathSaves: overrides.deathSaves || { successes: 0, failures: 0 },
-    
+
     // Exhaustion level (0-6)
     exhaustionLevel: overrides.exhaustionLevel || 0,
-    
+
     // Custom name (e.g., "Goblin 1")
     customName: overrides.customName || null,
-    
+
     // Position on map
     position: overrides.position || { x: 0, y: 0 },
-    
+
     // Initiative
     initiative: overrides.initiative || null,
-    
+
     // Notes
     notes: overrides.notes || '',
-    
+
+    // Size information for rendering and collision
+    size: template.size || 'M',
+    sizeScale: sizeScale,
+    sizeOccupation: sizeData,
+
     // Timestamp
     createdAt: Date.now(),
     updatedAt: Date.now(),

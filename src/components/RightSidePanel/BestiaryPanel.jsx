@@ -155,8 +155,8 @@ const BestiaryPanel = ({ onAddToMap }) => {
     friction: 0.95,
     threshold: 5,
     allowClickThrough: true,
-    onDragStart: () => console.log('Monster list drag started'),
-    onDragEnd: () => console.log('Monster list drag ended'),
+    onDragStart: () => {},
+    onDragEnd: () => {},
     onScroll: ({ scrollTop }) => setScrollTop(scrollTop)
   });
 
@@ -758,15 +758,6 @@ const BestiaryPanel = ({ onAddToMap }) => {
                 const visibleItems = filteredMonsters.slice(startIndex, endIndex);
                 
                 // Always render at least some items to ensure scrollability
-                console.log('[BestiaryPanel] Rendering monsters:', {
-                  totalMonsters: filteredMonsters.length,
-                  containerHeight,
-                  effectiveContainerHeight,
-                  startIndex,
-                  endIndex,
-                  visibleItemsCount: visibleItems.length
-                });
-                
                 // Always render at least some items to ensure scrollability
                 const itemsToRender = visibleItems.length === 0 && filteredMonsters.length > 0
                   ? filteredMonsters.slice(0, Math.min(10, filteredMonsters.length))

@@ -198,12 +198,19 @@ const RightSidePanel = () => {
         <span className="toggle-icon">{rightPanel.isOpen ? '›' : '‹'}</span>
       </button>
 
-      {/* Main panel */}
+      {/* Main panel - always fills full screen height, no scaling applied */}
       <div
         className={`right-side-panel ${rightPanel.isOpen ? 'open' : ''}`}
         style={{
-          transform: `scale(${state.settings.uiScale})`,
-          transformOrigin: 'top right'
+          // Always fill full viewport - ignore UI scale for the panel container
+          height: '100vh',
+          minHeight: '100vh',
+          maxHeight: '100vh',
+          top: 0,
+          right: 0,
+          position: 'fixed',
+          // Store scale as CSS variable for any children that want to use it
+          '--ui-scale': state.settings.uiScale || 1
         }}
       >
         {/* Tab bar */}

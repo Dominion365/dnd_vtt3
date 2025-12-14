@@ -35,7 +35,14 @@ export const ANIMATION_TYPES = {
   CHAIN_BEAM: 'chain_beam',
   DRAIN: 'drain',
   SLEEP_ZZZ: 'sleep_zzz',
-  WALL_RISE: 'wall_rise'
+  WALL_RISE: 'wall_rise',
+
+  // Spell Charge Effects
+  SPELL_CHARGE_AURA: 'spell_charge_aura',
+  SPELL_CHARGE_VORTEX: 'spell_charge_vortex',
+  SPELL_CHARGE_RUNES: 'spell_charge_runes',
+  SPELL_CHARGE_SURGE: 'spell_charge_surge',
+  SPELL_CHARGE_RADIANCE: 'spell_charge_radiance'
 };
 
 /**
@@ -145,6 +152,63 @@ export function getSpellColor(damageType, school) {
     case 'conjuration': return { primary: '#ffd700', secondary: '#daa520' }; // Gold
     case 'transmutation': return { primary: '#32cd32', secondary: '#228b22' }; // Green
     default: return SPELL_COLORS.DEFAULT;
+  }
+}
+
+/**
+ * Determines the charge effect type based on spell school and properties
+ * @param {Object} spell - The spell data object
+ * @returns {string} Charge effect type
+ */
+export function getSpellChargeEffectType(spell) {
+  const lowerName = spell.name.toLowerCase();
+  const school = spell.school?.toLowerCase();
+
+  // Specific spell overrides for charge effects
+  if (lowerName.includes('fireball') || lowerName.includes('burning') || lowerName.includes('flame')) {
+    return ANIMATION_TYPES.SPELL_CHARGE_SURGE;
+  }
+
+  if (lowerName.includes('lightning') || lowerName.includes('thunder') || lowerName.includes('storm')) {
+    return ANIMATION_TYPES.SPELL_CHARGE_VORTEX;
+  }
+
+  if (lowerName.includes('magic missile') || lowerName.includes('eldritch blast') || lowerName.includes('ray')) {
+    return ANIMATION_TYPES.SPELL_CHARGE_RUNES;
+  }
+
+  if (lowerName.includes('heal') || lowerName.includes('cure') || lowerName.includes('restoration')) {
+    return ANIMATION_TYPES.SPELL_CHARGE_RADIANCE;
+  }
+
+  if (lowerName.includes('shield') || lowerName.includes('armor') || lowerName.includes('protection')) {
+    return ANIMATION_TYPES.SPELL_CHARGE_AURA;
+  }
+
+  // School-based defaults
+  switch(school) {
+    case 'evocation':
+      return ANIMATION_TYPES.SPELL_CHARGE_SURGE;
+    case 'necromancy':
+      return ANIMATION_TYPES.SPELL_CHARGE_VORTEX;
+    case 'illusion':
+    case 'enchantment':
+      return ANIMATION_TYPES.SPELL_CHARGE_RUNES;
+    case 'divination':
+    case 'abjuration':
+      return ANIMATION_TYPES.SPELL_CHARGE_AURA;
+    case 'conjuration':
+    case 'transmutation':
+      return ANIMATION_TYPES.SPELL_CHARGE_RADIANCE;
+    default:
+      // Default based on spell level - higher level spells get more dramatic effects
+      if (spell.level >= 5) {
+        return ANIMATION_TYPES.SPELL_CHARGE_RADIANCE;
+      } else if (spell.level >= 3) {
+        return ANIMATION_TYPES.SPELL_CHARGE_SURGE;
+      } else {
+        return ANIMATION_TYPES.SPELL_CHARGE_AURA;
+      }
   }
 }
 

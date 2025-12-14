@@ -8,7 +8,7 @@
  * - Start bar fights
  */
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 import { useGame } from '../../../../context/GameContext';
 import { useGauntletOptional } from '../../../../context/GauntletContext';
 import HudPopup from '../HudPopup';
@@ -27,6 +27,7 @@ import {
   TAVERN_EVENTS,
   rollDice
 } from './TavernData';
+import { useDragScroll } from '../../../../hooks/useDragScroll';
 import './TavernPanel.css';
 
 /**
@@ -371,7 +372,16 @@ const TavernPanel = ({
   
   // Get gambling attempts remaining
   const gamblingAttempts = GAMBLING_CONFIG.maxBetsPerRest - (activitiesUsed.gambling || 0);
-  
+
+  // Add touch scrolling to activities grid
+  const activitiesRef = useRef(null);
+  useDragScroll({
+    containerRef: activitiesRef,
+    enabled: true,
+    direction: 'vertical',
+    friction: 0.92
+  });
+
   return (
     <HudPopup
       title={`🍺 ${TAVERN_INFO.name}`}
@@ -454,7 +464,7 @@ const TavernPanel = ({
             </div>
             
             {/* Activities Grid */}
-            <div className="tavern-activities">
+            <div className="tavern-activities" ref={activitiesRef}>
               {/* Perform for Tips */}
               <div 
                 className={`tavern-activity ${activitiesUsed.performance ? 'used' : ''}`}

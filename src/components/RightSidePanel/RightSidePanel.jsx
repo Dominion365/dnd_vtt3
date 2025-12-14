@@ -250,12 +250,17 @@ const RightSidePanel = () => {
         <span className="toggle-icon">{rightPanel.isOpen ? '›' : '‹'}</span>
       </button>
 
-      {/* Main panel */}
+      {/* Main panel - always fills full screen height regardless of UI scale */}
       <div
         className={`right-side-panel ${rightPanel.isOpen ? 'open' : ''} ${state.gauntletModeActive ? 'gauntlet-mode' : ''}`}
         style={{
-          transform: `translateX(${rightPanel.isOpen ? '0' : '100%'}) scale(${state.settings.uiScale})`,
-          transformOrigin: 'top right'
+          // Separate translate (for open/close) from scale
+          // Scale the panel but compensate height to always fill screen
+          transform: `translateX(${rightPanel.isOpen ? '0' : '100%'}) scale(${state.settings.uiScale || 1})`,
+          transformOrigin: 'top right',
+          // Compensate height for scale so panel always fills viewport
+          // With scale 0.9, height needs to be 100vh/0.9 = 111.11vh to appear as 100vh
+          height: `calc(100vh / ${state.settings.uiScale || 1})`
         }}
       >
         {/* Tab bar */}

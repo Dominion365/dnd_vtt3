@@ -145,7 +145,7 @@ function lineSegmentsIntersect(x1, y1, x2, y2, x3, y3, x4, y4) {
  * Check if movement from one cell to another is blocked by walls
  * Uses unified coordinate system for consistent behavior
  */
-function isMovementBlocked(fromX, fromY, toX, toY, walls, gridSize, gridOffsetX, gridOffsetY, mapDataDimensions, isFreeGrid, canvas, gridConfig = null) {
+export function isMovementBlocked(fromX, fromY, toX, toY, walls, gridSize, gridOffsetX, gridOffsetY, mapDataDimensions, isFreeGrid, canvas, gridConfig = null) {
   if (!walls) return false;
   
   // Validate input coordinates are finite numbers

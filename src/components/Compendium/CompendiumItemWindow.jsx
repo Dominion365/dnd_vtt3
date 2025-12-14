@@ -157,49 +157,97 @@ const CompendiumItemWindow = ({
   const handleMouseDown = (e) => {
     // Bring window to front on any click using global maxWindowZIndex
     const newZIndex = state.maxWindowZIndex + 1;
-    
+
     setZIndex(newZIndex);
     dispatch({ type: 'UPDATE_MAX_WINDOW_ZINDEX', payload: newZIndex });
-    
+
     // Only drag from header
     if (!e.target.classList.contains('compendium-window-header') &&
         !e.target.closest('.compendium-window-title-area')) {
       return;
     }
-    
+
     setIsDragging(true);
     setDragOffset({
       x: e.clientX - position.x,
       y: e.clientY - position.y
     });
+    e.preventDefault(); // Prevent text selection
   };
-  
+
   const handleMouseMove = (e) => {
     if (!isDragging) return;
-    
+
     let newX = e.clientX - dragOffset.x;
     const newY = e.clientY - dragOffset.y;
-    
+
     // Prevent collision with right sidebar (400px wide)
     const maxX = window.innerWidth - 400 - (isMaximized ? 1000 : 600);
     newX = Math.min(newX, maxX);
     newX = Math.max(0, newX);
-    
+
     setPosition({ x: newX, y: newY });
+    e.preventDefault();
   };
-  
+
   const handleMouseUp = () => {
     setIsDragging(false);
   };
+
+  // Touch dragging handlers
+  const handleTouchStart = (e) => {
+    // Bring window to front on any touch using global maxWindowZIndex
+    const newZIndex = state.maxWindowZIndex + 1;
+
+    setZIndex(newZIndex);
+    dispatch({ type: 'UPDATE_MAX_WINDOW_ZINDEX', payload: newZIndex });
+
+    // Only drag from header
+    const touchTarget = document.elementFromPoint(e.touches[0].clientX, e.touches[0].clientY);
+    if (!touchTarget?.classList?.contains('compendium-window-header') &&
+        !touchTarget?.closest?.('.compendium-window-title-area')) {
+      return;
+    }
+
+    setIsDragging(true);
+    setDragOffset({
+      x: e.touches[0].clientX - position.x,
+      y: e.touches[0].clientY - position.y
+    });
+    e.preventDefault(); // Prevent scrolling
+  };
+
+  const handleTouchMove = (e) => {
+    if (!isDragging) return;
+
+    let newX = e.touches[0].clientX - dragOffset.x;
+    const newY = e.touches[0].clientY - dragOffset.y;
+
+    // Prevent collision with right sidebar (400px wide)
+    const maxX = window.innerWidth - 400 - (isMaximized ? 1000 : 600);
+    newX = Math.min(newX, maxX);
+    newX = Math.max(0, newX);
+
+    setPosition({ x: newX, y: newY });
+    e.preventDefault();
+  };
+
+  const handleTouchEnd = () => {
+    setIsDragging(false);
+  };
   
-  // Add/remove global mouse listeners for dragging
+  // Add/remove global mouse and touch listeners for dragging
   useEffect(() => {
     if (isDragging) {
       window.addEventListener('mousemove', handleMouseMove);
       window.addEventListener('mouseup', handleMouseUp);
+      window.addEventListener('touchmove', handleTouchMove, { passive: false });
+      window.addEventListener('touchend', handleTouchEnd);
       return () => {
         window.removeEventListener('mousemove', handleMouseMove);
         window.removeEventListener('mouseup', handleMouseUp);
+        window.removeEventListener('touchmove', handleTouchMove);
+        window.removeEventListener('touchend', handleTouchEnd);
       };
     }
   }, [isDragging, dragOffset, position]);
@@ -773,6 +821,7 @@ const CompendiumItemWindow = ({
         cursor: isDragging ? 'grabbing' : 'default'
       }}
       onMouseDownCapture={handleMouseDown}
+      onTouchStart={handleTouchStart}
     >
       {/* Header */}
       <div className="compendium-window-header" style={{ cursor: isDragging ? 'grabbing' : 'grab' }}>
