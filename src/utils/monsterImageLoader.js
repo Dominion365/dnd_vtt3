@@ -122,14 +122,6 @@ const sanitizeMonsterName = (name) => {
 export const getMonsterImageBySource = (monsterName, sourceCode) => {
   const variations = generateFilenameVariations(monsterName);
   
-  // DEBUG: Log variations for AATM monsters
-  const debugMonsters = ['Animated Coffin', 'Factol Skall', 'Heralds of Dust Exorcist', 'Môrgæn'];
-  if (debugMonsters.includes(monsterName)) {
-    console.log(`[DEBUG] Monster: "${monsterName}" (source: ${sourceCode})`);
-    console.log(`[DEBUG] Generated ${variations.length} variations:`, variations);
-    console.log(`[DEBUG] Returning first variation path: ${MONSTER_IMAGE_BASE_PATH}/${sourceCode}/tokens/${variations[0]}.webp`);
-  }
-  
   // Return the first variation path (actual file existence will be tested during image load)
   // The browser will naturally handle 404s, and we'll try variations in order
   const firstVariation = variations[0] || sanitizeMonsterName(monsterName);
@@ -240,13 +232,6 @@ export const getGenericMonsterImage = (type, size = null) => {
  */
 export const getMonsterImageWithFallback = (monster) => {
   if (!monster) return '/assets/ruleset/dnd5e/tokens/undead/Shadow.webp';
-  
-  // DEBUG: Log monster data for AATM monsters
-  const debugMonsters = ['Animated Coffin', 'Factol Skall', 'Heralds of Dust Exorcist', 'Môrgæn'];
-  if (debugMonsters.includes(monster.name)) {
-    console.log(`[DEBUG] getMonsterImageWithFallback called for: "${monster.name}"`);
-    console.log(`[DEBUG] Monster source:`, monster.source);
-  }
   
   // Try specific image from source
   const specificImage = getMonsterImage(monster.name, monster.source);

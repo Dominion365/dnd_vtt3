@@ -1,0 +1,826 @@
+/* Extracted from PCSheet.css - PCSheetSidebar.css */
+
+/* Sidebar */
+.pc-sheet-sidebar {
+  width: 180px;
+  min-width: 150px;
+  max-width: 220px;
+  height: 100%;
+  overflow-y: auto;
+  padding: 6px 4px;
+  background: linear-gradient(135deg, rgba(15, 15, 25, 0.6), rgba(20, 20, 30, 0.7));
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-right: 1px solid rgba(218, 165, 32, 0.15);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 0 0 auto;
+}
+
+/* Main Content Area */
+.pc-sheet-main {
+  flex: 1;
+  height: 100%;
+  overflow-y: auto;
+  padding: 8px;
+}
+
+/* Placeholder (Phase 3) */
+.pc-sheet-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: 12px;
+  font-family: 'Inter', sans-serif;
+  color: rgba(200, 200, 220, 0.7);
+  text-align: center;
+}
+
+.pc-sheet-placeholder p {
+  margin: 0;
+  font-size: 14px;
+}
+
+/* ============================================================================
+   SIDEBAR SECTIONS - Phase 3
+   ============================================================================ */
+
+/* Portrait */
+.pc-sidebar-portrait {
+  width: 100%;
+  aspect-ratio: 1;
+  background: rgba(30, 30, 40, 0.6);
+  border: 2px solid rgba(180, 140, 255, 0.3);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  overflow: hidden;
+}
+
+.pc-sidebar-portrait:hover {
+  border-color: rgba(180, 140, 255, 0.5);
+  background: rgba(40, 40, 50, 0.7);
+}
+
+.pc-sidebar-portrait-placeholder {
+  font-family: 'Cinzel', serif;
+  font-size: 48px;
+  font-weight: 600;
+  color: rgba(180, 140, 255, 0.8);
+  user-select: none;
+}
+
+/* Sidebar Sections */
+.pc-sidebar-section {
+  width: 100%;
+  background: linear-gradient(135deg, rgba(20, 20, 30, 0.5), rgba(30, 30, 40, 0.6));
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(218, 165, 32, 0.25);
+  border-radius: 4px;
+  padding: 4px;
+  margin-bottom: 4px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* Generic Stat Box */
+.pc-sidebar-stat-box {
+  background: linear-gradient(135deg, rgba(30, 30, 40, 0.5), rgba(40, 40, 50, 0.6));
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  border: 1px solid rgba(150, 150, 170, 0.25);
+  border-radius: 3px;
+  padding: 4px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.pc-sidebar-stat-value {
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.pc-sidebar-stat-label {
+  font-family: 'Inter', sans-serif;
+  font-size: 8px;
+  font-weight: 500;
+  color: rgba(200, 200, 220, 0.7);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+/* AC Badge */
+.pc-sidebar-ac-badge {
+  position: relative;
+  background: linear-gradient(135deg, rgba(20, 20, 30, 0.5), rgba(30, 30, 40, 0.6));
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  border: 1px solid rgba(218, 165, 32, 0.35);
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: help;
+  transition: all 0.2s ease;
+  margin: 0 auto;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+}
+
+.pc-sidebar-ac-badge:hover {
+  border-color: rgba(100, 100, 120, 0.6);
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.2);
+  transform: none;
+  /* Prevent number from moving on hover */
+}
+
+.pc-sidebar-ac-value {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.pc-sidebar-ac-number {
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.95) !important;
+  /* White color - !important to override any other styles */
+}
+
+.pc-sidebar-ac-label {
+  font-family: 'Inter', sans-serif;
+  font-size: 7px;
+  font-weight: 500;
+  color: rgba(200, 200, 220, 0.7);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.pc-sidebar-ac-config-btn {
+  width: 32px;
+  height: 32px;
+  background: rgba(60, 60, 80, 0.4);
+  border: 1px solid rgba(150, 150, 170, 0.3);
+  border-radius: 6px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pc-sidebar-ac-config-btn:hover {
+  background: rgba(80, 80, 100, 0.6);
+  border-color: rgba(100, 180, 255, 0.5);
+  transform: scale(1.05);
+}
+
+.pc-sidebar-ac-tooltip {
+  position: absolute;
+  left: 100%;
+  top: 0;
+  margin-left: 8px;
+  background: rgba(20, 20, 30, 0.95);
+  border: 1px solid rgba(100, 180, 255, 0.4);
+  border-radius: 6px;
+  padding: 8px 12px;
+  white-space: nowrap;
+  z-index: 100;
+  pointer-events: none;
+}
+
+.pc-sidebar-ac-tooltip-title {
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(100, 180, 255, 0.95);
+  margin-bottom: 4px;
+}
+
+.pc-sidebar-ac-tooltip-formula {
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* ─── Speed / Encumbrance tooltip ────────────────────────────────────
+   Mirrors the AC/Initiative (BonusBreakdown) pattern: position absolute
+   with no horizontal anchor, dropping straight down beneath the speed
+   stat box. Sized to fit the 180px sidebar so it never overflows
+   horizontally and gets clipped by the sidebar's overflow context. */
+.pc-sidebar-section {
+  position: relative;
+}
+
+/* Lift the hovered section above its siblings so the dropdown tooltip
+   isn't covered by later positioned sections (Prof Bonus, HP, etc.).
+   Sibling positioned elements would otherwise paint in DOM order. */
+.pc-sidebar-section:hover {
+  z-index: 10001;
+}
+
+.pc-sidebar-tooltip {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin-top: 4px;
+  background: rgba(30, 30, 40, 0.98);
+  border: 1px solid rgba(100, 100, 120, 0.9);
+  border-radius: 4px;
+  padding: 6px 10px;
+  z-index: 10000;
+  pointer-events: none;
+  color: rgba(255, 255, 255, 0.95);
+  font-family: 'Segoe UI', 'Inter', Tahoma, sans-serif;
+  font-size: 11px;
+  line-height: 1.35;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+
+/* Centered variant — used by BonusBreakdown when the trigger is a small
+   badge (AC circle, Init circle) instead of a full-width stat box. The
+   tooltip drops down centered on the badge with a fixed sidebar-friendly
+   width so it never depends on the badge's narrow size. */
+.pc-sidebar-tooltip--centered {
+  left: 50%;
+  right: auto;
+  width: 168px;
+  transform: translateX(-50%);
+}
+
+.pc-bonus-breakdown-calc {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 10.5px;
+  color: rgba(220, 220, 230, 0.95);
+  margin-bottom: 2px;
+}
+
+.pc-sidebar-tooltip-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.95);
+  margin-bottom: 4px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid rgba(100, 100, 120, 0.6);
+}
+
+.pc-sidebar-tooltip-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pc-speed-breakdown-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 10.5px;
+  color: rgba(220, 220, 230, 0.95);
+}
+
+.pc-speed-breakdown-label {
+  color: rgba(180, 180, 195, 0.85);
+}
+
+.pc-speed-breakdown-value {
+  font-weight: 600;
+  color: rgba(240, 240, 250, 0.98);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.pc-speed-breakdown-value.penalty {
+  color: #f87171;
+}
+
+.pc-speed-breakdown-value.total {
+  color: #fbbf24;
+  font-weight: 700;
+}
+
+.pc-speed-breakdown-divider {
+  height: 1px;
+  background: rgba(100, 100, 120, 0.4);
+  margin: 4px 0;
+}
+
+.pc-speed-breakdown-encumbrance-limits {
+  margin-top: 6px;
+  padding-top: 5px;
+  border-top: 1px solid rgba(100, 100, 120, 0.35);
+  font-size: 10px;
+  color: rgba(170, 170, 185, 0.85);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Initiative Badge */
+.pc-sidebar-initiative-badge {
+  position: relative;
+  background: linear-gradient(135deg, rgba(20, 20, 30, 0.5), rgba(30, 30, 40, 0.6));
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  border: 1px solid rgba(218, 165, 32, 0.35);
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: help;
+  transition: all 0.2s ease;
+  margin: 0 auto;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+}
+
+.pc-sidebar-initiative-badge:hover {
+  border-color: rgba(100, 100, 120, 0.6);
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.2);
+  transform: none;
+  /* Prevent number from moving on hover */
+}
+
+.pc-sidebar-initiative-value {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.pc-sidebar-initiative-number {
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.95) !important;
+  /* White color - !important to override any other styles */
+}
+
+.pc-sidebar-initiative-label {
+  font-family: 'Inter', sans-serif;
+  font-size: 7px;
+  font-weight: 500;
+  color: rgba(200, 200, 220, 0.7);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+/* HP Bar */
+.pc-sidebar-hp-bar {
+  background: linear-gradient(135deg, rgba(20, 20, 30, 0.5), rgba(30, 30, 40, 0.6));
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  border: 1px solid rgba(218, 165, 32, 0.25);
+  border-radius: 4px;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+}
+
+.pc-sidebar-hp-display {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pc-sidebar-hp-text {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.pc-sidebar-hp-text:hover {
+  color: rgba(180, 140, 255, 0.95);
+}
+
+.pc-sidebar-hp-current {
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.pc-sidebar-hp-separator {
+  font-family: 'Inter', sans-serif;
+  font-size: 10px;
+  color: rgba(200, 200, 220, 0.6);
+}
+
+.pc-sidebar-hp-max {
+  font-family: 'Inter', sans-serif;
+  font-size: 10px;
+  font-weight: 500;
+  color: rgba(200, 200, 220, 0.8);
+}
+
+.pc-sidebar-hp-label {
+  font-family: 'Inter', sans-serif;
+  font-size: 7px;
+  font-weight: 500;
+  color: rgba(200, 200, 220, 0.7);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.pc-sidebar-hp-input {
+  width: 60px;
+  background: rgba(30, 30, 40, 0.8);
+  border: 1px solid rgba(180, 140, 255, 0.5);
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-family: 'Inter', sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.95);
+  outline: none;
+  text-align: center;
+}
+
+.pc-sidebar-temp-hp {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  background: rgba(100, 180, 255, 0.15);
+  border: 1px solid rgba(100, 180, 255, 0.3);
+  border-radius: 4px;
+}
+
+.pc-sidebar-temp-hp-icon {
+  font-size: 14px;
+}
+
+.pc-sidebar-temp-hp-value {
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(100, 180, 255, 0.95);
+}
+
+.pc-sidebar-hp-bar-container {
+  width: 100%;
+  height: 12px;
+  background: rgba(0, 0, 0, 0.5);
+  border-radius: 2px;
+  overflow: hidden;
+  position: relative;
+  border: 1px solid rgba(100, 100, 120, 0.3);
+}
+
+.pc-sidebar-hp-bar-fill {
+  height: 100%;
+  transition: width 0.3s ease, background-color 0.3s ease;
+  box-shadow: 0 0 8px currentColor;
+}
+
+/* Hit Dice */
+.pc-sidebar-hit-dice {
+  background: linear-gradient(135deg, rgba(30, 30, 40, 0.5), rgba(40, 40, 50, 0.6));
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  border: 1px solid rgba(150, 150, 170, 0.25);
+  border-radius: 6px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.pc-sidebar-hit-dice-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.pc-sidebar-hit-dice-label {
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(200, 200, 220, 0.9);
+}
+
+.pc-sidebar-hit-dice-count {
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(200, 200, 220, 0.7);
+}
+
+.pc-sidebar-hit-dice-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pc-sidebar-hit-die-dot {
+  width: 24px;
+  height: 24px;
+  background: transparent;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pc-sidebar-hit-die-dot.available {
+  color: rgba(220, 38, 38, 0.9);
+}
+
+.pc-sidebar-hit-die-dot.available:hover {
+  transform: scale(1.2);
+  filter: brightness(1.3);
+}
+
+.pc-sidebar-hit-die-dot.spent {
+  color: rgba(100, 100, 120, 0.4);
+  cursor: not-allowed;
+}
+
+/* Death Saves */
+.pc-sidebar-death-saves {
+  background: linear-gradient(135deg, rgba(30, 30, 40, 0.5), rgba(40, 40, 50, 0.6));
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  border: 1px solid rgba(220, 38, 38, 0.35);
+  border-radius: 6px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.pc-sidebar-death-saves-header {
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(220, 38, 38, 0.95);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  text-align: center;
+}
+
+.pc-sidebar-death-saves-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pc-sidebar-death-saves-label {
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.pc-sidebar-death-saves-label.success {
+  color: rgba(34, 197, 94, 0.9);
+}
+
+.pc-sidebar-death-saves-label.failure {
+  color: rgba(220, 38, 38, 0.9);
+}
+
+.pc-sidebar-death-saves-checkboxes {
+  display: flex;
+  gap: 4px;
+}
+
+.pc-sidebar-death-save-checkbox {
+  width: 24px;
+  height: 24px;
+  background: rgba(40, 40, 50, 0.6);
+  border: 1px solid rgba(150, 150, 170, 0.3);
+  border-radius: 4px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.pc-sidebar-death-save-checkbox.success.checked {
+  background: rgba(34, 197, 94, 0.3);
+  border-color: rgba(34, 197, 94, 0.6);
+  color: rgba(34, 197, 94, 0.95);
+}
+
+.pc-sidebar-death-save-checkbox.failure.checked {
+  background: rgba(220, 38, 38, 0.3);
+  border-color: rgba(220, 38, 38, 0.6);
+  color: rgba(220, 38, 38, 0.95);
+}
+
+.pc-sidebar-death-save-checkbox:hover {
+  transform: scale(1.1);
+  border-color: rgba(200, 200, 220, 0.5);
+}
+
+/* Exhaustion */
+.pc-sidebar-exhaustion {
+  background: linear-gradient(135deg, rgba(30, 30, 40, 0.5), rgba(40, 40, 50, 0.6));
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  border: 1px solid rgba(150, 150, 170, 0.25);
+  border-radius: 6px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.pc-sidebar-exhaustion-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.pc-sidebar-exhaustion-label {
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(200, 200, 220, 0.9);
+}
+
+.pc-sidebar-exhaustion-level {
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(200, 200, 220, 0.7);
+}
+
+.pc-sidebar-exhaustion-pips {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+
+.pc-sidebar-exhaustion-pip {
+  flex: 1;
+  height: 28px;
+  background: rgba(40, 40, 50, 0.6);
+  border: 1px solid rgba(150, 150, 170, 0.3);
+  border-radius: 4px;
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(200, 200, 220, 0.6);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pc-sidebar-exhaustion-pip:hover {
+  border-color: rgba(200, 200, 220, 0.5);
+  transform: translateY(-2px);
+}
+
+.pc-sidebar-exhaustion-pip.active {
+  border-color: rgba(220, 38, 38, 0.6);
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.pc-sidebar-exhaustion-effect {
+  padding: 6px 8px;
+  background: rgba(234, 179, 8, 0.15);
+  border: 1px solid rgba(234, 179, 8, 0.3);
+  border-radius: 4px;
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.85);
+  text-align: center;
+}
+
+/* Favorites */
+.pc-sidebar-favorites {
+  background: linear-gradient(135deg, rgba(30, 30, 40, 0.5), rgba(40, 40, 50, 0.6));
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  border: 1px solid rgba(150, 150, 170, 0.25);
+  border-radius: 6px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.pc-sidebar-favorites-header {
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(200, 200, 220, 0.9);
+  text-align: center;
+}
+
+.pc-sidebar-favorites-slots {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.pc-sidebar-favorite-slot {
+  aspect-ratio: 1;
+  background: rgba(40, 40, 50, 0.6);
+  border: 1px solid rgba(150, 150, 170, 0.3);
+  border-radius: 6px;
+  font-size: 20px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.pc-sidebar-favorite-slot.empty {
+  color: rgba(150, 150, 170, 0.4);
+}
+
+.pc-sidebar-favorite-slot.filled {
+  background: rgba(80, 60, 120, 0.4);
+  border-color: rgba(180, 140, 255, 0.3);
+}
+
+.pc-sidebar-favorite-slot:hover {
+  border-color: rgba(180, 140, 255, 0.5);
+  transform: translateY(-2px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.pc-sidebar-favorite-slot.empty:hover {
+  border-color: rgba(150, 150, 170, 0.5);
+}
+
+.pc-sidebar-favorite-icon {
+  font-size: 20px;
+}
+
+.pc-sidebar-favorite-empty {
+  font-size: 24px;
+  color: rgba(150, 150, 170, 0.4);
+}
+
+/* Scrollbar Styling */
+.pc-sheet-sidebar::-webkit-scrollbar,
+.pc-sheet-main::-webkit-scrollbar {
+  width: 8px;
+}
+
+.pc-sheet-sidebar::-webkit-scrollbar-track,
+.pc-sheet-main::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 4px;
+}
+
+.pc-sheet-sidebar::-webkit-scrollbar-thumb,
+.pc-sheet-main::-webkit-scrollbar-thumb {
+  background: rgba(218, 165, 32, 0.4);
+  border-radius: 4px;
+  transition: background 0.2s ease;
+}
+
+.pc-sheet-sidebar::-webkit-scrollbar-thumb:hover,
+.pc-sheet-main::-webkit-scrollbar-thumb:hover {
+  background: rgba(218, 165, 32, 0.6);
+}

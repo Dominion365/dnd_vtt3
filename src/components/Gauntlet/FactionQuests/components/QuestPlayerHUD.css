@@ -1,0 +1,482 @@
+/**
+ * QuestPlayerHUD.css - Styling for the player quest view
+ */
+
+.quest-player-hud {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  background: linear-gradient(180deg, #1a1a2e 0%, #0d0d1a 100%);
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  color: #e8e8e8;
+  transition: all 0.3s ease;
+}
+
+.quest-player-hud.rotated {
+  transform: rotate(180deg);
+}
+
+.quest-player-hud.active {
+  border-color: var(--class-color, #9b59b6);
+  box-shadow: 0 0 20px rgba(155, 89, 182, 0.3);
+}
+
+/* ============================================
+   CHARACTER INFO
+   ============================================ */
+
+.qph-character-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.qph-portrait-container {
+  position: relative;
+}
+
+.qph-portrait {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid var(--class-color, #9b59b6);
+  box-shadow: 0 0 15px rgba(155, 89, 182, 0.4);
+}
+
+.qph-class-icon {
+  position: absolute;
+  bottom: -4px;
+  right: -4px;
+  font-size: 1.2rem;
+  background: rgba(0, 0, 0, 0.9);
+  padding: 4px;
+  border-radius: 6px;
+  border: 1px solid var(--class-color, #9b59b6);
+}
+
+.qph-character-details {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.qph-character-name {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+.qph-character-class {
+  font-size: 0.9rem;
+  color: var(--class-color, #9b59b6);
+}
+
+.qph-turn-indicator {
+  display: inline-block;
+  padding: 4px 8px;
+  background: var(--class-color, #9b59b6);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: bold;
+  border-radius: 4px;
+  animation: turnPulse 1.5s infinite;
+}
+
+@keyframes turnPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+/* ============================================
+   CHALLENGE SECTION
+   ============================================ */
+
+.qph-challenge-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.qph-challenge-narrative {
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 8px;
+  padding: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.qph-narrative-text {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: #e0e0e0;
+  font-style: italic;
+}
+
+/* Challenge Info */
+.qph-challenge-info {
+  background: rgba(0, 0, 0, 0.4);
+  border-radius: 8px;
+  padding: 16px;
+  border: 2px solid var(--class-color, #9b59b6);
+}
+
+.qph-challenge-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.qph-challenge-type {
+  font-size: 1.1rem;
+  font-weight: bold;
+  color: var(--class-color, #9b59b6);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.qph-dc {
+  font-size: 1rem;
+  font-weight: bold;
+  color: #ffc107;
+  background: rgba(255, 193, 7, 0.1);
+  padding: 4px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 193, 7, 0.3);
+}
+
+.qph-roll-requirement {
+  display: grid;
+  grid-template-columns: auto auto auto auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.qph-modifier-label,
+.qph-needed-label {
+  font-size: 0.85rem;
+  color: #888;
+}
+
+.qph-modifier-value {
+  font-size: 1.1rem;
+  font-weight: bold;
+  color: #4a90d9;
+}
+
+.qph-needed-value {
+  font-size: 1.1rem;
+  font-weight: bold;
+  color: #28a745;
+}
+
+/* ============================================
+   ROLL RESULT
+   ============================================ */
+
+.qph-roll-result {
+  background: rgba(0, 0, 0, 0.4);
+  border-radius: 8px;
+  padding: 20px;
+  text-align: center;
+  animation: resultSlide 0.3s ease;
+}
+
+@keyframes resultSlide {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.qph-roll-result.success {
+  border: 2px solid #28a745;
+  background: rgba(40, 167, 69, 0.1);
+}
+
+.qph-roll-result.failure {
+  border: 2px solid #dc3545;
+  background: rgba(220, 53, 69, 0.1);
+}
+
+.qph-dice-display {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.qph-dice-value {
+  font-size: 2.5rem;
+  font-weight: bold;
+  color: #fff;
+  background: linear-gradient(135deg, #2d2d44, #1a1a2e);
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  min-width: 60px;
+}
+
+.qph-dice-modifier {
+  font-size: 1.5rem;
+  color: #4a90d9;
+  font-weight: bold;
+}
+
+.qph-dice-equals {
+  font-size: 1.5rem;
+  color: #888;
+}
+
+.qph-dice-total {
+  font-size: 2rem;
+  font-weight: bold;
+  color: #ffd700;
+}
+
+.qph-result-text {
+  margin-bottom: 12px;
+}
+
+.qph-success-text {
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: #28a745;
+  text-shadow: 0 0 10px rgba(40, 167, 69, 0.5);
+}
+
+.qph-failure-text {
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: #dc3545;
+  text-shadow: 0 0 10px rgba(220, 53, 69, 0.5);
+}
+
+.qph-result-narrative {
+  font-size: 0.95rem;
+  color: #b0b0b0;
+  margin: 0;
+  font-style: italic;
+}
+
+/* ============================================
+   ACTION BUTTONS
+   ============================================ */
+
+.qph-action-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.qph-roll-button {
+  padding: 16px 24px;
+  font-size: 1.2rem;
+  font-weight: bold;
+  color: #fff;
+  background: linear-gradient(135deg, var(--class-color, #9b59b6), rgba(155, 89, 182, 0.6));
+  border: 2px solid var(--class-color, #9b59b6);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.qph-roll-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 20px rgba(155, 89, 182, 0.5);
+}
+
+.qph-roll-button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.qph-roll-button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.qph-roll-button.rolling {
+  animation: shake 0.5s infinite;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px) rotate(-2deg); }
+  75% { transform: translateX(5px) rotate(2deg); }
+}
+
+.qph-roll-text,
+.qph-rolling-text {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* Abilities Row */
+.qph-abilities-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.qph-ability-button {
+  flex: 1;
+  min-width: 140px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
+  color: #e8e8e8;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.qph-ability-button:hover {
+  background: rgba(155, 89, 182, 0.2);
+  border-color: var(--class-color, #9b59b6);
+}
+
+.qph-ability-icon {
+  font-size: 1.1rem;
+}
+
+.qph-ability-name {
+  font-size: 0.8rem;
+  flex: 1;
+}
+
+.qph-more-abilities-button {
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
+  color: #888;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.qph-more-abilities-button:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #e8e8e8;
+}
+
+/* Abilities Dropdown */
+.qph-abilities-dropdown {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: rgba(0, 0, 0, 0.4);
+  border-radius: 8px;
+  padding: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.qph-dropdown-ability {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  color: #e8e8e8;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.qph-dropdown-ability:hover {
+  background: rgba(155, 89, 182, 0.2);
+  border-color: var(--class-color, #9b59b6);
+}
+
+.qph-dropdown-ability .qph-ability-icon {
+  font-size: 1.2rem;
+}
+
+.qph-dropdown-ability .qph-ability-name {
+  font-weight: 600;
+  color: #fff;
+}
+
+.qph-ability-desc {
+  font-size: 0.75rem;
+  color: #888;
+  flex: 1;
+}
+
+/* ============================================
+   WAITING STATE
+   ============================================ */
+
+.qph-waiting-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 8px;
+}
+
+.qph-waiting-text {
+  font-size: 1rem;
+  color: #888;
+  font-style: italic;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+
+@media (max-width: 768px) {
+  .quest-player-hud {
+    padding: 12px;
+  }
+  
+  .qph-portrait {
+    width: 48px;
+    height: 48px;
+  }
+  
+  .qph-character-name {
+    font-size: 1rem;
+  }
+  
+  .qph-roll-button {
+    padding: 12px 18px;
+    font-size: 1rem;
+  }
+  
+  .qph-abilities-row {
+    flex-direction: column;
+  }
+  
+  .qph-ability-button {
+    min-width: 100%;
+  }
+}

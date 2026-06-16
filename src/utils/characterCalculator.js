@@ -18,6 +18,7 @@ import {
   calculateSpellSaveDC as calcSpellSaveDC,
   calculateSpellAttackBonus as calcSpellAttack
 } from '../models/PlayerCharacter.js';
+import { getItemType } from './itemUtils.js';
 
 /**
  * Centralized Character Calculator
@@ -32,23 +33,114 @@ export const CharacterCalculator = {
   recalculate(character) {
     if (!character) return character;
 
+    // Phase 2.1: Sync equipment slots from inventory items' equipped flags
+    // This ensures that character.equipment is always up-to-date with inventory.items
+    const items = character.inventory?.items || [];
+    const syncEquipment = {
+      armor: null,
+      shield: null,
+      mainHand: null,
+      offHand: null,
+      ring1: null,
+      ring2: null,
+      necklace: null,
+      cloak: null,
+      boots: null,
+      gloves: null,
+      belt: null,
+      headband: null,
+      wondrous: []
+    };
+
+    // Calculate total weight
+    let totalWeight = 0;
+    items.forEach(item => {
+      // Calculate weight for this item stack
+      const weight = (item.weight || 0) * (item.quantity || 1);
+      totalWeight += weight;
+
+      if (!item.equipped) return;
+
+      // Use the slot the item claims it is in, or fall back to determining it
+      const slot = item.equippedSlot || this._determineSlot(item);
+      if (!slot) return;
+
+      if (slot === 'wondrous') {
+        syncEquipment.wondrous = [...(syncEquipment.wondrous || []), item];
+      } else if (slot.startsWith('ring')) {
+        // Handle dual ring slots
+        if (slot === 'ring1') syncEquipment.ring1 = item;
+        else if (slot === 'ring2') syncEquipment.ring2 = item;
+        else if (!syncEquipment.ring1) syncEquipment.ring1 = item;
+        else syncEquipment.ring2 = item;
+      } else if (slot === 'mainHand' || slot === 'offHand') {
+        // Specific weapon slot handling
+        if (slot === 'mainHand') syncEquipment.mainHand = item;
+        else syncEquipment.offHand = item;
+      } else if (!syncEquipment[slot]) {
+        // Standard slot assignment
+        syncEquipment[slot] = item;
+      }
+    });
+
+    // Auto-slotting logic removed to prevent "Ghost Items" bug.
+    // If an item has equipped:true but no slot, it should NOT be equipped.
+    // The reducer ensures all valid equips have slots.
+    // If we really need this for migration, it must only run if slot is strictly compatible.
+    // For now: DISABLED.
+
+    const updatedCharacter = {
+      ...character,
+      equipment: syncEquipment
+    };
+
     const calculatedStats = {
-      proficiencyBonus: this.calculateProficiencyBonus(character.level),
-      abilityModifiers: this.calculateAllModifiers(character.abilityScores),
-      ac: this.calculateAC(character),
-      initiative: this.calculateInitiative(character),
-      saves: this.calculateSaves(character),
-      skills: this.calculateSkills(character),
-      spellSaveDC: this.calculateSpellSaveDC(character),
-      spellAttackBonus: this.calculateSpellAttackBonus(character),
-      passivePerception: this.calculatePassivePerception(character)
+      proficiencyBonus: this.calculateProficiencyBonus(updatedCharacter.level),
+      abilityModifiers: this.calculateAllModifiers(updatedCharacter.abilityScores),
+      ac: this.calculateAC(updatedCharacter),
+      initiative: this.calculateInitiative(updatedCharacter),
+      saves: this.calculateSaves(updatedCharacter),
+      skills: this.calculateSkills(updatedCharacter),
+      spellSaveDC: this.calculateSpellSaveDC(updatedCharacter),
+      spellAttackBonus: this.calculateSpellAttackBonus(updatedCharacter),
+      spellAttackBonus: this.calculateSpellAttackBonus(updatedCharacter),
+      passivePerception: this.calculatePassivePerception(updatedCharacter),
+      totalWeight: parseFloat(totalWeight.toFixed(1))
     };
 
     return {
-      ...character,
+      ...updatedCharacter,
       calculatedStats,
       updatedAt: Date.now()
     };
+  },
+
+  /**
+   * Internal helper to determine equipment slot based on item properties
+   * @private
+   */
+  _determineSlot(item) {
+    if (item.type === 'armor' || ['LA', 'MA', 'HA'].includes(item.type)) {
+      return 'armor';
+    }
+    if (item.subtype === 'shield' || item.type === 'S' || item.type === 'shield') {
+      return 'shield';
+    }
+    if (item.type === 'weapon') {
+      // Don't force mainHand here if we can avoid it, but we need a default
+      // Returning 'weapon' might be better if the caller can handle it, but for now default to mainHand
+      // and let the equip logic handle offHand assignment
+      return 'mainHand';
+    }
+    if (item.subtype === 'ring') return 'ring1';
+    if (item.subtype === 'necklace') return 'necklace';
+    if (item.subtype === 'cloak') return 'cloak';
+    if (item.subtype === 'boots') return 'boots';
+    if (item.subtype === 'gloves') return 'gloves';
+    if (item.subtype === 'belt') return 'belt';
+    if (item.subtype === 'headband') return 'headband';
+    if (item.subtype === 'wondrous') return 'wondrous';
+    return null;
   },
 
   /**
@@ -73,7 +165,7 @@ export const CharacterCalculator = {
         breakdown.base = character.abilityScores?.[statName]?.base || 10;
         breakdown.bonuses = character.bonusSources.abilityScores?.[statName] || [];
         break;
-      
+
       case 'skills':
         const skill = character.skills?.[statName];
         if (skill) {
@@ -82,7 +174,7 @@ export const CharacterCalculator = {
           );
           breakdown.base = abilityMod;
           breakdown.bonuses = character.bonusSources.skills?.[statName] || [];
-          
+
           // Add proficiency bonus
           if (skill.proficient) {
             const profBonus = this.calculateProficiencyBonus(character.level);
@@ -91,7 +183,7 @@ export const CharacterCalculator = {
               value: profBonus,
               sourceType: 'proficiency'
             });
-            
+
             // Add expertise bonus (double proficiency)
             if (skill.expertise) {
               breakdown.bonuses.push({
@@ -103,7 +195,7 @@ export const CharacterCalculator = {
           }
         }
         break;
-      
+
       case 'saves':
         const saveAbility = character.savingThrows?.[statName];
         if (saveAbility) {
@@ -112,7 +204,7 @@ export const CharacterCalculator = {
           );
           breakdown.base = abilityMod;
           breakdown.bonuses = character.bonusSources.saves?.[statName] || [];
-          
+
           // Add proficiency bonus
           if (saveAbility.proficient) {
             breakdown.bonuses.push({
@@ -123,19 +215,84 @@ export const CharacterCalculator = {
           }
         }
         break;
-      
+
       case 'ac':
-        breakdown.base = 10;
-        breakdown.bonuses = character.bonusSources.ac || [];
+        // Start with base 10 or armor base AC
+        const equippedArmor = character.equipment?.armor;
+        const armorAC = equippedArmor?.armorData?.ac || equippedArmor?.ac;
+        if (armorAC) {
+          breakdown.base = armorAC;
+          breakdown.bonuses.push({
+            source: equippedArmor.name || 'Armor',
+            value: 0, // Base already included
+            sourceType: 'equipment'
+          });
+        } else {
+          breakdown.base = 10;
+        }
+
+        // Add DEX modifier
+        const dexScore = getTotalAbilityScore(character.abilityScores?.dexterity);
+        let dexMod = this.calculateAbilityModifier(dexScore);
+
+        // Apply armor restrictions on DEX bonus
+        const armorType = equippedArmor?.armorData?.armorType || equippedArmor?.armorType;
+        if (equippedArmor) {
+          if (armorType === 'heavy') {
+            dexMod = 0; // Heavy armor: no DEX bonus
+          } else if (armorType === 'medium') {
+            const maxDex = equippedArmor.armorData?.maxDexBonus || equippedArmor.maxDexBonus || 2;
+            dexMod = Math.min(dexMod, maxDex);
+          }
+        }
+
+        if (dexMod !== 0) {
+          breakdown.bonuses.push({
+            source: 'DEX Modifier',
+            value: dexMod,
+            sourceType: 'ability'
+          });
+        }
+
+        // Add shield bonus
+        const equippedShield = character.equipment?.shield;
+        const shieldAC = equippedShield?.armorData?.ac || equippedShield?.ac;
+        if (shieldAC) {
+          breakdown.bonuses.push({
+            source: equippedShield.name || 'Shield',
+            value: shieldAC,
+            sourceType: 'equipment'
+          });
+        }
+        else if (character.armorClass?.shield) {
+          breakdown.bonuses.push({
+            source: 'Shield',
+            value: character.armorClass.shield,
+            sourceType: 'equipment'
+          });
+        }
+
+        // Add misc bonus (Fighting Style: Defense, etc.)
+        if (character.armorClass?.bonus) {
+          breakdown.bonuses.push({
+            source: 'Misc Bonus',
+            value: character.armorClass.bonus,
+            sourceType: 'misc'
+          });
+        }
+
+        // Add bonuses from bonusSources
+        const acBonusSources = character.bonusSources?.ac || [];
+        breakdown.bonuses.push(...acBonusSources);
         break;
-      
+
       case 'initiative':
-        const dexMod = this.calculateAbilityModifier(
+        const initDexMod = this.calculateAbilityModifier(
           getTotalAbilityScore(character.abilityScores.dexterity)
         );
-        breakdown.base = dexMod;
+        breakdown.base = initDexMod;
         breakdown.bonuses = character.bonusSources.initiative || [];
-        
+
         // Add any initiative bonuses from combat section
         if (character.combat?.initiativeBonus) {
           breakdown.bonuses.push({
@@ -145,7 +302,7 @@ export const CharacterCalculator = {
           });
         }
         break;
-      
+
       default:
         break;
     }
@@ -181,7 +338,7 @@ export const CharacterCalculator = {
    */
   calculateAllModifiers(abilityScores) {
     const modifiers = {};
-    
+
     ['strength', 'dexterity', 'constitution', 'intelligence', 'wisdom', 'charisma'].forEach(ability => {
       if (abilityScores[ability]) {
         const totalScore = getTotalAbilityScore(abilityScores[ability]);
@@ -217,15 +374,15 @@ export const CharacterCalculator = {
    */
   calculateSaves(character) {
     const saves = {};
-    
+
     ['strength', 'dexterity', 'constitution', 'intelligence', 'wisdom', 'charisma'].forEach(ability => {
       const abilityScore = getTotalAbilityScore(character.abilityScores[ability]);
       const abilityMod = calculateAbilityModifier(abilityScore);
-      const profBonus = character.savingThrows[ability]?.proficient 
-        ? this.calculateProficiencyBonus(character.level) 
+      const profBonus = character.savingThrows[ability]?.proficient
+        ? this.calculateProficiencyBonus(character.level)
         : 0;
       const bonus = character.savingThrows[ability]?.bonus || 0;
-      
+
       saves[ability] = abilityMod + profBonus + bonus;
     });
 
@@ -239,7 +396,7 @@ export const CharacterCalculator = {
    */
   calculateSkills(character) {
     const skills = {};
-    
+
     Object.keys(character.skills || {}).forEach(skillName => {
       skills[skillName] = calculateSkillModifier(character, skillName);
     });

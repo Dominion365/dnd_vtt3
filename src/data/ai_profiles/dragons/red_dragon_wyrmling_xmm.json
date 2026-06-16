@@ -1,0 +1,32 @@
+{
+  "id": "red_dragon_wyrmling_xmm",
+  "name": "Red Dragon Wyrmling",
+  "source": "XMM",
+  "type": "dragon",
+  "role": "skirmisher",
+  "behavior_tree": "goblin_br_follow_attack_bt",
+  "weights": {
+    "damage": 1,
+    "survivability": 1,
+    "tactical": 1,
+    "risk": 1,
+    "resource": 1,
+    "positioning": 1,
+    "cohesion": 1,
+    "crowding": 1,
+    "control": 0
+  },
+  "tactics": {
+    "target_priorities": [
+      "low_hp",
+      "spellcaster",
+      "closest"
+    ],
+    "retreat_threshold": 0.25,
+    "preferred_distance": 6,
+    "avoid_oas": true,
+    "hit_and_run": true,
+    "use_breath_weapon_optimally": true
+  },
+  "triggers": []
+}

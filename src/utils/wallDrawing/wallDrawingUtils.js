@@ -108,12 +108,12 @@ export function createCircleWalls(centerX, centerY, radius, wallType, segments =
   for (let i = 0; i < segments; i++) {
     const angle1 = i * angleStep;
     const angle2 = (i + 1) * angleStep;
-    
+
     const x1 = centerX + radius * Math.cos(angle1);
     const y1 = centerY + radius * Math.sin(angle1);
     const x2 = centerX + radius * Math.cos(angle2);
     const y2 = centerY + radius * Math.sin(angle2);
-    
+
     walls.push(createWall(x1, y1, x2, y2, wallType));
   }
 
@@ -130,17 +130,17 @@ export function createCircleWalls(centerX, centerY, radius, wallType, segments =
  */
 export function findNearbyWallEndpoint(x, y, wall, threshold = 10) {
   const [x1, y1, x2, y2] = wall.c;
-  
+
   const distToStart = Math.sqrt(Math.pow(x - x1, 2) + Math.pow(y - y1, 2));
   const distToEnd = Math.sqrt(Math.pow(x - x2, 2) + Math.pow(y - y2, 2));
-  
+
   if (distToStart < threshold) {
     return { endpoint: 'start', x: x1, y: y1, wall };
   }
   if (distToEnd < threshold) {
     return { endpoint: 'end', x: x2, y: y2, wall };
   }
-  
+
   return null;
 }
 
@@ -154,23 +154,23 @@ export function findNearbyWallEndpoint(x, y, wall, threshold = 10) {
  */
 export function isPointOnWall(x, y, wall, threshold = 5) {
   const [x1, y1, x2, y2] = wall.c;
-  
+
   // Calculate distance from point to line segment
   const A = x - x1;
   const B = y - y1;
   const C = x2 - x1;
   const D = y2 - y1;
-  
+
   const dot = A * C + B * D;
   const lenSq = C * C + D * D;
   let param = -1;
-  
+
   if (lenSq !== 0) {
     param = dot / lenSq;
   }
-  
+
   let xx, yy;
-  
+
   if (param < 0) {
     xx = x1;
     yy = y1;
@@ -181,11 +181,11 @@ export function isPointOnWall(x, y, wall, threshold = 5) {
     xx = x1 + param * C;
     yy = y1 + param * D;
   }
-  
+
   const dx = x - xx;
   const dy = y - yy;
   const distance = Math.sqrt(dx * dx + dy * dy);
-  
+
   return distance < threshold;
 }
 
@@ -231,19 +231,19 @@ export const pointToLineDistance = (px, py, x1, y1, x2, y2) => {
   const dx = x2 - x1;
   const dy = y2 - y1;
   const lengthSquared = dx * dx + dy * dy;
-  
+
   if (lengthSquared === 0) {
     // Line segment is a point
     return Math.sqrt((px - x1) * (px - x1) + (py - y1) * (py - y1));
   }
-  
+
   // Calculate projection of point onto line
   let t = ((px - x1) * dx + (py - y1) * dy) / lengthSquared;
   t = Math.max(0, Math.min(1, t)); // Clamp to segment
-  
+
   const projX = x1 + t * dx;
   const projY = y1 + t * dy;
-  
+
   return Math.sqrt((px - projX) * (px - projX) + (py - projY) * (py - projY));
 };
 
@@ -257,25 +257,25 @@ export const pointToLineDistance = (px, py, x1, y1, x2, y2) => {
  */
 export const findWallAtPoint = (x, y, walls, threshold = 10) => {
   if (!walls || walls.length === 0) return null;
-  
+
   let closestWall = null;
   let closestDistance = threshold;
-  
+
   for (const wall of walls) {
     // customWalls use x1, y1, x2, y2 format
     const x1 = wall.x1 !== undefined ? wall.x1 : (wall.c ? wall.c[0] : 0);
     const y1 = wall.y1 !== undefined ? wall.y1 : (wall.c ? wall.c[1] : 0);
     const x2 = wall.x2 !== undefined ? wall.x2 : (wall.c ? wall.c[2] : 0);
     const y2 = wall.y2 !== undefined ? wall.y2 : (wall.c ? wall.c[3] : 0);
-    
+
     const distance = pointToLineDistance(x, y, x1, y1, x2, y2);
-    
+
     if (distance < closestDistance) {
       closestDistance = distance;
       closestWall = wall;
     }
   }
-  
+
   return closestWall;
 };
 
@@ -292,33 +292,27 @@ export const findWallAtPoint = (x, y, walls, threshold = 10) => {
  * @returns {object} {x, y} in map data coordinate space
  */
 export function canvasToMapCoords(canvasX, canvasY, mapDataDimensions, gridSize, gridOffsetX, gridOffsetY, gridConfiguration) {
-  if (!mapDataDimensions || !gridConfiguration) {
-    // Fallback to direct coordinates if no map data
+  if (!gridConfiguration) {
+    // Fallback to direct coordinates if no configuration at all
     return { x: canvasX - gridOffsetX, y: canvasY - gridOffsetY };
   }
 
-  // Calculate padding offset (same as transformMapCoordsToCanvas)
-  const padding = mapDataDimensions.padding || 0;
-  const paddingOffsetX = mapDataDimensions.width * padding;
-  const paddingOffsetY = mapDataDimensions.height * padding;
+  // Calculate padding offset
+  const padding = mapDataDimensions?.padding || 0;
+  const mapWidth = mapDataDimensions?.width || gridConfiguration.mapPixelWidth || 1920;
+  const mapHeight = mapDataDimensions?.height || gridConfiguration.mapPixelHeight || 1080;
 
-  // Get grid configuration
-  const gridCols = gridConfiguration.gridColumns;
-  const gridRows = gridConfiguration.gridRows;
-  const canvasGridAreaWidth = gridCols * gridSize;
-  const canvasGridAreaHeight = gridRows * gridSize;
+  const paddingOffsetX = mapWidth * padding;
+  const paddingOffsetY = mapHeight * padding;
 
-  // Get map pixel dimensions
-  const mapPixelWidth = gridConfiguration.mapPixelWidth || mapDataDimensions.width || 1920;
-  const mapPixelHeight = gridConfiguration.mapPixelHeight || mapDataDimensions.height || 1080;
-
-  // Calculate scale factors (same as transformMapCoordsToCanvas)
-  const scaleX = mapPixelWidth > 0 ? canvasGridAreaWidth / mapPixelWidth : 1;
-  const scaleY = mapPixelHeight > 0 ? canvasGridAreaHeight / mapPixelHeight : 1;
+  // Use the stored scale factors from the resize handler (renderedMapWidth / mapPixelWidth)
+  // These match the CSS object-fit:contain scale exactly, staying in sync with transformMapCoordsToCanvas
+  const scaleX = gridConfiguration.scaleFactorX || (mapWidth > 0 ? (window.innerWidth / mapWidth) : 1);
+  const scaleY = gridConfiguration.scaleFactorY || (mapHeight > 0 ? (window.innerHeight / mapHeight) : 1);
 
   // Calculate background offsets (same as transformMapCoordsToCanvas)
-  const bgOffsetX = (mapDataDimensions.background?.offsetX || 0) * scaleX;
-  const bgOffsetY = (mapDataDimensions.background?.offsetY || 0) * scaleY;
+  const bgOffsetX = (mapDataDimensions?.background?.offsetX || 0) * scaleX;
+  const bgOffsetY = (mapDataDimensions?.background?.offsetY || 0) * scaleY;
 
   // Inverse transformation:
   // Forward: canvasX = gridOffsetX + adjustedX * scaleX + bgOffsetX
@@ -344,20 +338,20 @@ export function isValidWall(wall) {
   if (!wall || !wall.c || wall.c.length !== 4) {
     return false;
   }
-  
+
   const [x1, y1, x2, y2] = wall.c;
-  
+
   // Check if coordinates are numbers
-  if (typeof x1 !== 'number' || typeof y1 !== 'number' || 
-      typeof x2 !== 'number' || typeof y2 !== 'number') {
+  if (typeof x1 !== 'number' || typeof y1 !== 'number' ||
+    typeof x2 !== 'number' || typeof y2 !== 'number') {
     return false;
   }
-  
+
   // Check if wall has non-zero length
   if (x1 === x2 && y1 === y2) {
     return false;
   }
-  
+
   return true;
 }
 
@@ -370,7 +364,7 @@ export function isValidWall(wall) {
 export function exportWallsAsJSON(walls, mapDimensions = {}) {
   // Handle null mapDimensions
   const dims = mapDimensions || {};
-  
+
   return {
     version: "1.0",
     name: `Custom Walls - ${new Date().toISOString()}`,
@@ -414,8 +408,8 @@ export async function copyWallsToClipboard(walls, mapDimensions) {
  */
 export function downloadWallsAsJSON(walls, mapDimensions) {
   const data = exportWallsAsJSON(walls, mapDimensions);
-  const blob = new Blob([JSON.stringify(data, null, 2)], { 
-    type: 'application/json' 
+  const blob = new Blob([JSON.stringify(data, null, 2)], {
+    type: 'application/json'
   });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -472,12 +466,12 @@ export function downloadWallsAndZonesAsJSON(walls, zones, mapDimensions) {
  */
 export function isPointInPolygon(x, y, points) {
   if (!points || points.length < 3) return false;
-  
+
   let inside = false;
   for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
     const xi = points[i][0], yi = points[i][1];
     const xj = points[j][0], yj = points[j][1];
-    
+
     if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) {
       inside = !inside;
     }
@@ -511,11 +505,11 @@ export function isPointInCircleZone(x, y, zone) {
   const centerX = zone.startX;
   const centerY = zone.startY;
   const radius = Math.sqrt(
-    Math.pow(zone.endX - zone.startX, 2) + 
+    Math.pow(zone.endX - zone.startX, 2) +
     Math.pow(zone.endY - zone.startY, 2)
   );
   const distance = Math.sqrt(
-    Math.pow(x - centerX, 2) + 
+    Math.pow(x - centerX, 2) +
     Math.pow(y - centerY, 2)
   );
   return distance <= radius;
@@ -530,7 +524,7 @@ export function isPointInCircleZone(x, y, zone) {
  */
 export function isGridCellInZones(gridX, gridY, zones) {
   if (!zones || zones.length === 0) return false;
-  
+
   for (const zone of zones) {
     if (zone.gridCells) {
       if (zone.gridCells.some(c => c[0] === gridX && c[1] === gridY)) {
@@ -550,7 +544,7 @@ export function isGridCellInZones(gridX, gridY, zones) {
  */
 export function isPointInNoTouchZone(x, y, noTouchZones) {
   if (!noTouchZones || noTouchZones.length === 0) return false;
-  
+
   for (const zone of noTouchZones) {
     if (zone.shape === 'polygon' && zone.points) {
       if (isPointInPolygon(x, y, zone.points)) return true;

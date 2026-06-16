@@ -48,7 +48,7 @@ const CharacterSheetWindow = ({ instanceId, templateId, onClose }) => {
     });
  };
   
-  // Manual dragging handlers (only for header)
+  // Manual dragging handlers (only for header) - Support both mouse and touch
   const handleMouseDown = (e) => {
     // Don't allow window drag if token is being dragged
     if (tokenDragActive) {
@@ -73,8 +73,36 @@ const CharacterSheetWindow = ({ instanceId, templateId, onClose }) => {
     });
   };
   
+  const handleTouchStart = (e) => {
+    // Don't allow window drag if token is being dragged
+    if (tokenDragActive) {
+      return;
+    }
+    
+    // Don't drag from token wrapper
+    if (e.target.closest('.sheet-token-wrapper')) {
+      return;
+    }
+    
+    // Only drag from header
+    if (!e.target.classList.contains('character-sheet-header') &&
+        !e.target.closest('.character-sheet-header')) {
+      return;
+    }
+    
+    // Prevent default to avoid scrolling while dragging
+    e.preventDefault();
+    
+    const touch = e.touches[0];
+    setIsDragging(true);
+    setDragOffset({
+      x: touch.clientX - sheetState.position.x,
+      y: touch.clientY - sheetState.position.y
+    });
+  };
+  
   const handleMouseMove = (e) => {
-    if (!isDragging) return;
+    if (!isDragging || !nodeRef.current) return;
     
     let newX = e.clientX - dragOffset.x;
     const newY = e.clientY - dragOffset.y;
@@ -83,27 +111,80 @@ const CharacterSheetWindow = ({ instanceId, templateId, onClose }) => {
     const maxX = window.innerWidth - 400 - (isMaximized ? 1000 : 500);
     newX = Math.min(newX, maxX);
     
-    dispatch({
-      type: 'UPDATE_SHEET_POSITION',
-      payload: {
-        instanceId,
-        position: { x: newX, y: newY }
-      }
-    });
+    // Direct DOM manipulation for smooth dragging
+    nodeRef.current.style.left = `${newX}px`;
+    nodeRef.current.style.top = `${newY}px`;
+  };
+  
+  const handleTouchMove = (e) => {
+    if (!isDragging || !nodeRef.current) return;
+    
+    // Prevent default to avoid page scrolling
+    e.preventDefault();
+    
+    const touch = e.touches[0];
+    let newX = touch.clientX - dragOffset.x;
+    const newY = touch.clientY - dragOffset.y;
+    
+    // Prevent collision with right sidebar (400px wide)
+    const maxX = window.innerWidth - 400 - (isMaximized ? 1000 : 500);
+    newX = Math.min(newX, maxX);
+    
+    // Direct DOM manipulation for smooth dragging
+    nodeRef.current.style.left = `${newX}px`;
+    nodeRef.current.style.top = `${newY}px`;
   };
   
   const handleMouseUp = () => {
+    if (isDragging && nodeRef.current) {
+      // Save final position to state after dragging ends
+      const finalX = parseFloat(nodeRef.current.style.left);
+      const finalY = parseFloat(nodeRef.current.style.top);
+      
+      if (!isNaN(finalX) && !isNaN(finalY)) {
+        dispatch({
+          type: 'UPDATE_SHEET_POSITION',
+          payload: {
+            instanceId,
+            position: { x: finalX, y: finalY }
+          }
+        });
+      }
+    }
     setIsDragging(false);
   };
   
-  // Add/remove global mouse listeners for dragging
+  const handleTouchEnd = () => {
+    if (isDragging && nodeRef.current) {
+      // Save final position to state after dragging ends
+      const finalX = parseFloat(nodeRef.current.style.left);
+      const finalY = parseFloat(nodeRef.current.style.top);
+      
+      if (!isNaN(finalX) && !isNaN(finalY)) {
+        dispatch({
+          type: 'UPDATE_SHEET_POSITION',
+          payload: {
+            instanceId,
+            position: { x: finalX, y: finalY }
+          }
+        });
+      }
+    }
+    setIsDragging(false);
+  };
+  
+  // Add/remove global mouse and touch listeners for dragging
   React.useEffect(() => {
     if (isDragging) {
       window.addEventListener('mousemove', handleMouseMove);
       window.addEventListener('mouseup', handleMouseUp);
+      window.addEventListener('touchmove', handleTouchMove, { passive: false });
+      window.addEventListener('touchend', handleTouchEnd);
       return () => {
         window.removeEventListener('mousemove', handleMouseMove);
         window.removeEventListener('mouseup', handleMouseUp);
+        window.removeEventListener('touchmove', handleTouchMove);
+        window.removeEventListener('touchend', handleTouchEnd);
       };
     }
   }, [isDragging, dragOffset]);
@@ -133,10 +214,18 @@ const CharacterSheetWindow = ({ instanceId, templateId, onClose }) => {
   // Get display name
   const displayName = instance.customName || template.name;
   
+  // Sync position with state when not dragging
+  React.useEffect(() => {
+    if (!isDragging && nodeRef.current && sheetState.position) {
+      nodeRef.current.style.left = `${sheetState.position.x}px`;
+      nodeRef.current.style.top = `${sheetState.position.y}px`;
+    }
+  }, [sheetState.position, isDragging]);
+  
   return (
     <div
       ref={nodeRef}
-      className={`character-sheet-window fablecraft-glass-elevated ${isMaximized ? 'maximized' : ''} ${isMinimized ? 'minimized' : ''} ${isPinned ? 'pinned' : ''}`}
+      className={`character-sheet-window fablecraft-glass-elevated ${isMaximized ? 'maximized' : ''} ${isMinimized ? 'minimized' : ''} ${isPinned ? 'pinned' : ''} ${isDragging ? 'dragging' : ''}`}
       style={{
         position: 'fixed',
         left: `${sheetState.position.x}px`,
@@ -148,6 +237,7 @@ const CharacterSheetWindow = ({ instanceId, templateId, onClose }) => {
       }}
       onMouseDownCapture={handleBringToFront}
       onMouseDown={handleMouseDown}
+      onTouchStart={handleTouchStart}
     >
       {/* Header with portrait, name, window controls */}
       <div className="character-sheet-header" style={{ cursor: isDragging ? 'grabbing' : 'grab' }}>
@@ -171,12 +261,20 @@ const CharacterSheetWindow = ({ instanceId, templateId, onClose }) => {
         <button
           className={`sheet-tab ${activePage === 'combat' ? 'active' : ''}`}
           onClick={() => setActivePage('combat')}
+          onTouchEnd={(e) => {
+            e.preventDefault();
+            setActivePage('combat');
+          }}
         >
           Combat
         </button>
         <button
           className={`sheet-tab ${activePage === 'lore' ? 'active' : ''}`}
           onClick={() => setActivePage('lore')}
+          onTouchEnd={(e) => {
+            e.preventDefault();
+            setActivePage('lore');
+          }}
         >
           Lore
         </button>

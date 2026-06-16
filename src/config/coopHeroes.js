@@ -148,7 +148,7 @@ const HERO_TEMPLATES = {
     cantrips: ['Sacred Flame', 'Guidance', 'Thaumaturgy'],
     defaultPreparedSpells: ['Bless', 'Cure Wounds', 'Healing Word', 'Guiding Bolt', 'Spiritual Weapon', 'Lesser Restoration'],
     features: [
-      { name: 'Disciple of Life', source: 'Life Domain', description: 'Healing spells heal additional HP equal to 2 + spell level.' }
+      { id: 'disciple-of-life', name: 'Disciple of Life', source: 'Life Domain', description: 'Healing spells heal additional HP equal to 2 + spell level.' }
     ],
     proficiencies: {
       armor: ['Light Armor', 'Medium Armor', 'Heavy Armor', 'Shields'],
@@ -189,8 +189,8 @@ const HERO_TEMPLATES = {
     cantrips: ['Fire Bolt', 'Mage Hand', 'Minor Illusion', 'Prestidigitation'],
     defaultPreparedSpells: ['Magic Missile', 'Mage Armor', 'Shield', 'Burning Hands', 'Sleep', 'Detect Magic', 'Misty Step', 'Scorching Ray'],
     features: [
-      { name: 'Arcane Recovery', source: 'Wizard', description: 'Once per day during short rest, recover spell slots up to half wizard level (rounded up).', uses: { max: 1, current: 1, resetOn: 'long' } },
-      { name: 'Sculpt Spells', source: 'School of Evocation', description: 'Create pockets of safety within evocation spells for allies.' }
+      { id: 'arcane-recovery', name: 'Arcane Recovery', source: 'Wizard', description: 'Once per day during short rest, recover spell slots up to half wizard level (rounded up).', uses: { max: 1, current: 1, resetOn: 'long' } },
+      { id: 'sculpt-spells', name: 'Sculpt Spells', source: 'School of Evocation', description: 'Create pockets of safety within evocation spells for allies.' }
     ],
     proficiencies: {
       armor: [],
@@ -231,8 +231,8 @@ const HERO_TEMPLATES = {
     cantrips: ['Shillelagh', 'Druidcraft'],
     defaultPreparedSpells: ['Entangle', 'Goodberry', 'Thunderwave', 'Barkskin', 'Moonbeam'],
     features: [
-      { name: 'Wild Shape', source: 'Druid', description: 'Transform into a beast up to CR 1 (no flying).', uses: { max: 2, current: 2, resetOn: 'short' } },
-      { name: 'Combat Wild Shape', source: 'Circle of the Moon', description: 'Use Wild Shape as bonus action. Can transform into beasts up to CR 1.' }
+      { id: 'wild-shape', name: 'Wild Shape', source: 'Druid', description: 'Transform into a beast up to CR 1 (no flying).', uses: { max: 2, current: 2, resetOn: 'short' } },
+      { id: 'combat-wild-shape', name: 'Combat Wild Shape', source: 'Circle of the Moon', description: 'Use Wild Shape as bonus action. Can transform into beasts up to CR 1.' }
     ],
     proficiencies: {
       armor: ['Light Armor', 'Medium Armor', 'Shields'],
@@ -274,10 +274,10 @@ const HERO_TEMPLATES = {
     cantrips: [],
     defaultPreparedSpells: [],
     features: [
-      { name: 'Sneak Attack', source: 'Rogue', description: 'Deal extra 2d6 damage once per turn when you have advantage or an ally is within 5ft of target.' },
-      { name: 'Cunning Action', source: 'Rogue', description: 'Bonus action to Dash, Disengage, or Hide.' },
-      { name: 'Fast Hands', source: 'Thief', description: 'Use Cunning Action to make Sleight of Hand checks, use thieves\' tools, or Use an Object.' },
-      { name: 'Second-Story Work', source: 'Thief', description: 'Climbing costs no extra movement. Running jump distance increases by DEX modifier feet.' }
+      { id: 'sneak-attack', name: 'Sneak Attack', source: 'Rogue', description: 'Deal extra 2d6 damage once per turn when you have advantage or an ally is within 5ft of target.', sneakAttackDice: 2 },
+      { id: 'cunning-action', name: 'Cunning Action', source: 'Rogue', description: 'Bonus action to Dash, Disengage, or Hide.' },
+      { id: 'fast-hands', name: 'Fast Hands', source: 'Thief', description: 'Use Cunning Action to make Sleight of Hand checks, use thieves\' tools, or Use an Object.' },
+      { id: 'second-story-work', name: 'Second-Story Work', source: 'Thief', description: 'Climbing costs no extra movement. Running jump distance increases by DEX modifier feet.' }
     ],
     proficiencies: {
       armor: ['Light Armor'],
@@ -318,11 +318,11 @@ const HERO_TEMPLATES = {
     cantrips: [],
     defaultPreparedSpells: [],
     features: [
-      { name: 'Unarmored Defense', source: 'Monk', description: 'AC = 10 + DEX modifier + WIS modifier when not wearing armor.' },
-      { name: 'Martial Arts', source: 'Monk', description: 'Use DEX for unarmed strikes and monk weapons. 1d4 unarmed damage. Bonus action unarmed strike.' },
-      { name: 'Ki', source: 'Monk', description: 'Spend Ki points for Flurry of Blows, Patient Defense, or Step of the Wind.', uses: { max: 3, current: 3, resetOn: 'short' } },
-      { name: 'Unarmored Movement', source: 'Monk', description: 'Speed increases by 10 feet while not wearing armor.' },
-      { name: 'Shadow Arts', source: 'Way of Shadow', description: 'Spend 2 ki to cast Darkness, Darkvision, Pass without Trace, or Silence.' }
+      { id: 'unarmored-defense-monk', name: 'Unarmored Defense', source: 'Monk', description: 'AC = 10 + DEX modifier + WIS modifier when not wearing armor.' },
+      { id: 'martial-arts', name: 'Martial Arts', source: 'Monk', description: 'Use DEX for unarmed strikes and monk weapons. 1d4 unarmed damage. Bonus action unarmed strike.', martialArtsDie: 'd4' },
+      { id: 'focus-points', name: 'Ki', source: 'Monk', description: 'Spend Ki points for Flurry of Blows, Patient Defense, or Step of the Wind.', uses: { max: 3, current: 3, resetOn: 'short' } },
+      { id: 'unarmored-movement', name: 'Unarmored Movement', source: 'Monk', description: 'Speed increases by 10 feet while not wearing armor.', speedBonus: 10 },
+      { id: 'shadow-arts', name: 'Shadow Arts', source: 'Way of Shadow', description: 'Spend 2 ki to cast Darkness, Darkvision, Pass without Trace, or Silence.' }
     ],
     proficiencies: {
       armor: [],
@@ -363,8 +363,8 @@ const HERO_TEMPLATES = {
     cantrips: ['Minor Illusion', 'Mage Hand', 'Ray of Frost', 'Friends'],
     defaultPreparedSpells: ['Silent Image', 'Disguise Self', 'Color Spray', 'Shield', 'Magic Missile', 'Mirror Image', 'Invisibility', 'Phantasmal Force'],
     features: [
-      { name: 'Arcane Recovery', source: 'Wizard', description: 'Once per day during short rest, recover spell slots up to half wizard level (rounded up).', uses: { max: 1, current: 1, resetOn: 'long' } },
-      { name: 'Improved Minor Illusion', source: 'School of Illusion', description: 'Minor Illusion cantrip creates both sound and image with a single casting.' }
+      { id: 'arcane-recovery', name: 'Arcane Recovery', source: 'Wizard', description: 'Once per day during short rest, recover spell slots up to half wizard level (rounded up).', uses: { max: 1, current: 1, resetOn: 'long' } },
+      { id: 'improved-minor-illusion', name: 'Improved Minor Illusion', source: 'School of Illusion', description: 'Minor Illusion cantrip creates both sound and image with a single casting.' }
     ],
     proficiencies: {
       armor: [],
@@ -405,11 +405,11 @@ const HERO_TEMPLATES = {
     cantrips: [],
     defaultPreparedSpells: ['Hunter\'s Mark', 'Zephyr Strike', 'Absorb Elements', 'Disguise Self'],
     features: [
-      { name: 'Favored Enemy', source: 'Ranger', description: 'Advantage on Survival checks to track and INT checks to recall info about chosen enemy types.' },
-      { name: 'Natural Explorer', source: 'Ranger', description: 'Ignore difficult terrain, advantage on initiative, advantage on attacks against creatures that haven\'t acted.' },
-      { name: 'Fighting Style: Two-Weapon Fighting', source: 'Ranger', description: 'Add ability modifier to damage of off-hand attacks.' },
-      { name: 'Dread Ambusher', source: 'Gloom Stalker', description: '+WIS to initiative. Extra attack on first turn dealing +1d8 damage.' },
-      { name: 'Umbral Sight', source: 'Gloom Stalker', description: 'Darkvision 60ft (or +30ft if you have it). Invisible to creatures relying on darkvision.' }
+      { id: 'favored-enemy', name: 'Favored Enemy', source: 'Ranger', description: 'Advantage on Survival checks to track and INT checks to recall info about chosen enemy types.' },
+      { id: 'deft-explorer', name: 'Natural Explorer', source: 'Ranger', description: 'Ignore difficult terrain, advantage on initiative, advantage on attacks against creatures that haven\'t acted.' },
+      { id: 'fighting-style-two-weapon', name: 'Fighting Style: Two-Weapon Fighting', source: 'Ranger', description: 'Add ability modifier to damage of off-hand attacks.' },
+      { id: 'dread-ambusher', name: 'Dread Ambusher', source: 'Gloom Stalker', description: '+WIS to initiative. Extra attack on first turn dealing +1d8 damage.' },
+      { id: 'umbral-sight', name: 'Umbral Sight', source: 'Gloom Stalker', description: 'Darkvision 60ft (or +30ft if you have it). Invisible to creatures relying on darkvision.' }
     ],
     proficiencies: {
       armor: ['Light Armor', 'Medium Armor', 'Shields'],
@@ -450,11 +450,11 @@ const HERO_TEMPLATES = {
     cantrips: [],
     defaultPreparedSpells: [],
     features: [
-      { name: 'Rage', source: 'Barbarian', description: '+2 melee damage, advantage on STR checks/saves, resistance to B/P/S damage.', uses: { max: 3, current: 3, resetOn: 'long' } },
-      { name: 'Unarmored Defense', source: 'Barbarian', description: 'AC = 10 + DEX modifier + CON modifier when not wearing armor.' },
-      { name: 'Reckless Attack', source: 'Barbarian', description: 'Advantage on STR melee attacks this turn, but attacks against you have advantage.' },
-      { name: 'Danger Sense', source: 'Barbarian', description: 'Advantage on DEX saves against effects you can see.' },
-      { name: 'Frenzy', source: 'Path of the Berserker', description: 'While raging, make a bonus action melee attack each turn. Suffer 1 exhaustion when rage ends.' }
+      { id: 'rage', name: 'Rage', source: 'Barbarian', description: '+2 melee damage, advantage on STR checks/saves, resistance to B/P/S damage.', uses: { max: 3, current: 3, resetOn: 'long' }, rageDamage: 2 },
+      { id: 'unarmored-defense-barbarian', name: 'Unarmored Defense', source: 'Barbarian', description: 'AC = 10 + DEX modifier + CON modifier when not wearing armor.' },
+      { id: 'reckless-attack', name: 'Reckless Attack', source: 'Barbarian', description: 'Advantage on STR melee attacks this turn, but attacks against you have advantage.' },
+      { id: 'danger-sense', name: 'Danger Sense', source: 'Barbarian', description: 'Advantage on DEX saves against effects you can see.' },
+      { id: 'frenzy', name: 'Frenzy', source: 'Path of the Berserker', description: 'While raging, make a bonus action melee attack each turn. Suffer 1 exhaustion when rage ends.' }
     ],
     proficiencies: {
       armor: ['Light Armor', 'Medium Armor', 'Shields'],
@@ -495,10 +495,10 @@ const HERO_TEMPLATES = {
     cantrips: ['Shocking Grasp', 'Light', 'Mage Hand', 'Prestidigitation'],
     defaultPreparedSpells: ['Witch Bolt', 'Thunderwave', 'Shield', 'Shatter'],
     features: [
-      { name: 'Breath Weapon', source: 'Dragonborn', description: '5x30 ft line of lightning. 2d6 damage (DEX save for half).', uses: { max: 1, current: 1, resetOn: 'short' } },
-      { name: 'Draconic Resilience', source: 'Sorcerer', description: 'HP max increases by 1 per sorcerer level. AC = 13 + DEX when not wearing armor.' },
-      { name: 'Font of Magic', source: 'Sorcerer', description: 'Sorcery Points: 3. Convert spell slots to points or points to slots.' },
-      { name: 'Metamagic', source: 'Sorcerer', description: 'Twinned Spell (target two creatures), Quickened Spell (cast as bonus action).' }
+      { id: 'breath-weapon', name: 'Breath Weapon', source: 'Dragonborn', description: '5x30 ft line of lightning. 2d6 damage (DEX save for half).', uses: { max: 1, current: 1, resetOn: 'short' } },
+      { id: 'draconic-resilience', name: 'Draconic Resilience', source: 'Sorcerer', description: 'HP max increases by 1 per sorcerer level. AC = 13 + DEX when not wearing armor.' },
+      { id: 'font-of-magic', name: 'Font of Magic', source: 'Sorcerer', description: 'Sorcery Points: 3. Convert spell slots to points or points to slots.', sorceryPoints: { max: 3, current: 3 } },
+      { id: 'metamagic', name: 'Metamagic', source: 'Sorcerer', description: 'Twinned Spell (target two creatures), Quickened Spell (cast as bonus action).', metamagicOptions: ['twinned-spell', 'quickened-spell'] }
     ],
     proficiencies: {
       armor: [],
@@ -539,10 +539,10 @@ const HERO_TEMPLATES = {
     cantrips: [],
     defaultPreparedSpells: [],
     features: [
-      { name: 'Fighting Style: Defense', source: 'Fighter', description: '+1 AC while wearing armor.' },
-      { name: 'Second Wind', source: 'Fighter', description: 'Bonus action to heal 1d10 + fighter level HP.', uses: { max: 1, current: 1, resetOn: 'short' } },
-      { name: 'Action Surge', source: 'Fighter', description: 'Take one additional action on your turn.', uses: { max: 1, current: 1, resetOn: 'short' } },
-      { name: 'Combat Superiority', source: 'Battle Master', description: '4 Superiority Dice (d8). Maneuvers: Precision Attack, Trip Attack, Riposte.' }
+      { id: 'fighting-style-defense', name: 'Fighting Style: Defense', source: 'Fighter', description: '+1 AC while wearing armor.' },
+      { id: 'second-wind', name: 'Second Wind', source: 'Fighter', description: 'Bonus action to heal 1d10 + fighter level HP.', uses: { max: 1, current: 1, resetOn: 'short' } },
+      { id: 'action-surge', name: 'Action Surge', source: 'Fighter', description: 'Take one additional action on your turn.', uses: { max: 1, current: 1, resetOn: 'short' } },
+      { id: 'combat-superiority', name: 'Combat Superiority', source: 'Battle Master', description: '4 Superiority Dice (d8). Maneuvers: Precision Attack, Trip Attack, Riposte.', superiorityDice: { count: 4, die: 'd8', current: 4 } }
     ],
     proficiencies: {
       armor: ['Light Armor', 'Medium Armor', 'Heavy Armor', 'Shields'],
@@ -583,11 +583,11 @@ const HERO_TEMPLATES = {
     cantrips: [],
     defaultPreparedSpells: ['Divine Favor', 'Shield of Faith', 'Protection from Evil and Good', 'Sanctuary', 'Cure Wounds', 'Bless'],
     features: [
-      { name: 'Divine Sense', source: 'Paladin', description: 'Detect celestials, fiends, and undead within 60 feet.', uses: { max: 4, current: 4, resetOn: 'long' } },
-      { name: 'Lay on Hands', source: 'Paladin', description: 'Pool of 15 HP to heal or cure disease/poison (5 HP per condition).' },
-      { name: 'Fighting Style: Dueling', source: 'Paladin', description: '+2 damage when wielding a melee weapon in one hand and no other weapons.' },
-      { name: 'Divine Smite', source: 'Paladin', description: 'Expend spell slot to deal +2d8 radiant damage (+1d8 per slot level above 1st, +1d8 vs undead/fiends).' },
-      { name: 'Sacred Weapon', source: 'Oath of Devotion', description: 'Channel Divinity: Add CHA to attack rolls for 1 minute. Weapon emits bright light.', uses: { max: 1, current: 1, resetOn: 'short' } }
+      { id: 'divine-sense', name: 'Divine Sense', source: 'Paladin', description: 'Detect celestials, fiends, and undead within 60 feet.', uses: { max: 4, current: 4, resetOn: 'long' } },
+      { id: 'lay-on-hands', name: 'Lay on Hands', source: 'Paladin', description: 'Pool of 15 HP to heal or cure disease/poison (5 HP per condition).', layOnHandsPool: { max: 15, current: 15 } },
+      { id: 'fighting-style-dueling', name: 'Fighting Style: Dueling', source: 'Paladin', description: '+2 damage when wielding a melee weapon in one hand and no other weapons.' },
+      { id: 'paladins-smite', name: 'Divine Smite', source: 'Paladin', description: 'Expend spell slot to deal +2d8 radiant damage (+1d8 per slot level above 1st, +1d8 vs undead/fiends).' },
+      { id: 'sacred-weapon', name: 'Sacred Weapon', source: 'Oath of Devotion', description: 'Channel Divinity: Add CHA to attack rolls for 1 minute. Weapon emits bright light.', uses: { max: 1, current: 1, resetOn: 'short' } }
     ],
     proficiencies: {
       armor: ['Light Armor', 'Medium Armor', 'Heavy Armor', 'Shields'],
@@ -596,6 +596,154 @@ const HERO_TEMPLATES = {
       languages: ['Common', 'Celestial']
     }
   }
+};
+
+/**
+ * Build a full character from a template without loading spells (fallback)
+ * @param {Object} template - Hero template from HERO_TEMPLATES
+ * @returns {Object} - Full character object without spell data
+ */
+const buildCharacterFromTemplateWithoutSpells = (template) => {
+  // Create base character
+  const character = createPlayerCharacter({
+    name: template.name,
+    race: template.race,
+    characterClass: template.characterClass,
+    level: template.level,
+    abilityScores: template.abilityScores
+  });
+  
+  // Set ID based on template
+  const templateKey = Object.keys(HERO_TEMPLATES).find(
+    key => HERO_TEMPLATES[key].name === template.name
+  );
+  character.id = `hero-${templateKey}-${template.name.split(' ')[0].toLowerCase()}`;
+  
+  // Set subclass
+  character.subclass = template.subclass;
+  
+  // Set skills
+  template.skills.forEach(skillName => {
+    if (character.skills[skillName]) {
+      character.skills[skillName].proficient = true;
+    }
+  });
+  
+  // Set expertise (for rogues)
+  if (template.expertise) {
+    template.expertise.forEach(skillName => {
+      if (character.skills[skillName]) {
+        character.skills[skillName].expertise = true;
+      }
+    });
+  }
+  
+  // Calculate HP
+  const conScore = template.abilityScores.constitution.base + template.abilityScores.constitution.bonus;
+  character.hitDice.die = template.hitDie;
+  character.hitDice.total = template.level;
+  character.hitDice.current = template.level;
+  
+  // Extra HP for special cases
+  let bonusHP = 0;
+  if (template.race === 'Hill Dwarf') bonusHP = template.level;
+  if (template.subclass?.includes('Draconic')) bonusHP = template.level;
+  
+  character.hitPoints.max = calculateHP(template.hitDie, conScore, template.level) + bonusHP;
+  character.hitPoints.current = character.hitPoints.max;
+  
+  // Set background
+  character.background = template.background;
+  
+  // Set images
+  character.images = template.images;
+  
+  // Set folder
+  character.folder = 'Co-op Heroes';
+  
+  // Set proficiencies
+  character.proficiencies = template.proficiencies;
+  
+  // Set up spellcasting without loading actual spells
+  if (template.spellcastingAbility) {
+    character.spellcasting.ability = template.spellcastingAbility;
+    
+    // Create placeholder spell references with just names
+    character.spellcasting.cantrips = template.cantrips.map(name => ({
+      id: `spell-${name.toLowerCase().replace(/\s+/g, '-')}`,
+      name: name,
+      level: 0,
+      description: 'Spell data not loaded - compendium unavailable'
+    }));
+    
+    character.spellcasting.knownSpells = template.defaultPreparedSpells.map(name => ({
+      id: `spell-${name.toLowerCase().replace(/\s+/g, '-')}`,
+      name: name,
+      level: 1,
+      description: 'Spell data not loaded - compendium unavailable'
+    }));
+    
+    character.spellcasting.preparedSpells = character.spellcasting.knownSpells.map(s => s.id);
+    
+    // Set spell slots
+    character.spellcasting.spellSlots = getSpellSlots(template.characterClass, template.level);
+  }
+  
+  // Add features
+  character.features = template.features.map(f => createFeature(f));
+  
+  // Calculate AC
+  const dexMod = Math.floor((template.abilityScores.dexterity.base + template.abilityScores.dexterity.bonus - 10) / 2);
+  const wisMod = Math.floor((template.abilityScores.wisdom.base + template.abilityScores.wisdom.bonus - 10) / 2);
+  const conMod = Math.floor((template.abilityScores.constitution.base + template.abilityScores.constitution.bonus - 10) / 2);
+  
+  if (template.characterClass === 'Monk') {
+    character.armorClass.base = 10;
+    character.armorClass.total = 10 + dexMod + wisMod;
+  } else if (template.characterClass === 'Barbarian') {
+    character.armorClass.base = 10;
+    character.armorClass.total = 10 + dexMod + conMod;
+  } else if (template.subclass?.includes('Draconic')) {
+    character.armorClass.base = 13;
+    character.armorClass.total = 13 + dexMod;
+  } else {
+    character.armorClass.base = 10;
+    character.armorClass.total = 10 + dexMod;
+  }
+  
+  // Empty equipment and inventory
+  character.equipment = {
+    armor: null,
+    shield: null,
+    mainHand: null,
+    offHand: null,
+    ring1: null,
+    ring2: null,
+    necklace: null,
+    cloak: null,
+    boots: null,
+    gloves: null,
+    belt: null,
+    headband: null,
+    wondrous: []
+  };
+  
+  character.inventory = {
+    cp: 0,
+    sp: 0,
+    gp: 0,
+    ep: 0,
+    pp: 0,
+    items: [],
+    // Individual sponsor tokens for each character
+    sponsorTokens: {
+      green: 0,
+      blue: 0,
+      red: 0
+    }
+  };
+  
+  return character;
 };
 
 /**
@@ -741,18 +889,40 @@ const buildCharacterFromTemplate = async (template) => {
  * @returns {Promise<Array>} - Promise resolving to array of hero characters
  */
 export const getCoopHeroes = async () => {
-  // Ensure compendium data is loaded
-  await loadCompendiumData('XPHB');
-  await loadCompendiumData('PHB');
+  // Try to load compendium data, but don't fail if it's not available
+  try {
+    await loadCompendiumData('XPHB');
+  } catch (error) {
+    console.warn('[CoopHeroes] Failed to load XPHB compendium data:', error.message);
+  }
+  
+  try {
+    await loadCompendiumData('PHB');
+  } catch (error) {
+    console.warn('[CoopHeroes] Failed to load PHB compendium data:', error.message);
+  }
   
   const heroes = [];
   
-  // Build all heroes from templates
+  // Build all heroes from templates - with error handling for each hero
   for (const templateKey of Object.keys(HERO_TEMPLATES)) {
-    const character = await buildCharacterFromTemplate(HERO_TEMPLATES[templateKey]);
-    heroes.push(character);
+    try {
+      const character = await buildCharacterFromTemplate(HERO_TEMPLATES[templateKey]);
+      heroes.push(character);
+    } catch (error) {
+      console.error(`[CoopHeroes] Failed to build hero "${templateKey}":`, error.message);
+      // Try to build without spells as fallback
+      try {
+        const character = await buildCharacterFromTemplateWithoutSpells(HERO_TEMPLATES[templateKey]);
+        heroes.push(character);
+        console.log(`[CoopHeroes] Built hero "${templateKey}" without spells as fallback`);
+      } catch (fallbackError) {
+        console.error(`[CoopHeroes] Failed to build fallback hero "${templateKey}":`, fallbackError.message);
+      }
+    }
   }
   
+  console.log(`[CoopHeroes] Successfully loaded ${heroes.length} heroes`);
   return heroes;
 };
 

@@ -1,0 +1,337 @@
+.import-dialog-portal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(4px);
+    z-index: 200001;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.import-map-dialog-container {
+    pointer-events: auto;
+    width: 1100px;
+    height: 800px;
+    background: rgba(20, 25, 35, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 20px rgba(74, 144, 226, 0.2);
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    color: #e0e6ed;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    user-select: none;
+}
+
+.import-dialog-header {
+    height: 50px;
+    background: linear-gradient(to right, #1a202c, #2d3748);
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    cursor: grab;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.import-dialog-header:active {
+    cursor: grabbing;
+}
+
+.header-icon {
+    font-size: 20px;
+    margin-right: 12px;
+}
+
+.import-dialog-header h2 {
+    flex: 1;
+    font-size: 16px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #4a90e2;
+    margin: 0;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
+}
+
+.dialog-close-btn {
+    background: transparent;
+    border: none;
+    color: #636e72;
+    font-size: 24px;
+    cursor: pointer;
+    transition: color 0.2s;
+    line-height: 1;
+}
+
+.dialog-close-btn:hover {
+    color: #ff7675;
+}
+
+.import-dialog-body {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+}
+
+/* Preview Section */
+.preview-section {
+    flex: 1;
+    background: #0f1218;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-right: 1px solid rgba(255, 255, 255, 0.05);
+    touch-action: none;
+}
+
+.preview-transform-wrapper {
+    position: relative;
+    transform-origin: center;
+    transition: transform 0.05s linear;
+}
+
+.media-preview {
+    max-width: none;
+    display: block;
+    box-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
+}
+
+.grid-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+}
+
+.scale-ref-token {
+    position: absolute;
+    border-radius: 50%;
+    background-size: cover;
+    background-position: center;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+    z-index: 10;
+}
+
+/* Settings Section */
+.settings-section {
+    width: 320px;
+    display: flex;
+    flex-direction: column;
+    background: #161b22;
+    padding: 20px;
+    gap: 20px;
+    overflow-y: auto;
+}
+
+.grid-controls-panel h3 {
+    font-size: 14px;
+    color: #4a90e2;
+    border-bottom: 1px solid rgba(74, 144, 226, 0.3);
+    padding-bottom: 8px;
+    margin-bottom: 15px;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
+}
+
+.control-card {
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 15px;
+}
+
+.control-card label {
+    display: block;
+    font-size: 12px;
+    color: #8b949e;
+    margin-bottom: 10px;
+}
+
+.card-input-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.card-input-row input[type="range"] {
+    flex: 1;
+}
+
+.card-input-row input[type="number"],
+.card-input-row input[type="color"] {
+    width: 60px;
+    background: #0d1117;
+    border: 1px solid #30363d;
+    border-radius: 4px;
+    color: white;
+    padding: 4px;
+}
+
+/* Alignment Grid Controls */
+.alignment-grid-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+}
+
+.offset-values {
+    font-size: 11px;
+    color: #4a90e2;
+    display: flex;
+    gap: 20px;
+}
+
+.arrow-controls {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.arrow-row {
+    display: flex;
+    gap: 4px;
+}
+
+.arrow-btn {
+    width: 36px;
+    height: 32px;
+    background: #21262d;
+    border: 1px solid #30363d;
+    color: #c9d1d9;
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+}
+
+.arrow-btn:hover {
+    background: #30363d;
+    color: #4a90e2;
+    border-color: #4a90e2;
+}
+
+.arrow-btn:active {
+    background: #4a90e2;
+    color: white;
+}
+
+.arrow-btn.center {
+    font-size: 10px;
+}
+
+/* Action Panel */
+.action-panel {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.action-panel button {
+    padding: 12px;
+    border-radius: 6px;
+    border: none;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-save {
+    background: linear-gradient(to right, #00b894, #00cec9);
+    color: #2d3436;
+}
+
+.btn-save:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+}
+
+.btn-draw {
+    background: linear-gradient(to right, #6c5ce7, #a29bfe);
+    color: white;
+}
+
+.btn-draw:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+}
+
+.btn-cancel {
+    background: rgba(255, 255, 255, 0.05);
+    color: #8b949e;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+.btn-cancel:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+}
+
+/* Upload Placeholder */
+.upload-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 80%;
+    height: 200px;
+    border: 2px dashed rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.upload-placeholder.active,
+.upload-placeholder:hover {
+    background: rgba(74, 144, 226, 0.05);
+    border-color: #4a90e2;
+}
+
+.p-icon {
+    font-size: 40px;
+    margin-bottom: 15px;
+}
+
+.upload-placeholder p {
+    color: #8b949e;
+    font-size: 13px;
+}
+
+/* Preview Controls */
+.preview-controls {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    display: flex;
+    gap: 15px;
+    background: rgba(20, 25, 35, 0.8);
+    padding: 8px 15px;
+    border-radius: 20px;
+    backdrop-filter: blur(4px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 11px;
+}
+
+.zoom-info {
+    color: #4a90e2;
+}
+
+.pan-reset {
+    color: #8b949e;
+    cursor: pointer;
+}
+
+.pan-reset:hover {
+    color: white;
+}

@@ -38,15 +38,19 @@ export const useDragScroll = ({
   onPullToRefresh,
   snapToItems = false,
   itemSelector = '.scroll-item',
-  hapticFeedback = false
+  hapticFeedback = false,
+  settings = {}
 } = {}) => {
+  const sensitivity = settings?.touchSensitivity ?? 1.0;
+  const actualThreshold = threshold / sensitivity;
+  const isHapticEnabled = hapticFeedback && (settings?.hapticFeedbackEnabled !== false);
   const [isDragging, setIsDragging] = useState(false);
   const [isMomentumScrolling, setIsMomentumScrolling] = useState(false);
   const [hasMoved, setHasMoved] = useState(false);
   const [isPullingToRefresh, setIsPullingToRefresh] = useState(false);
   const [pullProgress, setPullProgress] = useState(0);
   const [showScrollIndicators, setShowScrollIndicators] = useState(false);
-  
+
   const dragState = useRef({
     isDragging: false,
     hasMoved: false,
@@ -79,7 +83,7 @@ export const useDragScroll = ({
 
   // Helper to trigger haptic feedback
   const triggerHaptic = useCallback((type = 'light') => {
-    if (!hapticFeedback || !navigator.vibrate) return;
+    if (!isHapticEnabled || !navigator.vibrate) return;
     const patterns = {
       light: 10,
       medium: 20,
@@ -189,64 +193,64 @@ export const useDragScroll = ({
   // Helper to find snap target
   const findSnapTarget = useCallback((scrollElement) => {
     if (!snapToItems || !itemSelector) return null;
-    
+
     const items = scrollElement.querySelectorAll(itemSelector);
     if (!items.length) return null;
-    
+
     const containerRect = scrollElement.getBoundingClientRect();
     const containerCenter = {
       x: containerRect.left + containerRect.width / 2,
       y: containerRect.top + containerRect.height / 2
     };
-    
+
     let closestItem = null;
     let closestDistance = Infinity;
-    
+
     items.forEach((item) => {
       const itemRect = item.getBoundingClientRect();
       const itemCenter = {
         x: itemRect.left + itemRect.width / 2,
         y: itemRect.top + itemRect.height / 2
       };
-      
+
       const distance = Math.sqrt(
         Math.pow(itemCenter.x - containerCenter.x, 2) +
         Math.pow(itemCenter.y - containerCenter.y, 2)
       );
-      
+
       if (distance < closestDistance) {
         closestDistance = distance;
         closestItem = item;
       }
     });
-    
+
     return closestItem;
   }, [snapToItems, itemSelector]);
 
   // Helper to snap to item
   const snapToItem = useCallback((scrollElement, item) => {
     if (!item) return;
-    
+
     const containerRect = scrollElement.getBoundingClientRect();
     const itemRect = item.getBoundingClientRect();
-    
+
     const scrollLeft = scrollElement.scrollLeft + (itemRect.left - containerRect.left);
     const scrollTop = scrollElement.scrollTop + (itemRect.top - containerRect.top);
-    
+
     // Smooth scroll to snap position
     scrollElement.scrollTo({
       left: direction !== 'vertical' ? scrollLeft : scrollElement.scrollLeft,
       top: direction !== 'horizontal' ? scrollTop : scrollElement.scrollTop,
       behavior: 'smooth'
     });
-    
+
     triggerHaptic('light');
   }, [direction, triggerHaptic]);
 
   // Apply cursor and user-select styles during drag
   const applyDragStyles = useCallback((element, dragging) => {
     if (!element) return;
-    
+
     if (dragging) {
       element.style.cursor = 'grabbing';
       element.style.userSelect = 'none';
@@ -263,26 +267,6 @@ export const useDragScroll = ({
     const scrollElement = getScrollElement();
     if (!scrollElement || !enabled) return;
 
-    // Debug: Log scroll element dimensions and properties
-    console.log('DragScroll - MouseDown - Scroll Element Info:', {
-      element: scrollElement,
-      tagName: scrollElement.tagName,
-      className: scrollElement.className,
-      id: scrollElement.id,
-      scrollWidth: scrollElement.scrollWidth,
-      scrollHeight: scrollElement.scrollHeight,
-      clientWidth: scrollElement.clientWidth,
-      clientHeight: scrollElement.clientHeight,
-      offsetWidth: scrollElement.offsetWidth,
-      offsetHeight: scrollElement.offsetHeight,
-      scrollLeft: scrollElement.scrollLeft,
-      scrollTop: scrollElement.scrollTop,
-      maxScrollLeft: scrollElement.scrollWidth - scrollElement.clientWidth,
-      maxScrollTop: scrollElement.scrollHeight - scrollElement.clientHeight,
-      computedStyle: window.getComputedStyle(scrollElement),
-      parentElement: scrollElement.parentElement,
-      parentComputedStyle: scrollElement.parentElement ? window.getComputedStyle(scrollElement.parentElement) : null
-    });
 
     // Ignore right-click and middle-click
     if (e.button !== 0) return;
@@ -331,14 +315,6 @@ export const useDragScroll = ({
     const scrollElement = getScrollElement();
     if (!scrollElement) return;
 
-    console.log('MouseMove:', {
-      pageX: e.pageX,
-      pageY: e.pageY,
-      lastX: drag.lastX,
-      lastY: drag.lastY,
-      startX: drag.startX,
-      startY: drag.startY
-    });
 
     const deltaX = e.pageX - drag.lastX;
     const deltaY = e.pageY - drag.lastY;
@@ -346,11 +322,10 @@ export const useDragScroll = ({
     const totalDeltaY = Math.abs(e.pageY - drag.startY);
 
     // Only start actual scrolling if we've moved beyond the threshold
-    if (!drag.hasMoved && (totalDeltaX > threshold || totalDeltaY > threshold)) {
+    if (!drag.hasMoved && (totalDeltaX > actualThreshold || totalDeltaY > actualThreshold)) {
       drag.hasMoved = true;
       setHasMoved(true);
       onDragStart?.();
-      console.log('Drag started');
     }
 
     if (drag.hasMoved) {
@@ -360,19 +335,12 @@ export const useDragScroll = ({
       if (timeDelta > 0) {
         drag.velocityX = deltaX / timeDelta;
         drag.velocityY = deltaY / timeDelta;
-        console.log('Velocity:', { velocityX: drag.velocityX, velocityY: drag.velocityY });
       }
 
       // Perform the scroll using our helper function
       const newScrollLeft = drag.scrollLeft - (e.pageX - drag.startX);
       const newScrollTop = drag.scrollTop - (e.pageY - drag.startY);
 
-      console.log('Scroll position update:', {
-        newScrollLeft,
-        newScrollTop,
-        currentScrollLeft: scrollElement.scrollLeft,
-        currentScrollTop: scrollElement.scrollTop
-      });
 
       // Let updateScrollPosition handle the clamping and boundary logic
       updateScrollPosition(scrollElement, newScrollLeft, newScrollTop);
@@ -418,7 +386,7 @@ export const useDragScroll = ({
     momentum.velocityX = direction !== 'vertical' ? drag.velocityX * 100 : 0; // Scale velocity
     momentum.velocityY = direction !== 'horizontal' ? drag.velocityY * 100 : 0;
 
-  const animateMomentum = () => {
+    const animateMomentum = () => {
       // Check if scrollElement is still available
       const scrollElement = getScrollElement();
       if (!scrollElement) {
@@ -545,7 +513,7 @@ export const useDragScroll = ({
     setIsDragging(true);
     setHasMoved(false);
     applyDragStyles(scrollElement, true);
-    
+
     // Show scroll indicators on touch
     if (scrollIndicator) {
       setShowScrollIndicators(true);
@@ -567,7 +535,7 @@ export const useDragScroll = ({
     const totalDeltaX = Math.abs(touch.pageX - drag.startX);
     const totalDeltaY = Math.abs(touch.pageY - drag.startY);
 
-    if (!drag.hasMoved && (totalDeltaX > threshold || totalDeltaY > threshold)) {
+    if (!drag.hasMoved && (totalDeltaX > actualThreshold || totalDeltaY > actualThreshold)) {
       drag.hasMoved = true;
       setHasMoved(true);
       onDragStart?.();
@@ -587,7 +555,7 @@ export const useDragScroll = ({
         drag.isPullRefreshActive = drag.pullDistance > 80; // Threshold to activate
         setIsPullingToRefresh(drag.isPullRefreshActive);
         setPullProgress(drag.pullDistance / 80); // Progress ratio
-        
+
         if (drag.isPullRefreshActive && !drag.hapticTriggered) {
           triggerHaptic('medium');
           drag.hapticTriggered = true;
@@ -627,9 +595,10 @@ export const useDragScroll = ({
     // Handle pull-to-refresh
     if (pullToRefresh && drag.isPullRefreshActive) {
       setIsPullingToRefresh(false);
-      setPullProgress(0);
-      triggerHaptic('heavy');
-      onPullToRefresh?.();
+      if (drag.pullDistance >= actualThreshold * 2) {
+        if (isHapticEnabled) triggerHaptic('medium');
+        if (onPullToRefresh) onPullToRefresh();
+      }
       drag.pullDistance = 0;
       drag.isPullRefreshActive = false;
       drag.hapticTriggered = false;
@@ -642,7 +611,7 @@ export const useDragScroll = ({
       onDragEnd?.();
       setHasMoved(false);
       drag.hasMoved = false;
-      
+
       // Hide scroll indicators
       if (scrollIndicator) {
         setTimeout(() => setShowScrollIndicators(false), 1000);

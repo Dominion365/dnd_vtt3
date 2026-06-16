@@ -24,7 +24,8 @@ const getSchoolIcon = (school) => {
   return schools[school] || '✨';
 };
 
-// Action Selection Modal Component
+
+// Action Selection Modal Component - Compact, draggable, no backdrop fade
 const ActionSelectionModal = ({ 
   isOpen, 
   onClose, 
@@ -32,18 +33,200 @@ const ActionSelectionModal = ({
   actions, 
   slotIndex,
   isRotated,
-  currentAction
+  currentAction,
+  corner,
+  popupId // Unique identifier for position persistence
 }) => {
+  const modalRef = useRef(null);
+  const modalWidth = 280;
+  const modalHeight = 300;
+  
+  // Stable popup key that doesn't change when slotIndex changes
+  // Use popupId if provided, otherwise fall back to corner-based key
+  const storageKey = popupId 
+    ? `hud-popup-position-${popupId}`
+    : `hud-popup-position-quick-action-${corner}`;
+
+  // Get initial position (same pattern as HudPopup)
+  const getInitialPosition = useCallback(() => {
+    try {
+      const savedPositionStr = localStorage.getItem(storageKey);
+      if (savedPositionStr) {
+        const parsed = JSON.parse(savedPositionStr);
+        // Check if saved position is within viewport bounds
+        if (parsed.x >= 0 && parsed.x <= window.innerWidth - modalWidth &&
+            parsed.y >= 0 && parsed.y <= window.innerHeight - modalHeight) {
+          return parsed;
+        }
+      }
+    } catch (e) {
+      console.warn('[ActionSelectionModal] Failed to load saved position:', e);
+    }
+    
+    // No saved position or out of bounds, use corner-based default
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+    
+    let initialX = viewportWidth / 2 - modalWidth / 2;
+    let initialY = viewportHeight / 2 - modalHeight / 2;
+    
+    // Position next to the HUD based on corner
+    switch (corner) {
+      case 'bottomLeft':
+        initialX = 320; // Right of bottom-left HUD
+        initialY = viewportHeight - modalHeight - 100;
+        break;
+      case 'bottomRight':
+        initialX = viewportWidth - 320 - modalWidth; // Left of bottom-right HUD
+        initialY = viewportHeight - modalHeight - 100;
+        break;
+      case 'topLeft':
+        initialX = 320; // Right of top-left HUD
+        initialY = 100;
+        break;
+      case 'topRight':
+        initialX = viewportWidth - 320 - modalWidth; // Left of top-right HUD
+        initialY = 100;
+        break;
+      default:
+        break;
+    }
+    
+    // Keep within viewport bounds
+    const finalX = Math.max(10, Math.min(initialX, viewportWidth - modalWidth - 10));
+    const finalY = Math.max(10, Math.min(initialY, viewportHeight - modalHeight - 10));
+    
+    return { x: finalX, y: finalY };
+  }, [storageKey, corner]);
+
+  // Initialize position with a proper function that loads saved position
+  const [position, setPosition] = useState(() => getInitialPosition());
+  const [isDragging, setIsDragging] = useState(false);
+  const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
+  
+  // Load saved position when modal opens
+  useEffect(() => {
+    if (isOpen) {
+      const savedPos = getInitialPosition();
+      setPosition(savedPos);
+    }
+  }, [isOpen, getInitialPosition]);
+  
+  // Save position to localStorage when modal closes
+  useEffect(() => {
+    if (!isOpen) {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(position));
+      } catch (e) {
+        console.warn('[ActionSelectionModal] Failed to save position:', e);
+      }
+    }
+  }, [isOpen, position]);
+
+  // Drag handlers
+  const handleDragStart = useCallback((e) => {
+    if (modalRef.current) {
+      const rect = modalRef.current.getBoundingClientRect();
+      setDragOffset({
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top
+      });
+      setIsDragging(true);
+    }
+  }, []);
+
+  // Mouse drag effect
+  useEffect(() => {
+    if (!isDragging) return;
+    
+    const handleMouseMove = (e) => {
+      setPosition({
+        x: e.clientX - dragOffset.x,
+        y: e.clientY - dragOffset.y
+      });
+    };
+    
+    const handleMouseUp = () => {
+      setIsDragging(false);
+      // Save position when drag ends
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(position));
+      } catch (e) {
+        console.warn('[ActionSelectionModal] Failed to save position:', e);
+      }
+    };
+    
+    document.addEventListener('mousemove', handleMouseMove);
+    document.addEventListener('mouseup', handleMouseUp);
+    
+    return () => {
+      document.removeEventListener('mousemove', handleMouseMove);
+      document.removeEventListener('mouseup', handleMouseUp);
+    };
+  }, [isDragging, dragOffset, position, storageKey]);
+
+  // Touch drag handlers
+  const handleTouchStart = useCallback((e) => {
+    if (modalRef.current && e.touches.length === 1) {
+      const touch = e.touches[0];
+      const rect = modalRef.current.getBoundingClientRect();
+      setDragOffset({
+        x: touch.clientX - rect.left,
+        y: touch.clientY - rect.top
+      });
+      setIsDragging(true);
+    }
+  }, []);
+
+  // Touch drag effect
+  useEffect(() => {
+    if (!isDragging) return;
+    
+    const handleTouchMove = (e) => {
+      if (e.touches.length === 1) {
+        const touch = e.touches[0];
+        setPosition({
+          x: touch.clientX - dragOffset.x,
+          y: touch.clientY - dragOffset.y
+        });
+      }
+    };
+    
+    const handleTouchEnd = () => {
+      setIsDragging(false);
+      // Save position when drag ends
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(position));
+      } catch (e) {
+        console.warn('[ActionSelectionModal] Failed to save position:', e);
+      }
+    };
+    
+    document.addEventListener('touchmove', handleTouchMove, { passive: false });
+    document.addEventListener('touchend', handleTouchEnd);
+    
+    return () => {
+      document.removeEventListener('touchmove', handleTouchMove);
+      document.removeEventListener('touchend', handleTouchEnd);
+    };
+  }, [isDragging, dragOffset, position, storageKey]);
+
   if (!isOpen) return null;
 
   return createPortal(
-    <div className="action-selection-modal-backdrop" onClick={onClose}>
+    <div className="action-selection-modal-container">
       <div 
-        className={`action-selection-modal ${isRotated ? 'rotated' : ''}`}
+        ref={modalRef}
+        className={`action-selection-modal compact ${isRotated ? 'rotated' : ''} ${isDragging ? 'dragging' : ''}`}
+        style={{ left: position.x, top: position.y }}
         onClick={e => e.stopPropagation()}
       >
-        <div className="action-selection-header">
-          <span className="action-selection-title">Assign to Slot {slotIndex + 1}</span>
+        <div 
+          className="action-selection-header"
+          onMouseDown={handleDragStart}
+          onTouchStart={handleTouchStart}
+        >
+          <span className="action-selection-title">Slot {slotIndex + 1}</span>
           <button className="action-selection-close-btn" onClick={onClose}>✕</button>
         </div>
         
@@ -187,11 +370,34 @@ const QuickActionSlot = ({
   action, 
   onUse, 
   onLongPress,
-  isCurrentTurn 
+  isCurrentTurn,
+  turnState
 }) => {
   const [isLongPressing, setIsLongPressing] = useState(false);
   const longPressTimerRef = useRef(null);
   const isLongPressRef = useRef(false);
+  
+  // Check if this action can be used based on action economy
+  const canUseAction = () => {
+    if (!action || !isCurrentTurn) return false;
+    
+    const actionType = action.actionType || 'action';
+    
+    switch (actionType) {
+      case 'bonus':
+        return !turnState?.bonusActionUsed;
+      case 'reaction':
+        return !turnState?.reactionUsed;
+      case 'free':
+        return true; // Free actions are always available
+      case 'attack':
+      case 'action':
+      default:
+        return !turnState?.actionUsed;
+    }
+  };
+  
+  const isActionAvailable = canUseAction();
   
   const handleMouseDown = (e) => {
     e.preventDefault();
@@ -213,8 +419,8 @@ const QuickActionSlot = ({
     }
     setIsLongPressing(false);
     
-    // If not a long press and there's an action, use it
-    if (!isLongPressRef.current && action && isCurrentTurn) {
+    // If not a long press and there's an action AND action economy allows, use it
+    if (!isLongPressRef.current && action && isActionAvailable) {
       onUse(action);
     }
   };
@@ -246,7 +452,7 @@ const QuickActionSlot = ({
     }
     setIsLongPressing(false);
     
-    if (!isLongPressRef.current && action && isCurrentTurn) {
+    if (!isLongPressRef.current && action && isActionAvailable) {
       e.preventDefault();
       onUse(action);
     }
@@ -281,7 +487,8 @@ const QuickActionSlot = ({
     'quick-action-slot',
     action ? 'filled' : 'empty',
     isLongPressing ? 'long-pressing' : '',
-    !isCurrentTurn && action ? 'disabled' : ''
+    !isCurrentTurn && action ? 'disabled' : '',
+    action && !isActionAvailable ? 'action-used' : ''
   ].filter(Boolean).join(' ');
   
   return (
@@ -314,47 +521,91 @@ const FloatingQuickbar = ({
   isCurrentTurn,
   isRotated,
   corner,
-  characterName
+  characterName,
+  characterId,
+  turnState
 }) => {
-  const [position, setPosition] = useState({ x: 100, y: 100 });
+  const quickbarRef = useRef(null);
+  const quickbarWidth = 360;
+  const quickbarHeight = 200;
+  
+  // Storage key for position persistence
+  const storageKey = `hud-popup-position-floating-quickbar-${characterId || 'default'}-${corner}`;
+  
+  // Get initial position (same pattern as HudPopup)
+  const getInitialPosition = useCallback(() => {
+    try {
+      const savedPositionStr = localStorage.getItem(storageKey);
+      if (savedPositionStr) {
+        const parsed = JSON.parse(savedPositionStr);
+        // Check if saved position is within viewport bounds
+        if (parsed.x >= 0 && parsed.x <= window.innerWidth - quickbarWidth &&
+            parsed.y >= 0 && parsed.y <= window.innerHeight - quickbarHeight) {
+          return parsed;
+        }
+      }
+    } catch (e) {
+      console.warn('[FloatingQuickbar] Failed to load saved position:', e);
+    }
+    
+    // No saved position or out of bounds, use corner-based default
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+    
+    let initialX = 100;
+    let initialY = 100;
+    
+    switch (corner) {
+      case 'bottomLeft':
+        initialX = 20;
+        initialY = viewportHeight - 200;
+        break;
+      case 'bottomRight':
+        initialX = viewportWidth - 360;
+        initialY = viewportHeight - 200;
+        break;
+      case 'topLeft':
+        initialX = 20;
+        initialY = 100;
+        break;
+      case 'topRight':
+        initialX = viewportWidth - 360;
+        initialY = 100;
+        break;
+      default:
+        break;
+    }
+    
+    // Keep within viewport bounds
+    const finalX = Math.max(10, Math.min(initialX, viewportWidth - quickbarWidth - 10));
+    const finalY = Math.max(10, Math.min(initialY, viewportHeight - quickbarHeight - 10));
+    
+    return { x: finalX, y: finalY };
+  }, [storageKey, corner]);
+  
+  const [position, setPosition] = useState(() => getInitialPosition());
   const [isDragging, setIsDragging] = useState(false);
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
   const [showSelection, setShowSelection] = useState(null);
-  const quickbarRef = useRef(null);
   
-  // Initialize position based on corner
+  // Load saved position when quickbar opens
   useEffect(() => {
     if (isOpen) {
-      const viewportWidth = window.innerWidth;
-      const viewportHeight = window.innerHeight;
-      
-      let initialX = 100;
-      let initialY = 100;
-      
-      switch (corner) {
-        case 'bottomLeft':
-          initialX = 20;
-          initialY = viewportHeight - 200;
-          break;
-        case 'bottomRight':
-          initialX = viewportWidth - 360;
-          initialY = viewportHeight - 200;
-          break;
-        case 'topLeft':
-          initialX = 20;
-          initialY = 100;
-          break;
-        case 'topRight':
-          initialX = viewportWidth - 360;
-          initialY = 100;
-          break;
-        default:
-          break;
-      }
-      
-      setPosition({ x: initialX, y: initialY });
+      const savedPos = getInitialPosition();
+      setPosition(savedPos);
     }
-  }, [isOpen, corner]);
+  }, [isOpen, getInitialPosition]);
+  
+  // Save position to localStorage when quickbar closes
+  useEffect(() => {
+    if (!isOpen) {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(position));
+      } catch (e) {
+        console.warn('[FloatingQuickbar] Failed to save position:', e);
+      }
+    }
+  }, [isOpen, position, storageKey]);
   
   // Drag handlers
   const handleDragStart = useCallback((e) => {
@@ -363,6 +614,19 @@ const FloatingQuickbar = ({
       setDragOffset({
         x: e.clientX - rect.left,
         y: e.clientY - rect.top
+      });
+      setIsDragging(true);
+    }
+  }, []);
+
+  // Touch drag handlers
+  const handleTouchStart = useCallback((e) => {
+    if (quickbarRef.current && e.touches.length === 1) {
+      const touch = e.touches[0];
+      const rect = quickbarRef.current.getBoundingClientRect();
+      setDragOffset({
+        x: touch.clientX - rect.left,
+        y: touch.clientY - rect.top
       });
       setIsDragging(true);
     }
@@ -380,16 +644,46 @@ const FloatingQuickbar = ({
     
     const handleMouseUp = () => {
       setIsDragging(false);
+      // Save position when drag ends
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(position));
+      } catch (e) {
+        console.warn('[FloatingQuickbar] Failed to save position:', e);
+      }
+    };
+
+    const handleTouchMove = (e) => {
+      if (e.touches.length === 1) {
+        const touch = e.touches[0];
+        setPosition({
+          x: touch.clientX - dragOffset.x,
+          y: touch.clientY - dragOffset.y
+        });
+      }
+    };
+
+    const handleTouchEnd = () => {
+      setIsDragging(false);
+      // Save position when drag ends
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(position));
+      } catch (e) {
+        console.warn('[FloatingQuickbar] Failed to save position:', e);
+      }
     };
     
     document.addEventListener('mousemove', handleMouseMove);
     document.addEventListener('mouseup', handleMouseUp);
+    document.addEventListener('touchmove', handleTouchMove, { passive: false });
+    document.addEventListener('touchend', handleTouchEnd);
     
     return () => {
       document.removeEventListener('mousemove', handleMouseMove);
       document.removeEventListener('mouseup', handleMouseUp);
+      document.removeEventListener('touchmove', handleTouchMove);
+      document.removeEventListener('touchend', handleTouchEnd);
     };
-  }, [isDragging, dragOffset]);
+  }, [isDragging, dragOffset, storageKey]);
   
   // Handle slot long-press to open selection
   const handleSlotLongPress = (index) => {
@@ -416,6 +710,7 @@ const FloatingQuickbar = ({
         <div 
           className="floating-quickbar-header"
           onMouseDown={handleDragStart}
+          onTouchStart={handleTouchStart}
         >
           <span className="floating-quickbar-title">
             ⚡ {characterName || 'Quick Actions'}
@@ -440,6 +735,7 @@ const FloatingQuickbar = ({
                 onUse={onSlotUse}
                 onLongPress={handleSlotLongPress}
                 isCurrentTurn={isCurrentTurn}
+                turnState={turnState}
               />
             ))}
           </div>
@@ -455,6 +751,7 @@ const FloatingQuickbar = ({
         slotIndex={showSelection}
         isRotated={isRotated}
         currentAction={showSelection !== null ? quickSlots[showSelection] : null}
+        popupId={`quick-action-${characterId || 'default'}-${corner}`}
       />
     </div>,
     document.body

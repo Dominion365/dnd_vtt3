@@ -23,6 +23,7 @@
   border-radius: 0 0 10px 10px;
   overflow: hidden;
   transition: height 0.1s ease-out;
+  min-height: 0; /* Required for flex children to properly overflow and scroll */
 }
 
 .resize-divider {
@@ -292,146 +293,484 @@
 .dice-rolls {
   flex: 1;
   overflow-y: auto;
-  padding: 1rem;
+  padding: 0.75rem;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+  min-height: 0; /* Required for flex overflow scrolling */
 }
+
+/* ====== REDESIGNED DICE ROLL ITEMS ====== */
 
 .dice-roll-item {
   background: rgba(255, 255, 255, 0.05);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  border-radius: 8px;
-  padding: 0.75rem;
+  border-radius: 10px;
+  padding: 0.6rem;
   border: 1px solid rgba(255, 255, 255, 0.1);
   transition: all 0.2s ease;
+  overflow: hidden;
+  flex-shrink: 0; /* Prevent dice roll items from being compressed */
 }
 
 .dice-roll-item:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.2);
 }
 
-.dice-critical-success {
-  border-color: rgba(218, 165, 32, 0.95);
-  box-shadow: 0 0 20px rgba(218, 165, 32, 0.3), inset 0 0 20px rgba(218, 165, 32, 0.1);
-  background: rgba(218, 165, 32, 0.15);
+/* Roll Type Specific Borders */
+.dice-roll-item.roll-type-attack {
+  border-left: 3px solid #ef5350;
+}
+
+.dice-roll-item.roll-type-damage {
+  border-left: 3px solid #ff9800;
+}
+
+.dice-roll-item.roll-type-save {
+  border-left: 3px solid #42a5f5;
+}
+
+.dice-roll-item.roll-type-check {
+  border-left: 3px solid #66bb6a;
+}
+
+.dice-roll-item.roll-type-spell {
+  border-left: 3px solid #ab47bc;
+}
+
+.dice-roll-item.roll-type-healing {
+  border-left: 3px solid #4caf50;
+}
+
+.dice-roll-item.roll-type-initiative {
+  border-left: 3px solid #ffc107;
+}
+
+.dice-roll-item.roll-type-default {
+  border-left: 3px solid rgba(255, 255, 255, 0.3);
+}
+
+/* Critical Success Styling */
+.dice-roll-item.dice-critical-success {
+  border-color: rgba(255, 215, 0, 0.6);
+  box-shadow: 0 0 20px rgba(255, 215, 0, 0.3), inset 0 0 30px rgba(255, 215, 0, 0.08);
+  background: linear-gradient(135deg, rgba(255, 215, 0, 0.12) 0%, rgba(255, 255, 255, 0.05) 100%);
   animation: criticalGlow 1s ease-out;
 }
 
-.dice-critical-fail {
-  border-color: rgba(220, 38, 38, 0.95);
-  box-shadow: 0 0 20px rgba(220, 38, 38, 0.3), inset 0 0 20px rgba(220, 38, 38, 0.1);
-  background: rgba(220, 38, 38, 0.15);
-  animation: criticalGlow 1s ease-out;
+/* Critical Fail Styling */
+.dice-roll-item.dice-critical-fail {
+  border-color: rgba(220, 38, 38, 0.6);
+  box-shadow: 0 0 20px rgba(220, 38, 38, 0.3), inset 0 0 30px rgba(220, 38, 38, 0.08);
+  background: linear-gradient(135deg, rgba(220, 38, 38, 0.12) 0%, rgba(255, 255, 255, 0.05) 100%);
+  animation: fumbleGlow 1s ease-out;
 }
 
 @keyframes criticalGlow {
   0% {
-    box-shadow: 0 0 40px currentColor, inset 0 0 30px currentColor;
+    box-shadow: 0 0 40px rgba(255, 215, 0, 0.8), inset 0 0 40px rgba(255, 215, 0, 0.2);
     transform: scale(1.02);
   }
   100% {
-    box-shadow: 0 0 20px rgba(218, 165, 32, 0.3), inset 0 0 20px rgba(218, 165, 32, 0.1);
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.3), inset 0 0 30px rgba(255, 215, 0, 0.08);
     transform: scale(1);
   }
 }
 
+@keyframes fumbleGlow {
+  0% {
+    box-shadow: 0 0 40px rgba(220, 38, 38, 0.8), inset 0 0 40px rgba(220, 38, 38, 0.2);
+    transform: scale(1.02);
+  }
+  100% {
+    box-shadow: 0 0 20px rgba(220, 38, 38, 0.3), inset 0 0 30px rgba(220, 38, 38, 0.08);
+    transform: scale(1);
+  }
+}
+
+/* Badge Row */
+.dice-roll-badge-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.4rem;
+  flex-wrap: wrap;
+}
+
+/* Roll Type Badge */
+.roll-type-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 12px;
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.roll-type-badge .badge-icon {
+  font-size: 0.75rem;
+}
+
+.roll-type-badge .badge-label {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.roll-type-badge.roll-type-attack {
+  background: rgba(239, 83, 80, 0.25);
+  border: 1px solid rgba(239, 83, 80, 0.5);
+}
+
+.roll-type-badge.roll-type-damage {
+  background: rgba(255, 152, 0, 0.25);
+  border: 1px solid rgba(255, 152, 0, 0.5);
+}
+
+.roll-type-badge.roll-type-save {
+  background: rgba(66, 165, 245, 0.25);
+  border: 1px solid rgba(66, 165, 245, 0.5);
+}
+
+.roll-type-badge.roll-type-check {
+  background: rgba(102, 187, 106, 0.25);
+  border: 1px solid rgba(102, 187, 106, 0.5);
+}
+
+.roll-type-badge.roll-type-spell {
+  background: rgba(171, 71, 188, 0.25);
+  border: 1px solid rgba(171, 71, 188, 0.5);
+}
+
+.roll-type-badge.roll-type-healing {
+  background: rgba(76, 175, 80, 0.25);
+  border: 1px solid rgba(76, 175, 80, 0.5);
+}
+
+.roll-type-badge.roll-type-initiative {
+  background: rgba(255, 193, 7, 0.25);
+  border: 1px solid rgba(255, 193, 7, 0.5);
+}
+
+.roll-type-badge.roll-type-default {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+/* Damage Type Badge */
+.damage-type-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 12px;
+  font-size: 0.6rem;
+  font-weight: 500;
+  text-transform: capitalize;
+  background: rgba(var(--damage-color), 0.2);
+  border: 1px solid var(--damage-color, rgba(255, 255, 255, 0.3));
+}
+
+.damage-type-badge .badge-icon {
+  font-size: 0.7rem;
+}
+
+.damage-type-badge .badge-label {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* Damage type specific colors */
+.damage-fire { --damage-color: #ff6b35; border-color: #ff6b35; background: rgba(255, 107, 53, 0.2); }
+.damage-cold { --damage-color: #4fc3f7; border-color: #4fc3f7; background: rgba(79, 195, 247, 0.2); }
+.damage-lightning { --damage-color: #ffd93d; border-color: #ffd93d; background: rgba(255, 217, 61, 0.2); }
+.damage-thunder { --damage-color: #90caf9; border-color: #90caf9; background: rgba(144, 202, 249, 0.2); }
+.damage-acid { --damage-color: #76ff03; border-color: #76ff03; background: rgba(118, 255, 3, 0.2); }
+.damage-poison { --damage-color: #9ccc65; border-color: #9ccc65; background: rgba(156, 204, 101, 0.2); }
+.damage-necrotic { --damage-color: #9c27b0; border-color: #9c27b0; background: rgba(156, 39, 176, 0.2); }
+.damage-radiant { --damage-color: #ffc107; border-color: #ffc107; background: rgba(255, 193, 7, 0.2); }
+.damage-force { --damage-color: #e1bee7; border-color: #e1bee7; background: rgba(225, 190, 231, 0.2); }
+.damage-psychic { --damage-color: #f48fb1; border-color: #f48fb1; background: rgba(244, 143, 177, 0.2); }
+.damage-physical { --damage-color: #bdbdbd; border-color: #bdbdbd; background: rgba(189, 189, 189, 0.2); }
+.damage-default { --damage-color: #ff5722; border-color: #ff5722; background: rgba(255, 87, 34, 0.2); }
+
+.dice-roll-timestamp {
+  margin-left: auto;
+  font-size: 0.65rem;
+  color: rgba(255, 255, 255, 0.4);
+  white-space: nowrap;
+}
+
+/* Roll Header */
 .dice-roll-header {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  margin-bottom: 0.5rem;
+  align-items: flex-start;
+  margin-bottom: 0.4rem;
+  gap: 0.5rem;
 }
 
 .dice-roll-purpose {
   font-size: 0.8rem;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.9);
+  color: rgba(255, 255, 255, 0.95);
+  line-height: 1.3;
+  flex: 1;
 }
 
-.dice-roll-timestamp {
-  font-size: 0.7rem;
-  color: rgba(255, 255, 255, 0.5);
-}
-
-.dice-roll-details {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 0.5rem;
+.dice-roll-target {
+  color: rgba(255, 255, 255, 0.6);
+  font-weight: 400;
 }
 
 .dice-roll-user {
-  font-size: 0.75rem;
-  color: rgba(255, 255, 255, 0.7);
-}
-
-.dice-roll-formula {
-  display: flex;
-  gap: 0.25rem;
-  align-items: center;
-  font-family: 'Courier New', monospace;
-  font-size: 0.8rem;
-}
-
-.die-type {
-  color: rgba(255, 255, 255, 0.9);
-  font-weight: 600;
-}
-
-.modifier {
-  color: rgba(255, 255, 255, 0.7);
-}
-
-.dice-roll-result {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-family: 'Inter', sans-serif;
-  font-size: 1rem;
-  padding-top: 0.5rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.individual-rolls,
-.roll-value {
-  font-weight: 700;
-  font-size: 1.25rem;
-  color: rgba(255, 255, 255, 0.95);
-  font-family: 'Inter', sans-serif;
-}
-
-.dice-critical-success .roll-value,
-.dice-critical-success .individual-rolls {
-  color: #4ade80;
-}
-
-.dice-critical-fail .roll-value,
-.dice-critical-fail .individual-rolls {
-  color: #f87171;
-}
-
-.operator,
-.equals {
+  font-size: 0.7rem;
   color: rgba(255, 255, 255, 0.5);
-  font-size: 0.9rem;
-  font-family: 'Inter', sans-serif;
+  white-space: nowrap;
 }
 
-.modifier-value {
-  color: rgba(255, 255, 255, 0.9);
+/* Crit/Fumble Banners */
+.crit-banner,
+.fumble-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.75rem;
+  margin: 0.4rem -0.6rem;
+  font-weight: 700;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  animation: bannerPulse 0.5s ease-out;
+}
+
+.crit-banner {
+  background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.3), transparent);
+  color: #ffd700;
+  text-shadow: 0 0 10px rgba(255, 215, 0, 0.8);
+}
+
+.crit-icon {
+  animation: crownBounce 0.6s ease-out;
+}
+
+.fumble-banner {
+  background: linear-gradient(90deg, transparent, rgba(220, 38, 38, 0.3), transparent);
+  color: #ef4444;
+  text-shadow: 0 0 10px rgba(239, 68, 68, 0.8);
+}
+
+.fumble-icon {
+  animation: skullShake 0.5s ease-out;
+}
+
+/* Save Passed/Failed Banners */
+.save-passed-banner,
+.save-failed-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.75rem;
+  margin: 0.4rem -0.6rem;
+  font-weight: 700;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  animation: bannerPulse 0.5s ease-out;
+}
+
+.save-passed-banner {
+  background: linear-gradient(90deg, transparent, rgba(76, 175, 80, 0.3), transparent);
+  color: #4caf50;
+  text-shadow: 0 0 10px rgba(76, 175, 80, 0.8);
+}
+
+.save-failed-banner {
+  background: linear-gradient(90deg, transparent, rgba(244, 67, 54, 0.3), transparent);
+  color: #f44336;
+  text-shadow: 0 0 10px rgba(244, 67, 54, 0.8);
+}
+
+.save-icon {
+  font-weight: 900;
+  font-size: 1rem;
+}
+
+.save-passed-banner .save-icon {
+  color: #4caf50;
+  animation: checkPop 0.4s ease-out;
+}
+
+.save-failed-banner .save-icon {
+  color: #f44336;
+  animation: xShake 0.4s ease-out;
+}
+
+@keyframes checkPop {
+  0% { transform: scale(0); }
+  50% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+
+@keyframes xShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-3px); }
+  75% { transform: translateX(3px); }
+}
+
+@keyframes bannerPulse {
+  0% { transform: scaleX(0); opacity: 0; }
+  50% { transform: scaleX(1.05); }
+  100% { transform: scaleX(1); opacity: 1; }
+}
+
+@keyframes crownBounce {
+  0%, 100% { transform: translateY(0); }
+  25% { transform: translateY(-3px); }
+  50% { transform: translateY(0); }
+  75% { transform: translateY(-2px); }
+}
+
+@keyframes skullShake {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-10deg); }
+  75% { transform: rotate(10deg); }
+}
+
+/* Dice Results Section */
+.dice-roll-result-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-top: 0.4rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Individual Dice Boxes */
+.dice-boxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  align-items: center;
+}
+
+.die-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 0.4rem;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
   font-family: 'Inter', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.9);
+  transition: all 0.2s ease;
+}
+
+.die-box.die-result-max {
+  background: linear-gradient(135deg, rgba(76, 217, 100, 0.3), rgba(76, 217, 100, 0.15));
+  border-color: #4cd964;
+  color: #4cd964;
+  box-shadow: 0 0 8px rgba(76, 217, 100, 0.4);
+  animation: maxRollPop 0.3s ease-out;
+}
+
+.die-box.die-result-min {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.3), rgba(239, 68, 68, 0.15));
+  border-color: #ef4444;
+  color: #ef4444;
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.4);
+  animation: minRollShake 0.3s ease-out;
+}
+
+@keyframes maxRollPop {
+  0% { transform: scale(0.8); }
+  50% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+@keyframes minRollShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-2px); }
+  75% { transform: translateX(2px); }
+}
+
+/* Calculation Row */
+.dice-roll-calculation {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: 'Inter', sans-serif;
+  flex-wrap: wrap;
+}
+
+.die-notation {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.6);
+  font-weight: 500;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 0.2rem 0.4rem;
+  border-radius: 4px;
+}
+
+.calc-operator {
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.5);
+  font-weight: 500;
+}
+
+.calc-modifier {
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.8);
   font-weight: 600;
 }
 
-.total-value {
-  font-weight: 700;
+.calc-equals {
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.4);
+  margin: 0 0.1rem;
+}
+
+.calc-total {
   font-size: 1.25rem;
+  font-weight: 800;
   color: rgb(218, 165, 32);
-  margin-left: 0.25rem;
-  font-family: 'Inter', sans-serif;
-  text-shadow: 0 0 8px rgba(218, 165, 32, 0.3);
+  text-shadow: 0 0 8px rgba(218, 165, 32, 0.4);
+  min-width: 2rem;
+  text-align: center;
+}
+
+.calc-total.total-crit {
+  color: #4ade80;
+  text-shadow: 0 0 12px rgba(74, 222, 128, 0.6);
+  animation: critTotalPulse 0.5s ease-out;
+}
+
+.calc-total.total-fumble {
+  color: #f87171;
+  text-shadow: 0 0 12px rgba(248, 113, 113, 0.6);
+  animation: fumbleTotalShake 0.5s ease-out;
+}
+
+@keyframes critTotalPulse {
+  0% { transform: scale(1.4); text-shadow: 0 0 20px rgba(74, 222, 128, 1); }
+  100% { transform: scale(1); text-shadow: 0 0 12px rgba(74, 222, 128, 0.6); }
+}
+
+@keyframes fumbleTotalShake {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: rotate(-5deg); }
+  40% { transform: rotate(5deg); }
+  60% { transform: rotate(-5deg); }
+  80% { transform: rotate(5deg); }
 }
 
 .empty-state {
@@ -444,7 +783,7 @@
   font-style: italic;
 }
 
-/* Combat Roll Data Styles */
+/* Combat Roll Data Styles (for chat messages) */
 .combat-roll-data {
   display: flex;
   align-items: center;
@@ -514,5 +853,60 @@
   100% {
     transform: scale(1);
     text-shadow: 0 0 10px rgba(248, 113, 113, 0.5);
+  }
+}
+
+/* =============================================
+   TOUCH-FRIENDLY IMPROVEMENTS
+   ============================================= */
+
+/* Apply touch-action to all interactive elements */
+.clear-log-button,
+.send-button,
+.quick-roll-dice,
+.resize-divider {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+/* Ensure all buttons are properly sized on touch devices */
+@media (pointer: coarse) {
+  .clear-log-button {
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+    font-size: 1rem;
+  }
+  
+  .send-button {
+    min-height: 44px;
+    padding: 0.75rem 1.5rem;
+    font-size: 1rem;
+  }
+  
+  .quick-roll-dice {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    min-height: 32px;
+  }
+  
+  .dice-icon {
+    width: 24px;
+    height: 24px;
+  }
+  
+  .resize-divider {
+    height: 16px;
+  }
+  
+  .section-header {
+    min-height: 50px;
+    padding: 0.85rem 1rem;
+  }
+  
+  .chat-input {
+    min-height: 44px;
+    font-size: 1rem;
   }
 }

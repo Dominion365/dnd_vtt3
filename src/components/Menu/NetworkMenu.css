@@ -1,0 +1,422 @@
+/**
+ * NetworkMenu Styles
+ */
+
+.network-menu {
+  padding: 20px;
+  background: #1a1a1a;
+  color: #e0e0e0;
+  border-radius: 8px;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.network-menu-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 2px solid #333;
+}
+
+.network-menu-header h2 {
+  margin: 0;
+  color: #fff;
+  font-size: 24px;
+}
+
+.network-menu-content {
+  min-height: 200px;
+  margin-bottom: 15px;
+}
+
+.network-menu-footer {
+  padding-top: 15px;
+  border-top: 1px solid #333;
+  font-size: 12px;
+  color: #888;
+}
+
+/* Status Views */
+.network-status-disconnected,
+.network-status-connecting,
+.network-status-connected,
+.network-status-in-room {
+  text-align: center;
+  padding: 20px;
+}
+
+.network-status-disconnected h3,
+.network-status-connecting h3,
+.network-status-connected h3 {
+  color: #fff;
+  margin-bottom: 10px;
+}
+
+.network-status-disconnected p {
+  color: #888;
+  margin-bottom: 20px;
+}
+
+/* Connecting Spinner */
+.spinner {
+  border: 3px solid #333;
+  border-top: 3px solid #4a90e2;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  animation: spin 1s linear infinite;
+  margin: 20px auto;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/* Connected Status */
+.network-status-connected p {
+  margin: 5px 0;
+  color: #ccc;
+}
+
+.network-status-connected p strong {
+  color: #fff;
+}
+
+/* Room Header */
+.room-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+  padding: 10px;
+  background: #252525;
+  border-radius: 6px;
+}
+
+.room-header h3 {
+  margin: 0;
+  color: #4a90e2;
+  font-size: 20px;
+}
+
+/* Room Info */
+.room-info {
+  background: #252525;
+  padding: 10px;
+  border-radius: 6px;
+  margin-bottom: 15px;
+  text-align: left;
+}
+
+.room-info p {
+  margin: 5px 0;
+  font-size: 14px;
+}
+
+.room-info p strong {
+  color: #fff;
+}
+
+/* Players List */
+.players-list {
+  background: #252525;
+  padding: 15px;
+  border-radius: 6px;
+  margin-bottom: 15px;
+  text-align: left;
+}
+
+.players-list h4 {
+  margin: 0 0 10px 0;
+  color: #fff;
+  font-size: 16px;
+}
+
+.player-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px;
+  margin-bottom: 5px;
+  background: #1a1a1a;
+  border-radius: 4px;
+  border-left: 3px solid #4a90e2;
+}
+
+.player-name {
+  font-weight: bold;
+  color: #fff;
+  flex: 1;
+}
+
+.player-ping {
+  font-family: monospace;
+  font-size: 11px;
+  margin-right: 15px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #2a2a2a;
+  min-width: 45px;
+  text-align: right;
+  flex: 0 0 auto;
+}
+
+.player-ping.ping-unknown {
+  color: #888;
+}
+
+.player-ping.ping-good {
+  color: #4CAF50;
+}
+
+.player-ping.ping-medium {
+  color: #FFC107;
+}
+
+.player-ping.ping-bad {
+  color: #F44336;
+}
+
+.player-role {
+  padding: 2px 8px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.player-role.observer {
+  background: #666;
+  color: #fff;
+}
+
+.player-role.player {
+  background: #2196F3;
+  color: #fff;
+}
+
+.player-role.gamemaster {
+  background: #4CAF50;
+  color: #fff;
+}
+
+/* Role Controls */
+.role-controls {
+  display: flex;
+  gap: 4px;
+  margin-left: 10px;
+}
+
+.role-controls button {
+  padding: 3px 6px;
+  font-size: 10px;
+  border: 1px solid #444;
+  background: #2a2a2a;
+  color: #888;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.role-controls button:hover:not(:disabled) {
+  background: #3a3a3a;
+  color: #fff;
+}
+
+.role-controls button.active {
+  background: #4a90e2;
+  color: #fff;
+  border-color: #4a90e2;
+}
+
+.role-controls button:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* Form Views */
+.network-view {
+  padding: 10px;
+}
+
+.network-view h3 {
+  color: #fff;
+  margin-bottom: 15px;
+  text-align: center;
+}
+
+.form-group {
+  margin-bottom: 15px;
+  text-align: left;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 5px;
+  color: #ccc;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 10px;
+  background: #2a2a2a;
+  border: 1px solid #444;
+  border-radius: 4px;
+  color: #fff;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+.form-group input:focus {
+  outline: none;
+  border-color: #4a90e2;
+  background: #333;
+}
+
+/* Role Selection */
+.role-selection {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+.role-selection button {
+  flex: 1;
+  padding: 10px;
+  background: #2a2a2a;
+  border: 2px solid #444;
+  border-radius: 6px;
+  color: #888;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.role-selection button:hover {
+  background: #3a3a3a;
+  border-color: #666;
+}
+
+.role-selection button.selected {
+  background: #4a90e2;
+  border-color: #4a90e2;
+  color: #fff;
+}
+
+/* Error Message */
+.error-message {
+  background: #d32f2f;
+  color: #fff;
+  padding: 10px;
+  border-radius: 4px;
+  margin-bottom: 15px;
+  font-size: 14px;
+}
+
+/* Form Actions */
+.form-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+/* Network Actions */
+.network-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+}
+
+/* Buttons */
+button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 14px;
+}
+
+.btn-primary {
+  background: #4a90e2;
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: #357abd;
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  background: #555;
+  color: #fff;
+}
+
+.btn-secondary:hover {
+  background: #666;
+}
+
+.btn-danger {
+  background: #d32f2f;
+  color: #fff;
+}
+
+.btn-danger:hover {
+  background: #b71c1c;
+}
+
+.btn-small {
+  padding: 5px 10px;
+  font-size: 12px;
+  background: #444;
+  color: #fff;
+}
+
+.btn-small:hover {
+  background: #555;
+}
+
+/* Help Text */
+.help-text {
+  text-align: center;
+  line-height: 1.5;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .network-menu {
+    padding: 15px;
+  }
+
+  .role-selection {
+    flex-direction: column;
+  }
+
+  .form-actions {
+    flex-direction: column;
+  }
+
+  .player-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .role-controls {
+    margin-left: 0;
+    margin-top: 5px;
+  }
+}

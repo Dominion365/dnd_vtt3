@@ -33,16 +33,73 @@ export const saveGame = (name, gameState, screenshot) => {
   try {
     const saves = getSaves();
 
-    // Create metadata
+    // Create metadata (with null checks for Gauntlet mode compatibility)
+    const charactersCount = gameState.characters ? gameState.characters.length : 0;
+    const playerCharactersCount = gameState.playerCharacters ? gameState.playerCharacters.size : 0;
+    
+    // Extract Gauntlet-specific info if in Gauntlet mode
+    const isGauntletMode = gameState.gauntletModeActive;
+    const gauntletState = gameState.gauntletState || {};
+    
+    // Get party character names for Gauntlet mode
+    let partyCharacterNames = [];
+    if (isGauntletMode && gameState.playerCharacters) {
+      // Get up to 4 character names from the playerCharacters map
+      const characterArray = Array.from(gameState.playerCharacters.values());
+      partyCharacterNames = characterArray.slice(0, 4).map(char => char.name || 'Unknown');
+    }
+    
+    // Determine current phase and wave info for Gauntlet
+    let gauntletInfo = null;
+    if (isGauntletMode) {
+      const wave = gauntletState.wave || 1;
+      const step = gauntletState.step || 'hub';
+      const combatActive = gameState.combatState === 'active';
+      
+      // Determine fight name
+      let fightName = '';
+      if (wave === 0 || step === 'tutorial_fight') {
+        fightName = 'Tutorial';
+      } else {
+        fightName = `Fight ${wave}`;
+      }
+      
+      // Determine phase description
+      let phaseDescription = '';
+      if (combatActive) {
+        phaseDescription = `In Combat - ${fightName}`;
+      } else if (step === 'hub' || step === 'rest') {
+        phaseDescription = `Rest Phase - Before ${fightName}`;
+      } else if (step === 'intro' || step === 'selection') {
+        phaseDescription = 'Character Selection';
+      } else if (step === 'story_intro') {
+        phaseDescription = 'Story Introduction';
+      } else {
+        phaseDescription = `${step} - ${fightName}`;
+      }
+      
+      gauntletInfo = {
+        wave,
+        step,
+        combatActive,
+        fightName,
+        phaseDescription,
+        partyCharacterNames
+      };
+    }
+    
     const metadata = {
       id: generateId(),
       name: name || `Save ${new Date().toLocaleString()}`,
       timestamp: Date.now(),
       dateString: new Date().toLocaleString(),
       screenshot: screenshot, // Base64 Data URL
-      characterCount: gameState.characters.length + gameState.playerCharacters.size,
-      mapName: gameState.selectedMap,
-      playTime: 0 // Placeholder, tracking play time would require a separate timer
+      characterCount: charactersCount + playerCharactersCount,
+      mapName: isGauntletMode ? null : gameState.selectedMap, // Don't show map path for Gauntlet
+      playTime: 0, // Placeholder, tracking play time would require a separate timer
+      // Gauntlet-specific metadata
+      isGauntletMode,
+      gauntletInfo
     };
 
     // Serialize state
@@ -63,18 +120,37 @@ export const saveGame = (name, gameState, screenshot) => {
     // Strip out any other potential non-serializable fields
     // AnimationManager is a class, but it is NOT in state (it's a ref in provider), so we are good there.
     // DOM refs are usually not in state, but let's be safe.
+    
+    // Strip out coordinate transformation functions (these are set during map loading)
+    delete sanitizedState.mapPixelToGridCell;
+    delete sanitizedState.gridCellToMapPixel;
+    delete sanitizedState.gridCellToCanvasPixel;
+    delete sanitizedState.canvasPixelToGridCell;
+    delete sanitizedState.mapPixelToCanvasPixel;
+    
+    // Strip out any callback functions that may be in diceState
+    if (sanitizedState.diceState) {
+        const { onComplete, ...safeDiceState } = sanitizedState.diceState;
+        sanitizedState.diceState = safeDiceState;
+    }
+    
+    // Strip out any pending action callbacks
+    if (sanitizedState.pendingAction && typeof sanitizedState.pendingAction.onConfirm === 'function') {
+        const { onConfirm, onCancel, ...safePendingAction } = sanitizedState.pendingAction;
+        sanitizedState.pendingAction = safePendingAction;
+    }
 
     const serializedState = {
       ...sanitizedState,
-      // Convert Maps to Arrays for storage
-      playerCharacters: Array.from(gameState.playerCharacters.entries()),
-      pcSheets: Array.from(gameState.pcSheets.entries()),
-      characterSheets: Array.from(gameState.characterSheets.entries()),
-      entityTemplates: Array.from(gameState.entityTemplates.entries()),
-      entityInstances: Array.from(gameState.entityInstances.entries()),
-      sightBlockingGrid: Array.from(gameState.sightBlockingGrid.entries()),
-      visibleCells: Array.from(gameState.visibleCells),
-      exploredCells: Array.from(gameState.exploredCells),
+      // Convert Maps to Arrays for storage (with null checks for Gauntlet mode compatibility)
+      playerCharacters: gameState.playerCharacters ? Array.from(gameState.playerCharacters.entries()) : [],
+      pcSheets: gameState.pcSheets ? Array.from(gameState.pcSheets.entries()) : [],
+      characterSheets: gameState.characterSheets ? Array.from(gameState.characterSheets.entries()) : [],
+      entityTemplates: gameState.entityTemplates ? Array.from(gameState.entityTemplates.entries()) : [],
+      entityInstances: gameState.entityInstances ? Array.from(gameState.entityInstances.entries()) : [],
+      sightBlockingGrid: gameState.sightBlockingGrid ? Array.from(gameState.sightBlockingGrid.entries()) : [],
+      visibleCells: gameState.visibleCells ? Array.from(gameState.visibleCells) : [],
+      exploredCells: gameState.exploredCells ? Array.from(gameState.exploredCells) : [],
 
       // Reset transient UI state
       menuOpen: false,

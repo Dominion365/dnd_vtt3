@@ -2,10 +2,18 @@
  * ActionConfirmationPopup.jsx
  * Confirmation popup for targeted actions (attacks, spells, etc.)
  * Appears after selecting a target, with 5-second timer
+ * Enhanced with Rogue Sneak Attack detection
  */
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { createPortal } from 'react-dom';
+import { 
+  canUseSneakAttack, 
+  getSneakAttackFormula, 
+  isWeaponSneakAttackEligible,
+  getAvailableCunningStrikeEffects,
+  getCunningStrikeDC
+} from '../../../utils/rogueUtils.js';
 import './ActionConfirmationPopup.css';
 
 const ACTION_TIMEOUT_MS = 5000; // 5 seconds
@@ -16,7 +24,14 @@ const ActionConfirmationPopup = ({
   onCancel,
   isRotated = false,
   corner = 'bottomLeft',
-  uiScale = 1
+  uiScale = 1,
+  // Rogue-specific props
+  attacker = null,
+  target = null,
+  turnState = {},
+  allAllies = [],
+  hasAdvantage = false,
+  hasDisadvantage = false
 }) => {
   const [timeRemaining, setTimeRemaining] = useState(ACTION_TIMEOUT_MS);
   const lastActionIdRef = React.useRef(null);
@@ -99,6 +114,67 @@ const ActionConfirmationPopup = ({
     range,
     spellLevel
   } = pendingAction;
+  
+  // ========== ROGUE SNEAK ATTACK DETECTION ==========
+  const sneakAttackInfo = useMemo(() => {
+    // Only check for weapon attacks
+    if (type !== 'WEAPON_ATTACK' && type !== 'UNARMED_STRIKE') {
+      return { eligible: false, reason: null };
+    }
+    
+    // Check if attacker is a Rogue
+    const isRogue = attacker?.class === 'Rogue' || 
+                    attacker?.classes?.some(c => c.name === 'Rogue' || c.class === 'Rogue');
+    if (!isRogue) {
+      return { eligible: false, reason: null };
+    }
+    
+    // Check weapon eligibility (finesse or ranged)
+    const weapon = actionData;
+    const weaponEligible = weapon ? isWeaponSneakAttackEligible(weapon) : true; // Default to eligible for basic attacks
+    
+    // Check if ally is within 5ft of target (for Sneak Attack without advantage)
+    const targetGridX = target?.gridX;
+    const targetGridY = target?.gridY;
+    let allyNearTarget = false;
+    
+    if (targetGridX !== undefined && targetGridY !== undefined && allAllies.length > 0) {
+      allyNearTarget = allAllies.some(ally => {
+        if (ally.id === attacker?.id) return false; // Skip self
+        if (ally.gridX === undefined || ally.gridY === undefined) return false;
+        const dx = Math.abs(ally.gridX - targetGridX);
+        const dy = Math.abs(ally.gridY - targetGridY);
+        // Within 5ft = adjacent (including diagonal)
+        return Math.max(dx, dy) <= 1;
+      });
+    }
+    
+    const sneakAttackCheck = canUseSneakAttack({
+      hasAdvantage: hasAdvantage || turnState?.steadyAimActive,
+      hasDisadvantage: hasDisadvantage,
+      allyNearTarget: allyNearTarget,
+      isFinesseOrRanged: weaponEligible,
+      usedThisTurn: turnState?.sneakAttackUsed || false
+    });
+    
+    const rogueLevel = attacker?.level || 1;
+    const formula = getSneakAttackFormula(rogueLevel);
+    const cunningStrikeAvailable = rogueLevel >= 5;
+    const cunningStrikeDC = cunningStrikeAvailable ? getCunningStrikeDC(attacker) : 0;
+    const cunningStrikeEffects = cunningStrikeAvailable ? getAvailableCunningStrikeEffects(rogueLevel) : [];
+    
+    return {
+      eligible: sneakAttackCheck.canUse,
+      reason: sneakAttackCheck.reason,
+      formula: formula,
+      rogueLevel: rogueLevel,
+      hasAdvantage: hasAdvantage || turnState?.steadyAimActive,
+      allyNearTarget: allyNearTarget,
+      cunningStrikeAvailable,
+      cunningStrikeDC,
+      cunningStrikeEffects
+    };
+  }, [attacker, target, actionData, type, turnState, allAllies, hasAdvantage, hasDisadvantage]);
   
   // Get timeout progress percentage (for visual countdown)
   const getTimeoutProgress = () => {
@@ -200,6 +276,33 @@ const ActionConfirmationPopup = ({
             </span>
           )}
         </div>
+        
+        {/* Rogue Sneak Attack Indicator */}
+        {sneakAttackInfo.eligible && (
+          <div className="sneak-attack-indicator available">
+            <div className="sneak-attack-header">
+              <span className="sneak-attack-icon">🗡️</span>
+              <span className="sneak-attack-label">Sneak Attack!</span>
+              <span className="sneak-attack-dice">{sneakAttackInfo.formula}</span>
+            </div>
+            <div className="sneak-attack-reason">
+              {sneakAttackInfo.hasAdvantage ? '✓ Has Advantage' : '✓ Ally within 5ft'}
+            </div>
+            {sneakAttackInfo.cunningStrikeAvailable && (
+              <div className="cunning-strike-hint">
+                💡 Cunning Strike available (DC {sneakAttackInfo.cunningStrikeDC})
+              </div>
+            )}
+          </div>
+        )}
+        
+        {/* Sneak Attack not eligible - show reason */}
+        {sneakAttackInfo.reason && !sneakAttackInfo.eligible && attacker?.class === 'Rogue' && (
+          <div className="sneak-attack-indicator unavailable">
+            <span className="sneak-attack-icon">🗡️</span>
+            <span className="sneak-attack-unavailable">{sneakAttackInfo.reason}</span>
+          </div>
+        )}
         
         {/* Timer display */}
         <div className="action-confirm-timer">

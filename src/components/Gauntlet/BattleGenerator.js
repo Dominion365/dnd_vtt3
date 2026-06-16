@@ -1,5 +1,5 @@
 import { loadAllMonsters, getMonster } from '../../utils/monsterDataLoader';
-import { parse5eToolsMonster } from '../../utils/monsterDataParser';
+import { parse5eToolsMonster, generateAIProfile } from '../../utils/monsterDataParser';
 import { getTokenImagePath } from '../../utils/monsterImageUtils';
 import { getNextEncounter, getEnemySpawnData } from './GauntletEncounters';
 import { getEnemySpawnPosition } from './GauntletArenas';
@@ -286,61 +286,7 @@ export const generateWave = async (waveNumber, partyLevel = 3, partySize = 4, mo
     };
 };
 
-// Helper to convert parsed template to GameContext enemy object
-const createGameEntity = (template, index, isElite = false) => {
-    // Determine spawn position (simple logic for now)
-    // Center is 8,8 approx. Scatter around.
-    const offsetX = (index % 3) * 2;
-    const offsetY = Math.floor(index / 3) * 2;
 
-    // Random side?
-    // Let's spawn them on the right side mostly
-    const spawnX = 12 + Math.floor(Math.random() * 4);
-    const spawnY = 4 + Math.floor(Math.random() * 8);
-
-    // Get Image
-    // Use token if available, else generic
-    // The parser returns template.fluff which might have images?
-    // No, parser doesn't resolve images fully to paths yet.
-    // We construct path assuming standard structure or use `template.source`.
-
-    // We can try to construct the path based on name/source
-    // /assets/monsters/tokens/Source/Name.png - This structure is not guaranteed.
-    // The file listing showed /assets/monsters/tokens/Beasts/Boar.png
-    // It seems tokens are organized by Type? Or just flat in some cases?
-    // Memory says: `public/assets/monsters/images/` and `public/assets/monsters/tokens`
-
-    // For now, use a placeholder or try to guess.
-    // The GauntletManager used `/assets/monsters/tokens/Beasts/Boar.png`
-
-    // Use getTokenImagePath from monsterImageUtils to resolve the token path
-    const imagePath = getTokenImagePath(template.name, template.source);
-
-    // Fallback if null (though getTokenImagePath returns a path string even if file doesn't exist, it handles normalization)
-    // If we want to be safe against non-existent files, we might need to check "imageExists" but that is async.
-    // For now, let's trust the util to generate the standard path.
-    const finalImagePath = imagePath || `/assets/monsters/tokens/${template.name}.png`;
-
-    // Apply Elite Modifiers
-    const maxHp = isElite ? Math.floor(template.hp.average * 1.2) : template.hp.average;
-    const ac = isElite ? template.ac.value + 1 : template.ac.value;
-    const name = isElite ? `Elite ${template.name}` : template.name;
-
-    return {
-        id: `enemy-${template.id}-${Date.now()}-${index}`,
-        name: name,
-        hp: maxHp,
-        maxHp: maxHp,
-        ac: ac,
-        gridX: spawnX,
-        gridY: spawnY,
-        isPlayer: false,
-        image: finalImagePath,
-        templateId: template.id,
-        cr: template.cr,
-        xp: getXPFromCR(template.cr)
-    };
-};
 
 /**
  * Generate a wave using pre-defined curated encounters
@@ -381,6 +327,10 @@ export const generateCuratedWave = async (waveNumber, modifiers = []) => {
 
             // Parse the monster template
             const template = parse5eToolsMonster(monsterData);
+    console.log(`[DEBUG BattleGenerator] Monster "${monsterData.name}" template.actions:`, template.actions);
+    if (monsterData.name.toLowerCase().includes('yeti')) {
+      console.log(`[DEBUG BattleGenerator YETI] Full template for ${monsterData.name}:`, template);
+    }
 
             // Get spawn position based on arena and spawn zone
             const spawnPos = getEnemySpawnPosition(arena, spawnInfo.index, spawnInfo.spawnZone);
@@ -391,8 +341,10 @@ export const generateCuratedWave = async (waveNumber, modifiers = []) => {
                 spawnInfo.index,
                 isElite,
                 spawnPos,
-                spawnInfo.role
+                spawnInfo.role,
+                spawnInfo.aiProfile
             );
+
 
             selectedEnemies.push(enemy);
         } catch (error) {
@@ -420,67 +372,93 @@ export const generateCuratedWave = async (waveNumber, modifiers = []) => {
  * @param {string} role - Enemy role (boss, leader, soldier, minion)
  * @returns {Object} Game entity
  */
-const createGameEntityFromTemplate = (template, index, isElite = false, spawnPos = null, role = 'minion') => {
-    // Use provided spawn position or generate default
-    const gridX = spawnPos?.x ?? (12 + Math.floor(Math.random() * 4));
-    const gridY = spawnPos?.y ?? (4 + Math.floor(Math.random() * 8));
+    const createGameEntityFromTemplate = (template, index, isElite = false, spawnPos = null, role = 'minion', aiProfileOverride = null) => {
+        // Use provided spawn position or generate default
+        const gridX = spawnPos?.x ?? (12 + Math.floor(Math.random() * 4));
+        const gridY = spawnPos?.y ?? (4 + Math.floor(Math.random() * 8));
 
-    // Get token image path
-    const imagePath = getTokenImagePath(template.name, template.source);
-    const finalImagePath = imagePath || `/assets/monsters/tokens/${template.name}.png`;
+        // Get token image path
+        const imagePath = getTokenImagePath(template.name, template.source);
+        const finalImagePath = imagePath || `/assets/monsters/tokens/${template.name}.png`;
 
-    // Apply role-based modifications
-    let hpMultiplier = 1.0;
-    let acBonus = 0;
-    let namePrefix = '';
+        // Apply role-based modifications
+        let hpMultiplier = 1.0;
+        let acBonus = 0;
+        let namePrefix = '';
 
-    switch (role) {
-        case 'boss':
-            hpMultiplier = 1.5;
-            acBonus = 2;
-            namePrefix = 'Champion ';
-            break;
-        case 'leader':
-            hpMultiplier = 1.25;
-            acBonus = 1;
-            namePrefix = '';
-            break;
-        case 'brute':
-            hpMultiplier = 1.1;
-            acBonus = 0;
-            break;
-        case 'soldier':
-        case 'minion':
-        default:
-            break;
-    }
+        switch (role) {
+            case 'boss':
+                hpMultiplier = 1.5;
+                acBonus = 2;
+                namePrefix = 'Champion ';
+                break;
+            case 'leader':
+                hpMultiplier = 1.25;
+                acBonus = 1;
+                namePrefix = '';
+                break;
+            case 'brute':
+                hpMultiplier = 1.1;
+                acBonus = 0;
+                break;
+            case 'soldier':
+            case 'minion':
+            default:
+                break;
+        }
 
-    // Apply Elite modifier on top of role
-    if (isElite) {
-        hpMultiplier *= 1.2;
-        acBonus += 1;
-        namePrefix = 'Elite ' + namePrefix;
-    }
+        // Apply Elite modifier on top of role
+        if (isElite) {
+            hpMultiplier *= 1.2;
+            acBonus += 1;
+            namePrefix = 'Elite ' + namePrefix;
+        }
 
-    const maxHp = Math.floor(template.hp.average * hpMultiplier);
-    const ac = template.ac.value + acBonus;
-    const name = namePrefix + template.name;
+        const maxHp = Math.floor(template.hp.average * hpMultiplier);
+        const ac = template.ac.value + acBonus;
+        const name = namePrefix + template.name;
 
-    return {
-        id: `enemy-${template.id}-${Date.now()}-${index}`,
-        name: name,
-        hp: maxHp,
-        maxHp: maxHp,
-        ac: ac,
-        gridX: gridX,
-        gridY: gridY,
-        isPlayer: false,
-        image: finalImagePath,
-        templateId: template.id,
-        cr: template.cr,
-        xp: getXPFromCR(template.cr),
-        role: role,
+        return {
+            id: `enemy-${template.id}-${Date.now()}-${index}`,
+            name: name,
+            hp: maxHp,
+            maxHp: maxHp,
+            ac: ac,
+            gridX: gridX,
+            gridY: gridY,
+            isPlayer: false,
+            image: finalImagePath,
+            templateId: template.id,
+            cr: template.cr,
+            xp: getXPFromCR(template.cr),
+            role: role,
+            aiProfile: aiProfileOverride || generateAIProfile(template),
+            // Combat action data from monster template
+            actions: template.actions || [],
+            traits: template.traits || [],
+            bonusActions: template.bonusActions || [],
+            reactions: template.reactions || [],
+            legendaryActions: template.legendaryActions || [],
+            spellcasting: template.spellcasting || [],
+            // Stats needed for AI decision making
+            abilityScores: template.abilityScores,
+            size: template.size,
+            speed: template.speed,
+            senses: template.senses,
+            source: template.source
+        };
     };
+
+/**
+ * Create a game entity from a parsed template (simplified version for generateWave)
+ * This is a wrapper around createGameEntityFromTemplate for backwards compatibility
+ * @param {Object} template - Parsed monster template
+ * @param {number} index - Enemy index
+ * @param {boolean} isElite - Whether to apply elite modifications
+ * @returns {Object} Game entity
+ */
+const createGameEntity = (template, index, isElite = false) => {
+    return createGameEntityFromTemplate(template, index, isElite, null, 'minion', null);
 };
 
 // Export THEMES for use elsewhere

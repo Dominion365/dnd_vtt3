@@ -12,13 +12,16 @@
   position: relative;
   min-height: 36px;
   cursor: grab;
+  /* Prevent any horizontal movement */
+  touch-action: pan-y;
+  transform: translateX(0) !important;
 }
 
 .character-list-item:hover {
   border-color: rgba(218, 165, 32, 0.3);
   background: rgba(255, 255, 255, 0.1);
-  transform: translateX(-2px);
-  box-shadow: 4px 0 12px rgba(218, 165, 32, 0.15);
+  transform: translateY(-1px); /* Changed from translateX to translateY to prevent horizontal movement */
+  box-shadow: 0 2px 12px rgba(218, 165, 32, 0.15);
 }
 
 .character-list-item:active {
@@ -38,24 +41,24 @@
   z-index: 10;
 }
 
-/* Character Item Header (Compact Line) */
+/* Character Item Header - Touch-friendly, full name visible */
 .character-item-header {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px;
+  gap: 8px;
+  padding: 6px 8px;
   cursor: pointer;
   user-select: none;
   flex: 1;
-  min-height: 36px;
+  min-height: 60px; /* Taller for better touch */
   font-family: 'Inter', sans-serif;
   position: relative;
 }
 
-/* Character Portrait/Thumbnail - Matching bestiary style */
+/* Character Portrait/Thumbnail - 5px bigger (50px instead of 45px) */
 .character-list-item .character-portrait {
- width: 45px !important;
-  height: 45px !important;
+  width: 50px !important;
+  height: 50px !important;
   border-radius: 50% !important;
   overflow: hidden;
   flex-shrink: 0;
@@ -100,36 +103,55 @@
   border-radius: 50% !important;
 }
 
-/* Character Info */
+/* Character Info - Full name visible, compact layout */
 .character-info {
   flex: 1;
   min-width: 0;
   font-family: 'Inter', sans-serif;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
 }
 
 .character-name {
-  font-size: 13px !important;
-  font-weight: 600 !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
   color: rgba(255, 255, 255, 0.95) !important;
-  margin-bottom: 3px !important;
+  margin: 0 !important;
   white-space: nowrap !important;
   overflow: hidden !important;
   text-overflow: ellipsis !important;
   font-family: 'Inter', sans-serif !important;
+  letter-spacing: 0.2px;
 }
 
-.character-details {
+/* Quick info badges - compact, colorful */
+.character-quick-info {
   display: flex;
-  gap: 8px;
-  font-size: 11px;
-  color: rgba(255, 255, 255, 0.6);
-  flex-wrap: wrap;
-  font-family: 'Inter', sans-serif;
+  gap: 4px;
+  align-items: center;
+  flex-wrap: nowrap;
+  overflow: hidden;
 }
 
-.character-details span {
+.info-badge {
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  color: white !important;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
   white-space: nowrap;
-  font-family: 'Inter', sans-serif;
+  flex-shrink: 0;
+  font-family: 'Inter', sans-serif !important;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+}
+
+/* Character details (old style) - keep for reference but hide in new design */
+.character-details {
+  display: none; /* Hidden in new design, replaced by info badges */
 }
 
 /* Character source attribution - matching bestiary source style */
@@ -141,22 +163,22 @@
   letter-spacing: 0.5px;
 }
 
-/* View Sheet Icon Button - Matching bestiary style */
+/* View Sheet Icon Button - Larger touch target, positioned for easy access */
 .view-sheet-button {
-  padding: 6px 10px;
+  padding: 8px 12px;
   background: rgba(218, 165, 32, 0.2);
   border: 1px solid rgba(218, 165, 32, 0.6);
-  border-radius: 6px;
+  border-radius: 8px;
   color: rgba(218, 165, 32, 0.95);
-  font-size: 16px;
+  font-size: 18px;
   cursor: pointer;
   transition: all 0.2s ease;
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-width: 36px;
-  height: 36px;
+  min-width: 44px;
+  height: 44px; /* Larger for touch */
 }
 
 .view-sheet-button:hover {
@@ -383,5 +405,201 @@
   
   .ability-preview {
     grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Touch-friendly improvements */
+.view-sheet-button,
+.action-button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.character-portrait {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Enhanced touch feedback for character list items */
+.character-list-item {
+  transition: all 0.15s ease;
+  touch-action: pan-y; /* Allow vertical scrolling, handle horizontal drag */
+}
+
+/* Visual feedback when character is ready to be dragged */
+.character-list-item:active {
+  transform: scale(0.98);
+  opacity: 0.9;
+}
+
+/* Dragging state - applied via JavaScript */
+.character-list-item.dragging {
+  opacity: 0.6;
+  transform: scale(0.95);
+  cursor: grabbing !important;
+}
+
+/* Enhanced touch support and responsive design */
+@media (pointer: coarse) {
+  .view-sheet-button {
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 8px;
+    font-size: 20px; /* Even bigger for touch */
+  }
+  
+  .action-button {
+    min-height: 44px;
+    padding: 12px 16px;
+    border-radius: 8px;
+  }
+  
+  .character-item-header {
+    min-height: 64px; /* Even taller for better touch */
+    padding: 8px 10px;
+    gap: 10px;
+  }
+  
+  .character-list-item .character-portrait {
+    width: 52px !important; /* Slightly bigger on touch devices */
+    height: 52px !important;
+    border-width: 3px;
+  }
+  
+  .character-name {
+    font-size: 15px !important; /* Slightly larger on touch */
+  }
+  
+  .info-badge {
+    font-size: 11px !important;
+    padding: 3px 7px;
+  }
+  
+  /* Add a subtle drag indicator for touch devices */
+  .character-list-item::before {
+    content: '⋮⋮';
+    position: absolute;
+    left: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: rgba(255, 255, 255, 0.4);
+    font-size: 18px;
+    font-weight: bold;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  
+  .character-list-item:active::before,
+  .character-list-item.dragging::before,
+  .character-list-item.touch-ready::before {
+    opacity: 1;
+  }
+}
+
+/* Desktop optimizations */
+@media (pointer: fine) {
+  .character-item-header {
+    gap: 8px;
+  }
+  
+  .character-name {
+    font-size: 13px !important;
+  }
+  
+  .info-badge {
+    font-size: 9px !important;
+    padding: 2px 5px;
+  }
+}
+
+/* Desktop drag feedback */
+@media (pointer: fine) {
+  .character-list-item.dragging {
+    opacity: 0.5;
+    transform: rotate(2deg);
+  }
+}
+
+/* Add a subtle glow effect when touch dragging starts */
+.character-list-item.touch-ready {
+  box-shadow: 0 0 15px rgba(218, 165, 32, 0.4);
+  border-color: rgba(218, 165, 32, 0.8);
+}
+
+/* Ensure full name is always visible - prevent truncation on wider screens */
+@media (min-width: 1200px) {
+  .character-name {
+    white-space: normal !important;
+    line-height: 1.2;
+    max-height: 34px; /* Allow 2 lines if needed */
+    overflow: hidden;
+  }
+  
+  .character-info {
+    gap: 2px;
+  }
+}
+
+/* Prevent text selection during drag */
+.character-list-item,
+.character-portrait,
+.character-info {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Improve touch responsiveness */
+.character-portrait {
+  -webkit-touch-callout: none;
+  touch-action: none;
+}
+
+/* Add visual feedback for the portrait during touch */
+.character-portrait:active {
+  transform: scale(0.95);
+  filter: brightness(1.2);
+}
+
+/* Token Preview - Floating preview during touch drag */
+.token-preview {
+  pointer-events: none;
+  animation: float 0.3s ease-out;
+}
+
+@keyframes float {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes pulse {
+  from {
+    transform: scale(1);
+    box-shadow: 0 0 15px currentColor;
+  }
+  to {
+    transform: scale(1.05);
+    box-shadow: 0 0 25px currentColor;
+  }
+}
+
+/* Mobile optimizations for token preview */
+@media (max-width: 768px) {
+  .token-preview-inner {
+    width: 50px !important;
+    height: 50px !important;
+    border-width: 2px !important;
+  }
+  
+  .token-preview-placeholder {
+    font-size: 18px !important;
   }
 }

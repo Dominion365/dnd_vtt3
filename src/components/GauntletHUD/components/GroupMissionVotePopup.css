@@ -1,0 +1,427 @@
+/**
+ * GroupMissionVotePopup.css
+ * Styles for the group mission voting popup
+ */
+
+.group-vote-popup {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 10001;
+  animation: votePopupIn 0.3s ease;
+}
+
+@keyframes votePopupIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+.vote-popup-content {
+  background: linear-gradient(135deg, #1e293b, #0f172a);
+  border: 2px solid rgba(74, 144, 226, 0.4);
+  border-radius: 16px;
+  padding: 20px;
+  min-width: 340px;
+  max-width: 400px;
+  box-shadow: 
+    0 0 40px rgba(74, 144, 226, 0.3),
+    0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+/* Header */
+.vote-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.vote-header .vote-icon {
+  font-size: 1.5em;
+}
+
+.vote-header h3 {
+  margin: 0;
+  font-size: 1.1em;
+  color: #fff;
+}
+
+/* Proposer info */
+.proposer-info {
+  text-align: center;
+  margin-bottom: 12px;
+  font-size: 0.9em;
+}
+
+.proposer-name {
+  color: #60a5fa;
+  font-weight: 600;
+}
+
+.proposer-action {
+  color: #888;
+  margin-left: 4px;
+}
+
+/* Mission card */
+.vote-mission-card {
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 14px;
+}
+
+.vote-mission-card .mission-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.vote-mission-card .mission-icon {
+  font-size: 1.8em;
+}
+
+.vote-mission-card .mission-info {
+  flex: 1;
+}
+
+.vote-mission-card .mission-name {
+  font-weight: 600;
+  font-size: 1em;
+  color: #fff;
+}
+
+.vote-mission-card .mission-difficulty {
+  font-size: 0.8em;
+  margin-top: 2px;
+}
+
+.vote-mission-card .mission-description {
+  color: #94a3b8;
+  font-size: 0.85em;
+  line-height: 1.4;
+  margin-bottom: 10px;
+}
+
+.vote-mission-card .mission-rewards {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.vote-mission-card .reward {
+  font-size: 0.8em;
+  padding: 4px 8px;
+  background: rgba(74, 222, 128, 0.15);
+  color: #4ade80;
+  border-radius: 4px;
+}
+
+/* Countdown timer */
+.countdown-timer {
+  position: relative;
+  height: 24px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+
+.countdown-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  background: linear-gradient(90deg, rgba(74, 144, 226, 0.6), rgba(74, 144, 226, 0.3));
+  transition: width 0.1s linear;
+}
+
+.countdown-text {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: #fff;
+  font-size: 0.8em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+/* Voters row */
+.voters-row {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.voter-avatar {
+  position: relative;
+  width: 48px;
+  height: 48px;
+}
+
+.voter-avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  transition: border-color 0.3s ease;
+}
+
+.voter-avatar.yes img {
+  border-color: #4ade80;
+  box-shadow: 0 0 10px rgba(74, 222, 128, 0.5);
+}
+
+.voter-avatar.no img {
+  border-color: #f87171;
+  box-shadow: 0 0 10px rgba(248, 113, 113, 0.5);
+}
+
+.voter-avatar.pending img {
+  border-color: rgba(255, 255, 255, 0.3);
+  opacity: 0.7;
+}
+
+.vote-indicator {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7em;
+  font-weight: bold;
+  border: 2px solid #1e293b;
+}
+
+.vote-indicator.yes {
+  background: #4ade80;
+  color: #000;
+}
+
+.vote-indicator.no {
+  background: #f87171;
+  color: #000;
+}
+
+.vote-indicator.pending {
+  background: #64748b;
+  color: #fff;
+  animation: pendingPulse 1.5s ease infinite;
+}
+
+@keyframes pendingPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* Vote tally */
+.vote-tally {
+  text-align: center;
+  margin-bottom: 14px;
+  font-size: 0.9em;
+}
+
+.tally-yes {
+  color: #4ade80;
+  font-weight: 600;
+}
+
+.tally-separator {
+  color: #666;
+  margin: 0 6px;
+}
+
+.tally-no {
+  color: #f87171;
+  font-weight: 600;
+}
+
+.tally-pending {
+  color: #666;
+  margin-left: 8px;
+  font-size: 0.9em;
+}
+
+/* Vote result */
+.vote-result {
+  text-align: center;
+  padding: 12px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 1.1em;
+  margin-bottom: 10px;
+  animation: resultIn 0.3s ease;
+}
+
+@keyframes resultIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.vote-result.passed {
+  background: rgba(74, 222, 128, 0.2);
+  border: 1px solid rgba(74, 222, 128, 0.4);
+  color: #4ade80;
+}
+
+.vote-result.failed {
+  background: rgba(248, 113, 113, 0.2);
+  border: 1px solid rgba(248, 113, 113, 0.4);
+  color: #f87171;
+}
+
+/* Vote buttons */
+.vote-buttons {
+  display: flex;
+  gap: 12px;
+}
+
+.vote-btn {
+  flex: 1;
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 1em;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 2px solid;
+}
+
+.vote-btn.yes {
+  background: rgba(74, 222, 128, 0.2);
+  border-color: rgba(74, 222, 128, 0.4);
+  color: #4ade80;
+}
+
+.vote-btn.yes:hover:not(.disabled) {
+  background: rgba(74, 222, 128, 0.3);
+  border-color: rgba(74, 222, 128, 0.6);
+  transform: scale(1.02);
+}
+
+.vote-btn.yes.selected {
+  background: #4ade80;
+  border-color: #4ade80;
+  color: #000;
+}
+
+.vote-btn.no {
+  background: rgba(248, 113, 113, 0.2);
+  border-color: rgba(248, 113, 113, 0.4);
+  color: #f87171;
+}
+
+.vote-btn.no:hover:not(.disabled) {
+  background: rgba(248, 113, 113, 0.3);
+  border-color: rgba(248, 113, 113, 0.6);
+  transform: scale(1.02);
+}
+
+.vote-btn.no.selected {
+  background: #f87171;
+  border-color: #f87171;
+  color: #000;
+}
+
+.vote-btn.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Voted message */
+.voted-message {
+  text-align: center;
+  padding: 10px;
+  color: #94a3b8;
+  font-size: 0.9em;
+}
+
+.voted-message .yes {
+  color: #4ade80;
+  font-weight: 600;
+}
+
+.voted-message .no {
+  color: #f87171;
+  font-weight: 600;
+}
+
+.voted-message .waiting {
+  font-size: 0.85em;
+  color: #64748b;
+  animation: waitingDots 1.5s ease infinite;
+}
+
+@keyframes waitingDots {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* Proposer note */
+.proposer-note {
+  text-align: center;
+  font-size: 0.8em;
+  color: #60a5fa;
+  font-style: italic;
+  margin-top: 8px;
+}
+
+/* Touch optimization */
+@media (pointer: coarse) {
+  .vote-btn {
+    padding: 14px 24px;
+    min-height: 50px;
+  }
+  
+  .voter-avatar {
+    width: 56px;
+    height: 56px;
+  }
+}
+
+/* Responsive */
+@media (max-width: 400px) {
+  .vote-popup-content {
+    min-width: 300px;
+    padding: 16px;
+  }
+  
+  .voters-row {
+    gap: 8px;
+  }
+  
+  .voter-avatar {
+    width: 40px;
+    height: 40px;
+  }
+  
+  .vote-indicator {
+    width: 16px;
+    height: 16px;
+    font-size: 0.6em;
+  }
+}

@@ -1,0 +1,321 @@
+/**
+ * BuildingCard.css - Styles for Building Card Component
+ */
+
+.building-card {
+  background: linear-gradient(135deg, rgba(30, 30, 40, 0.95), rgba(45, 45, 55, 0.95));
+  border: 2px solid rgba(100, 100, 120, 0.5);
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.building-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  border-color: rgba(150, 150, 170, 0.7);
+}
+
+.building-card.built {
+  border-color: rgba(76, 175, 80, 0.8);
+  background: linear-gradient(135deg, rgba(30, 45, 30, 0.95), rgba(45, 60, 45, 0.95));
+}
+
+.building-card.locked {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.building-card.upgrade {
+  border-color: rgba(255, 193, 7, 0.8);
+}
+
+/* Header */
+.building-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.building-icon {
+  font-size: 2rem;
+  flex-shrink: 0;
+}
+
+.building-title-section {
+  flex: 1;
+}
+
+.building-name {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #e0e0e0;
+}
+
+.building-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.building-type {
+  font-size: 0.75rem;
+  padding: 2px 8px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 600;
+}
+
+.building-type.npc {
+  background: rgba(156, 39, 176, 0.3);
+  color: #ce93d8;
+}
+
+.building-type.building {
+  background: rgba(33, 150, 243, 0.3);
+  color: #90caf9;
+}
+
+.building-type.shrine {
+  background: rgba(244, 67, 54, 0.3);
+  color: #ef9a9a;
+}
+
+.tier-badge {
+  font-size: 0.75rem;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #b0b0b0;
+}
+
+.building-status {
+  font-size: 0.8rem;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+.building-status.built {
+  background: rgba(76, 175, 80, 0.3);
+  color: #81c784;
+}
+
+/* Description */
+.building-description {
+  color: #a0a0a0;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  margin: 0 0 12px 0;
+  font-style: italic;
+}
+
+/* Effects */
+.building-effects {
+  margin-bottom: 12px;
+}
+
+.effects-title {
+  margin: 0 0 8px 0;
+  font-size: 0.85rem;
+  color: #c0c0c0;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.effects-list {
+  margin: 0;
+  padding-left: 20px;
+  list-style: none;
+}
+
+.effect-item {
+  margin-bottom: 8px;
+  color: #b0b0b0;
+  font-size: 0.85rem;
+  line-height: 1.3;
+}
+
+.effect-type-badge {
+  display: inline-block;
+  font-size: 0.7rem;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #909090;
+  margin-right: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.effect-description {
+  color: #d0d0d0;
+}
+
+/* Cost */
+.building-cost {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 6px;
+  margin-bottom: 8px;
+}
+
+.cost-label {
+  font-size: 0.85rem;
+  color: #a0a0a0;
+  font-weight: 600;
+}
+
+.cost-value {
+  font-size: 0.9rem;
+  color: #ffd700;
+  font-weight: 700;
+}
+
+/* Conflicts */
+.building-conflicts {
+  padding: 8px;
+  background: rgba(244, 67, 54, 0.1);
+  border: 1px solid rgba(244, 67, 54, 0.3);
+  border-radius: 6px;
+  margin-bottom: 8px;
+}
+
+.conflicts-label {
+  display: block;
+  font-size: 0.75rem;
+  color: #ef9a9a;
+  margin-bottom: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.conflicts-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.conflict-item {
+  font-size: 0.8rem;
+  padding: 3px 8px;
+  background: rgba(244, 67, 54, 0.2);
+  color: #ef9a9a;
+  border-radius: 4px;
+}
+
+/* Buttons */
+.build-button,
+.upgrade-button {
+  width: 100%;
+  padding: 10px;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.build-button {
+  background: linear-gradient(135deg, #4caf50, #45a049);
+  color: white;
+}
+
+.build-button:hover {
+  background: linear-gradient(135deg, #66bb6a, #4caf50);
+  transform: translateY(-1px);
+}
+
+.build-button:active {
+  transform: translateY(0);
+}
+
+.upgrade-button {
+  background: linear-gradient(135deg, #ff9800, #f57c00);
+  color: white;
+}
+
+.upgrade-button:hover {
+  background: linear-gradient(135deg, #ffb74d, #ff9800);
+  transform: translateY(-1px);
+}
+
+.upgrade-button:active {
+  transform: translateY(0);
+}
+
+/* Max Tier Badge */
+.max-tier-badge {
+  text-align: center;
+  padding: 10px;
+  background: linear-gradient(135deg, #9e9e9e, #757575);
+  color: white;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* Locked Overlay */
+.locked-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  backdrop-filter: blur(2px);
+}
+
+.locked-icon {
+  font-size: 2.5rem;
+}
+
+.locked-text {
+  font-size: 1rem;
+  color: #c0c0c0;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .building-card {
+    padding: 12px;
+  }
+
+  .building-icon {
+    font-size: 1.5rem;
+  }
+
+  .building-name {
+    font-size: 1rem;
+  }
+
+  .building-description {
+    font-size: 0.85rem;
+  }
+}

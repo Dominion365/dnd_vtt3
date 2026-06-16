@@ -1,0 +1,427 @@
+/**
+ * QuestChallenge.css - Styling for skill check interface
+ */
+
+.quest-challenge {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  background: linear-gradient(180deg, #1a1a2e 0%, #0d0d1a 100%);
+  border: 2px solid var(--faction-color, #9b59b6);
+  border-radius: 12px;
+  color: #e8e8e8;
+  box-shadow: 0 0 20px var(--faction-glow, rgba(155, 89, 182, 0.3));
+  max-width: 400px;
+}
+
+.quest-challenge.rotated {
+  transform: rotate(180deg);
+}
+
+/* ============================================
+   CHARACTER SECTION
+   ============================================ */
+
+.qch-character-section {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.qch-portrait-container {
+  position: relative;
+}
+
+.qch-portrait {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--faction-color, #9b59b6);
+  box-shadow: 0 0 10px var(--faction-glow, rgba(155, 89, 182, 0.4));
+}
+
+.qch-class-icon {
+  position: absolute;
+  bottom: -4px;
+  right: -4px;
+  font-size: 1rem;
+  background: rgba(0, 0, 0, 0.9);
+  padding: 4px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.qch-character-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.qch-character-name {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+.qch-character-class {
+  font-size: 0.85rem;
+  color: #888;
+}
+
+/* ============================================
+   HEADER
+   ============================================ */
+
+.qch-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: rgba(0, 0, 0, 0.4);
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.qch-icon {
+  font-size: 1.5rem;
+}
+
+.qch-title {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+.qch-dc {
+  padding: 4px 12px;
+  background: var(--faction-color, #9b59b6);
+  border-radius: 20px;
+  font-size: 0.9rem;
+  font-weight: bold;
+  color: #fff;
+}
+
+/* ============================================
+   NARRATIVE
+   ============================================ */
+
+.qch-narrative {
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 8px;
+  padding: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.qch-narrative-text {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: #b0b0b0;
+  font-style: italic;
+}
+
+/* ============================================
+   MODIFIER SECTION
+   ============================================ */
+
+.qch-modifier-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+}
+
+.qch-modifier-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.qch-modifier-label {
+  font-size: 0.9rem;
+  color: #888;
+}
+
+.qch-modifier-value {
+  font-size: 1.2rem;
+  font-weight: bold;
+}
+
+.qch-modifier-value.positive {
+  color: #28a745;
+}
+
+.qch-modifier-value.negative {
+  color: #dc3545;
+}
+
+.qch-needed-row {
+  text-align: center;
+}
+
+.qch-needed-text {
+  font-size: 0.85rem;
+  color: #aaa;
+}
+
+/* ============================================
+   RESULT SECTION
+   ============================================ */
+
+.qch-result-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.4);
+  border-radius: 12px;
+  border: 2px solid transparent;
+  transition: all 0.3s ease;
+}
+
+.qch-result-section.animating {
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.qch-result-section.success {
+  border-color: #28a745;
+  background: rgba(40, 167, 69, 0.1);
+}
+
+.qch-result-section.failure {
+  border-color: #dc3545;
+  background: rgba(220, 53, 69, 0.1);
+}
+
+.qch-dice-display {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.qch-dice {
+  width: 80px;
+  height: 80px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 2.5rem;
+  font-weight: bold;
+  background: linear-gradient(145deg, #2a2a4e, #1a1a3e);
+  border: 3px solid #555;
+  border-radius: 12px;
+  color: #fff;
+  box-shadow: 
+    0 4px 15px rgba(0, 0, 0, 0.4),
+    inset 0 -2px 5px rgba(0, 0, 0, 0.2);
+  animation: diceFloat 0.5s ease infinite;
+}
+
+@keyframes diceFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+.qch-result-section:not(.animating) .qch-dice {
+  animation: none;
+}
+
+.qch-dice.crit-success {
+  background: linear-gradient(145deg, #3d5a3d, #2d4a2d);
+  border-color: #ffd700;
+  color: #ffd700;
+  animation: critGlow 0.5s ease infinite;
+}
+
+.qch-dice.crit-fail {
+  background: linear-gradient(145deg, #5a3d3d, #4a2d2d);
+  border-color: #dc3545;
+  color: #dc3545;
+}
+
+@keyframes critGlow {
+  0%, 100% { box-shadow: 0 0 10px #ffd700; }
+  50% { box-shadow: 0 0 25px #ffd700; }
+}
+
+.qch-total-display {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.qch-roll-breakdown {
+  font-size: 0.9rem;
+  color: #888;
+}
+
+.qch-total-value {
+  font-size: 1.8rem;
+  font-weight: bold;
+  color: #fff;
+}
+
+.qch-vs-dc {
+  font-size: 0.85rem;
+  color: #666;
+}
+
+.qch-result-banner {
+  padding: 10px 24px;
+  border-radius: 8px;
+  font-size: 1.2rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  animation: resultPop 0.3s ease;
+}
+
+@keyframes resultPop {
+  0% { transform: scale(0.8); opacity: 0; }
+  50% { transform: scale(1.1); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.qch-result-banner.success {
+  background: linear-gradient(135deg, #28a745, #1e7e34);
+  color: #fff;
+  box-shadow: 0 0 20px rgba(40, 167, 69, 0.5);
+}
+
+.qch-result-banner.failure {
+  background: linear-gradient(135deg, #dc3545, #bd2130);
+  color: #fff;
+  box-shadow: 0 0 20px rgba(220, 53, 69, 0.5);
+}
+
+/* ============================================
+   ACTIONS
+   ============================================ */
+
+.qch-actions {
+  display: flex;
+  justify-content: center;
+  padding: 8px 0;
+}
+
+.qch-roll-button {
+  padding: 16px 40px;
+  font-size: 1.2rem;
+  font-weight: bold;
+  color: #fff;
+  background: linear-gradient(135deg, var(--faction-color, #9b59b6), rgba(155, 89, 182, 0.6));
+  border: 2px solid var(--faction-color, #9b59b6);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.qch-roll-button:hover:not(:disabled) {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 25px var(--faction-glow, rgba(155, 89, 182, 0.5));
+}
+
+.qch-roll-button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.qch-roll-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.qch-roll-button.rolling {
+  animation: rollPulse 0.3s ease infinite;
+}
+
+@keyframes rollPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+/* ============================================
+   ALTERNATIVES
+   ============================================ */
+
+.qch-alternatives-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.qch-alternatives-header {
+  text-align: center;
+}
+
+.qch-alt-label {
+  font-size: 0.85rem;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.qch-alternatives-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+.qch-alternative-button {
+  padding: 10px 16px;
+  font-size: 0.9rem;
+  color: #e8e8e8;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.qch-alternative-button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: var(--faction-color, #9b59b6);
+}
+
+.qch-alternative-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+
+@media (max-width: 480px) {
+  .quest-challenge {
+    padding: 16px;
+  }
+  
+  .qch-title {
+    font-size: 1rem;
+  }
+  
+  .qch-roll-button {
+    padding: 14px 32px;
+    font-size: 1rem;
+  }
+  
+  .qch-dice {
+    width: 70px;
+    height: 70px;
+    font-size: 2rem;
+  }
+}

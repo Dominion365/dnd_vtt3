@@ -1,0 +1,667 @@
+/**
+ * BarbarianResourceDisplay.css
+ * Styles for the Barbarian resource display component
+ */
+
+.barbarian-resource-display {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 8px;
+  background: linear-gradient(180deg, rgba(139, 0, 0, 0.15) 0%, rgba(50, 20, 20, 0.2) 100%);
+  border-radius: 8px;
+  border: 1px solid rgba(255, 69, 0, 0.3);
+}
+
+/* Section Headers */
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: bold;
+  color: #ffcccc;
+  margin-bottom: 4px;
+}
+
+.section-icon {
+  font-size: 16px;
+}
+
+.section-title {
+  flex: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.section-count {
+  background: rgba(255, 69, 0, 0.3);
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  color: #ff6b35;
+}
+
+.section-info {
+  font-size: 10px;
+  color: #ffaa88;
+  font-weight: normal;
+}
+
+/* Rage Section */
+.rage-section {
+  background: rgba(139, 0, 0, 0.2);
+  border-radius: 6px;
+  padding: 8px;
+  border: 1px solid rgba(255, 69, 0, 0.2);
+}
+
+.rage-pips {
+  display: flex;
+  gap: 6px;
+  margin: 8px 0;
+  flex-wrap: wrap;
+}
+
+.rage-pip {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  border-radius: 50%;
+  transition: all 0.3s ease;
+}
+
+.rage-pip.filled {
+  background: linear-gradient(135deg, #8b0000 0%, #ff4500 100%);
+  box-shadow: 0 0 8px rgba(255, 69, 0, 0.5);
+  border: 2px solid #ff6b35;
+}
+
+.rage-pip.empty {
+  background: rgba(50, 20, 20, 0.5);
+  border: 2px solid rgba(139, 0, 0, 0.4);
+  opacity: 0.5;
+  filter: grayscale(80%);
+}
+
+/* Raging State Indicator */
+.raging-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.raging-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(135deg, #8b0000 0%, #ff4500 100%);
+  padding: 6px 12px;
+  border-radius: 20px;
+  animation: rage-pulse 1s ease-in-out infinite alternate;
+  border: 2px solid #ff6b35;
+  box-shadow: 0 0 12px rgba(255, 69, 0, 0.6);
+}
+
+@keyframes rage-pulse {
+  from {
+    box-shadow: 0 0 8px rgba(255, 69, 0, 0.4);
+    transform: scale(1);
+  }
+  to {
+    box-shadow: 0 0 16px rgba(255, 69, 0, 0.8);
+    transform: scale(1.02);
+  }
+}
+
+.raging-icon {
+  font-size: 18px;
+  animation: fire-flicker 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes fire-flicker {
+  from { opacity: 0.8; }
+  to { opacity: 1; }
+}
+
+.raging-text {
+  font-weight: bold;
+  color: #fff;
+  text-shadow: 0 0 8px rgba(255, 69, 0, 0.8);
+  font-size: 14px;
+  letter-spacing: 1px;
+}
+
+.rage-damage-bonus {
+  font-size: 11px;
+  color: #ffccaa;
+  background: rgba(0, 0, 0, 0.3);
+  padding: 2px 6px;
+  border-radius: 8px;
+}
+
+.end-rage-btn {
+  background: rgba(100, 100, 100, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #ccc;
+  padding: 4px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 11px;
+  transition: all 0.2s ease;
+}
+
+.end-rage-btn:hover {
+  background: rgba(139, 0, 0, 0.5);
+  border-color: #ff4500;
+  color: #fff;
+}
+
+/* Rage Button */
+.rage-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 12px 16px;
+  background: linear-gradient(135deg, #8b0000 0%, #b22222 50%, #ff4500 100%);
+  border: 2px solid #ff6b35;
+  border-radius: 8px;
+  color: white;
+  font-weight: bold;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-shadow: 0 0 8px rgba(255, 0, 0, 0.5);
+  margin-top: 8px;
+}
+
+.rage-btn:hover:not(.disabled) {
+  transform: scale(1.02);
+  box-shadow: 0 0 20px rgba(255, 69, 0, 0.6);
+  background: linear-gradient(135deg, #a00000 0%, #d22222 50%, #ff5500 100%);
+}
+
+.rage-btn:active:not(.disabled) {
+  transform: scale(0.98);
+}
+
+.rage-btn.disabled {
+  background: rgba(80, 40, 40, 0.5);
+  border-color: rgba(139, 0, 0, 0.3);
+  color: #888;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.rage-btn .btn-icon {
+  font-size: 22px;
+}
+
+.rage-btn .btn-text {
+  letter-spacing: 2px;
+}
+
+/* Reckless Attack Section */
+.reckless-section {
+  background: rgba(255, 165, 0, 0.1);
+  border-radius: 6px;
+  padding: 8px;
+  border: 1px solid rgba(255, 165, 0, 0.2);
+}
+
+.reckless-active {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.reckless-badge {
+  background: linear-gradient(135deg, #ff8c00 0%, #ff4500 100%);
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-weight: bold;
+  font-size: 12px;
+  color: #fff;
+  text-shadow: 0 0 4px rgba(0, 0, 0, 0.5);
+  animation: reckless-glow 1s ease-in-out infinite alternate;
+}
+
+@keyframes reckless-glow {
+  from { box-shadow: 0 0 4px rgba(255, 140, 0, 0.4); }
+  to { box-shadow: 0 0 12px rgba(255, 140, 0, 0.8); }
+}
+
+.reckless-warning {
+  font-size: 10px;
+  color: #ffaa66;
+  font-style: italic;
+}
+
+.reckless-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 8px 12px;
+  background: linear-gradient(135deg, #cc6600 0%, #ff8c00 100%);
+  border: 1px solid #ff9933;
+  border-radius: 6px;
+  color: white;
+  font-weight: bold;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.reckless-btn:hover:not(:disabled) {
+  transform: scale(1.02);
+  box-shadow: 0 0 10px rgba(255, 140, 0, 0.5);
+}
+
+.reckless-btn:disabled {
+  background: rgba(100, 80, 60, 0.4);
+  border-color: rgba(255, 140, 0, 0.3);
+  color: #888;
+  cursor: not-allowed;
+}
+
+/* Brutal Strike Section */
+.brutal-strike-section {
+  background: rgba(75, 0, 130, 0.15);
+  border-radius: 6px;
+  padding: 8px;
+  border: 1px solid rgba(138, 43, 226, 0.3);
+}
+
+.brutal-strike-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 8px 12px;
+  background: linear-gradient(135deg, #4b0082 0%, #8a2be2 100%);
+  border: 1px solid #9932cc;
+  border-radius: 6px;
+  color: white;
+  font-weight: bold;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.brutal-strike-btn:hover {
+  transform: scale(1.02);
+  box-shadow: 0 0 10px rgba(138, 43, 226, 0.5);
+}
+
+.brutal-strike-selector {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.brutal-effect-option {
+  background: rgba(75, 0, 130, 0.3);
+  border: 1px solid rgba(138, 43, 226, 0.3);
+  border-radius: 6px;
+  padding: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.brutal-effect-option:hover {
+  background: rgba(75, 0, 130, 0.5);
+  border-color: rgba(138, 43, 226, 0.6);
+}
+
+.brutal-effect-option.selected {
+  background: linear-gradient(135deg, rgba(75, 0, 130, 0.6) 0%, rgba(138, 43, 226, 0.4) 100%);
+  border-color: #9932cc;
+  box-shadow: 0 0 8px rgba(138, 43, 226, 0.4);
+}
+
+.effect-name {
+  font-weight: bold;
+  color: #e6ccff;
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+
+.effect-description {
+  font-size: 10px;
+  color: #ccaaff;
+  line-height: 1.3;
+}
+
+/* Relentless Rage Section */
+.relentless-section {
+  background: rgba(255, 0, 0, 0.1);
+  border-radius: 6px;
+  padding: 8px;
+  border: 1px solid rgba(255, 69, 0, 0.3);
+}
+
+.relentless-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0;
+}
+
+.relentless-dc {
+  background: rgba(139, 0, 0, 0.4);
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-weight: bold;
+  color: #ff6b35;
+  font-size: 14px;
+}
+
+.relentless-hp {
+  color: #66ff66;
+  font-size: 12px;
+}
+
+.relentless-uses {
+  font-size: 10px;
+  color: #ffaa88;
+}
+
+/* Subclass Sections */
+.subclass-section {
+  border-radius: 6px;
+  padding: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.subclass-section.berserker {
+  background: rgba(139, 0, 0, 0.15);
+  border-color: rgba(255, 0, 0, 0.25);
+}
+
+.subclass-section.wild-heart {
+  background: rgba(34, 139, 34, 0.15);
+  border-color: rgba(34, 139, 34, 0.25);
+}
+
+.subclass-section.world-tree {
+  background: rgba(139, 90, 43, 0.15);
+  border-color: rgba(139, 90, 43, 0.25);
+}
+
+.subclass-section.zealot {
+  background: rgba(255, 215, 0, 0.1);
+  border-color: rgba(255, 215, 0, 0.25);
+}
+
+/* Subclass Buttons */
+.frenzy-btn,
+.zealous-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 6px;
+  color: white;
+  font-weight: bold;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-top: 6px;
+}
+
+.frenzy-btn {
+  background: linear-gradient(135deg, #8b0000 0%, #cc0000 100%);
+  border: 1px solid #ff3333;
+}
+
+.frenzy-btn:hover:not(.disabled):not(:disabled) {
+  transform: scale(1.02);
+  box-shadow: 0 0 10px rgba(255, 0, 0, 0.5);
+}
+
+.zealous-btn {
+  background: linear-gradient(135deg, #b8860b 0%, #ffd700 100%);
+  border: 1px solid #ffcc00;
+  color: #333;
+}
+
+.zealous-btn:hover:not(.disabled):not(:disabled) {
+  transform: scale(1.02);
+  box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+}
+
+.frenzy-btn.disabled,
+.frenzy-btn:disabled,
+.zealous-btn.disabled,
+.zealous-btn:disabled {
+  background: rgba(80, 80, 80, 0.4);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #888;
+  cursor: not-allowed;
+}
+
+.btn-uses {
+  font-size: 10px;
+  margin-left: 6px;
+  background: rgba(0, 0, 0, 0.3);
+  padding: 2px 6px;
+  border-radius: 8px;
+}
+
+/* Passive Features */
+.passive-feature {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  background: rgba(0, 100, 0, 0.2);
+  border-radius: 4px;
+  margin-top: 6px;
+}
+
+.feature-icon {
+  font-size: 14px;
+}
+
+.feature-name {
+  flex: 1;
+  font-size: 11px;
+  color: #ccffcc;
+}
+
+.feature-active {
+  font-size: 9px;
+  color: #66ff66;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  background: rgba(0, 100, 0, 0.3);
+  border-radius: 4px;
+}
+
+/* Wild Heart Aspect Display */
+.wild-aspect-display {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  background: rgba(34, 139, 34, 0.2);
+  border-radius: 4px;
+  margin-top: 6px;
+}
+
+.aspect-label {
+  font-size: 11px;
+  color: #aaddaa;
+}
+
+.aspect-icon {
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.aspect-icon.aspect-bear { color: #8b4513; }
+.aspect-icon.aspect-eagle { color: #87ceeb; }
+.aspect-icon.aspect-wolf { color: #808080; }
+.aspect-icon.aspect-none { color: #888; font-style: italic; }
+
+/* World Tree Features */
+.branches-info {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  background: rgba(139, 90, 43, 0.2);
+  border-radius: 4px;
+  margin-top: 6px;
+  font-size: 11px;
+  color: #ddc9a1;
+}
+
+/* Zealot Features */
+.divine-fury-info {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  background: rgba(255, 215, 0, 0.15);
+  border-radius: 4px;
+  margin-top: 6px;
+}
+
+.divine-fury-info .feature-icon {
+  font-size: 16px;
+}
+
+.divine-fury-info .feature-name {
+  flex: 1;
+  font-size: 11px;
+  color: #ffd700;
+}
+
+.feature-damage {
+  font-size: 12px;
+  font-weight: bold;
+  color: #ffcc00;
+  background: rgba(0, 0, 0, 0.3);
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+/* Button common styles */
+.btn-icon {
+  font-size: 14px;
+}
+
+.btn-text {
+  font-size: 12px;
+}
+
+/* Compact display for header area */
+.rage-uses-compact {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  background: linear-gradient(135deg, rgba(139, 0, 0, 0.3), rgba(255, 69, 0, 0.2));
+  border: 1px solid rgba(255, 69, 0, 0.4);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.rage-uses-compact:hover {
+  background: linear-gradient(135deg, rgba(139, 0, 0, 0.4), rgba(255, 69, 0, 0.3));
+  border-color: rgba(255, 69, 0, 0.6);
+  transform: scale(1.05);
+}
+
+.rage-uses-compact .rage-icon {
+  font-size: 14px;
+}
+
+.rage-uses-compact .rage-count {
+  font-size: 12px;
+  font-weight: bold;
+  color: #ffcccc;
+}
+
+.raging-badge-compact {
+  font-size: 10px;
+  font-weight: bold;
+  color: #ff6b35;
+  background: rgba(139, 0, 0, 0.5);
+  padding: 2px 6px;
+  border-radius: 8px;
+  margin-left: 2px;
+  animation: rage-pulse 1s ease-in-out infinite alternate;
+}
+
+/* Compact resource buttons */
+.barbarian-resources-compact {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.barbarian-resources-compact .resource-compact-btn {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.85em;
+  padding: 4px 8px;
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(255, 100, 50, 0.3);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  color: inherit;
+}
+
+.barbarian-resources-compact .resource-compact-btn:hover:not(:disabled) {
+  transform: scale(1.05);
+}
+
+.barbarian-resources-compact .resource-compact-btn.rage.available {
+  background: rgba(200, 50, 50, 0.4);
+  border-color: rgba(255, 100, 50, 0.5);
+  box-shadow: 0 0 6px rgba(255, 100, 50, 0.4);
+}
+
+.barbarian-resources-compact .resource-compact-btn.rage.active {
+  background: linear-gradient(135deg, rgba(255, 50, 0, 0.6), rgba(255, 150, 0, 0.4));
+  border-color: rgba(255, 200, 50, 0.7);
+  box-shadow: 0 0 12px rgba(255, 100, 0, 0.6);
+  animation: rage-pulse 1s ease-in-out infinite alternate;
+}
+
+.barbarian-resources-compact .resource-compact-btn.reckless.available {
+  background: rgba(200, 150, 50, 0.4);
+  border-color: rgba(255, 200, 100, 0.5);
+  box-shadow: 0 0 6px rgba(255, 200, 100, 0.3);
+}
+
+.barbarian-resources-compact .resource-compact-btn.reckless.active {
+  background: rgba(255, 180, 50, 0.5);
+  border-color: rgba(255, 220, 100, 0.7);
+  box-shadow: 0 0 8px rgba(255, 200, 50, 0.5);
+}
+
+.barbarian-resources-compact .resource-compact-btn.unavailable {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

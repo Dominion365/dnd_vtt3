@@ -4,18 +4,23 @@
 
 import { calculateVisibility } from '../utils/shadowcasting.js';
 import { calculateVisionPolygon } from '../utils/polygonVision.js';
+import { gridToCanvas } from '../utils/coordinateTransform.js';
 
 export class FogOfWarManager {
   constructor() {
     this.visibleCells = new Set();
     this.visionPolygons = [];
     this.lastVisionSources = [];
+    this.lastWallCount = -1; // Track wall count to detect changes
+    this.lastCustomWallCount = -1;
   }
 
   calculateFogOfWar(state, visionSystem = 'shadowcast', forceRecalculate = false) {
     if (!state.settings.fogOfWarEnabled) {
       this.visibleCells.clear();
       this.visionPolygons = [];
+      this.lastWallCount = -1;
+      this.lastCustomWallCount = -1;
       return { visibleCells: this.visibleCells, visionPolygons: this.visionPolygons };
     }
 
@@ -30,8 +35,15 @@ export class FogOfWarManager {
 
     // Respect visionUpdateMode for all systems
     const updateMode = state.settings.visionUpdateMode || 'on_drop';
-    
-    if (!forceRecalculate && !this.hasVisionChanged(visionSources, updateMode)) {
+
+    // Check if walls have changed (added/removed)
+    const currentWallCount = (state.mapWalls?.length || 0) + (state.customWalls?.length || 0);
+    const wallsChanged = currentWallCount !== this.lastWallCount ||
+      (state.customWalls?.length || 0) !== this.lastCustomWallCount;
+    this.lastWallCount = currentWallCount;
+    this.lastCustomWallCount = state.customWalls?.length || 0;
+
+    if (!forceRecalculate && !wallsChanged && !this.hasVisionChanged(visionSources, updateMode)) {
       return { visibleCells: this.visibleCells, visionPolygons: this.visionPolygons };
     }
 
@@ -55,58 +67,28 @@ export class FogOfWarManager {
     const sources = [];
 
     // Use dynamic grid configuration for vision calculations
-    // If no grid configuration exists, calculate based on canvas size
-    let gridConfig = state.gridConfiguration;
+    const gridConfig = state.gridConfiguration;
     if (!gridConfig || !gridConfig.gridColumns || !gridConfig.gridRows) {
-      const canvasWidth = state.canvas?.width || window.innerWidth;
-      const canvasHeight = state.canvas?.height || window.innerHeight;
-      const gridSize = state.gridSize || 60;
-      
-      gridConfig = {
-        gridColumns: Math.floor(canvasWidth / gridSize),
-        gridRows: Math.floor(canvasHeight / gridSize),
-        gridCellSize: gridSize
-      };
-      
-      console.warn('FogOfWarManager: Missing gridConfiguration, using canvas-based fallback:', gridConfig);
+      return sources;
     }
 
-    // Calculate correct offsets for free grid mode
-    const isFreeGrid = state.settings.physicalGridSize === 'freegrid';
-    let effectiveOffsetX = state.gridOffsetX;
-    let effectiveOffsetY = state.gridOffsetY;
-    
-    if (isFreeGrid) {
-      // Use same coordinate system as other functions in free grid mode
-      const canvasWidth = state.canvas?.width || window.innerWidth;
-      const canvasHeight = state.canvas?.height || window.innerHeight;
-      // Use actual map pixel dimensions from gridConfiguration
-      const mapWidth = gridConfig.mapPixelWidth || state.mapDimensions?.width || gridConfig.gridColumns;
-      const mapHeight = gridConfig.mapPixelHeight || state.mapDimensions?.height || gridConfig.gridRows;
-      const scaleX = canvasWidth / mapWidth;
-      const scaleY = canvasHeight / mapHeight;
-      const scale = Math.min(scaleX, scaleY);
-      
-      const scaledMapWidth = mapWidth * scale;
-      const scaledMapHeight = mapHeight * scale;
-      effectiveOffsetX = (canvasWidth - scaledMapWidth) / 2;
-      effectiveOffsetY = (canvasHeight - scaledMapHeight) / 2;
-    }
+    const effectiveGridSize = gridConfig.gridCellSize || state.gridSize || 60;
 
-    // Collect vision from dummy tokens whenever they exist (in addition to regular characters)
+    // Collect vision from dummy tokens
     if (state.dummyTokens && state.dummyTokens.length > 0) {
       state.dummyTokens.forEach(token => {
         if ((token.state === 'active' || token.state === 'activating' || token.state === 'deactivating') && token.visionRadius > 0) {
-          const visionRangePixels = token.visionRadius * state.gridSize;
-          
+          const visionRangePixels = token.visionRadius * effectiveGridSize;
+          const canvasPos = gridToCanvas(token.gridX, token.gridY, gridConfig, effectiveGridSize);
+
           sources.push({
             id: `dummy-${token.id}`,
             type: 'dummy_token',
             originGridX: token.gridX,
             originGridY: token.gridY,
             originPixels: {
-              x: effectiveOffsetX + token.gridX * (gridConfig.gridCellSize || state.gridSize) + (gridConfig.gridCellSize || state.gridSize) / 2,
-              y: effectiveOffsetY + token.gridY * (gridConfig.gridCellSize || state.gridSize) + (gridConfig.gridCellSize || state.gridSize) / 2
+              x: canvasPos.canvasX,
+              y: canvasPos.canvasY
             },
             visionRangeGrid: token.visionRadius,
             visionRangePixels: visionRangePixels,
@@ -117,11 +99,15 @@ export class FogOfWarManager {
       });
     }
 
-    // Always include regular character vision (coexisting with dummy tokens)
-    if (state.selectedChar && !state.selectedChar.isDummyToken) {
-      // Include both player characters and enemies in vision calculations
+    const isGm = state.networkState?.role === 'gamemaster' || !state.networkState?.connected;
+
+    // Always include regular character vision (but restrict enemies for players)
+    const useSelectedCharVision = state.selectedChar && !state.selectedChar.isDummyToken && (isGm || state.selectedChar.isPlayer);
+
+    if (useSelectedCharVision) {
       const visionRangeGrid = 15;
-      const visionRangePixels = visionRangeGrid * state.gridSize;
+      const visionRangePixels = visionRangeGrid * effectiveGridSize;
+      const canvasPos = gridToCanvas(state.selectedChar.gridX, state.selectedChar.gridY, gridConfig, effectiveGridSize);
 
       sources.push({
         id: state.selectedChar.id,
@@ -129,23 +115,20 @@ export class FogOfWarManager {
         originGridX: state.selectedChar.gridX,
         originGridY: state.selectedChar.gridY,
         originPixels: {
-          x: effectiveOffsetX + state.selectedChar.gridX * (gridConfig.gridCellSize || state.gridSize) + (gridConfig.gridCellSize || state.gridSize) / 2,
-          y: effectiveOffsetY + state.selectedChar.gridY * (gridConfig.gridCellSize || state.gridSize) + (gridConfig.gridCellSize || state.gridSize) / 2
+          x: canvasPos.canvasX,
+          y: canvasPos.canvasY
         },
         visionRangeGrid: visionRangeGrid,
         visionRangePixels: visionRangePixels,
         fovAngle: 360,
         rotation: 0
       });
-      
+
       // If Link Vision is enabled, also include all other player characters
       if (state.settings.linkVision !== false && state.characters && state.characters.length > 0) {
-        const visionRangeGrid = 15;
-        
-        // Provide vision for all player characters
         state.characters.forEach(character => {
           if (character.isPlayer && character.id !== state.selectedChar.id) {
-            const visionRangePixels = visionRangeGrid * state.gridSize;
+            const canvasPosOther = gridToCanvas(character.gridX, character.gridY, gridConfig, effectiveGridSize);
 
             sources.push({
               id: character.id,
@@ -153,44 +136,40 @@ export class FogOfWarManager {
               originGridX: character.gridX,
               originGridY: character.gridY,
               originPixels: {
-                x: effectiveOffsetX + character.gridX * (gridConfig.gridCellSize || state.gridSize) + (gridConfig.gridCellSize || state.gridSize) / 2,
-                y: effectiveOffsetY + character.gridY * (gridConfig.gridCellSize || state.gridSize) + (gridConfig.gridCellSize || state.gridSize) / 2
+                x: canvasPosOther.canvasX,
+                y: canvasPosOther.canvasY
               },
               visionRangeGrid: visionRangeGrid,
-              visionRangePixels: visionRangePixels,
+              visionRangePixels: visionRangeGrid * effectiveGridSize,
               fovAngle: 360,
               rotation: 0
             });
           }
         });
       }
-    } else {
-      // If no character is selected but characters exist, provide vision for all player characters
-      if (state.characters && state.characters.length > 0) {
-        const visionRangeGrid = 15;
-        
-        // Provide vision for all player characters
-        state.characters.forEach(character => {
-          if (character.isPlayer) {
-            const visionRangePixels = visionRangeGrid * state.gridSize;
+    } else if (state.characters && state.characters.length > 0) {
+      // If no character is selected, provide vision for all player characters
+      const visionRangeGrid = 15;
+      state.characters.forEach(character => {
+        if (character.isPlayer) {
+          const canvasPosOther = gridToCanvas(character.gridX, character.gridY, gridConfig, effectiveGridSize);
 
-            sources.push({
-              id: character.id,
-              type: 'character',
-              originGridX: character.gridX,
-              originGridY: character.gridY,
-              originPixels: {
-                x: effectiveOffsetX + character.gridX * (gridConfig.gridCellSize || state.gridSize) + (gridConfig.gridCellSize || state.gridSize) / 2,
-                y: effectiveOffsetY + character.gridY * (gridConfig.gridCellSize || state.gridSize) + (gridConfig.gridCellSize || state.gridSize) / 2
-              },
-              visionRangeGrid: visionRangeGrid,
-              visionRangePixels: visionRangePixels,
-              fovAngle: 360,
-              rotation: 0
-            });
-          }
-        });
-      }
+          sources.push({
+            id: character.id,
+            type: 'character',
+            originGridX: character.gridX,
+            originGridY: character.gridY,
+            originPixels: {
+              x: canvasPosOther.canvasX,
+              y: canvasPosOther.canvasY
+            },
+            visionRangeGrid: visionRangeGrid,
+            visionRangePixels: visionRangeGrid * effectiveGridSize,
+            fovAngle: 360,
+            rotation: 0
+          });
+        }
+      });
     }
 
     return sources;
@@ -211,12 +190,47 @@ export class FogOfWarManager {
 
     // Use grid configuration dimensions instead of state.mapDimensions for proper dynamic grid support
     const gridConfig = state.gridConfiguration || {};
+    const gridSize = gridConfig.gridCellSize || state.gridSize || 60;
+
+    // Calculate virtual boundaries based on the actual map image dimensions.
+    // This allows shadowcasting to reveal map areas that fall outside the defined grid.
     const mapDimensions = {
       width: gridConfig.gridColumns,
       height: gridConfig.gridRows
     };
 
-    this.visibleCells = calculateVisibility(visionSources, isBlocked, state.mapWalls || [], mapDimensions, state.gridConfiguration);
+    if (gridConfig.mapPixelWidth && gridConfig.gridColumns) {
+      // The image-relative coordinates need to be mapped to grid units.
+      // In our current system, gridOffsetX/Y is where the image (and grid 0,0) starts on the canvas.
+      // However, we need to know if the grid has internally-defined padding relative to the image.
+      const dim = state.mapDataDimensions;
+      const padding = dim?.padding || 0;
+      const mMinX = dim?.wallExtents?.minX || 0;
+      const mMinY = dim?.wallExtents?.minY || 0;
+      const mWidth = dim?.wallExtents ? (dim.wallExtents.maxX - dim.wallExtents.minX) : (gridConfig.mapPixelWidth || 1920);
+      const mHeight = dim?.wallExtents ? (dim.wallExtents.maxY - dim.wallExtents.minY) : (gridConfig.mapPixelHeight || 1080);
+
+      const paddingX = (dim?.width || 0) * padding;
+      const paddingY = (dim?.height || 0) * padding;
+
+      const startX = paddingX + mMinX;
+      const startY = paddingY + mMinY;
+      const mpw = gridConfig.mapPixelWidth;
+      const mph = gridConfig.mapPixelHeight;
+      const pixelGridSize = (mWidth / gridConfig.gridColumns) || (gridConfig.mapPixelWidth / gridConfig.gridColumns);
+
+      if (pixelGridSize > 0) {
+        // Image boundaries in grid units relative to (0,0)
+        mapDimensions.minX = Math.floor(-startX / pixelGridSize);
+        mapDimensions.maxX = Math.ceil((mpw - startX) / pixelGridSize);
+        mapDimensions.minY = Math.floor(-startY / pixelGridSize);
+        mapDimensions.maxY = Math.ceil((mph - startY) / pixelGridSize);
+      }
+    }
+
+    // Merge customWalls (from draw tool) — already in FVTT format, no conversion needed
+    const allWalls = [...(state.mapWalls || []), ...(state.customWalls || [])];
+    this.visibleCells = calculateVisibility(visionSources, isBlocked, allWalls, mapDimensions, state.gridConfiguration);
     this.visionPolygons = [];
   }
 
@@ -225,17 +239,19 @@ export class FogOfWarManager {
     const canvas = state.canvas;
     // Get grid configuration from state
     const gridConfig = state.gridConfiguration || null;
-    
+
     this.visionPolygons = visionSources.map(source => {
       if (source.visionRangePixels > 0) {
+        // Merge customWalls (from draw tool) — already in FVTT format, no conversion needed
+        const allWalls = [...(state.mapWalls || []), ...(state.customWalls || [])];
         return calculateVisionPolygon(
           source.originPixels,
           source.visionRangePixels,
-          state.mapWalls || [],
+          allWalls,
           state.mapDataDimensions || state.gridConfiguration, // Use grid configuration if mapDataDimensions is not available
-          state.gridSize,
-          state.gridOffsetX,
-          state.gridOffsetY,
+          gridConfig?.gridCellSize || state.gridSize,
+          gridConfig?.gridOffsetX || state.gridOffsetX,
+          gridConfig?.gridOffsetY || state.gridOffsetY,
           {
             angle: source.fovAngle,
             rotation: source.rotation,
@@ -275,15 +291,15 @@ export class FogOfWarManager {
         const currentGridX = Math.round(current.originGridX);
         const currentGridY = Math.round(current.originGridY);
         if (currentGridX !== last.gridX ||
-            currentGridY !== last.gridY ||
-            current.visionRangeGrid !== last.range) {
+          currentGridY !== last.gridY ||
+          current.visionRangeGrid !== last.range) {
           return true;
         }
       } else {
         // For on_drop mode, detect significant position changes
         if (current.originGridX !== last.gridX ||
-            current.originGridY !== last.gridY ||
-            current.visionRangeGrid !== last.range) {
+          current.originGridY !== last.gridY ||
+          current.visionRangeGrid !== last.range) {
           return true;
         }
       }
@@ -294,11 +310,11 @@ export class FogOfWarManager {
 
   createFullVisibleCells(state) {
     const fullVisibleCells = new Set();
-    
+
     // Use grid configuration if available, otherwise use canvas dimensions
     const gridConfig = state.gridConfiguration || {};
     let gridColumns, gridRows;
-    
+
     if (gridConfig.gridColumns && gridConfig.gridRows) {
       gridColumns = gridConfig.gridColumns;
       gridRows = gridConfig.gridRows;
@@ -310,14 +326,14 @@ export class FogOfWarManager {
       gridColumns = Math.floor(canvasWidth / gridSize);
       gridRows = Math.floor(canvasHeight / gridSize);
     }
-    
+
     // Add all grid cells to visible set for full vision
     for (let x = 0; x < gridColumns; x++) {
       for (let y = 0; y < gridRows; y++) {
         fullVisibleCells.add(`${x},${y}`);
       }
     }
-    
+
     return fullVisibleCells;
   }
 

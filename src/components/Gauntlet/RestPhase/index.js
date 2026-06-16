@@ -1,4 +1,4 @@
-/**
+  /**
  * RestPhase - Module Exports
  * 
  * This module contains all components for the Gauntlet Rest Phase
@@ -9,6 +9,7 @@
 export { default as HudPopup } from './HudPopup';
 export { default as RestPhaseScreen } from './RestPhaseScreen';
 export { default as RestActivitiesPanel } from './RestActivitiesPanel';
+export { default as PartyEquipmentPanel } from './PartyEquipmentPanel';
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // PHASE 2: MERCHANT SYSTEM

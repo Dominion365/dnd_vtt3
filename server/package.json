@@ -1,0 +1,19 @@
+{
+  "name": "dnd-vtt-server",
+  "version": "1.0.0",
+  "description": "WebSocket server for D&D VTT",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "online": "node server.js --online",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "ws": "^8.14.2",
+    "uuid": "^9.0.1",
+    "localtunnel": "^2.0.2"
+  },
+  "keywords": ["dnd", "vtt", "websocket", "game"],
+  "author": "",
+  "license": "MIT"
+}

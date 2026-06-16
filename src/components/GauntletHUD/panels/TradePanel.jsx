@@ -19,7 +19,14 @@ const TradePanel = ({
   const [tradeMode, setTradeMode] = useState('give'); // 'give' or 'request'
   const [showConfirm, setShowConfirm] = useState(false);
 
-  const playerGold = character?.inventory?.gold || character?.gold || 0;
+  // Get character's gold - check both token data and playerCharacters Map
+  // This fixes the discrepancy with InventoryTab
+  const tokenGold = character?.inventory?.gold || character?.inventory?.gp || character?.gold || 0;
+  
+  // Also check playerCharacters Map directly (this is where UPDATE_PC_CURRENCY updates gold)
+  // Note: TradePanel may not have access to state.playerCharacters, so we'll use the character object
+  // The character object passed in should already be from the correct source
+  const playerGold = tokenGold;
   const playerInventory = character?.inventory?.items || [];
 
   // Filter out current character from party members

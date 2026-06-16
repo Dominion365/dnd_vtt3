@@ -1,0 +1,628 @@
+/* Extracted from PCSheet.css - DisplaySettings.css */
+
+/* ============================================================================
+   DISPLAY SETTINGS - Font Size, Compact Mode, and Portrait Size
+   ============================================================================ */
+
+/* Font Size Classes
+   Scale: Small → Medium → Large, each 1px apart.
+   Large is the baseline; Medium = Large − 1px; Small = Large − 2px.
+*/
+
+/* Small */
+.pc-sheet-font-small {
+  font-size: 12px;
+}
+
+.pc-sheet-font-small .pc-sheet-name {
+  font-size: 16px;
+}
+
+.pc-sheet-font-small .pc-ability-total {
+  font-size: 20px;
+}
+
+.pc-sheet-font-small .pc-ability-modifier {
+  font-size: 12px;
+}
+
+.pc-sheet-font-small .pc-sidebar-stat-value {
+  font-size: 16px;
+}
+
+.pc-sheet-font-small .pc-sidebar-ac-number,
+.pc-sheet-font-small .pc-sidebar-initiative-number {
+  font-size: 16px;
+}
+
+.pc-sheet-font-small .pc-sidebar-hp-current {
+  font-size: 16px;
+}
+
+.pc-sheet-font-small .pc-tabs-container .pc-tab-button,
+.pc-sheet-font-small .pc-tabs-container .pc-tab-label {
+  font-size: 10px;
+}
+
+.pc-sheet-font-small .pc-ability-name {
+  font-size: 8px;
+}
+
+/* Medium — each value is 1px above Small, 1px below Large */
+.pc-sheet-font-medium {
+  font-size: 13px;
+}
+
+.pc-sheet-font-medium .pc-sheet-name {
+  font-size: 17px;
+}
+
+.pc-sheet-font-medium .pc-ability-total {
+  font-size: 21px;
+}
+
+.pc-sheet-font-medium .pc-ability-modifier {
+  font-size: 13px;
+}
+
+.pc-sheet-font-medium .pc-sidebar-stat-value {
+  font-size: 17px;
+}
+
+.pc-sheet-font-medium .pc-sidebar-ac-number,
+.pc-sheet-font-medium .pc-sidebar-initiative-number {
+  font-size: 17px;
+}
+
+.pc-sheet-font-medium .pc-sidebar-hp-current {
+  font-size: 17px;
+}
+
+.pc-sheet-font-medium .pc-tabs-container .pc-tab-button,
+.pc-sheet-font-medium .pc-tabs-container .pc-tab-label {
+  font-size: 11px;
+}
+
+.pc-sheet-font-medium .pc-ability-name {
+  font-size: 9px;
+}
+
+/* Large */
+.pc-sheet-font-large {
+  font-size: 14px;
+}
+
+.pc-sheet-font-large .pc-sheet-name {
+  font-size: 18px;
+}
+
+.pc-sheet-font-large .pc-ability-total {
+  font-size: 22px;
+}
+
+.pc-sheet-font-large .pc-ability-modifier {
+  font-size: 14px;
+}
+
+.pc-sheet-font-large .pc-sidebar-stat-value {
+  font-size: 18px;
+}
+
+.pc-sheet-font-large .pc-sidebar-ac-number,
+.pc-sheet-font-large .pc-sidebar-initiative-number {
+  font-size: 18px;
+}
+
+.pc-sheet-font-large .pc-sidebar-hp-current {
+  font-size: 18px;
+}
+
+.pc-sheet-font-large .pc-tabs-container .pc-tab-button,
+.pc-sheet-font-large .pc-tabs-container .pc-tab-label {
+  font-size: 12px;
+}
+
+.pc-sheet-font-large .pc-ability-name {
+  font-size: 10px;
+}
+
+/* Tab content base font sizes */
+.pc-sheet-font-small .pc-details-tab,
+.pc-sheet-font-small .pc-inventory-tab,
+.pc-sheet-font-small .pc-spells-tab,
+.pc-sheet-font-small .features-tab,
+.pc-sheet-font-small .pc-biography-tab {
+  font-size: 12px !important;
+}
+
+.pc-sheet-font-medium .pc-details-tab,
+.pc-sheet-font-medium .pc-inventory-tab,
+.pc-sheet-font-medium .pc-spells-tab,
+.pc-sheet-font-medium .features-tab,
+.pc-sheet-font-medium .pc-biography-tab {
+  font-size: 13px !important;
+}
+
+.pc-sheet-font-large .pc-details-tab,
+.pc-sheet-font-large .pc-inventory-tab,
+.pc-sheet-font-large .pc-spells-tab,
+.pc-sheet-font-large .features-tab,
+.pc-sheet-font-large .pc-biography-tab {
+  font-size: 14px !important;
+}
+
+/* Note: Tab-specific font sizes are set below per-element.
+   Do NOT use wildcard inherit rules (e.g. .pc-sheet-font-large div *)
+   as they break sidebar portrait sizing and other layout elements. */
+
+/* Details tab specific font sizes */
+.pc-sheet-font-small .pc-skills-header h3,
+.pc-sheet-font-small .pc-saves-header h3,
+.pc-sheet-font-small .pc-senses-header h3,
+.pc-sheet-font-small .pc-tools-header h3,
+.pc-sheet-font-small .pc-languages-header h3 {
+  font-size: 10px;
+}
+
+.pc-sheet-font-medium .pc-skills-header h3,
+.pc-sheet-font-medium .pc-saves-header h3,
+.pc-sheet-font-medium .pc-senses-header h3,
+.pc-sheet-font-medium .pc-tools-header h3,
+.pc-sheet-font-medium .pc-languages-header h3 {
+  font-size: 11px;
+}
+
+.pc-sheet-font-large .pc-skills-header h3,
+.pc-sheet-font-large .pc-saves-header h3,
+.pc-sheet-font-large .pc-senses-header h3,
+.pc-sheet-font-large .pc-tools-header h3,
+.pc-sheet-font-large .pc-languages-header h3 {
+  font-size: 12px;
+}
+
+.pc-sheet-font-small .pc-skill-name,
+.pc-sheet-font-small .pc-save-name,
+.pc-sheet-font-small .pc-sense-label,
+.pc-sheet-font-small .pc-tool-name,
+.pc-sheet-font-small .pc-language-name,
+.pc-sheet-font-small .pc-skill-bonus,
+.pc-sheet-font-small .pc-save-bonus,
+.pc-sheet-font-small .pc-sense-value {
+  font-size: 10px;
+}
+
+.pc-sheet-font-medium .pc-skill-name,
+.pc-sheet-font-medium .pc-save-name,
+.pc-sheet-font-medium .pc-sense-label,
+.pc-sheet-font-medium .pc-tool-name,
+.pc-sheet-font-medium .pc-language-name,
+.pc-sheet-font-medium .pc-skill-bonus,
+.pc-sheet-font-medium .pc-save-bonus,
+.pc-sheet-font-medium .pc-sense-value {
+  font-size: 11px;
+}
+
+.pc-sheet-font-large .pc-skill-name,
+.pc-sheet-font-large .pc-save-name,
+.pc-sheet-font-large .pc-sense-label,
+.pc-sheet-font-large .pc-tool-name,
+.pc-sheet-font-large .pc-language-name,
+.pc-sheet-font-large .pc-skill-bonus,
+.pc-sheet-font-large .pc-save-bonus,
+.pc-sheet-font-large .pc-sense-value {
+  font-size: 12px;
+}
+
+/* Inventory tab specific font sizes */
+.pc-sheet-font-small .pc-inventory-section-title,
+.pc-sheet-font-small .pc-weapon-name,
+.pc-sheet-font-small .pc-armor-name,
+.pc-sheet-font-small .pc-equipment-name {
+  font-size: 10px;
+}
+
+.pc-sheet-font-medium .pc-inventory-section-title,
+.pc-sheet-font-medium .pc-weapon-name,
+.pc-sheet-font-medium .pc-armor-name,
+.pc-sheet-font-medium .pc-equipment-name {
+  font-size: 11px;
+}
+
+.pc-sheet-font-large .pc-inventory-section-title,
+.pc-sheet-font-large .pc-weapon-name,
+.pc-sheet-font-large .pc-armor-name,
+.pc-sheet-font-large .pc-equipment-name {
+  font-size: 12px;
+}
+
+.pc-sheet-font-small .pc-weapon-stats,
+.pc-sheet-font-small .pc-armor-stats,
+.pc-sheet-font-small .pc-equipment-aggregate-info {
+  font-size: 9px;
+}
+
+.pc-sheet-font-medium .pc-weapon-stats,
+.pc-sheet-font-medium .pc-armor-stats,
+.pc-sheet-font-medium .pc-equipment-aggregate-info {
+  font-size: 10px;
+}
+
+.pc-sheet-font-large .pc-weapon-stats,
+.pc-sheet-font-large .pc-armor-stats,
+.pc-sheet-font-large .pc-equipment-aggregate-info {
+  font-size: 11px;
+}
+
+.pc-sheet-font-small .pc-currency-label,
+.pc-sheet-font-small .pc-currency-value,
+.pc-sheet-font-small .pc-wealth-total-label,
+.pc-sheet-font-small .pc-wealth-total-value {
+  font-size: 10px;
+}
+
+.pc-sheet-font-medium .pc-currency-label,
+.pc-sheet-font-medium .pc-currency-value,
+.pc-sheet-font-medium .pc-wealth-total-label,
+.pc-sheet-font-medium .pc-wealth-total-value {
+  font-size: 11px;
+}
+
+.pc-sheet-font-large .pc-currency-label,
+.pc-sheet-font-large .pc-currency-value,
+.pc-sheet-font-large .pc-wealth-total-label,
+.pc-sheet-font-large .pc-wealth-total-value {
+  font-size: 12px;
+}
+
+/* Spells tab specific font sizes */
+.pc-sheet-font-small .pc-spellcasting-stat-label,
+.pc-sheet-font-small .pc-spell-slots-header h3,
+.pc-sheet-font-small .pc-spell-slot-level-label,
+.pc-sheet-font-small .pc-spell-list-title {
+  font-size: 9px;
+}
+
+.pc-sheet-font-medium .pc-spellcasting-stat-label,
+.pc-sheet-font-medium .pc-spell-slots-header h3,
+.pc-sheet-font-medium .pc-spell-slot-level-label,
+.pc-sheet-font-medium .pc-spell-list-title {
+  font-size: 10px;
+}
+
+.pc-sheet-font-large .pc-spellcasting-stat-label,
+.pc-sheet-font-large .pc-spell-slots-header h3,
+.pc-sheet-font-large .pc-spell-slot-level-label,
+.pc-sheet-font-large .pc-spell-list-title {
+  font-size: 11px;
+}
+
+.pc-sheet-font-small .pc-spellcasting-stat-value,
+.pc-sheet-font-small .pc-spell-slot-count {
+  font-size: 12px;
+}
+
+.pc-sheet-font-medium .pc-spellcasting-stat-value,
+.pc-sheet-font-medium .pc-spell-slot-count {
+  font-size: 13px;
+}
+
+.pc-sheet-font-large .pc-spellcasting-stat-value,
+.pc-sheet-font-large .pc-spell-slot-count {
+  font-size: 14px;
+}
+
+.pc-sheet-font-small .pc-spell-name,
+.pc-sheet-font-small .pc-spell-card-meta {
+  font-size: 10px;
+}
+
+.pc-sheet-font-medium .pc-spell-name,
+.pc-sheet-font-medium .pc-spell-card-meta {
+  font-size: 11px;
+}
+
+.pc-sheet-font-large .pc-spell-name,
+.pc-sheet-font-large .pc-spell-card-meta {
+  font-size: 12px;
+}
+
+.pc-sheet-font-small .pc-spell-cast-button,
+.pc-sheet-font-small .pc-spell-ritual-button,
+.pc-sheet-font-small .pc-add-spell-button {
+  font-size: 9px;
+}
+
+.pc-sheet-font-medium .pc-spell-cast-button,
+.pc-sheet-font-medium .pc-spell-ritual-button,
+.pc-sheet-font-medium .pc-add-spell-button {
+  font-size: 10px;
+}
+
+.pc-sheet-font-large .pc-spell-cast-button,
+.pc-sheet-font-large .pc-spell-ritual-button,
+.pc-sheet-font-large .pc-add-spell-button {
+  font-size: 11px;
+}
+
+/* Features tab specific font sizes */
+.pc-sheet-font-small .features-tab-title,
+.pc-sheet-font-small .pc-feature-name,
+.pc-sheet-font-small .pc-trait-name,
+.pc-sheet-font-small .pc-feat-name {
+  font-size: 11px;
+}
+
+.pc-sheet-font-medium .features-tab-title,
+.pc-sheet-font-medium .pc-feature-name,
+.pc-sheet-font-medium .pc-trait-name,
+.pc-sheet-font-medium .pc-feat-name {
+  font-size: 12px;
+}
+
+.pc-sheet-font-large .features-tab-title,
+.pc-sheet-font-large .pc-feature-name,
+.pc-sheet-font-large .pc-trait-name,
+.pc-sheet-font-large .pc-feat-name {
+  font-size: 13px;
+}
+
+.pc-sheet-font-small .pc-feature-description,
+.pc-sheet-font-small .pc-trait-description,
+.pc-sheet-font-small .pc-feat-description {
+  font-size: 10px;
+}
+
+.pc-sheet-font-medium .pc-feature-description,
+.pc-sheet-font-medium .pc-trait-description,
+.pc-sheet-font-medium .pc-feat-description {
+  font-size: 11px;
+}
+
+.pc-sheet-font-large .pc-feature-description,
+.pc-sheet-font-large .pc-trait-description,
+.pc-sheet-font-large .pc-feat-description {
+  font-size: 12px;
+}
+
+.pc-sheet-font-small .add-feature-btn {
+  font-size: 10px;
+}
+
+.pc-sheet-font-medium .add-feature-btn {
+  font-size: 11px;
+}
+
+.pc-sheet-font-large .add-feature-btn {
+  font-size: 12px;
+}
+
+/* Dialog and modal font sizes */
+.pc-sheet-font-small .pc-dialog-title,
+.pc-sheet-font-small .pc-modal-header h2 {
+  font-size: 16px;
+}
+
+.pc-sheet-font-medium .pc-dialog-title,
+.pc-sheet-font-medium .pc-modal-header h2 {
+  font-size: 17px;
+}
+
+.pc-sheet-font-large .pc-dialog-title,
+.pc-sheet-font-large .pc-modal-header h2 {
+  font-size: 18px;
+}
+
+.pc-sheet-font-small .pc-dialog-label,
+.pc-sheet-font-small .pc-dialog-input,
+.pc-sheet-font-small .pc-dialog-select,
+.pc-sheet-font-small .pc-dialog-textarea {
+  font-size: 11px;
+}
+
+.pc-sheet-font-medium .pc-dialog-label,
+.pc-sheet-font-medium .pc-dialog-input,
+.pc-sheet-font-medium .pc-dialog-select,
+.pc-sheet-font-medium .pc-dialog-textarea {
+  font-size: 12px;
+}
+
+.pc-sheet-font-large .pc-dialog-label,
+.pc-sheet-font-large .pc-dialog-input,
+.pc-sheet-font-large .pc-dialog-select,
+.pc-sheet-font-large .pc-dialog-textarea {
+  font-size: 13px;
+}
+
+.pc-sheet-font-small .pc-dialog-btn,
+.pc-sheet-font-small .pc-cancel-button,
+.pc-sheet-font-small .pc-submit-button {
+  font-size: 11px;
+}
+
+.pc-sheet-font-medium .pc-dialog-btn,
+.pc-sheet-font-medium .pc-cancel-button,
+.pc-sheet-font-medium .pc-submit-button {
+  font-size: 12px;
+}
+
+.pc-sheet-font-large .pc-dialog-btn,
+.pc-sheet-font-large .pc-cancel-button,
+.pc-sheet-font-large .pc-submit-button {
+  font-size: 13px;
+}
+
+/* Compact Mode */
+.pc-sheet-compact .pc-sheet-header {
+  padding: 8px 12px;
+}
+
+.pc-sheet-compact .pc-sheet-header-top {
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.pc-sheet-compact .pc-sheet-content {
+  height: calc(100% - 120px);
+}
+
+.pc-sheet-compact .pc-sheet-sidebar {
+  padding: 12px 8px;
+  gap: 8px;
+}
+
+.pc-sheet-compact .pc-sidebar-section {
+  padding: 8px;
+  margin-bottom: 8px;
+}
+
+.pc-sheet-compact .pc-sidebar-stat-box {
+  padding: 8px;
+  gap: 2px;
+}
+
+.pc-sheet-compact .pc-sidebar-stat-value {
+  font-size: 20px;
+}
+
+.pc-sheet-compact .pc-sidebar-stat-label {
+  font-size: 10px;
+}
+
+.pc-sheet-compact .pc-sheet-main {
+  padding: 16px;
+}
+
+.pc-sheet-compact .pc-ability-scores-container {
+  padding: 0 0 16px 0;
+}
+
+.pc-sheet-compact .pc-ability-scores-grid {
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.pc-sheet-compact .pc-ability-score {
+  padding: 8px 6px;
+  gap: 2px;
+}
+
+.pc-sheet-compact .pc-ability-total {
+  font-size: 28px;
+}
+
+.pc-sheet-compact .pc-ability-modifier {
+  font-size: 14px;
+}
+
+.pc-sheet-compact .pc-ability-roll-btn {
+  padding: 4px 6px;
+  font-size: 10px;
+}
+
+.pc-sheet-compact .pc-tabs-navigation {
+  padding: 0;
+}
+
+.pc-sheet-compact .pc-tab-button {
+  padding: 6px 8px;
+  font-size: 12px;
+}
+
+.pc-sheet-compact .pc-tabs-content {
+  padding: 12px;
+}
+
+.pc-sheet-compact .pc-details-tab {
+  gap: 12px;
+  padding: 2px;
+}
+
+.pc-sheet-compact .pc-skills-list,
+.pc-sheet-compact .pc-saves-list,
+.pc-sheet-compact .pc-senses-display,
+.pc-sheet-compact .pc-tools-list,
+.pc-sheet-compact .pc-languages-list {
+  padding: 8px;
+}
+
+.pc-sheet-compact .pc-skill-row,
+.pc-sheet-compact .pc-save-row {
+  padding: 6px 8px;
+}
+
+.pc-sheet-compact .pc-inventory-tab {
+  padding: 8px;
+  gap: 8px;
+}
+
+.pc-sheet-compact .pc-inventory-section {
+  padding: 8px;
+  margin-bottom: 6px;
+}
+
+.pc-sheet-compact .pc-spells-tab {
+  padding: 12px;
+  gap: 12px;
+}
+
+.pc-sheet-compact .pc-spellcasting-header,
+.pc-sheet-compact .pc-spell-slots {
+  padding: 8px 12px;
+}
+
+.pc-sheet-compact .pc-spell-card {
+  padding: 8px 10px;
+}
+
+.pc-sheet-compact .features-tab {
+  padding: 12px;
+}
+
+.pc-sheet-compact .features-section {
+  margin-bottom: 12px;
+}
+
+.pc-sheet-compact .features-section-content {
+  padding: 12px;
+}
+
+.pc-sheet-compact .pc-biography-tab {
+  padding: 12px;
+}
+
+.pc-sheet-compact .pc-bio-background-section,
+.pc-sheet-compact .pc-bio-personality-section,
+.pc-sheet-compact .pc-bio-appearance-section,
+.pc-sheet-compact .pc-bio-backstory-section,
+.pc-sheet-compact .pc-bio-notes-section {
+  padding: 12px;
+  margin-bottom: 12px;
+}
+
+/* Portrait Size Classes */
+.pc-sidebar-portrait {
+  width: 100%;
+  aspect-ratio: 1;
+  background: rgba(30, 30, 40, 0.6);
+  border: 2px solid rgba(180, 140, 255, 0.3);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  overflow: hidden;
+}
+
+.pc-sidebar-portrait:hover {
+  border-color: rgba(180, 140, 255, 0.5);
+  background: rgba(40, 40, 50, 0.7);
+}
+
+.pc-sidebar-portrait-placeholder {
+  font-family: 'Cinzel', serif;
+  font-size: 48px;
+  font-weight: 600;
+  color: rgba(180, 140, 255, 0.8);
+  user-select: none;
+}

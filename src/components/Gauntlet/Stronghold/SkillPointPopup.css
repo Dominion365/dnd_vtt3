@@ -1,0 +1,277 @@
+/**
+ * SkillPointPopup.css - Styling for skill point assignment popup
+ */
+
+.skill-point-popup-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.skill-point-popup {
+    background: linear-gradient(135deg, #1e1e30, #2a2a4a);
+    border: 2px solid rgba(255, 215, 0, 0.4);
+    border-radius: 12px;
+    padding: 20px;
+    max-width: 500px;
+    max-height: 80vh;
+    overflow-y: auto;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5),
+                0 0 20px rgba(255, 215, 0, 0.2);
+    animation: popIn 0.3s ease;
+}
+
+@keyframes popIn {
+    from { transform: scale(0.9); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+/* Header */
+.popup-header {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    margin-bottom: 15px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid rgba(255, 215, 0, 0.2);
+}
+
+.header-text h2 {
+    margin: 0 0 5px 0;
+    font-size: 1.3rem;
+    color: #ffd700;
+    text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+}
+
+.header-text p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: #c0b0d0;
+}
+
+.character-name {
+    color: #fff;
+    font-weight: bold;
+}
+
+.points-amount {
+    font-weight: bold;
+}
+
+.points-amount.gold { color: #ffd700; }
+.points-amount.silver { color: #c0c0c0; }
+.points-amount.bronze { color: #cd7f32; }
+
+.source-text {
+    font-size: 0.8rem !important;
+    color: #8080a0 !important;
+    margin-top: 5px !important;
+}
+
+/* Points remaining */
+.points-remaining {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    margin-bottom: 15px;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 8px;
+}
+
+.points-remaining .label {
+    color: #a0a0c0;
+    font-size: 0.9rem;
+}
+
+.points-remaining .count {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: #ffd080;
+}
+
+.points-remaining .count.complete {
+    color: #50c070;
+}
+
+/* Skill grid */
+.skill-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+}
+
+.ability-group {
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 8px;
+    padding: 8px;
+}
+
+.ability-header {
+    font-size: 0.7rem;
+    font-weight: bold;
+    color: #8080a0;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 3px 8px;
+    margin-bottom: 5px;
+    border-bottom: 1px solid rgba(128, 128, 160, 0.3);
+}
+
+.skill-row {
+    display: flex;
+    align-items: center;
+    padding: 4px 8px;
+    border-radius: 4px;
+    transition: background 0.2s;
+}
+
+.skill-row:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.skill-row.allocated {
+    background: rgba(80, 192, 112, 0.15);
+    border: 1px solid rgba(80, 192, 112, 0.3);
+}
+
+.skill-name {
+    flex: 1;
+    font-size: 0.75rem;
+    color: #c0b0d0;
+}
+
+.skill-current {
+    font-size: 0.7rem;
+    color: #8080a0;
+    margin-right: 8px;
+    min-width: 40px;
+    text-align: right;
+}
+
+.stronghold-bonus {
+    font-size: 0.6rem;
+    color: #50c070;
+    margin-left: 2px;
+}
+
+.skill-controls {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.control-btn {
+    width: 22px;
+    height: 22px;
+    border-radius: 4px;
+    border: 1px solid rgba(128, 128, 160, 0.4);
+    background: rgba(40, 40, 60, 0.8);
+    color: #c0b0d0;
+    font-size: 1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+}
+
+.control-btn:hover:not(:disabled) {
+    background: rgba(60, 60, 90, 0.9);
+    border-color: rgba(255, 215, 0, 0.5);
+}
+
+.control-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+.control-btn.plus:hover:not(:disabled) {
+    border-color: rgba(80, 192, 112, 0.8);
+    color: #50c070;
+}
+
+.control-btn.minus:hover:not(:disabled) {
+    border-color: rgba(255, 100, 100, 0.8);
+    color: #ff6464;
+}
+
+.allocated-count {
+    min-width: 30px;
+    text-align: center;
+    font-size: 0.75rem;
+    color: #606080;
+}
+
+.allocated-count.active {
+    color: #50c070;
+    font-weight: bold;
+}
+
+/* Footer */
+.popup-footer {
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid rgba(255, 215, 0, 0.2);
+    text-align: center;
+}
+
+.popup-footer .instruction {
+    font-size: 0.8rem;
+    color: #8080a0;
+    margin: 0 0 10px 0;
+}
+
+.confirm-btn {
+    padding: 10px 30px;
+    font-size: 1rem;
+    font-weight: bold;
+    background: linear-gradient(135deg, rgba(80, 192, 112, 0.8), rgba(60, 140, 80, 0.8));
+    border: 1px solid rgba(80, 192, 112, 0.6);
+    border-radius: 8px;
+    color: #fff;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.confirm-btn:hover:not(:disabled) {
+    background: linear-gradient(135deg, rgba(100, 220, 130, 0.9), rgba(70, 160, 90, 0.9));
+    box-shadow: 0 0 15px rgba(80, 192, 112, 0.4);
+}
+
+.confirm-btn:disabled {
+    background: linear-gradient(135deg, rgba(80, 80, 100, 0.8), rgba(60, 60, 80, 0.8));
+    border-color: rgba(80, 80, 100, 0.4);
+    cursor: not-allowed;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+    .skill-point-popup {
+        max-width: 95%;
+        padding: 15px;
+    }
+    
+    .skill-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .popup-header {
+        flex-direction: column;
+        text-align: center;
+    }
+}

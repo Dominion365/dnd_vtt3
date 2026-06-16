@@ -4,6 +4,7 @@ import CompendiumItemWindow from '../../Compendium/CompendiumItemWindow';
 import { expandArmorTypeCode, ITEM_TYPES } from '../../../utils/5etoolsTransformers';
 import ItemFilterPanel from './ItemFilterPanel';
 import { getDefaultItemFilters, applyItemFilters } from '../../../utils/itemFilterLogic';
+import { getIconForItem } from '../../../config/itemIcons';
 import { getActiveFilterCount } from '../../../utils/compendiumFilterUtils';
 import { useDragScroll } from '../../../hooks/useDragScroll';
 import { useGame } from '../../../context/GameContext';
@@ -57,45 +58,45 @@ const ItemsView = ({ onPinWindow, pinnedWindows = [] }) => {
     // Strategy 1: Set immediate fallback to prevent 0 state
     const immediateHeight = Math.max(window.innerHeight * 0.6, 400);
     setContainerHeight(immediateHeight);
-    
+
     // Strategy 2: Use requestAnimationFrame for DOM-ready calculation
     const calculateWhenDOMReady = () => {
       requestAnimationFrame(() => {
         if (containerRef.current) {
           let measuredHeight = 0;
-          
+
           try {
             const rect = containerRef.current.getBoundingClientRect();
             measuredHeight = rect.height || containerRef.current.clientHeight || containerRef.current.offsetHeight;
           } catch (e) {
             // Ignore measurement errors
           }
-          
+
           if (measuredHeight > 0 && measuredHeight !== containerHeight) {
             setContainerHeight(measuredHeight);
           }
         }
       });
     };
-    
+
     // Strategy 3: Delayed calculation for layout completion
     const calculateAfterLayout = () => {
       setTimeout(() => {
         if (containerRef.current) {
           let measuredHeight = 0;
-          
+
           try {
             // Try multiple measurement methods
             const rect = containerRef.current.getBoundingClientRect();
             measuredHeight = rect.height;
-            
+
             if (measuredHeight === 0) {
               measuredHeight = containerRef.current.clientHeight;
             }
             if (measuredHeight === 0) {
               measuredHeight = containerRef.current.offsetHeight;
             }
-            
+
             // If still 0, estimate from parent
             if (measuredHeight === 0 && containerRef.current.parentElement) {
               const parentRect = containerRef.current.parentElement.getBoundingClientRect();
@@ -105,18 +106,18 @@ const ItemsView = ({ onPinWindow, pinnedWindows = [] }) => {
             // Fallback to immediate height
             measuredHeight = immediateHeight;
           }
-          
+
           if (measuredHeight > 0 && measuredHeight !== containerHeight) {
             setContainerHeight(measuredHeight);
           }
         }
       }, 100);
     };
-    
+
     // Execute all strategies
     calculateWhenDOMReady();
     calculateAfterLayout();
-    
+
     // Additional attempts with increasing delays
     setTimeout(calculateAfterLayout, 300);
     setTimeout(calculateAfterLayout, 600);
@@ -132,7 +133,7 @@ const ItemsView = ({ onPinWindow, pinnedWindows = [] }) => {
           }
         }
       });
-      
+
       resizeObserver.observe(containerRef.current);
     }
 
@@ -143,7 +144,7 @@ const ItemsView = ({ onPinWindow, pinnedWindows = [] }) => {
         setContainerHeight(newHeight);
       }
     };
-    
+
     window.addEventListener('resize', handleResize);
 
     return () => {
@@ -212,127 +213,122 @@ const ItemsView = ({ onPinWindow, pinnedWindows = [] }) => {
   };
 
   const handleDragStart = (e, item) => {
-    console.log('[ItemsView] Drag start for item:', item.name);
-    console.log('[ItemsView] Item type:', item.type);
-    console.log('[ItemsView] Item data:', item);
-    
     // Use the same payload structure as DraggableItem
     const payload = {
       type: 'COMPENDIUM_ITEM',
       data: item
     };
     const payloadString = JSON.stringify(payload);
-    
+
     // Set data on the drag event
-    e.dataTransfer.setData('application/json', payloadString);
-    e.dataTransfer.effectAllowed = 'copy';
-    
+    if (e.dataTransfer) {
+      e.dataTransfer.setData('application/json', payloadString);
+      e.dataTransfer.effectAllowed = 'copy';
+    }
+
     // Also store globally for cross-component compatibility
     window.globalDragData = payloadString;
-    
-    console.log('[ItemsView] Drag data set:', payloadString);
-    console.log('[ItemsView] Global drag data set:', window.globalDragData);
   };
-  
-    /**
-       * Resolve the active character for inventory operations
-       * Priority:
-       * 1. Check for open character sheet with highest z-index (most in front)
-       * 2. Check activeCharacterId if set
-       * 3. Return null if no suitable character found
-       */
-      const resolveActiveCharacter = useCallback(() => {
-        // First, check for open character sheets with focus priority (highest z-index)
-        const openSheets = Array.from(state.pcSheets.entries())
-          .filter(([characterId, sheetData]) => !sheetData.minimized)
-          .sort(([, a], [, b]) => (b.zIndex || 0) - (a.zIndex || 0));
-        
-        if (openSheets.length > 0) {
-          const [topSheetCharacterId] = openSheets[0];
-          const character = state.playerCharacters.get(topSheetCharacterId);
-          if (character) {
-            return character;
-          }
-        }
-        
-        // Fallback to activeCharacterId if no focused sheet found
-        const activeCharacter = state.activeCharacterId ?
-          state.playerCharacters.get(state.activeCharacterId) : null;
-        
-        return activeCharacter;
-      }, [state.pcSheets, state.playerCharacters, state.activeCharacterId]);
-    
-      /**
-       * Get all available characters for selection modal
-       */
-      const getAvailableCharacters = useCallback(() => {
-        return Array.from(state.playerCharacters.values())
-          .map(character => ({
-            id: character.id,
-            name: character.name,
-            level: character.level || 1,
-            class: character.class || (character.classes?.[0]?.name) || 'Unknown Class',
-            race: character.race?.name || character.race || null,
-            folder: character.folder || 'Player Characters'
-          }))
-          .sort((a, b) => a.name.localeCompare(b.name));
-      }, [state.playerCharacters]);
-    
-      const handleAddToInventory = (item, e) => {
-        e.stopPropagation();
-        
-        // Try to resolve the active character
-        const activeCharacter = resolveActiveCharacter();
-        
-        if (!activeCharacter) {
-          // No active character found, show selection modal
-          setPendingItem(item);
-          setShowCharacterModal(true);
-          return;
-        }
-    
-        // Transform and add the item to the character's inventory
-        addItemToCharacter(item, activeCharacter);
-      };
-    
-      const addItemToCharacter = (item, character) => {
-        // Transform the compendium item to inventory format
-        const inventoryItem = transformCompendiumItem(item);
-        
-        if (!inventoryItem) {
-          console.error('Failed to transform item for inventory');
-          return;
-        }
-    
-        // Add the item to the character's inventory
-        dispatch({
-          type: 'ADD_INVENTORY_ITEM',
-          payload: {
-            characterId: character.id,
-            item: inventoryItem
-          }
-        });
-    
-        console.log(`Added ${item.name} to ${character.name}'s inventory`);
-      };
-    
-      const handleCharacterSelect = (character) => {
-        if (pendingItem) {
-          addItemToCharacter(pendingItem, character);
-          setPendingItem(null);
-        }
-        setShowCharacterModal(false);
-      };
-    
-      const handleCloseCharacterModal = () => {
-        setShowCharacterModal(false);
-        setPendingItem(null);
-      };
+
+  /**
+     * Resolve the active character for inventory operations
+     * Priority:
+     * 1. Check for open character sheet with highest z-index (most in front)
+     * 2. Check activeCharacterId if set
+     * 3. Return null if no suitable character found
+     */
+  const resolveActiveCharacter = useCallback(() => {
+    // First, check for open character sheets with focus priority (highest z-index)
+    const openSheets = Array.from(state.pcSheets.entries())
+      .filter(([characterId, sheetData]) => !sheetData.minimized)
+      .sort(([, a], [, b]) => (b.zIndex || 0) - (a.zIndex || 0));
+
+    if (openSheets.length > 0) {
+      const [topSheetCharacterId] = openSheets[0];
+      const character = state.playerCharacters.get(topSheetCharacterId);
+      if (character) {
+        return character;
+      }
+    }
+
+    // Fallback to activeCharacterId if no focused sheet found
+    const activeCharacter = state.activeCharacterId ?
+      state.playerCharacters.get(state.activeCharacterId) : null;
+
+    return activeCharacter;
+  }, [state.pcSheets, state.playerCharacters, state.activeCharacterId]);
+
+  /**
+   * Get all available characters for selection modal
+   */
+  const getAvailableCharacters = useCallback(() => {
+    return Array.from(state.playerCharacters.values())
+      .map(character => ({
+        id: character.id,
+        name: character.name,
+        level: character.level || 1,
+        class: character.class || (character.classes?.[0]?.name) || 'Unknown Class',
+        race: character.race?.name || character.race || null,
+        folder: character.folder || 'Player Characters'
+      }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }, [state.playerCharacters]);
+
+  const handleAddToInventory = (item, e) => {
+    e.stopPropagation();
+
+    // Try to resolve the active character
+    const activeCharacter = resolveActiveCharacter();
+
+    if (!activeCharacter) {
+      // No active character found, show selection modal
+      setPendingItem(item);
+      setShowCharacterModal(true);
+      return;
+    }
+
+    // Transform and add the item to the character's inventory
+    addItemToCharacter(item, activeCharacter);
+  };
+
+  const addItemToCharacter = (item, character) => {
+    // Transform the compendium item to inventory format
+    const inventoryItem = transformCompendiumItem(item);
+
+    if (!inventoryItem) {
+      console.error('Failed to transform item for inventory');
+      return;
+    }
+
+    // Add the item to the character's inventory
+    dispatch({
+      type: 'ADD_INVENTORY_ITEM',
+      payload: {
+        characterId: character.id,
+        item: inventoryItem
+      }
+    });
+
+    console.log(`Added ${item.name} to ${character.name}'s inventory`);
+  };
+
+  const handleCharacterSelect = (character) => {
+    if (pendingItem) {
+      addItemToCharacter(pendingItem, character);
+      setPendingItem(null);
+    }
+    setShowCharacterModal(false);
+  };
+
+  const handleCloseCharacterModal = () => {
+    setShowCharacterModal(false);
+    setPendingItem(null);
+  };
 
   // Format item type code to human-readable text
   const formatItemType = (type) => {
     if (!type) return 'Unknown';
-    
+
     // Extract just the type code part (before the |) if it contains source reference
     const typeCode = type.includes('|') ? type.split('|')[0] : type;
     return ITEM_TYPES[typeCode] || typeCode || 'Unknown';
@@ -371,7 +367,7 @@ const ItemsView = ({ onPinWindow, pinnedWindows = [] }) => {
     const stats = [];
     if (item.ac) {
       let acText = `AC ${item.ac}`;
-      
+
       // Add Dex modifier info based on armor type
       if (item.type === 'LA') {
         acText += ' + Dex modifier';
@@ -379,7 +375,7 @@ const ItemsView = ({ onPinWindow, pinnedWindows = [] }) => {
         acText += ' + Dex modifier (max 2)';
       }
       // Heavy armor has no Dex bonus
-      
+
       stats.push(acText);
     }
     if (item.stealth) {
@@ -459,7 +455,7 @@ const ItemsView = ({ onPinWindow, pinnedWindows = [] }) => {
               const visibleCount = minVisibleCount + (buffer * 2);
               const endIndex = Math.min(filteredItems.length, startIndex + visibleCount);
               const visibleItems = filteredItems.slice(startIndex, endIndex);
-              
+
               // Always render at least some items to ensure scrollability
               const itemsToRender = visibleItems.length === 0 && filteredItems.length > 0
                 ? filteredItems.slice(0, Math.min(10, filteredItems.length))
@@ -495,7 +491,14 @@ const ItemsView = ({ onPinWindow, pinnedWindows = [] }) => {
                         onDragStart={handleDragStart}
                       >
                         <div className="compendium-item-icon">
-                          🎒
+                          <img
+                            src={getIconForItem(item)}
+                            alt={item.name}
+                            onError={(e) => {
+                              e.target.onerror = null;
+                              e.target.src = '/assets/icons/containers/bags/pouch-simple-brown.webp';
+                            }}
+                          />
                         </div>
                       </DraggableItem>
                       <div className="compendium-item-info">
@@ -554,7 +557,7 @@ const ItemsView = ({ onPinWindow, pinnedWindows = [] }) => {
                             </div>
                           )}
                         </div>
-                        
+
                         {/* Add to Inventory Button */}
                         <div className="compendium-item-actions">
                           <button

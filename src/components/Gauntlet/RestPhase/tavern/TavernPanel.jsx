@@ -15,6 +15,7 @@ import HudPopup from '../HudPopup';
 import PerformanceMinigame from './PerformanceMinigame';
 import GamblingMinigame from './GamblingMinigame';
 import BarFightMinigame from './BarFightMinigame';
+import LiarsDiceMinigame from './LiarsDiceMinigame';
 import {
   TAVERN_INFO,
   PERFORMANCE_OPTIONS,
@@ -225,9 +226,13 @@ const TavernPanel = ({
 }) => {
   const { state, dispatch } = useGame();
   const gauntlet = useGauntletOptional();
+  const uiScale = state?.settings?.uiScale ?? 1;
   
   // Active mini-game state
   const [activeMinigame, setActiveMinigame] = useState(null);
+  
+  // Track Liar's Dice lobby we joined
+  const [joinedLobbyId, setJoinedLobbyId] = useState(null);
   
   // Result display state
   const [activityResult, setActivityResult] = useState(null);
@@ -237,8 +242,16 @@ const TavernPanel = ({
   // Get activities used this rest phase
   const activitiesUsed = state.gauntletState?.restActivitiesUsed?.[character?.id] || {};
   
-  // Get character's gold
-  const gold = character?.inventory?.gold || character?.inventory?.gp || character?.gold || 0;
+  // Get character's gold - check both token data and playerCharacters Map
+  // This fixes the discrepancy with InventoryTab
+  const tokenGold = character?.inventory?.gold || character?.inventory?.gp || character?.gold || 0;
+  
+  // Also check playerCharacters Map directly (this is where UPDATE_PC_CURRENCY updates gold)
+  const pcFromMap = character?.id ? state.playerCharacters?.get?.(character.id) : null;
+  const pcMapGold = pcFromMap?.inventory?.gold || pcFromMap?.inventory?.gp || pcFromMap?.gold || 0;
+  
+  // Use the higher value (in case one source is outdated)
+  const gold = Math.max(tokenGold, pcMapGold);
   
   // Check for random event on first visit (10% chance)
   React.useEffect(() => {
@@ -388,6 +401,7 @@ const TavernPanel = ({
       corner={corner}
       onClose={onClose}
       width={420}
+      uiScale={uiScale}
     >
       <div className="tavern-panel">
         {/* Random Event Overlay */}
@@ -445,6 +459,26 @@ const TavernPanel = ({
             character={character}
             onComplete={handleMinigameComplete}
             onCancel={() => setActiveMinigame(null)}
+          />
+        )}
+        
+        {activeMinigame === 'liarsdice' && (
+          <LiarsDiceMinigame
+            character={character}
+            onComplete={handleMinigameComplete}
+            onCancel={() => {
+              // Leave lobby if we joined one
+              if (joinedLobbyId && gauntlet) {
+                gauntlet.dispatch({ 
+                  type: 'LEAVE_LIARS_DICE_LOBBY', 
+                  payload: { lobbyId: joinedLobbyId, playerId: character?.id } 
+                });
+                setJoinedLobbyId(null);
+              }
+              setActiveMinigame(null);
+            }}
+            lobbyId={joinedLobbyId}
+            isHost={!joinedLobbyId}
           />
         )}
         
@@ -531,6 +565,53 @@ const TavernPanel = ({
                 ) : (
                   <span className="activity-status risky">⚠️</span>
                 )}
+              </div>
+              
+              {/* Liar's Dice */}
+              <div 
+                className="tavern-activity multiplayer"
+                onClick={() => {
+                  // Check for existing lobbies to automatically join
+                  const existingLobbies = gauntlet?.state?.liarsDiceLobbies || {};
+                  console.log('[TavernPanel] Liar\'s Dice clicked. Character:', character?.id, 'Existing lobbies:', existingLobbies);
+                  
+                  const openLobby = Object.entries(existingLobbies).find(([id, lobby]) => {
+                    const isOpen = lobby.phase === 'lobby';
+                    const notHost = lobby.hostId !== character?.id;
+                    const hasSpace = lobby.players.length < 4;
+                    const notJoined = !lobby.players.some(p => p.id === character?.id);
+                    console.log('[TavernPanel] Checking lobby:', id, { isOpen, notHost, hasSpace, notJoined, hostId: lobby.hostId, players: lobby.players });
+                    return isOpen && notHost && hasSpace && notJoined;
+                  });
+                  
+                  if (openLobby) {
+                    // Automatically join the existing lobby
+                    const [lobbyId, lobby] = openLobby;
+                    console.log('[TavernPanel] Joining existing lobby:', lobbyId);
+                    gauntlet?.dispatch({
+                      type: 'JOIN_LIARS_DICE_LOBBY',
+                      payload: {
+                        lobbyId,
+                        playerId: character?.id,
+                        playerName: character?.name,
+                        playerAvatar: '⚔️'
+                      }
+                    });
+                    setJoinedLobbyId(lobbyId);
+                  } else {
+                    console.log('[TavernPanel] No open lobby found, will create new one as host');
+                  }
+                  // Always open the minigame - if we joined a lobby, isHost will be false
+                  // If no lobby was found, the minigame will create a new lobby
+                  setActiveMinigame('liarsdice');
+                }}
+              >
+                <div className="activity-icon">🎲🎭</div>
+                <div className="activity-content">
+                  <h4>Liar's Dice</h4>
+                  <p>Bluff your way to victory!</p>
+                </div>
+                <span className="activity-status multiplayer">👥</span>
               </div>
             </div>
             

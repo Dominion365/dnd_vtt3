@@ -1,10 +1,11 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useGame } from '../../context/GameContext';
 import BestiaryPanel from './BestiaryPanel';
 import CompendiumPanel from './CompendiumPanel';
 import LogsPanel from './LogsPanel';
 import CombatPanel from './CombatPanel';
 import CharacterPanel from './CharacterPanel';
+import ScenesPanel from './ScenesPanel';
 import { getMonsterImageWithFallback } from '../../utils/monsterImageLoader';
 import { createEntityInstance, parse5eToolsMonster } from '../../utils/monsterDataParser';
 import './RightSidePanel.css';
@@ -21,7 +22,10 @@ const RightSidePanel = () => {
     clearDiceLogs,
     startCombatPanel,
     endCombatPanel,
+    startCombat, // Destructure the real startCombat action
     nextTurnPanel,
+    advanceTurn,
+    endCombat,
     addCombatant,
     removeCombatant,
     updateCombatantHP,
@@ -35,7 +39,12 @@ const RightSidePanel = () => {
   const [activeTab, setActiveTab] = useState('logs');
   const [bestiaryKey, setBestiaryKey] = useState(0);
   const prevGauntletModeRef = useRef(state.gauntletModeActive);
-  
+
+  // Refs for long-press on toggle button
+  const longPressTimer = useRef(null);
+  const touchStartPos = useRef({ x: 0, y: 0 });
+  const wasLongPressRef = useRef(false);
+
   // Force BestiaryPanel remount when it becomes active
   useEffect(() => {
     if (activeTab === 'bestiary') {
@@ -51,8 +60,62 @@ const RightSidePanel = () => {
     { id: 'compendium', icon: '📚', ariaLabel: 'Compendium' }
   ];
 
-  const handleToggleClick = () => {
+  const isGamemaster = state.networkState?.role === 'gamemaster' || !state.networkState?.connected;
+  if (isGamemaster) {
+    tabs.push({ id: 'scenes', icon: '🖼️', ariaLabel: 'Scenes' });
+  }
+
+  const handleToggleClick = (e) => {
+    // If we're currently simulating a right-click or long-press, ignore the standard click event entirely
+    if (wasLongPressRef.current) {
+      wasLongPressRef.current = false;
+      return;
+    }
     toggleRightPanel();
+  };
+
+  const handlePointerDown = (e) => {
+    if (e.button !== 0 && e.button !== 2 && e.pointerType === 'mouse') return; // React to left or right click, or touch
+
+    const pointerX = e.clientX || (e.touches && e.touches[0].clientX);
+    const pointerY = e.clientY || (e.touches && e.touches[0].clientY);
+    touchStartPos.current = { x: pointerX, y: pointerY };
+
+    longPressTimer.current = setTimeout(() => {
+      wasLongPressRef.current = true;
+      // Open the Game Menu (M key equivalent)
+      dispatch({ type: 'TOGGLE_MENU', payload: { isOpen: true } });
+    }, 500);
+  };
+
+  const handlePointerMove = (e) => {
+    if (!longPressTimer.current) return;
+
+    const pointerX = e.clientX || (e.touches && e.touches[0].clientX);
+    const pointerY = e.clientY || (e.touches && e.touches[0].clientY);
+    if (!pointerX || !pointerY) return;
+
+    const dx = Math.abs(pointerX - touchStartPos.current.x);
+    const dy = Math.abs(pointerY - touchStartPos.current.y);
+
+    if (dx > 10 || dy > 10) {
+      clearTimeout(longPressTimer.current);
+      longPressTimer.current = null;
+    }
+  };
+
+  const handlePointerUpOrCancel = () => {
+    if (longPressTimer.current) {
+      clearTimeout(longPressTimer.current);
+      longPressTimer.current = null;
+    }
+  };
+
+  const handlePointerContextMenu = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    // Open the Game Menu on right click instantly
+    dispatch({ type: 'TOGGLE_MENU', payload: { isOpen: true } });
   };
 
   const handleAddMonsterToMap = (monster) => {
@@ -72,7 +135,7 @@ const RightSidePanel = () => {
     // Use the same logic as in GameBoard.jsx to determine the effective grid offsets
     let effectiveOffsetX = state.gridOffsetX;
     let effectiveOffsetY = state.gridOffsetY;
-    
+
     const isFreeGrid = state.settings.physicalGridSize === 'freegrid';
     if (isFreeGrid) {
       // Calculate effective grid offsets for free grid mode
@@ -83,7 +146,7 @@ const RightSidePanel = () => {
       const scaleX = canvasWidth / mapWidth;
       const scaleY = canvasHeight / mapHeight;
       const scale = Math.min(scaleX, scaleY);
-      
+
       const scaledMapWidth = mapWidth * scale;
       const scaledMapHeight = mapHeight * scale;
       effectiveOffsetX = (canvasWidth - scaledMapWidth) / 2;
@@ -131,8 +194,8 @@ const RightSidePanel = () => {
             const maxGridX = state.mapDimensions.width - 1;
             const maxGridY = state.mapDimensions.height - 1;
             if (testX >= 0 && testX <= maxGridX &&
-                testY >= 0 && testY <= maxGridY) {
-                
+              testY >= 0 && testY <= maxGridY) {
+
               // Check if position is not occupied by another entity
               if (!entityPositions.has(`${testX},${testY}`)) {
                 // We're not checking walls here since the game handles pathfinding when needed
@@ -184,6 +247,9 @@ const RightSidePanel = () => {
       themeColor: '#FF0000',
       isPlayer: false,
       source: template.source,
+      size: Array.isArray(template.size)
+        ? (typeof template.size[0] === 'string' ? template.size[0] : 'M')
+        : (typeof template.size === 'string' ? template.size : 'M'),
 
       // AI Integration
       aiProfile: instance.aiProfile,
@@ -244,8 +310,14 @@ const RightSidePanel = () => {
       <button
         className={`right-panel-toggle ${state.gauntletModeActive ? 'gauntlet-mode' : ''} ${shouldHideCompletely ? 'hidden-gauntlet' : ''}`}
         onClick={handleToggleClick}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUpOrCancel}
+        onPointerCancel={handlePointerUpOrCancel}
+        onPointerLeave={handlePointerUpOrCancel}
+        onContextMenu={handlePointerContextMenu}
         aria-label={rightPanel.isOpen ? 'Close panel' : 'Open panel'}
-        title={state.gauntletModeActive ? 'Toggle Panel (P)' : undefined}
+        title={state.gauntletModeActive ? 'Toggle Panel (P)' : 'Click to Toggle, Long-Press for GM Menu'}
       >
         <span className="toggle-icon">{rightPanel.isOpen ? '›' : '‹'}</span>
       </button>
@@ -296,15 +368,90 @@ const RightSidePanel = () => {
               currentTurn={rightPanel.currentTurn}
               round={rightPanel.round}
               isActive={rightPanel.combatActive}
-              onStartCombat={startCombatPanel}
-              onEndCombat={endCombatPanel}
-              onNextTurn={nextTurnPanel}
+              onStartCombat={startCombat} // Use the real action that rolls initiative
+              onEndCombat={endCombat}
+              onNextTurn={advanceTurn}
               onAddCombatant={addCombatant}
               onRemoveCombatant={removeCombatant}
               onUpdateHP={updateCombatantHP}
-              onAddCondition={(id) => {}}
-              onRemoveCondition={(id) => {}}
-              onReorder={(order) => {}}
+              onUpdateInitiative={(id, initiative) => {
+                dispatch({ type: 'UPDATE_COMBATANT_INITIATIVE', payload: { id, initiative } });
+              }}
+              onAddCondition={(id) => { }}
+              onRemoveCondition={(id) => { }}
+              onReorder={(order) => { }}
+              tokensOnMap={[...state.characters, ...state.enemies]}
+              onPinToken={(id) => {
+                // Focus camera on token using PIN_TOKEN action
+                dispatch({ type: 'PIN_TOKEN', payload: { id } });
+              }}
+              onOpenSheet={(combatant) => {
+                // Check if it's a player character or monster
+                const isPlayer = state.playerCharacters?.has(combatant.id);
+                if (isPlayer) {
+                  dispatch({
+                    type: 'OPEN_PC_SHEET',
+                    payload: { characterId: combatant.id, initialTab: 'details' }
+                  });
+                } else {
+                  // Find full enemy data from state.enemies
+                  const fullEnemy = state.enemies?.find(e => e.id === combatant.id);
+
+                  if (fullEnemy) {
+                    // Use the same approach as BestiaryPanel.handleViewCharacterSheet
+                    // Check if enemy already has template data, otherwise create from scratch
+                    let template, instance;
+
+                    if (fullEnemy.template) {
+                      // Enemy was added from bestiary and has template data
+                      template = fullEnemy.template;
+                      instance = fullEnemy.instance || createEntityInstance(template.id, template);
+                    } else {
+                      // Create template from enemy data
+                      // Build a monster-like object for parse5eToolsMonster
+                      const monsterData = {
+                        name: fullEnemy.name,
+                        source: fullEnemy.source || 'Unknown',
+                        hp: { average: fullEnemy.maxHp || fullEnemy.hp },
+                        ac: fullEnemy.ac,
+                        speed: { walk: fullEnemy.speed || 30 },
+                        str: fullEnemy.abilities?.str || fullEnemy.abilityScores?.str?.score || 10,
+                        dex: fullEnemy.abilities?.dex || fullEnemy.abilityScores?.dex?.score || 10,
+                        con: fullEnemy.abilities?.con || fullEnemy.abilityScores?.con?.score || 10,
+                        int: fullEnemy.abilities?.int || fullEnemy.abilityScores?.int?.score || 10,
+                        wis: fullEnemy.abilities?.wis || fullEnemy.abilityScores?.wis?.score || 10,
+                        cha: fullEnemy.abilities?.cha || fullEnemy.abilityScores?.cha?.score || 10,
+                        action: fullEnemy.action || fullEnemy.actions || [],
+                        trait: fullEnemy.trait || fullEnemy.traits || [],
+                        type: fullEnemy.type || 'Unknown',
+                        size: fullEnemy.size || 'M',
+                        cr: fullEnemy.cr
+                      };
+
+                      template = parse5eToolsMonster(monsterData);
+                      instance = createEntityInstance(template.id, template);
+                    }
+
+                    // Add template and instance to state
+                    dispatch({ type: 'ADD_ENTITY_TEMPLATE', payload: { id: template.id, template } });
+                    dispatch({ type: 'ADD_ENTITY_INSTANCE', payload: { id: instance.id, instance } });
+
+                    // Open the character sheet with proper instanceId
+                    dispatch({
+                      type: 'OPEN_CHARACTER_SHEET',
+                      payload: {
+                        instanceId: instance.id,
+                        templateId: template.id,
+                        position: { x: 200, y: 100 }
+                      }
+                    });
+                  } else {
+                    console.warn('[RightSidePanel] Could not find enemy data for:', combatant.id);
+                  }
+                }
+              }}
+              state={state}
+              turnState={state.turnState}
             />
           )}
           {activeTab === 'characters' && (
@@ -316,8 +463,11 @@ const RightSidePanel = () => {
               onAddToMap={handleAddMonsterToMap}
             />
           )}
-          {activeTab === 'compendium' && (
+          <div style={{ display: activeTab === 'compendium' ? 'block' : 'none', height: '100%' }}>
             <CompendiumPanel />
+          </div>
+          {activeTab === 'scenes' && isGamemaster && (
+            <ScenesPanel />
           )}
         </div>
       </div>

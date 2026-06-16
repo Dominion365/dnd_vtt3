@@ -38,7 +38,7 @@ function notificationReducer(state, action) {
   switch (action.type) {
     case ACTIONS.ADD_NOTIFICATION: {
       const notification = {
-        id: crypto.randomUUID(),
+        id: (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : (Math.random().toString(36).slice(2) + Date.now().toString(36)),
         timestamp: Date.now(),
         duration: state.defaultDuration,
         persistent: false,
@@ -46,8 +46,8 @@ function notificationReducer(state, action) {
       };
 
       // Check if we already have a similar notification to avoid duplicates
-      const existingSimilarIndex = state.notifications.findIndex(n => 
-        n.type === notification.type && 
+      const existingSimilarIndex = state.notifications.findIndex(n =>
+        n.type === notification.type &&
         n.message === notification.message &&
         Math.abs(n.timestamp - notification.timestamp) < 1000 // Within 1 second
       );
@@ -56,7 +56,7 @@ function notificationReducer(state, action) {
         // Update existing notification instead of adding duplicate
         const updatedNotifications = [...state.notifications];
         updatedNotifications[existingSimilarIndex] = notification;
-        
+
         return {
           ...state,
           notifications: updatedNotifications
@@ -65,7 +65,7 @@ function notificationReducer(state, action) {
 
       // Add new notification, respecting max limit
       const newNotifications = [notification, ...state.notifications];
-      
+
       return {
         ...state,
         notifications: newNotifications.slice(0, state.maxNotifications)
@@ -103,9 +103,9 @@ export function NotificationProvider({ children }) {
   useEffect(() => {
     const cleanupInterval = setInterval(() => {
       const now = Date.now();
-      const expiredNotifications = state.notifications.filter(n => 
-        !n.persistent && 
-        n.duration > 0 && 
+      const expiredNotifications = state.notifications.filter(n =>
+        !n.persistent &&
+        n.duration > 0 &&
         (now - n.timestamp) > n.duration + 1000 // Add 1s grace period
       );
 
@@ -199,10 +199,10 @@ export function NotificationProvider({ children }) {
 
     // Drag and drop specific helpers
     dragSuccess: (itemName, details = '') => {
-      const message = details 
+      const message = details
         ? `${itemName} ${details}`
         : `${itemName} added successfully`;
-      
+
       dispatch({
         type: ACTIONS.ADD_NOTIFICATION,
         payload: {
@@ -215,10 +215,10 @@ export function NotificationProvider({ children }) {
     },
 
     dragError: (itemName, error, details = '') => {
-      const message = details 
+      const message = details
         ? `Failed to add ${itemName}: ${details}`
         : `Failed to add ${itemName}: ${error}`;
-      
+
       dispatch({
         type: ACTIONS.ADD_NOTIFICATION,
         payload: {
@@ -232,7 +232,7 @@ export function NotificationProvider({ children }) {
 
     dragValidationError: (itemType, acceptedTypes) => {
       const message = `Invalid item type: ${itemType}. Expected: ${acceptedTypes.join(', ')}`;
-      
+
       dispatch({
         type: ACTIONS.ADD_NOTIFICATION,
         payload: {
@@ -253,7 +253,7 @@ export function NotificationProvider({ children }) {
           message: description || `Please make a selection for ${choiceType}`,
           persistent: true,
           action: (
-            <button 
+            <button
               className="toast__action-button"
               onClick={() => {
                 // This would typically open a choice dialog
@@ -269,10 +269,10 @@ export function NotificationProvider({ children }) {
     },
 
     bonusApplied: (bonusName, details = '') => {
-      const message = details 
+      const message = details
         ? `${bonusName}: ${details}`
         : `${bonusName} applied`;
-      
+
       dispatch({
         type: ACTIONS.ADD_NOTIFICATION,
         payload: {
@@ -285,10 +285,10 @@ export function NotificationProvider({ children }) {
     },
 
     bonusError: (bonusName, error, details = '') => {
-      const message = details 
+      const message = details
         ? `Failed to apply ${bonusName}: ${details}`
         : `Failed to apply ${bonusName}: ${error}`;
-      
+
       dispatch({
         type: ACTIONS.ADD_NOTIFICATION,
         payload: {
@@ -301,10 +301,10 @@ export function NotificationProvider({ children }) {
     },
 
     characterUpdated: (fieldName, details = '') => {
-      const message = details 
+      const message = details
         ? `Character ${fieldName} updated: ${details}`
         : `Character ${fieldName} updated`;
-      
+
       dispatch({
         type: ACTIONS.ADD_NOTIFICATION,
         payload: {
@@ -317,10 +317,10 @@ export function NotificationProvider({ children }) {
     },
 
     characterUpdateError: (fieldName, error, details = '') => {
-      const message = details 
+      const message = details
         ? `Failed to update ${fieldName}: ${details}`
         : `Failed to update ${fieldName}: ${error}`;
-      
+
       dispatch({
         type: ACTIONS.ADD_NOTIFICATION,
         payload: {

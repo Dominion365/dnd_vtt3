@@ -3,29 +3,31 @@ import { useGame } from '../../../context/GameContext';
 
 /**
  * ExhaustionTracker - Track exhaustion levels (0-6)
- * Shows 6 pips with tooltips for effects
+ * 2024 PHB rules: Cumulative condition.
+ *   - D20 Tests reduced by 2 × Exhaustion level
+ *   - Speed reduced by 5 × Exhaustion level ft
+ *   - Death at level 6
+ *   - Long Rest removes 1 level
  */
 const ExhaustionTracker = ({ character }) => {
   const { dispatch } = useGame();
-  
+
   const exhaustionLevel = character.exhaustion || 0;
-  
-  // Exhaustion effects by level
-  const exhaustionEffects = [
-    'No exhaustion',
-    'Disadvantage on ability checks',
-    'Speed halved',
-    'Disadvantage on attack rolls and saving throws',
-    'Hit point maximum halved',
-    'Speed reduced to 0',
-    'Death'
-  ];
-  
+
+  // 2024 exhaustion: cumulative effect description per level
+  const getExhaustionEffect = (level) => {
+    if (level === 0) return 'No exhaustion';
+    if (level === 6) return 'Death';
+    const penalty = level * 2;
+    const speedReduction = level * 5;
+    return `−${penalty} to d20 Tests, −${speedReduction} ft Speed`;
+  };
+
   // Handle clicking a pip to set exhaustion level
   const handlePipClick = (level) => {
     // Toggle: if clicking current level, reduce to previous level
     const newLevel = exhaustionLevel === level ? level - 1 : level;
-    
+
     dispatch({
       type: 'UPDATE_PC_EXHAUSTION',
       payload: {
@@ -34,7 +36,7 @@ const ExhaustionTracker = ({ character }) => {
       }
     });
   };
-  
+
   // Get pip color based on level
   const getPipColor = (level) => {
     if (level === 0) return 'rgba(100, 100, 120, 0.3)';
@@ -42,7 +44,7 @@ const ExhaustionTracker = ({ character }) => {
     if (level <= 4) return 'rgba(249, 115, 22, 0.8)'; // Orange
     return 'rgba(220, 38, 38, 0.8)'; // Red
   };
-  
+
   // Render pips
   const renderPips = () => {
     const pips = [];
@@ -53,7 +55,7 @@ const ExhaustionTracker = ({ character }) => {
           key={i}
           className={`pc-sidebar-exhaustion-pip ${isActive ? 'active' : ''}`}
           onClick={() => handlePipClick(i)}
-          title={exhaustionEffects[i]}
+          title={getExhaustionEffect(i)}
           style={{
             backgroundColor: isActive ? getPipColor(i) : undefined
           }}
@@ -64,7 +66,7 @@ const ExhaustionTracker = ({ character }) => {
     }
     return pips;
   };
-  
+
   return (
     <div className="pc-sidebar-exhaustion">
       <div className="pc-sidebar-exhaustion-header">
@@ -76,7 +78,7 @@ const ExhaustionTracker = ({ character }) => {
       </div>
       {exhaustionLevel > 0 && (
         <div className="pc-sidebar-exhaustion-effect">
-          {exhaustionEffects[exhaustionLevel]}
+          {getExhaustionEffect(exhaustionLevel)}
         </div>
       )}
     </div>

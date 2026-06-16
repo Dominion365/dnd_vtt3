@@ -1,0 +1,309 @@
+/**
+ * ContributionPopup.css - Styling for per-player contribution popup
+ * Positions near each HUD corner with proper rotation for top HUDs
+ */
+
+.contribution-popup {
+  position: fixed;
+  z-index: 1500;
+  pointer-events: auto;
+  user-select: none;
+}
+
+.contribution-popup.dragging {
+  cursor: grabbing;
+}
+
+.contribution-popup.dragging .contribution-header {
+  cursor: grabbing;
+}
+
+/* Position based on corner - appears adjacent to HUD */
+.contribution-popup.topLeft {
+  top: 10px;
+  left: 360px;
+}
+
+.contribution-popup.topRight {
+  top: 10px;
+  right: 360px;
+}
+
+.contribution-popup.bottomLeft {
+  bottom: 10px;
+  left: 360px;
+}
+
+.contribution-popup.bottomRight {
+  bottom: 10px;
+  right: 360px;
+}
+
+/* Rotation for top corners */
+.contribution-popup.rotated {
+  transform: rotate(180deg);
+}
+
+.contribution-popup-content {
+  background: linear-gradient(135deg, rgba(30, 30, 50, 0.98), rgba(20, 20, 35, 0.98));
+  border: 2px solid rgba(138, 100, 170, 0.6);
+  border-radius: 12px;
+  padding: 16px;
+  width: 340px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5), 0 0 30px rgba(138, 100, 170, 0.2);
+  backdrop-filter: blur(10px);
+  animation: popup-entrance 0.2s ease-out;
+}
+
+@keyframes popup-entrance {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* Header */
+.contribution-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(138, 100, 170, 0.3);
+  margin-bottom: 10px;
+}
+
+.contribution-header .building-icon {
+  font-size: 2rem;
+}
+
+.contribution-header .building-info {
+  flex: 1;
+}
+
+.contribution-header .building-info h3 {
+  margin: 0;
+  font-size: 1rem;
+  color: #e0d0f0;
+}
+
+.contribution-header .building-type {
+  margin: 2px 0 0 0;
+  font-size: 0.75rem;
+  color: rgba(180, 160, 200, 0.8);
+}
+
+.contribution-header .close-btn {
+  background: rgba(80, 60, 100, 0.5);
+  border: 1px solid rgba(138, 100, 170, 0.4);
+  color: #e0d0f0;
+  width: 26px;
+  height: 26px;
+  min-width: 26px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+  flex-shrink: 0;
+}
+
+.contribution-header .close-btn:hover {
+  background: rgba(255, 100, 100, 0.3);
+  border-color: rgba(255, 100, 100, 0.5);
+  color: #ff9090;
+}
+
+/* Status Banner */
+.status-banner {
+  text-align: center;
+  padding: 8px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.status-banner.collecting {
+  background: rgba(255, 200, 100, 0.15);
+  border: 1px solid rgba(255, 200, 100, 0.3);
+  color: #ffd080;
+}
+
+.status-banner.ready {
+  background: rgba(100, 255, 150, 0.15);
+  border: 1px solid rgba(100, 255, 150, 0.3);
+  color: #90ffa0;
+}
+
+/* Resources Section */
+.resources-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.resource-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  background: rgba(50, 50, 70, 0.5);
+  border-radius: 6px;
+  border: 1px solid rgba(100, 100, 130, 0.3);
+}
+
+.resource-row.complete {
+  background: rgba(100, 180, 100, 0.15);
+  border-color: rgba(100, 200, 100, 0.4);
+}
+
+.resource-info {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+}
+
+.resource-icon { font-size: 1.1rem; }
+.resource-label { font-size: 0.8rem; color: #c0c0d0; }
+.resource-available { font-size: 0.65rem; color: rgba(160, 160, 180, 0.7); }
+
+.resource-progress {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 8px;
+}
+
+.progress-text {
+  font-size: 0.85rem;
+  color: #b0b0c0;
+  font-family: monospace;
+  min-width: 50px;
+  text-align: center;
+}
+
+.complete-check { color: #80ff80; }
+
+.resource-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.control-btn {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  border-radius: 6px;
+  border: 1px solid rgba(138, 100, 170, 0.5);
+  background: rgba(80, 60, 100, 0.5);
+  color: #d0c0e0;
+  font-size: 1.4rem;
+  font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+  padding: 0;
+  line-height: 1;
+}
+
+.control-btn:hover:not(:disabled) {
+  background: rgba(120, 90, 150, 0.7);
+  transform: scale(1.05);
+}
+
+.control-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.control-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.control-btn.minus { 
+  color: #ff9090;
+  border-color: rgba(255, 100, 100, 0.4);
+}
+
+.control-btn.minus:hover:not(:disabled) {
+  background: rgba(255, 100, 100, 0.25);
+}
+
+.control-btn.plus { 
+  color: #90ff90;
+  border-color: rgba(100, 255, 100, 0.4);
+}
+
+.control-btn.plus:hover:not(:disabled) {
+  background: rgba(100, 255, 100, 0.25);
+}
+
+.contribution-amount {
+  font-size: 1.1rem;
+  font-weight: bold;
+  color: #e0d0f0;
+  min-width: 32px;
+  text-align: center;
+  font-family: monospace;
+}
+
+/* Summary */
+.my-contribution-summary {
+  background: rgba(60, 50, 80, 0.4);
+  border-radius: 6px;
+  padding: 8px 10px;
+  margin-bottom: 12px;
+}
+
+.summary-label {
+  font-size: 0.75rem;
+  color: rgba(180, 160, 200, 0.8);
+  display: block;
+  margin-bottom: 4px;
+}
+
+.summary-values {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.summary-values .value { font-size: 0.9rem; color: #e0d0f0; font-weight: 600; }
+.summary-values .none { font-size: 0.85rem; color: rgba(160, 150, 180, 0.6); font-style: italic; }
+
+/* Actions */
+.contribution-actions { display: flex; gap: 8px; }
+
+.confirm-btn {
+  flex: 1;
+  padding: 10px 16px;
+  border-radius: 6px;
+  border: 1px solid rgba(138, 100, 170, 0.5);
+  background: linear-gradient(135deg, rgba(100, 70, 140, 0.6), rgba(80, 50, 120, 0.6));
+  color: #e0d0f0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.confirm-btn:hover {
+  background: linear-gradient(135deg, rgba(130, 90, 170, 0.7), rgba(100, 70, 150, 0.7));
+}
+
+.over-contribution-notice {
+  margin-top: 10px;
+  padding: 8px;
+  background: rgba(100, 150, 255, 0.1);
+  border: 1px solid rgba(100, 150, 255, 0.3);
+  border-radius: 6px;
+  font-size: 0.75rem;
+  color: #a0c0ff;
+  text-align: center;
+}

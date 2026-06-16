@@ -12,7 +12,9 @@ import {
   filterCharacters,
   sortCharacters,
   groupCharactersByFolder,
-  DEFAULT_FOLDERS
+  DEFAULT_FOLDERS,
+  importCharacter,
+  exportCharacter
 } from '../../../utils/characterStorage';
 import CharacterListItem from './CharacterListItem';
 import CharacterFolderTree from './CharacterFolderTree';
@@ -32,17 +34,17 @@ import './CharacterPanel.css';
 const CharacterPanel = () => {
   const { dispatch } = useGame();
   const { actions: charactermancerActions } = useCharactermancer();
-  
+
   // Character list state
   const [characters, setCharacters] = useState([]);
   const [loading, setLoading] = useState(true);
-  
+
   // UI state
   const [expandedCharacter, setExpandedCharacter] = useState(null);
   const [isFilterPanelOpen, setIsFilterPanelOpen] = useState(false);
   const [collapsedFolders, setCollapsedFolders] = useState({});
   const characterListRef = useRef(null);
-  
+
   // Sort & filter state
   const [sortBy, setSortBy] = useState('name');
   const [sortOrder, setSortOrder] = useState('asc');
@@ -58,7 +60,7 @@ const CharacterPanel = () => {
     levelMin: null,
     levelMax: null
   });
-  
+
   // Initialize drag-to-scroll for character list (after characterListRef declaration)
   const characterListScroll = useDragScroll({
     containerRef: characterListRef,
@@ -66,8 +68,9 @@ const CharacterPanel = () => {
     friction: 0.95,
     threshold: 5,
     allowClickThrough: true,
-    onDragStart: () => {},
-    onDragEnd: () => {}
+    direction: 'vertical', // Only allow vertical scrolling, disable horizontal panning
+    onDragStart: () => { },
+    onDragEnd: () => { }
   });
 
   // Load characters on mount
@@ -93,21 +96,25 @@ const CharacterPanel = () => {
       window.removeEventListener('storage', handleStorageChange);
     };
   }, []);
-  
+
   const loadCharacters = () => {
     try {
       setLoading(true);
-      
+
       // Try to load from characterStorage first
       let characterList = loadCharacterListFromLocalStorage();
-      
+
       // If no characters found, try to load from GameContext storage
       if (characterList.length === 0) {
         const savedCharacters = localStorage.getItem('dnd5e_player_characters');
         if (savedCharacters) {
           try {
             const parsedCharacters = JSON.parse(savedCharacters);
-            characterList = parsedCharacters.map(([id, character]) => ({
+            // Filter out internal markers like __NEEDS_COOP_HEROES__
+            const validCharacters = parsedCharacters.filter(([id, character]) =>
+              id && !id.startsWith('__') && character && character.name
+            );
+            characterList = validCharacters.map(([id, character]) => ({
               id: character.id,
               name: character.name,
               type: character.type,
@@ -137,7 +144,7 @@ const CharacterPanel = () => {
           }
         }
       }
-      
+
       setCharacters(characterList);
     } catch (error) {
       console.error('[CharacterPanel] Failed to load characters:', error);
@@ -146,42 +153,42 @@ const CharacterPanel = () => {
       setLoading(false);
     }
   };
-  
+
   // Filtered and sorted characters
   const processedCharacters = useMemo(() => {
     let result = [...characters];
-    
+
     // Apply filters
     result = filterCharacters(result, filters);
-    
+
     // Apply sorting
     result = sortCharacters(result, sortBy, sortOrder);
-    
+
     return result;
   }, [characters, filters, sortBy, sortOrder]);
-  
+
   // Group by folders
   const groupedCharacters = useMemo(() => {
     return groupCharactersByFolder(processedCharacters);
   }, [processedCharacters]);
-  
+
   // Handle create blank character
   const handleCreateBlank = () => {
     const name = prompt('Enter character name:');
     if (!name) return;
-    
+
     const type = confirm('Is this a Player Character? (Cancel for NPC)') ? 'PC' : 'NPC';
-    
+
     const newCharacter = createBlankCharacter({ name, type });
     saveCharacterData(newCharacter).then(() => {
       loadCharacters();
-      
+
       // Add character to GameContext's playerCharacters
       dispatch({
         type: 'ADD_PLAYER_CHARACTER',
         payload: newCharacter
       });
-      
+
       // Open character sheet in pop-out window
       dispatch({
         type: 'OPEN_PC_SHEET',
@@ -189,29 +196,29 @@ const CharacterPanel = () => {
       });
     });
   };
-  
+
   // Handle launch Charactermancer
   const handleLaunchCharactermancer = () => {
     charactermancerActions.startCharactermancer();
   };
-  
+
   // Handle import character
   const handleImport = () => {
     const input = document.createElement('input');
     input.type = 'file';
     input.accept = '.json';
-    
+
     input.onchange = (e) => {
       const file = e.target.files[0];
       if (!file) return;
-      
+
       const reader = new FileReader();
       reader.onload = (event) => {
         try {
           const importData = JSON.parse(event.target.result);
-          const { importCharacter } = require('../../../utils/characterStorage');
+          // const { importCharacter } = require('../../../utils/characterStorage');
           const character = importCharacter(importData);
-          
+
           saveCharacterData(character).then(() => {
             loadCharacters();
             alert(`Character "${character.name}" imported successfully!`);
@@ -223,10 +230,10 @@ const CharacterPanel = () => {
       };
       reader.readAsText(file);
     };
-    
+
     input.click();
   };
-  
+
   // Handle export character
   const handleExport = (characterId) => {
     const character = loadCharacterFromLocalStorage(characterId);
@@ -234,10 +241,10 @@ const CharacterPanel = () => {
       alert('Character not found');
       return;
     }
-    
-    const { exportCharacter } = require('../../../utils/characterStorage');
+
+    // const { exportCharacter } = require('../../../utils/characterStorage');
     const exportData = exportCharacter(character);
-    
+
     const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -246,13 +253,13 @@ const CharacterPanel = () => {
     a.click();
     URL.revokeObjectURL(url);
   };
-  
+
   // Handle delete character
   const handleDelete = (characterId, characterName) => {
     if (!confirm(`Are you sure you want to delete "${characterName}"?`)) {
       return;
     }
-    
+
     deleteCharacter(characterId).then(() => {
       loadCharacters();
       if (expandedCharacter === characterId) {
@@ -260,43 +267,43 @@ const CharacterPanel = () => {
       }
     });
   };
-  
+
   // Handle view character sheet
   const handleViewSheet = (characterId) => {
     // Load character from GameContext's storage system instead of characterStorage
     const savedCharacters = localStorage.getItem('dnd5e_player_characters');
-    
+
     if (!savedCharacters) {
       alert('Character not found');
       return;
     }
-    
+
     let character = null; // Declare character variable in outer scope
-    
+
     try {
       const parsedCharacters = JSON.parse(savedCharacters);
-      
+
       // Find character in GameContext storage
       const characterEntry = parsedCharacters.find(([id, char]) => id === characterId);
-      
+
       if (!characterEntry) {
         alert('Character not found');
         return;
       }
-      
+
       character = characterEntry[1]; // Get character data from [id, character] pair
-      
+
       if (!character) {
         alert('Character not found');
         return;
       }
-      
+
       // Add character to GameContext's playerCharacters if not already there
       dispatch({
         type: 'ADD_PLAYER_CHARACTER',
         payload: character
       });
-      
+
       // Open character Sheet
       dispatch({
         type: 'OPEN_PC_SHEET',
@@ -307,7 +314,7 @@ const CharacterPanel = () => {
       alert('Error loading character');
     }
   };
-  
+
   // Handle toggle folder
   const handleToggleFolder = (folderName) => {
     setCollapsedFolders(prev => ({
@@ -315,7 +322,7 @@ const CharacterPanel = () => {
       [folderName]: !prev[folderName]
     }));
   };
-  
+
   // Handle sort change
   const handleSortChange = (e) => {
     const value = e.target.value;
@@ -323,7 +330,7 @@ const CharacterPanel = () => {
     setSortBy(field);
     setSortOrder(order);
   };
-  
+
   // Handle search
   const handleSearchChange = (e) => {
     setFilters(prev => ({
@@ -331,7 +338,7 @@ const CharacterPanel = () => {
       search: e.target.value
     }));
   };
-  
+
   return (
     <div className="character-panel">
       {/* Toolbar */}
@@ -343,7 +350,7 @@ const CharacterPanel = () => {
         >
           <span>+ Blank</span>
         </button>
-        
+
         <button
           className="toolbar-button primary"
           onClick={handleLaunchCharactermancer}
@@ -351,7 +358,7 @@ const CharacterPanel = () => {
         >
           <span>✨ Charactermancer</span>
         </button>
-        
+
         <button
           className="toolbar-button"
           onClick={handleImport}
@@ -359,7 +366,7 @@ const CharacterPanel = () => {
         >
           <span>📥</span>
         </button>
-        
+
         <select
           className="sort-dropdown"
           value={`${sortBy}_${sortOrder}`}
@@ -380,7 +387,7 @@ const CharacterPanel = () => {
           <option value="date_desc">Newest First</option>
           <option value="date_asc">Oldest First</option>
         </select>
-        
+
         <button
           className={`toolbar-button ${isFilterPanelOpen ? 'active' : ''}`}
           onClick={() => setIsFilterPanelOpen(!isFilterPanelOpen)}
@@ -389,7 +396,7 @@ const CharacterPanel = () => {
           <span>🔍</span>
         </button>
       </div>
-      
+
       {/* Search */}
       <div className="character-search-section">
         <input
@@ -400,7 +407,7 @@ const CharacterPanel = () => {
           onChange={handleSearchChange}
         />
       </div>
-      
+
       {/* Filter Panel */}
       {isFilterPanelOpen && (
         <CharacterFilterPanel
@@ -410,7 +417,7 @@ const CharacterPanel = () => {
           onClose={() => setIsFilterPanelOpen(false)}
         />
       )}
-      
+
       {/* Character List */}
       <div
         className="character-list"
@@ -430,9 +437,9 @@ const CharacterPanel = () => {
             {/* Render folders */}
             {Object.entries(groupedCharacters).map(([folderName, folderCharacters]) => {
               if (folderCharacters.length === 0) return null;
-              
+
               const isCollapsed = collapsedFolders[folderName];
-              
+
               return (
                 <div key={folderName} className="character-folder">
                   <div
@@ -443,7 +450,7 @@ const CharacterPanel = () => {
                     <span className="folder-name">{folderName}</span>
                     <span className="folder-count">{folderCharacters.length}</span>
                   </div>
-                  
+
                   {!isCollapsed && (
                     <div className="folder-contents">
                       {folderCharacters.map(character => (

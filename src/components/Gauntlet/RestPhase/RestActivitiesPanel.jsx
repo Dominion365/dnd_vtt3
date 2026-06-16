@@ -12,6 +12,10 @@ import { useGame } from '../../../context/GameContext';
 import { useGauntletOptional } from '../../../context/GauntletContext';
 import HudPopup from './HudPopup';
 import useRestPhaseSFX from './utils/useRestPhaseSFX';
+import MissionSelectionPanel from './sponsors/MissionSelectionPanel';
+import PersonalMissionSelectionPanel from './sponsors/PersonalMissionSelectionPanel';
+import { getMissionById } from './sponsors/MissionData';
+import { getPersonalMissionById } from './sponsors/PersonalMissionData';
 import './RestActivitiesPanel.css';
 
 /**
@@ -78,8 +82,11 @@ const RestActivitiesPanel = memo(({
   onOpenStorage
 }) => {
   const { state } = useGame();
+  const [showMissionPanel, setShowMissionPanel] = useState(false);
+  const [showPersonalMissionPanel, setShowPersonalMissionPanel] = useState(false);
   const gauntlet = useGauntletOptional();
   const sfx = useRestPhaseSFX();
+  const uiScale = state?.settings?.uiScale ?? 1;
   
   // Get rest phase state
   const isRestPhase = gauntlet?.state?.phase === 'hub' || 
@@ -90,38 +97,69 @@ const RestActivitiesPanel = memo(({
   // Get activities used this rest phase
   const activitiesUsed = state.gauntletState?.restActivitiesUsed?.[character?.id] || {};
   
-  // Get character's gold
-  const gold = character?.inventory?.gold || character?.inventory?.gp || character?.gold || 0;
+  // Get character's gold - check both token data and playerCharacters Map
+  // This fixes the discrepancy with InventoryTab
+  const tokenGold = character?.inventory?.gold || character?.inventory?.gp || character?.gold || 0;
   
-  // Get sponsor tokens
-  const sponsorTokens = gauntlet?.state?.sponsorTokens || state.gauntletState?.sponsorTokens || 0;
+  // Also check playerCharacters Map directly (this is where UPDATE_PC_CURRENCY updates gold)
+  const pcFromMap = character?.id ? state.playerCharacters?.get?.(character.id) : null;
+  const pcMapGold = pcFromMap?.inventory?.gold || pcFromMap?.inventory?.gp || pcFromMap?.gold || 0;
   
-  // Wrapped handlers with sound effects
+  // Use the higher value (in case one source is outdated)
+  const gold = Math.max(tokenGold, pcMapGold);
+  
+  // Get sponsor tokens - can be object {green, blue, red} or single number for backwards compatibility
+  const sponsorTokensRaw = gauntlet?.state?.sponsorTokens || state.gauntletState?.sponsorTokens || {};
+  const sponsorTokens = typeof sponsorTokensRaw === 'object' 
+    ? { green: sponsorTokensRaw.green || 0, blue: sponsorTokensRaw.blue || 0, red: sponsorTokensRaw.red || 0 }
+    : { green: 0, blue: sponsorTokensRaw, red: 0 };
+  
+  // Simple handlers - sounds disabled for less distraction during rest mode
   const handleOpenMerchant = useCallback(() => {
-    sfx.playClick();
     onOpenMerchant?.();
-  }, [onOpenMerchant, sfx]);
+  }, [onOpenMerchant]);
   
   const handleOpenTavern = useCallback(() => {
-    sfx.playClick();
     onOpenTavern?.();
-  }, [onOpenTavern, sfx]);
+  }, [onOpenTavern]);
   
   const handleOpenWalkGrounds = useCallback(() => {
-    sfx.playClick();
-    sfx.playEncounter();
     onOpenWalkGrounds?.();
-  }, [onOpenWalkGrounds, sfx]);
+  }, [onOpenWalkGrounds]);
   
   const handleOpenSponsors = useCallback(() => {
-    sfx.playClick();
     onOpenSponsors?.();
-  }, [onOpenSponsors, sfx]);
+  }, [onOpenSponsors]);
   
   const handleOpenStorage = useCallback(() => {
-    sfx.playClick();
     onOpenStorage?.();
-  }, [onOpenStorage, sfx]);
+  }, [onOpenStorage]);
+  
+  const handleOpenMissions = useCallback(() => {
+    setShowMissionPanel(true);
+  }, []);
+  
+  const handleCloseMissions = useCallback(() => {
+    setShowMissionPanel(false);
+  }, []);
+  
+  const handleOpenPersonalMissions = useCallback(() => {
+    setShowPersonalMissionPanel(true);
+  }, []);
+  
+  const handleClosePersonalMissions = useCallback(() => {
+    setShowPersonalMissionPanel(false);
+  }, []);
+  
+  // Get current mission for this character
+  const currentMission = state.gauntletState?.missionState?.personalMissions?.[character?.id];
+  // Check if it's a new personal mission or old mission system
+  const isNewPersonalMission = currentMission?.isNewPersonalMission;
+  const currentMissionData = currentMission 
+    ? (isNewPersonalMission 
+        ? currentMission.missionData || getPersonalMissionById(currentMission.selectedMissionId)
+        : getMissionById(currentMission.selectedMissionId))
+    : null;
   
   // Activities configuration
   const activities = [
@@ -155,6 +193,26 @@ const RestActivitiesPanel = memo(({
       onClick: handleOpenWalkGrounds
     },
     {
+      id: 'personal-missions',
+      icon: '🎯',
+      title: 'Personal Missions',
+      description: currentMissionData 
+        ? `${currentMissionData.icon || '📋'} ${currentMissionData.name}` 
+        : 'Choose from 8 random missions for bonus rewards!',
+      variant: currentMission ? 'normal' : 'premium',
+      disabled: false,
+      onClick: handleOpenPersonalMissions
+    },
+    {
+      id: 'group-missions',
+      icon: '👥',
+      title: 'Group Missions',
+      description: 'Vote on team missions with your party.',
+      variant: 'normal',
+      disabled: false,
+      onClick: handleOpenMissions
+    },
+    {
       id: 'sponsors',
       icon: '🏛️',
       title: 'Meet Sponsors',
@@ -175,16 +233,26 @@ const RestActivitiesPanel = memo(({
   ];
   
   return (
-    <HudPopup
-      title="⚔️ Rest Activities"
-      corner={corner}
-      onClose={onClose}
-      width={380}
-      enableSounds={true}
-    >
+      <HudPopup
+        title="⚔️ Rest Activities"
+        corner={corner}
+        onClose={onClose}
+        width={380}
+        enableSounds={false}
+        uiScale={uiScale}
+        // Ensure proper rendering quality
+        animationDuration={250}
+      >
       <div className="rest-activities-panel">
         {/* Character Info Header */}
-        <div className="activities-header">
+        <div className={`activities-header ${(() => {
+          const name = character?.name || 'Champion';
+          const nameParts = name.split(' ');
+          const firstName = nameParts.length >= 2 ? nameParts.slice(0, -1).join(' ') : name;
+          const lastName = nameParts.length >= 2 ? nameParts[nameParts.length - 1] : '';
+          const isLongName = firstName.length > 10 || lastName.length > 10;
+          return isLongName ? 'long-name' : '';
+        })()}`}>
           <div className="activities-character">
             <img 
               src={character?.images?.token || character?.tokenPath || '/assets/characterportraits/character_portraits_hero_tokens/fighter_male_human_token.webp'}
@@ -194,11 +262,27 @@ const RestActivitiesPanel = memo(({
                 e.target.src = '/assets/characterportraits/character_portraits_hero_tokens/fighter_male_human_token.webp';
               }}
             />
-            <span className="character-name">{character?.name || 'Champion'}</span>
+            <div className="character-name-wrapper">
+              {(() => {
+                const name = character?.name || 'Champion';
+                const nameParts = name.split(' ');
+                if (nameParts.length >= 2) {
+                  return (
+                    <>
+                      <span className="character-name-first">{nameParts.slice(0, -1).join(' ')}</span>
+                      <span className="character-name-last">{nameParts[nameParts.length - 1]}</span>
+                    </>
+                  );
+                }
+                return <span className="character-name">{name}</span>;
+              })()}
+            </div>
           </div>
           <div className="activities-resources">
-            <span className="resource-badge gold">💰 {gold}</span>
-            <span className="resource-badge tokens">🎫 {sponsorTokens}</span>
+            <span className="resource-badge gold" title="Gold">💰 {gold}</span>
+            <span className="resource-badge token-green" title="Green Tokens">🌿 {sponsorTokens.green}</span>
+            <span className="resource-badge token-blue" title="Blue Tokens">💎 {sponsorTokens.blue}</span>
+            <span className="resource-badge token-red" title="Red Tokens">🔴 {sponsorTokens.red}</span>
           </div>
         </div>
         
@@ -214,27 +298,38 @@ const RestActivitiesPanel = memo(({
               disabled={activity.disabled}
               disabledText={activity.disabledText}
               onClick={activity.onClick}
-              playClick={sfx.playClick}
+              playClick={null}
             />
           ))}
         </div>
         
-        {/* Rest/Heal Option */}
-        <div className="activities-footer">
-          <button 
-            className="rest-heal-btn touch-target"
-            onClick={() => {
-              sfx.playSuccess();
-            }}
-          >
-            <span className="rest-heal-icon">💤</span>
-            <div className="rest-heal-info">
-              <span className="rest-heal-title">Short Rest</span>
-              <span className="rest-heal-desc">Spend hit dice to recover HP</span>
-            </div>
-          </button>
-        </div>
       </div>
+      
+      {/* Group Mission Selection Panel */}
+      {showMissionPanel && (
+        <MissionSelectionPanel
+          corner={corner}
+          character={character}
+          onClose={handleCloseMissions}
+          isGroup={true}
+        />
+      )}
+      
+      {/* Personal Mission Selection Panel (New 8-choice system) */}
+      {showPersonalMissionPanel && (
+        <div className="personal-mission-modal-overlay" onClick={handleClosePersonalMissions}>
+          <div onClick={(e) => e.stopPropagation()}>
+            <PersonalMissionSelectionPanel
+              characterId={character?.id}
+              characterName={character?.name}
+              onClose={handleClosePersonalMissions}
+              onMissionSelected={(mission) => {
+                console.log('[RestActivitiesPanel] Personal mission selected:', mission?.name);
+              }}
+            />
+          </div>
+        </div>
+      )}
     </HudPopup>
   );
 });

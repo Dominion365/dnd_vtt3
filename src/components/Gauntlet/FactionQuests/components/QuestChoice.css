@@ -1,0 +1,331 @@
+/**
+ * QuestChoice.css - Styling for choice selection in quests
+ */
+
+.quest-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  background: linear-gradient(180deg, #1a1a2e 0%, #0d0d1a 100%);
+  border: 2px solid var(--faction-color, #9b59b6);
+  border-radius: 12px;
+  color: #e8e8e8;
+  box-shadow: 0 0 20px var(--faction-glow, rgba(155, 89, 182, 0.3));
+}
+
+.quest-choice.rotated {
+  transform: rotate(180deg);
+}
+
+/* ============================================
+   HEADER
+   ============================================ */
+
+.qc-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.qc-icon {
+  font-size: 1.5rem;
+}
+
+.qc-title {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: #fff;
+  text-shadow: 0 0 10px var(--faction-glow, rgba(155, 89, 182, 0.5));
+}
+
+/* ============================================
+   NARRATIVE
+   ============================================ */
+
+.qc-narrative {
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 8px;
+  padding: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.qc-narrative-text {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: #b0b0b0;
+  font-style: italic;
+}
+
+/* ============================================
+   CHOICES CONTAINER
+   ============================================ */
+
+.qc-choices-container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.qc-choice-card {
+  position: relative;
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 2px solid rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.qc-choice-card:hover,
+.qc-choice-card.hovered {
+  background: rgba(155, 89, 182, 0.15);
+  border-color: var(--faction-color, #9b59b6);
+  transform: translateX(5px);
+}
+
+.qc-choice-card.selected {
+  background: rgba(155, 89, 182, 0.25);
+  border-color: var(--faction-color, #9b59b6);
+  box-shadow: 0 0 15px var(--faction-glow, rgba(155, 89, 182, 0.4));
+}
+
+/* Choice Header */
+.qc-choice-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.qc-choice-icon {
+  font-size: 1.3rem;
+}
+
+.qc-choice-label {
+  flex: 1;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+.qc-vote-count {
+  font-size: 0.8rem;
+  color: var(--faction-color, #9b59b6);
+  background: rgba(155, 89, 182, 0.2);
+  padding: 4px 8px;
+  border-radius: 12px;
+  border: 1px solid rgba(155, 89, 182, 0.3);
+}
+
+/* Choice Description */
+.qc-choice-description {
+  margin: 0 0 12px 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: #b0b0b0;
+}
+
+/* Consequences */
+.qc-consequences {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.qc-consequence-tag {
+  font-size: 0.8rem;
+  padding: 4px 8px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 4px;
+}
+
+/* Requirements */
+.qc-requirements {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.1);
+}
+
+.qc-requirement {
+  font-size: 0.8rem;
+  padding: 4px 8px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 4px;
+}
+
+.qc-requirement.met {
+  color: #28a745;
+  border: 1px solid rgba(40, 167, 69, 0.3);
+}
+
+.qc-requirement.unmet {
+  color: #dc3545;
+  border: 1px solid rgba(220, 53, 69, 0.3);
+}
+
+/* Selected Indicator */
+.qc-selected-indicator {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  background: var(--faction-color, #9b59b6);
+  border-radius: 12px;
+}
+
+.qc-selected-check {
+  font-size: 0.9rem;
+  color: #fff;
+}
+
+.qc-selected-text {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #fff;
+  text-transform: uppercase;
+}
+
+/* ============================================
+   VOTING STATUS (Multiplayer)
+   ============================================ */
+
+.qc-voting-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.qc-voters-list {
+  display: flex;
+  gap: 12px;
+}
+
+.qc-voter {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.qc-voter-portrait {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  transition: border-color 0.2s ease;
+}
+
+.qc-voter.voted .qc-voter-portrait {
+  border-color: #28a745;
+}
+
+.qc-voter.pending .qc-voter-portrait {
+  border-color: #ffc107;
+  animation: pendingPulse 1.5s infinite;
+}
+
+@keyframes pendingPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+.qc-voter-status {
+  position: absolute;
+  bottom: -4px;
+  right: -4px;
+  font-size: 0.8rem;
+  background: rgba(0, 0, 0, 0.9);
+  padding: 2px 6px;
+  border-radius: 10px;
+}
+
+.qc-voter.voted .qc-voter-status {
+  color: #28a745;
+}
+
+.qc-voter.pending .qc-voter-status {
+  color: #ffc107;
+}
+
+.qc-voting-label {
+  font-size: 0.85rem;
+  color: #888;
+  font-style: italic;
+}
+
+/* ============================================
+   CONFIRM SECTION
+   ============================================ */
+
+.qc-confirm-section {
+  display: flex;
+  justify-content: center;
+  padding-top: 12px;
+}
+
+.qc-confirm-button {
+  padding: 14px 32px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #fff;
+  background: linear-gradient(135deg, var(--faction-color, #9b59b6), rgba(155, 89, 182, 0.6));
+  border: 2px solid var(--faction-color, #9b59b6);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.qc-confirm-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 20px var(--faction-glow, rgba(155, 89, 182, 0.5));
+}
+
+.qc-confirm-button:active {
+  transform: translateY(0);
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+
+@media (max-width: 768px) {
+  .quest-choice {
+    padding: 16px;
+  }
+  
+  .qc-title {
+    font-size: 1.1rem;
+  }
+  
+  .qc-choice-card {
+    padding: 12px;
+  }
+  
+  .qc-choice-label {
+    font-size: 1rem;
+  }
+  
+  .qc-confirm-button {
+    width: 100%;
+    padding: 12px 24px;
+  }
+}

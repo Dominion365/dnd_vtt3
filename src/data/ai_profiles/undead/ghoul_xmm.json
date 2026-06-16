@@ -1,0 +1,31 @@
+{
+  "id": "ghoul_xmm",
+  "name": "Ghoul",
+  "source": "XMM",
+  "type": "undead",
+  "role": "skirmisher",
+  "behavior_tree": "goblin_br_follow_attack_bt",
+  "weights": {
+    "damage": 1.5,
+    "survivability": 0.7,
+    "tactical": 0.8,
+    "risk": 0.3,
+    "resource": 0.8,
+    "positioning": 1.2,
+    "cohesion": 1.6,
+    "crowding": 1.2,
+    "control": 1.5
+  },
+  "tactics": {
+    "target_priorities": ["low_hp", "isolated", "closest"],
+    "retreat_threshold": 0.05,
+    "preferred_distance": 1,
+    "avoid_oas": false,
+    "seek_flanking": true,
+    "coordinated_attack": true,
+    "grapple_focus": true
+  },
+  "triggers": [
+    { "condition": "ally_death_nearby", "response": "increase_aggression" }
+  ]
+}

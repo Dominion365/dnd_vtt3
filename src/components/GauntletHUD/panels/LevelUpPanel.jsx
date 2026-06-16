@@ -116,40 +116,48 @@ const LevelUpPanel = ({
   const [newSpellSelections, setNewSpellSelections] = useState([]);
   const [availableNewSpells, setAvailableNewSpells] = useState([]);
   const [showSpellSelection, setShowSpellSelection] = useState(false);
-  
+  const [hpChoice, setHpChoice] = useState(null); // null | 'average' | 'roll'
+  const [rolledHp, setRolledHp] = useState(null);
+  const [hasRerolled, setHasRerolled] = useState(false);
+  const [hpRollLocked, setHpRollLocked] = useState(false);
+
   // Get class info
   const characterClass = character?.characterClass || character?.class || '';
   const currentLevel = character?.level || 3;
   const targetLevel = newLevel || currentLevel + 1;
-  
+
   // Calculate if this is an ASI level
   const isASILevel = ASI_LEVELS.includes(targetLevel);
-  
+
   // Get hit die for class
   const hitDie = useMemo(() => {
-    const classKey = Object.keys(HIT_DICE).find(c => 
+    const classKey = Object.keys(HIT_DICE).find(c =>
       characterClass.toLowerCase().includes(c.toLowerCase())
     );
     return HIT_DICE[classKey] || 8;
   }, [characterClass]);
-  
+
   // Calculate HP increase
   const hpIncrease = useMemo(() => {
-    const avgRoll = Math.floor(hitDie / 2) + 1;
     const conScore = character?.abilityScores?.constitution;
     const conMod = conScore ? Math.floor(((conScore.base || 10) + (conScore.bonus || 0) - 10) / 2) : 0;
+
+    if (hpChoice === 'roll' && rolledHp !== null) {
+      return rolledHp + conMod;
+    }
+    const avgRoll = Math.floor(hitDie / 2) + 1;
     return avgRoll + conMod;
-  }, [hitDie, character]);
-  
+  }, [hitDie, character, hpChoice, rolledHp]);
+
   // Get current and new spell slots
   const currentSpellSlots = useMemo(() => {
     return getSpellSlots(characterClass, currentLevel);
   }, [characterClass, currentLevel]);
-  
+
   const newSpellSlots = useMemo(() => {
     return getSpellSlots(characterClass, targetLevel);
   }, [characterClass, targetLevel]);
-  
+
   // Calculate spell slot differences
   const slotChanges = useMemo(() => {
     const changes = {};
@@ -164,20 +172,20 @@ const LevelUpPanel = ({
     }
     return changes;
   }, [currentSpellSlots, newSpellSlots]);
-  
+
   // Get new max spell level
   const currentMaxSpellLevel = getMaxSpellLevel(characterClass, currentLevel);
   const newMaxSpellLevel = getMaxSpellLevel(characterClass, targetLevel);
   const gainsNewSpellLevel = newMaxSpellLevel > currentMaxSpellLevel;
-  
+
   // Get new class features
   const newFeatures = useMemo(() => {
-    const classKey = Object.keys(CLASS_FEATURES).find(c => 
+    const classKey = Object.keys(CLASS_FEATURES).find(c =>
       characterClass.toLowerCase().includes(c.toLowerCase())
     );
     return CLASS_FEATURES[classKey]?.[targetLevel] || [];
   }, [characterClass, targetLevel]);
-  
+
   // Load available new spells when gaining new spell level
   useEffect(() => {
     const loadNewSpells = async () => {
@@ -192,17 +200,17 @@ const LevelUpPanel = ({
         }
       }
     };
-    
+
     loadNewSpells();
   }, [characterClass, newMaxSpellLevel, gainsNewSpellLevel]);
-  
+
   // Handle ASI selection
   const handleAbilitySelect = (abilityKey) => {
     if (asiChoice !== 'asi') return;
-    
+
     const newSelections = [...selectedAbilities];
     const existingIndex = newSelections.indexOf(abilityKey);
-    
+
     if (existingIndex >= 0) {
       // Already selected - remove it
       newSelections.splice(existingIndex, 1);
@@ -210,26 +218,51 @@ const LevelUpPanel = ({
       // Can add (max 2 points total, can be same ability twice)
       newSelections.push(abilityKey);
     }
-    
+
     setSelectedAbilities(newSelections);
   };
-  
+
   // Get current ability score
   const getAbilityScore = (key) => {
     const ability = character?.abilityScores?.[key];
     if (!ability) return 10;
     return (ability.base || 10) + (ability.bonus || 0);
   };
-  
+
   // Calculate new ability score after ASI
   const getNewAbilityScore = (key) => {
     const current = getAbilityScore(key);
     const increases = selectedAbilities.filter(a => a === key).length;
     return Math.min(20, current + increases);
   };
-  
+
+  // HP Handlers
+  const handleRollHp = () => {
+    if (hpChoice !== 'roll') {
+      setHpChoice('roll');
+    }
+    const roll = Math.floor(Math.random() * hitDie) + 1;
+    setRolledHp(roll);
+    setHpRollLocked(true); // Lock choice once rolled initially
+  };
+
+  const handleRerollHp = () => {
+    if (!hasRerolled) {
+      const roll = Math.floor(Math.random() * hitDie) + 1;
+      setRolledHp(roll);
+      setHasRerolled(true);
+    }
+  };
+
+  const handleTakeAverage = () => {
+    setHpChoice('average');
+    setRolledHp(null);
+  };
+
   // Validate level up can be confirmed
   const canConfirm = useMemo(() => {
+    if (hpChoice === 'roll' && rolledHp === null) return false;
+
     if (isASILevel) {
       if (asiChoice === 'asi') {
         return selectedAbilities.length === 2;
@@ -238,8 +271,8 @@ const LevelUpPanel = ({
       }
     }
     return true;
-  }, [isASILevel, asiChoice, selectedAbilities, selectedFeat]);
-  
+  }, [isASILevel, asiChoice, selectedAbilities, selectedFeat, hpChoice, rolledHp]);
+
   // Handle confirm level up
   const handleConfirm = () => {
     const levelUpData = {
@@ -254,10 +287,10 @@ const LevelUpPanel = ({
       } : null,
       newSpells: newSpellSelections
     };
-    
+
     onConfirmLevelUp?.(levelUpData);
   };
-  
+
   return (
     <div className="level-up-panel">
       {/* Header */}
@@ -274,8 +307,8 @@ const LevelUpPanel = ({
       {/* Character Summary */}
       <div className="level-up-character">
         <div className="character-portrait">
-          <img 
-            src={character?.images?.token || '/assets/characterportraits/character_portraits_hero_tokens/fighter_male_human_token.webp'} 
+          <img
+            src={character?.images?.token || '/assets/characterportraits/character_portraits_hero_tokens/fighter_male_human_token.webp'}
             alt={character?.name}
           />
           <div className="level-badge old">{currentLevel}</div>
@@ -294,6 +327,32 @@ const LevelUpPanel = ({
           <span className="section-icon">❤️</span>
           Hit Points
         </div>
+
+        <div className="hp-choice-container">
+          <div className={`hp-choice-card ${hpChoice === 'average' || hpChoice === null ? 'selected' : ''} ${hpRollLocked && hpChoice !== 'average' ? 'disabled' : ''}`}
+            onClick={() => !hpRollLocked && handleTakeAverage()}>
+            <div className="hp-choice-title">Take Average</div>
+            <div className="hp-choice-value">{Math.floor(hitDie / 2) + 1} + CON</div>
+          </div>
+          <div className={`hp-choice-card ${hpChoice === 'roll' ? 'selected' : ''}`}
+            onClick={() => !hpRollLocked && handleRollHp()}>
+            <div className="hp-choice-title">Roll 1d{hitDie}</div>
+            {hpChoice === 'roll' && rolledHp !== null ? (
+              <div className="hp-roll-result">
+                <span className={`roll-value ${rolledHp === 1 ? 'nat1' : ''}`}>{rolledHp}</span>
+                {rolledHp === 1 && !hasRerolled && (
+                  <button className="reroll-btn" onClick={(e) => { e.stopPropagation(); handleRerollHp(); }}>Reroll 1</button>
+                )}
+                {rolledHp === 1 && hasRerolled && (
+                  <span className="rerolled-badge">Rerolled</span>
+                )}
+              </div>
+            ) : (
+              <div className="hp-choice-value">Click to Roll</div>
+            )}
+          </div>
+        </div>
+
         <div className="hp-increase-display">
           <div className="hp-current">
             {character?.hitPoints?.max || 0}
@@ -304,7 +363,9 @@ const LevelUpPanel = ({
           </div>
         </div>
         <div className="hp-formula">
-          (Average {Math.floor(hitDie / 2) + 1} from d{hitDie} + CON modifier)
+          {hpChoice === 'roll'
+            ? `(Rolled ${rolledHp || '?'} from d${hitDie} + CON modifier)`
+            : `(Average ${Math.floor(hitDie / 2) + 1} from d${hitDie} + CON modifier)`}
         </div>
       </div>
 
@@ -341,7 +402,7 @@ const LevelUpPanel = ({
             You can now cast <strong>Level {newMaxSpellLevel}</strong> spells!
           </div>
           {availableNewSpells.length > 0 && (
-            <button 
+            <button
               className="view-new-spells-btn"
               onClick={() => setShowSpellSelection(true)}
             >
@@ -376,10 +437,10 @@ const LevelUpPanel = ({
             <span className="section-icon">💪</span>
             Ability Score Improvement
           </div>
-          
+
           {/* Choice Toggle */}
           <div className="asi-choice-toggle">
-            <button 
+            <button
               className={`asi-toggle-btn ${asiChoice === 'asi' ? 'active' : ''}`}
               onClick={() => {
                 setAsiChoice('asi');
@@ -388,7 +449,7 @@ const LevelUpPanel = ({
             >
               +2 Ability Scores
             </button>
-            <button 
+            <button
               className={`asi-toggle-btn ${asiChoice === 'feat' ? 'active' : ''}`}
               onClick={() => {
                 setAsiChoice('feat');
@@ -398,7 +459,7 @@ const LevelUpPanel = ({
               Feat
             </button>
           </div>
-          
+
           {/* ASI Selection */}
           {asiChoice === 'asi' && (
             <div className="asi-selection">
@@ -415,9 +476,9 @@ const LevelUpPanel = ({
                   const increases = selectedAbilities.filter(a => a === ability.key).length;
                   const isMaxed = current >= 20;
                   const canAdd = !isMaxed && (selectedAbilities.length < 2 || increases > 0) && newScore < 20;
-                  
+
                   return (
-                    <div 
+                    <div
                       key={ability.key}
                       className={`ability-card ${increases > 0 ? 'selected' : ''} ${isMaxed ? 'maxed' : ''} ${!canAdd && increases === 0 ? 'disabled' : ''}`}
                       onClick={() => canAdd && handleAbilitySelect(ability.key)}
@@ -443,7 +504,7 @@ const LevelUpPanel = ({
               </div>
             </div>
           )}
-          
+
           {/* Feat Selection */}
           {asiChoice === 'feat' && (
             <div className="feat-selection">
@@ -452,7 +513,7 @@ const LevelUpPanel = ({
               </div>
               <div className="feat-list">
                 {COMMON_FEATS.map(feat => (
-                  <div 
+                  <div
                     key={feat.id}
                     className={`feat-card ${selectedFeat?.id === feat.id ? 'selected' : ''}`}
                     onClick={() => setSelectedFeat(feat)}
@@ -469,10 +530,14 @@ const LevelUpPanel = ({
 
       {/* Confirm Button */}
       <div className="level-up-actions">
-        <button className="level-up-cancel" onClick={onClose}>
-          Cancel
-        </button>
-        <button 
+        {hpRollLocked ? (
+          <div className="level-up-locked-msg">Choices are locked. Complete level up.</div>
+        ) : (
+          <button className="level-up-cancel" onClick={onClose}>
+            Cancel
+          </button>
+        )}
+        <button
           className="level-up-confirm"
           onClick={handleConfirm}
           disabled={!canConfirm}

@@ -1,6 +1,7 @@
 
 import { useEffect, useRef } from 'react';
 import { findPath } from '../../utils/pathfinding';
+import { isPositionOccupiedByToken } from '../../utils/largeCreatureMovement';
 import { transformMapCoordsToCanvas, transformMapCoordsToCanvasFreeGrid } from '../../utils/mapLoader';
 
 export const useAutoConfirmMovement = (state, dispatch, moveConfirmTimerRef) => {
@@ -34,37 +35,30 @@ export const useAutoConfirmMovement = (state, dispatch, moveConfirmTimerRef) => 
 
 // Helper function to find nearby doors within 1 square using proper coordinate transformation
 const findNearbyDoors = (state, canvasRef, videoRef) => {
-  console.log('[E Button] Checking for nearby doors...', {
-    hasSelectedChar: !!state.selectedChar,
-    doorsCount: state.doors?.length || 0,
-    selectedCharPos: state.selectedChar ? `${state.selectedChar.gridX},${state.selectedChar.gridY}` : 'none'
-  });
 
   if (!state.selectedChar || !state.doors || state.doors.length === 0) {
-    console.log('[E Button] No doors found or no character selected');
     return [];
   }
 
   const nearbyDoors = [];
   const { gridX, gridY } = state.selectedChar;
-  
+
   // Import the transform function locally to avoid circular dependencies
   // Determine if we're in free grid mode
   const isFreeGrid = state.settings.physicalGridSize === 'freegrid';
-  
+
   // Simple grid-based proximity check - check adjacent grid cells
   for (let i = 0; i < state.doors.length; i++) {
     const door = state.doors[i];
-    
+
     // Skip locked doors
     if (door.ds === 2) {
-      console.log(`[E Button] Skipping locked door: ${door._id}`);
       continue;
     }
-    
+
     // Try to get door position from different possible properties
     let doorCanvasX, doorCanvasY;
-    
+
     // Method 1: Check if door already has canvas coordinates
     if (door.canvasX !== undefined && door.canvasY !== undefined) {
       doorCanvasX = door.canvasX;
@@ -75,75 +69,55 @@ const findNearbyDoors = (state, canvasRef, videoRef) => {
       const [x1, y1, x2, y2] = door.c;
       const centerX = (x1 + x2) / 2;
       const centerY = (y1 + y2) / 2;
-      
+
       // Use the same transformation logic as the renderer
       const gridSize = state.gridConfiguration?.gridCellSize || state.gridSize || 50;
       const gridOffsetX = state.gridOffsetX || 0;
       const gridOffsetY = state.gridOffsetY || 0;
-      
-      if (isFreeGrid && videoRef?.current) {
-        // Use free grid transformation
-        const canvas = canvasRef?.current;
-        if (canvas) {
-          const transformed = transformMapCoordsToCanvasFreeGrid(
-            centerX, centerY,
-            state.mapDataDimensions,
-            canvas.width, canvas.height,
-            videoRef.current,
-            state.gridConfiguration
-          );
-          doorCanvasX = transformed.x;
-          doorCanvasY = transformed.y;
-        }
-      } else {
-        // Use standard grid transformation
-        const transformed = transformMapCoordsToCanvas(
-          centerX, centerY,
-          state.mapDataDimensions,
-          gridSize, gridOffsetX, gridOffsetY,
-          state.gridConfiguration
-        );
-        doorCanvasX = transformed.x;
-        doorCanvasY = transformed.y;
-      }
+
+      // Use unified transformation regardless of grid mode
+      const transformed = transformMapCoordsToCanvas(
+        centerX, centerY,
+        state.mapDataDimensions,
+        gridSize, gridOffsetX, gridOffsetY,
+        state.gridConfiguration
+      );
+      doorCanvasX = transformed.x;
+      doorCanvasY = transformed.y;
     }
     // Skip doors we can't position
     else {
-      console.log(`[E Button] Skipping door ${door._id} - no usable coordinates`);
       continue;
     }
-    
+
     // Convert canvas coordinates to grid coordinates
     const gridSize = state.gridConfiguration?.gridCellSize || state.gridSize || 50;
     const gridOffsetX = state.gridOffsetX || 0;
     const gridOffsetY = state.gridOffsetY || 0;
-    
+
     const doorGridX = Math.floor((doorCanvasX - gridOffsetX) / gridSize);
     const doorGridY = Math.floor((doorCanvasY - gridOffsetY) / gridSize);
-    
+
     // Check distance using Chebyshev distance (max of x and y differences)
     // This counts adjacent squares (including diagonals) as distance 1
     const distance = Math.max(
       Math.abs(gridX - doorGridX),
       Math.abs(gridY - doorGridY)
     );
-    
-    console.log(`[E Button] Door ${door._id}: canvas (${doorCanvasX}, ${doorCanvasY}) -> grid (${doorGridX}, ${doorGridY}), distance from player (${gridX},${gridY}): ${distance}, state: ${door.ds === 0 ? 'closed' : 'open'}`);
-    
+
+
     // Include doors within 1 square distance (including adjacent diagonals)
     if (distance <= 1) {
-      console.log(`[E Button] Found nearby door:`, door);
       nearbyDoors.push({
         door,
         distance
       });
     }
   }
-  
+
   // Sort by distance to prioritize the closest door
   nearbyDoors.sort((a, b) => a.distance - b.distance);
-  
-  console.log(`[E Button] Total nearby doors found: ${nearbyDoors.length}, sorted by distance`);
+
   return nearbyDoors;
 };
 
@@ -154,11 +128,11 @@ const showWarningFlash = (message = 'No doors nearby') => {
   if (existingFlash) {
     existingFlash.remove();
   }
-  
+
   const flash = document.createElement('div');
   flash.className = 'warning-flash';
   flash.textContent = message;
-  
+
   // Apply glassmorphic styling matching the right side panel
   Object.assign(flash.style, {
     position: 'fixed',
@@ -179,9 +153,9 @@ const showWarningFlash = (message = 'No doors nearby') => {
     pointerEvents: 'none',
     boxShadow: '0 0 24px rgba(0, 0, 0, 0.3)'
   });
-  
+
   document.body.appendChild(flash);
-  
+
   setTimeout(() => {
     if (flash.parentNode) {
       flash.parentNode.removeChild(flash);
@@ -189,7 +163,7 @@ const showWarningFlash = (message = 'No doors nearby') => {
   }, 1600);
 };
 
-export const useKeyboardControls = (state, dispatch, moveCharacter, removeCharacter, toggleBattlemapRotation, toggleDoor, canvasRef, videoRef) => {
+export const useKeyboardControls = (state, dispatch, moveCharacter, removeCharacter, toggleBattlemapRotation, toggleDoor, canvasRef, videoRef, hoveredFloorItem) => {
   useEffect(() => {
     const handleKeyPress = (e) => {
       if (e.key === 'Escape') {
@@ -200,10 +174,18 @@ export const useKeyboardControls = (state, dispatch, moveCharacter, removeCharac
         }
       }
 
-      if (e.key === 'Delete' && state.selectedChar) {
-        e.preventDefault();
-        removeCharacter(state.selectedChar.id);
-        return;
+      if (e.key === 'Delete') {
+        if (hoveredFloorItem) {
+          e.preventDefault();
+          dispatch({ type: 'REMOVE_FLOOR_ITEM', payload: { id: hoveredFloorItem.id } });
+          return;
+        }
+
+        if (state.selectedChar) {
+          e.preventDefault();
+          removeCharacter(state.selectedChar.id);
+          return;
+        }
       }
 
       if (e.key === 'Tab') {
@@ -214,61 +196,54 @@ export const useKeyboardControls = (state, dispatch, moveCharacter, removeCharac
 
       // E button door interaction
       if (e.key === 'e' || e.key === 'E') {
-        
-        console.log('[E Button v2] E key pressed, checking conditions...');
-        
+
+
         // Check if we're in a text input field or other interactive element
         const activeElement = document.activeElement;
         const isInteractiveElement = activeElement?.matches('input, textarea, select, [contenteditable="true"]');
-        
+
         if (isInteractiveElement) {
-          console.log('[E Button v2] Ignoring E key - focused on interactive element:', activeElement.tagName);
           // Don't prevent default when in interactive elements to allow normal typing
           return;
         }
-        
+
         // Only prevent default and handle door interaction when not in interactive elements
         e.preventDefault();
-        
+
         // Only work when a token is selected
         if (!state.selectedChar) {
-          console.log('[E Button v2] No character selected');
           showWarningFlash('No token selected');
           return;
         }
-        
-        console.log('[E Button v2] Character selected:', state.selectedChar);
-        
+
+
         // Force hard refresh of door data by accessing it multiple ways
         const doors = state.doors || [];
-        console.log('[E Button v2] Available doors:', doors.length, doors);
-        
+
         // Find nearby doors within 1 square using multiple methods
         let nearbyDoors = [];
-        
+
         // Method 1: Our standard detection
         nearbyDoors = findNearbyDoors(state, canvasRef, videoRef);
-        
+
         // Method 2: If that doesn't work, try a simpler approach
         if (nearbyDoors.length === 0 && doors.length > 0) {
-          console.log('[E Button] Trying fallback door detection...');
           const { gridX, gridY } = state.selectedChar;
-          
+
           // Determine if we're in free grid mode
           const isFreeGrid = state.settings.physicalGridSize === 'freegrid';
-          
+
           for (const door of doors) {
             if (!door._id) continue;
-            
+
             // Skip locked doors
             if (door.ds === 2) {
-              console.log(`[E Button] Skipping locked door: ${door._id}`);
               continue;
             }
-            
+
             // Try multiple coordinate extraction methods (same as main function)
             let doorCanvasX, doorCanvasY;
-            
+
             // Method 1: Check if door already has canvas coordinates
             if (door.canvasX !== undefined && door.canvasY !== undefined) {
               doorCanvasX = door.canvasX;
@@ -279,63 +254,44 @@ export const useKeyboardControls = (state, dispatch, moveCharacter, removeCharac
               const [x1, y1, x2, y2] = door.c;
               const centerX = (x1 + x2) / 2;
               const centerY = (y1 + y2) / 2;
-              
+
               // Use the same transformation logic as the renderer
               const gridSize = state.gridConfiguration?.gridCellSize || state.gridSize || 50;
               const gridOffsetX = state.gridOffsetX || 0;
               const gridOffsetY = state.gridOffsetY || 0;
-              
-              if (isFreeGrid && videoRef?.current) {
-                // Use free grid transformation
-                const canvas = canvasRef?.current;
-                if (canvas) {
-                  const transformed = transformMapCoordsToCanvasFreeGrid(
-                    centerX, centerY,
-                    state.mapDataDimensions,
-                    canvas.width, canvas.height,
-                    videoRef.current,
-                    state.gridConfiguration
-                  );
-                  doorCanvasX = transformed.x;
-                  doorCanvasY = transformed.y;
-                }
-              } else {
-                // Use standard grid transformation
-                const transformed = transformMapCoordsToCanvas(
-                  centerX, centerY,
-                  state.mapDataDimensions,
-                  gridSize, gridOffsetX, gridOffsetY,
-                  state.gridConfiguration
-                );
-                doorCanvasX = transformed.x;
-                doorCanvasY = transformed.y;
-              }
+
+              // Use unified transformation regardless of grid mode
+              const transformed = transformMapCoordsToCanvas(
+                centerX, centerY,
+                state.mapDataDimensions,
+                gridSize, gridOffsetX, gridOffsetY,
+                state.gridConfiguration
+              );
+              doorCanvasX = transformed.x;
+              doorCanvasY = transformed.y;
             }
             // Skip doors we can't position
             else {
-              console.log(`[E Button] Fallback - Skipping door ${door._id} - no usable coordinates`);
               continue;
             }
-            
+
             // Convert canvas coordinates to grid coordinates
             const gridSize = state.gridConfiguration?.gridCellSize || state.gridSize || 50;
             const gridOffsetX = state.gridOffsetX || 0;
             const gridOffsetY = state.gridOffsetY || 0;
-            
+
             const doorGridX = Math.floor((doorCanvasX - gridOffsetX) / gridSize);
             const doorGridY = Math.floor((doorCanvasY - gridOffsetY) / gridSize);
-            
+
             // Check distance using Chebyshev distance (max of x and y differences)
             const distance = Math.max(
               Math.abs(gridX - doorGridX),
               Math.abs(gridY - doorGridY)
             );
-            
-            console.log(`[E Button] Fallback - Door ${door._id}: canvas (${doorCanvasX}, ${doorCanvasY}) -> grid (${doorGridX}, ${doorGridY}), distance: ${distance}, state: ${door.ds === 0 ? 'closed' : 'open'}`);
-            
+
+
             // Include doors within 1 square distance (including adjacent diagonals)
             if (distance <= 1) {
-              console.log(`[E Button] Fallback found nearby door:`, door);
               nearbyDoors.push({
                 door,
                 distance
@@ -343,32 +299,27 @@ export const useKeyboardControls = (state, dispatch, moveCharacter, removeCharac
             }
           }
         }
-        
-        console.log('[E Button] Final nearby doors count:', nearbyDoors.length);
-        
+
+
         if (nearbyDoors.length === 0) {
-          console.log('[E Button] No nearby doors found with any method');
           showWarningFlash('No doors nearby');
           return;
         }
-        
+
         // Toggle only the closest door (first in sorted array)
         if (nearbyDoors.length > 0) {
           const closestDoor = nearbyDoors[0].door;
-          console.log(`[E Button] Toggling closest door:`, closestDoor._id);
-          
+
           // Try to toggle the door and handle potential errors
           try {
             toggleDoor(closestDoor._id);
           } catch (error) {
-            console.log('[E Button] Error toggling door:', error);
             showWarningFlash('Cannot open door');
           }
         } else {
           // This case handles when nearbyDoors.length > 0 but toggleDoor might fail
-          console.log('[E Button] No doors to toggle');
         }
-        
+
         return;
       }
 
@@ -377,7 +328,7 @@ export const useKeyboardControls = (state, dispatch, moveCharacter, removeCharac
         let deltaY = 0;
         const isFlipped = state.battlemapRotation === 180;
 
-        switch(e.key) {
+        switch (e.key) {
           case 'ArrowUp':
             e.preventDefault();
             deltaY = isFlipped ? 1 : -1;
@@ -406,18 +357,21 @@ export const useKeyboardControls = (state, dispatch, moveCharacter, removeCharac
         // Use freegrid flag if set, but internal logic should now be unified
         const isFreeGrid = state.settings.physicalGridSize === 'freegrid';
 
+        // Combine map walls and custom walls — customWalls already in FVTT format
+        const allWallsCombined = [...(state.mapWalls || []), ...(state.customWalls || [])];
+
         const path = findPath(
           state.selectedChar.gridX,
           state.selectedChar.gridY,
           newGridX,
           newGridY,
-          state.mapWalls,
+          allWallsCombined,
           4,
           state.gridConfiguration.gridColumns,
           state.gridConfiguration.gridRows,
-          state.gridSize,
-          state.gridOffsetX,
-          state.gridOffsetY,
+          state.gridConfiguration.gridCellSize || state.gridSize,
+          state.gridConfiguration.gridOffsetX || state.gridOffsetX,
+          state.gridConfiguration.gridOffsetY || state.gridOffsetY,
           state.mapDataDimensions,
           isFreeGrid,
           canvasRef.current,
@@ -425,6 +379,11 @@ export const useKeyboardControls = (state, dispatch, moveCharacter, removeCharac
         );
 
         if (path && (newGridX !== state.selectedChar.gridX || newGridY !== state.selectedChar.gridY)) {
+          // Check if destination is occupied by another token (D&D 5e: can't end on occupied square)
+          const allEntities = [...(state.characters || []), ...(state.enemies || [])];
+          if (isPositionOccupiedByToken(newGridX, newGridY, state.selectedChar.size || 'M', allEntities, state.selectedChar.id)) {
+            return; // Silently block - arrow key movement is 1 square at a time
+          }
           moveCharacter(newGridX, newGridY);
         }
       }
@@ -444,8 +403,14 @@ export const useCanvasResize = (state, dispatch, updateSettings, updateFogOfWar,
       const canvasWidth = window.innerWidth;
       const canvasHeight = window.innerHeight;
 
-      canvas.width = canvasWidth;
-      canvas.height = canvasHeight;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = canvasWidth * dpr;
+      canvas.height = canvasHeight * dpr;
+      canvas.style.width = `${canvasWidth}px`;
+      canvas.style.height = `${canvasHeight}px`;
+
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       // 1. Calculate Rendered Map Dimensions (Fit to Screen)
       // We always fit the map to the screen (contain)
@@ -501,13 +466,13 @@ export const useCanvasResize = (state, dispatch, updateSettings, updateFogOfWar,
         gridRows = Math.round(renderedMapHeight / gridSize);
 
       } else if (isFreeGrid) {
-         // Free Scale Mode: User defines Grid Size (Px) relative to MAP
-         // This ensures it scales with the window
-         const baseGridSize = state.gridSize || 60; // This is Px on Source Map
-         gridSize = baseGridSize * scaleFactor;
+        // Free Scale Mode: User defines Grid Size (Px) relative to MAP
+        // This ensures it scales with the window
+        const baseGridSize = state.gridSize || 60; // This is Px on Source Map
+        gridSize = baseGridSize * scaleFactor;
 
-         gridCols = Math.floor(renderedMapWidth / gridSize);
-         gridRows = Math.floor(renderedMapHeight / gridSize);
+        gridCols = Math.floor(renderedMapWidth / gridSize);
+        gridRows = Math.floor(renderedMapHeight / gridSize);
 
       } else {
         // Auto Scale (Default) - 1 Inch per grid at 16:9 (Standard Web Assumption)
@@ -702,18 +667,24 @@ export const useCanvasResize = (state, dispatch, updateSettings, updateFogOfWar,
 
 export const useFogOfWarLogic = (state, updateFogOfWar, updateExploredCells, canvasRef, explorationCanvasRef, fowManagerRef, realTimeVisionManagerRef) => {
   const previousGridConfigRef = useRef(null);
-  
+
   useEffect(() => {
     if (state.settings.fogOfWarEnabled) {
       let visionData;
       const stateWithCanvas = { ...state, canvas: canvasRef.current };
-      
+
       // Calculate vision using the appropriate system
       if (state.visionSystem === 'realtime_vision') {
-        visionData = realTimeVisionManagerRef.current.calculateRealTimeVision(stateWithCanvas, true);
+        visionData = realTimeVisionManagerRef.current.calculateRealTimeVision(stateWithCanvas, false);
       } else {
-        visionData = fowManagerRef.current.calculateFogOfWar(stateWithCanvas, state.visionSystem, true);
+        visionData = fowManagerRef.current.calculateFogOfWar(stateWithCanvas, state.visionSystem, false);
       }
+
+      // Debug: Log removed for performance
+      // if (!useFogOfWarLogic._lastLog || Date.now() - useFogOfWarLogic._lastLog > 1000) {
+      //   console.log('[useFogOfWarLogic] Calculated:', state.visionSystem, 'Polygons:', visionData.visionPolygons?.length);
+      //   useFogOfWarLogic._lastLog = Date.now();
+      // }
 
       updateFogOfWar(visionData);
 
@@ -738,7 +709,9 @@ export const useFogOfWarLogic = (state, updateFogOfWar, updateExploredCells, can
           // Ensure exploration canvas matches main canvas dimensions
           if (expCanvas.width !== canvasRef.current.width || expCanvas.height !== canvasRef.current.height) {
             expCanvas.width = canvasRef.current.width;
-            expCanvas.height = expCanvas.height;
+            expCanvas.height = canvasRef.current.height;
+            const dpr = window.devicePixelRatio || 1;
+            expCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
           }
 
           // Use 'source-over' to draw exploration areas - this marks which areas have been explored
@@ -759,6 +732,9 @@ export const useFogOfWarLogic = (state, updateFogOfWar, updateExploredCells, can
           });
 
           expCtx.globalCompositeOperation = 'source-over';
+          // Bump exploration canvas version so the fog cache in
+          // GameBoardRenderer.drawFogOfWar knows to repaint.
+          expCanvas.__fogVersion = (expCanvas.__fogVersion || 0) + 1;
         }
       } else {
         // Reset mode: clear all exploration memory
@@ -767,6 +743,7 @@ export const useFogOfWarLogic = (state, updateFogOfWar, updateExploredCells, can
           const expCanvas = explorationCanvasRef.current;
           const expCtx = expCanvas.getContext('2d');
           expCtx.clearRect(0, 0, expCanvas.width, expCanvas.height);
+          expCanvas.__fogVersion = (expCanvas.__fogVersion || 0) + 1;
         }
       }
     }
@@ -783,7 +760,9 @@ export const useFogOfWarLogic = (state, updateFogOfWar, updateExploredCells, can
     state.gridSize,
     state.gridOffsetX,
     state.gridOffsetY,
-    state.gridConfiguration
+    state.gridConfiguration,
+    state.customWalls,
+    state.mapWalls
   ]);
 
   // Reset exploration memory when exploration mode changes
@@ -793,6 +772,7 @@ export const useFogOfWarLogic = (state, updateFogOfWar, updateExploredCells, can
       const expCanvas = explorationCanvasRef.current;
       const expCtx = expCanvas.getContext('2d');
       expCtx.clearRect(0, 0, expCanvas.width, expCanvas.height);
+      expCanvas.__fogVersion = (expCanvas.__fogVersion || 0) + 1;
     }
   }, [state.settings.fogExplorationMode]);
 
@@ -803,26 +783,27 @@ export const useFogOfWarLogic = (state, updateFogOfWar, updateExploredCells, can
       const expCanvas = explorationCanvasRef.current;
       const expCtx = expCanvas.getContext('2d');
       expCtx.clearRect(0, 0, expCanvas.width, expCanvas.height);
+      expCanvas.__fogVersion = (expCanvas.__fogVersion || 0) + 1;
     }
   }, [state.visionSystem]);
 
   // Preserve exploration memory and update vision during screen resize
   useEffect(() => {
     if (!state.settings.fogOfWarEnabled) return;
-    
+
     const currentConfig = state.gridConfiguration;
     const previousConfig = previousGridConfigRef.current;
-    
+
     // Initialize previous config on first run
     if (!previousConfig) {
       previousGridConfigRef.current = currentConfig;
       return;
     }
-    
+
     // Check if grid mode actually changed (not just screen size)
     const gridModeChanged = previousConfig.gridMode !== currentConfig.gridMode;
     const physicalGridSizeChanged = state.settings.physicalGridSize !== state.settings.physicalGridSize;
-    
+
     // Reset only for actual grid system changes, not viewport resize
     if (gridModeChanged || physicalGridSizeChanged) {
       console.log('[FogOfWar] Grid system changed, resetting exploration memory');
@@ -831,36 +812,44 @@ export const useFogOfWarLogic = (state, updateFogOfWar, updateExploredCells, can
         const expCanvas = explorationCanvasRef.current;
         const expCtx = expCanvas.getContext('2d');
         expCtx.clearRect(0, 0, expCanvas.width, expCanvas.height);
+        expCanvas.__fogVersion = (expCanvas.__fogVersion || 0) + 1;
       }
     } else {
       // For viewport resize only: preserve exploration memory but update vision
       if (explorationCanvasRef.current && canvasRef.current) {
         const expCanvas = explorationCanvasRef.current;
         const mainCanvas = canvasRef.current;
-        
+
         // Check if canvas dimensions changed (viewport resize)
         if (expCanvas.width !== mainCanvas.width || expCanvas.height !== mainCanvas.height) {
           console.log('[FogOfWar] Viewport resize detected, preserving exploration memory but updating vision');
-          
+
           // Preserve existing exploration data by copying to temporary canvas
           const tempCanvas = document.createElement('canvas');
           tempCanvas.width = expCanvas.width;
           tempCanvas.height = expCanvas.height;
           const tempCtx = tempCanvas.getContext('2d');
           tempCtx.drawImage(expCanvas, 0, 0);
-          
+
           // Update exploration canvas to new dimensions
           expCanvas.width = mainCanvas.width;
           expCanvas.height = mainCanvas.height;
           const expCtx = expCanvas.getContext('2d');
-          
+
           // Scale preserved exploration data to new canvas size
+          expCtx.save();
+          expCtx.setTransform(1, 0, 0, 1, 0, 0);
           expCtx.drawImage(
             tempCanvas,
             0, 0, tempCanvas.width, tempCanvas.height,
             0, 0, expCanvas.width, expCanvas.height
           );
-          
+          expCtx.restore();
+
+          const dpr = window.devicePixelRatio || 1;
+          expCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          expCanvas.__fogVersion = (expCanvas.__fogVersion || 0) + 1;
+
           // Force vision recalculation with new screen dimensions
           if (state.visionSystem === 'realtime_vision') {
             const stateWithCanvas = { ...state, canvas: mainCanvas };
@@ -874,7 +863,7 @@ export const useFogOfWarLogic = (state, updateFogOfWar, updateExploredCells, can
         }
       }
     }
-    
+
     // Update previous config reference
     previousGridConfigRef.current = currentConfig;
   }, [

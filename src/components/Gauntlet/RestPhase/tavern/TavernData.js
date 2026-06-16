@@ -268,6 +268,64 @@ export const RUMORS = {
 };
 
 // ============================================================================
+// LIAR'S DICE CONFIGURATION
+// ============================================================================
+
+export const LIARS_DICE_CONFIG = {
+  minPlayers: 2,
+  maxPlayers: 6,
+  maxHumanPlayers: 4,  // Up to 4 player characters
+  maxNPCs: 2,          // Up to 2 NPCs to fill slots
+  
+  // Dice configuration
+  dicePerPlayer: {
+    min: 3,
+    max: 6,
+    default: 5
+  },
+  
+  // Betting
+  minBet: 5,
+  maxBet: 100,
+  
+  // Timing
+  lobbyTimeoutSeconds: 60,
+  turnTimeoutSeconds: 30,
+  
+  // Game modes
+  gameModes: {
+    singleRound: {
+      id: 'singleRound',
+      name: 'Winner Takes All',
+      description: 'One round, winner gets the entire pot',
+      icon: '💰'
+    },
+    elimination: {
+      id: 'elimination',
+      name: 'Elimination',
+      description: 'Losers lose a die each round until one remains',
+      icon: '⚔️'
+    }
+  },
+  
+  // Optional rules
+  enableSpotOnDefault: true,
+  
+  // Face value names for display
+  faceNames: ['', 'Ones', 'Twos', 'Threes', 'Fours', 'Fives', 'Sixes']
+};
+
+// Liar's Dice result messages
+export const LIARS_DICE_MESSAGES = {
+  bluffCalledCorrect: 'LIAR! The bid was a bluff!',
+  bluffCalledWrong: 'The bid was true! Challenger loses!',
+  spotOnCorrect: 'SPOT ON! The bid was exactly correct!',
+  spotOnWrong: 'Not quite! The spot-on call was wrong!',
+  npcWins: 'The tavern regulars take the pot!',
+  playerWins: '{name} wins the pot of {gold} gold!'
+};
+
+// ============================================================================
 // BAR FIGHT SYSTEM
 // ============================================================================
 

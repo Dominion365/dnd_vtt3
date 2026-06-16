@@ -62,12 +62,14 @@ export const CONDITIONS = [
   }
 ];
 
+// 2024 PHB Exhaustion (p365): Cumulative condition.
+// D20 Tests reduced by 2 × level, Speed reduced by 5 × level ft, Death at 6.
 export const EXHAUSTION_LEVELS = [
   { level: 0, effect: 'No exhaustion' },
-  { level: 1, effect: 'Disadvantage on ability checks' },
-  { level: 2, effect: 'Speed halved' },
-  { level: 3, effect: 'Disadvantage on attack rolls and saving throws' },
-  { level: 4, effect: 'Hit point maximum halved' },
-  { level: 5, effect: 'Speed reduced to 0' },
+  { level: 1, effect: '−2 to d20 Tests, −5 ft Speed' },
+  { level: 2, effect: '−4 to d20 Tests, −10 ft Speed' },
+  { level: 3, effect: '−6 to d20 Tests, −15 ft Speed' },
+  { level: 4, effect: '−8 to d20 Tests, −20 ft Speed' },
+  { level: 5, effect: '−10 to d20 Tests, −25 ft Speed' },
   { level: 6, effect: 'Death' }
 ];

@@ -34,8 +34,15 @@
 }
 
 @keyframes levelUpBounce {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-5px); }
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-5px);
+  }
 }
 
 .level-up-text {
@@ -142,6 +149,108 @@
 }
 
 /* HP Section */
+.hp-choice-container {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.hp-choice-card {
+  flex: 1;
+  padding: 12px;
+  border-radius: 8px;
+  background: rgba(40, 40, 60, 0.4);
+  border: 1px solid var(--border-subtle);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: center;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 80px;
+}
+
+.hp-choice-card:hover:not(.disabled) {
+  background: rgba(155, 89, 182, 0.2);
+  border-color: var(--border-active);
+}
+
+.hp-choice-card.selected {
+  background: rgba(155, 89, 182, 0.25);
+  border-color: var(--accent-purple);
+  box-shadow: 0 0 10px rgba(155, 89, 182, 0.3);
+}
+
+.hp-choice-card.disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  filter: grayscale(100%);
+}
+
+.hp-choice-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+}
+
+.hp-choice-value {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--color-health);
+}
+
+.hp-roll-result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.roll-value {
+  font-size: 1.4rem;
+  font-weight: bold;
+  color: var(--color-health);
+}
+
+.roll-value.nat1 {
+  color: var(--color-danger);
+}
+
+.reroll-btn {
+  background: rgba(255, 74, 74, 0.2);
+  border: 1px solid rgba(255, 74, 74, 0.5);
+  color: var(--color-danger);
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.reroll-btn:hover {
+  background: rgba(255, 74, 74, 0.4);
+}
+
+.rerolled-badge {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.level-up-locked-msg {
+  flex: 1;
+  padding: 12px;
+  text-align: center;
+  color: var(--color-warning);
+  font-size: 0.85rem;
+  font-weight: 600;
+  font-style: italic;
+}
+
 .hp-section .hp-increase-display {
   display: flex;
   align-items: center;

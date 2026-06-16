@@ -9,6 +9,67 @@
   gap: 12px;
 }
 
+/* Merchant Selector */
+.merchant-selector {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  background: rgba(30, 30, 50, 0.5);
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+}
+
+.merchant-selector-label {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.merchant-selector-buttons {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.merchant-selector-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: rgba(40, 40, 60, 0.4);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-width: 70px;
+}
+
+.merchant-selector-btn:hover {
+  background: rgba(155, 89, 182, 0.2);
+  border-color: var(--border-active);
+}
+
+.merchant-selector-btn.active {
+  background: rgba(155, 89, 182, 0.3);
+  border-color: var(--accent-purple);
+  color: var(--accent-purple);
+  box-shadow: 0 0 10px rgba(155, 89, 182, 0.3);
+}
+
+.merchant-selector-icon {
+  font-size: 1.5rem;
+}
+
+.merchant-selector-name {
+  font-weight: 500;
+  font-size: 0.65rem;
+}
+
 .merchant-header {
   display: flex;
   align-items: center;
@@ -17,6 +78,36 @@
   background: rgba(40, 40, 60, 0.4);
   border-radius: 10px;
   border: 1px solid var(--border-subtle);
+  position: relative;
+}
+
+/* Talk to Merchant Button */
+.merchant-talk-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, rgba(155, 89, 182, 0.3), rgba(155, 89, 182, 0.2));
+  border: 1px solid var(--accent-purple);
+  color: var(--accent-purple);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.merchant-talk-btn:hover {
+  background: linear-gradient(135deg, rgba(155, 89, 182, 0.5), rgba(155, 89, 182, 0.3));
+  box-shadow: 0 0 15px rgba(155, 89, 182, 0.4);
+  transform: translateY(-2px);
+}
+
+.merchant-talk-btn:active {
+  transform: translateY(0);
 }
 
 .merchant-portrait {
@@ -44,6 +135,21 @@
   font-size: 0.7rem;
   color: var(--text-muted);
   font-style: italic;
+}
+
+.merchant-location {
+  font-size: 0.65rem;
+  color: var(--accent-purple);
+  margin-top: 2px;
+}
+
+.merchant-special-info {
+  font-size: 0.65rem;
+  color: var(--color-success);
+  background: rgba(74, 255, 122, 0.1);
+  padding: 4px 8px;
+  border-radius: 4px;
+  margin-top: 6px;
 }
 
 .merchant-tabs {
@@ -396,6 +502,417 @@
   transition: all 0.2s ease;
 }
 
-.haggle-attempt:hover {
+.haggle-attempt:hover:not(:disabled) {
   box-shadow: 0 0 15px var(--accent-purple-glow);
+}
+
+.haggle-attempt:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Reserve Button */
+.merchant-btn.reserve {
+  background: rgba(100, 149, 237, 0.2);
+  color: #6495ed;
+  padding: 6px 8px;
+  border-color: rgba(100, 149, 237, 0.3);
+}
+
+.merchant-btn.reserve:hover:not(:disabled) {
+  background: rgba(100, 149, 237, 0.3);
+}
+
+.merchant-btn.reserve.reserved {
+  background: rgba(100, 149, 237, 0.4);
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.merchant-btn.reserve.full {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.merchant-btn.reserve:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Reserved tag in item list */
+.reserved-tag {
+  font-size: 0.6rem;
+  color: #6495ed;
+  background: rgba(100, 149, 237, 0.2);
+  padding: 2px 6px;
+  border-radius: 4px;
+  margin-left: 4px;
+}
+
+/* Item in storage styling */
+.merchant-item.in-storage {
+  border-color: rgba(100, 149, 237, 0.4);
+  background: rgba(100, 149, 237, 0.1);
+}
+
+/* Haggle disabled state */
+.merchant-btn.haggle.disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.merchant-btn.haggle:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Haggle stat rows */
+.haggle-stat-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+}
+
+.haggle-stat-label {
+  color: var(--text-muted);
+}
+
+.haggle-stat-value {
+  font-weight: 600;
+  color: var(--accent-gold);
+}
+
+.haggle-stat-breakdown {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  text-align: center;
+  margin-top: 4px;
+}
+
+.haggle-dice-mode {
+  text-align: center;
+  padding: 8px;
+  background: rgba(155, 89, 182, 0.1);
+  border-radius: 6px;
+  margin-top: 8px;
+  font-size: 0.75rem;
+  color: var(--accent-purple);
+}
+
+.haggle-already-done {
+  margin-top: 8px;
+  color: var(--color-health);
+  font-weight: 500;
+}
+
+/* Enhanced haggle roll display */
+.haggle-roll {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 0.85rem;
+  margin-bottom: 8px;
+}
+
+.roll-dice {
+  font-size: 1.2rem;
+}
+
+.roll-natural {
+  font-weight: 700;
+  color: var(--accent-gold);
+}
+
+.roll-bonus {
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+}
+
+.roll-equals {
+  color: var(--text-muted);
+}
+
+.roll-total {
+  font-weight: 700;
+  font-size: 1rem;
+  padding: 2px 8px;
+  background: rgba(60, 60, 80, 0.4);
+  border-radius: 4px;
+}
+
+.roll-total.crit {
+  color: var(--accent-gold);
+  background: rgba(255, 215, 0, 0.2);
+}
+
+.roll-total.fumble {
+  color: var(--color-health);
+  background: rgba(255, 74, 74, 0.2);
+}
+
+.roll-vs {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.crit-banner {
+  color: var(--accent-gold);
+  font-weight: 700;
+  font-size: 1rem;
+  margin: 8px 0;
+  animation: crit-glow 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes crit-glow {
+  from { text-shadow: 0 0 5px rgba(255, 215, 0, 0.5); }
+  to { text-shadow: 0 0 15px rgba(255, 215, 0, 0.8); }
+}
+
+.fumble-banner {
+  color: var(--color-health);
+  font-weight: 700;
+  font-size: 1rem;
+  margin: 8px 0;
+}
+
+/* Haggle result with critical styling */
+.haggle-result.critical.success {
+  background: rgba(255, 215, 0, 0.2);
+  border: 1px solid rgba(255, 215, 0, 0.4);
+}
+
+.haggle-result.critical.failure {
+  background: rgba(255, 74, 74, 0.25);
+  border: 1px solid rgba(255, 74, 74, 0.5);
+}
+
+/* Merchant title */
+.merchant-title {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+/* Item skill bonuses */
+.merchant-item-bonuses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.skill-bonus {
+  font-size: 0.6rem;
+  color: var(--color-success);
+  background: rgba(74, 255, 122, 0.1);
+  padding: 2px 4px;
+  border-radius: 3px;
+}
+
+/* Item favor bonus */
+.merchant-item-favor {
+  font-size: 0.6rem;
+  color: var(--accent-purple);
+  margin-top: 2px;
+}
+
+/* Rarity styling for various rarities */
+.merchant-item.rarity-uncommon {
+  border-color: rgba(74, 255, 122, 0.4);
+  background: rgba(74, 255, 122, 0.08);
+}
+
+.merchant-item.rarity-very-rare {
+  border-color: rgba(148, 103, 255, 0.5);
+  background: rgba(148, 103, 255, 0.12);
+}
+
+.merchant-item.rarity-epic {
+  border-color: rgba(255, 74, 220, 0.5);
+  background: rgba(255, 74, 220, 0.1);
+}
+
+.merchant-item.rarity-legendary {
+  border-color: rgba(255, 165, 0, 0.5);
+  background: rgba(255, 165, 0, 0.1);
+}
+
+.merchant-item.rarity-mythic {
+  border-color: rgba(255, 74, 74, 0.5);
+  background: rgba(255, 74, 74, 0.08);
+  box-shadow: 0 0 10px rgba(255, 74, 74, 0.2);
+}
+
+/* DC rarity indicator */
+.haggle-stat-value .dc-rarity {
+  font-size: 0.7rem;
+  font-weight: 400;
+  color: var(--text-muted);
+  margin-left: 4px;
+}
+
+/* Detailed bonus breakdown */
+.haggle-bonus-breakdown {
+  background: rgba(40, 40, 60, 0.4);
+  border-radius: 8px;
+  padding: 10px;
+  margin: 10px 0;
+  border: 1px solid var(--border-subtle);
+}
+
+.haggle-bonus-breakdown .bonus-header {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+
+.haggle-bonus-breakdown .bonus-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 0;
+  font-size: 0.8rem;
+}
+
+.haggle-bonus-breakdown .bonus-label {
+  color: var(--text-secondary);
+}
+
+.haggle-bonus-breakdown .bonus-value {
+  font-weight: 600;
+  color: var(--color-success);
+  min-width: 40px;
+  text-align: right;
+}
+
+.haggle-bonus-breakdown .bonus-row.total {
+  border-top: 1px solid var(--border-subtle);
+  margin-top: 6px;
+  padding-top: 8px;
+}
+
+.haggle-bonus-breakdown .bonus-row.total .bonus-label {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.haggle-bonus-breakdown .bonus-row.total .bonus-value {
+  color: var(--accent-gold);
+  font-size: 1rem;
+}
+
+/* Storage Feedback Message */
+.storage-message {
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: center;
+  animation: storageFadeInOut 2s ease-in-out forwards;
+}
+
+.storage-message-success {
+  background: rgba(74, 255, 122, 0.15);
+  color: var(--color-success);
+  border: 1px solid rgba(74, 255, 122, 0.3);
+}
+
+.storage-message-error {
+  background: rgba(255, 74, 74, 0.15);
+  color: var(--color-health);
+  border: 1px solid rgba(255, 74, 74, 0.3);
+}
+
+.storage-message-warning {
+  background: rgba(255, 170, 74, 0.15);
+  color: var(--color-warning);
+  border: 1px solid rgba(255, 170, 74, 0.3);
+}
+
+@keyframes storageFadeInOut {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  15% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  85% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+/* Cannot Shop Notice */
+.merchant-cannot-shop-notice {
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: center;
+  background: rgba(255, 74, 74, 0.2);
+  color: var(--color-health);
+  border: 1px solid rgba(255, 74, 74, 0.4);
+  animation: pulseWarning 2s ease-in-out infinite;
+}
+
+@keyframes pulseWarning {
+  0%, 100% {
+    box-shadow: 0 0 5px rgba(255, 74, 74, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 15px rgba(255, 74, 74, 0.5);
+  }
+}
+
+/* Cannot Shop Empty State */
+.merchant-empty.cannot-shop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 30px 20px;
+}
+
+.cannot-shop-icon {
+  font-size: 2.5rem;
+  opacity: 0.7;
+}
+
+.cannot-shop-text {
+  font-size: 0.9rem;
+  color: var(--color-health);
+  font-weight: 500;
+}
+
+.cannot-shop-hint {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+/* Shopping Disabled List State */
+.merchant-items-list.shopping-disabled {
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+/* Cannot Shop Banner in Haggle Result */
+.cannot-shop-banner {
+  color: var(--color-health);
+  font-weight: 700;
+  font-size: 0.9rem;
+  margin: 8px 0;
+  padding: 6px 12px;
+  background: rgba(255, 74, 74, 0.2);
+  border-radius: 6px;
+  border: 1px solid rgba(255, 74, 74, 0.4);
 }

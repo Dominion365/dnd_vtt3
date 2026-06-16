@@ -28,7 +28,7 @@ export class TurnSystem {
 
   startCombat() {
     console.log('[Turn] Starting combat');
-    
+
     this.round = 1;
     this.combatActive = true;
     this.turnOrder = this.rollInitiative();
@@ -64,7 +64,7 @@ export class TurnSystem {
 
     initiativeRolls.sort((a, b) => b.initiative - a.initiative);
 
-    console.log('[Turn] Initiative order:', 
+    console.log('[Turn] Initiative order:',
       initiativeRolls.map(r => `${r.entity.role || r.entity.name}: ${r.initiative}`).join(', ')
     );
 
@@ -93,13 +93,18 @@ export class TurnSystem {
     console.log(`[Turn] ${entity.role || entity.name}'s turn (${MAX_ACTIONS_PER_TURN} actions)`);
 
     if (!entity.isPlayer) {
-      setTimeout(() => this.executeAITurn(entity), 1000);
+      const aiEnabled = this.gameState.settings?.enableEnemyAI !== false;
+      if (aiEnabled) {
+        setTimeout(() => this.executeAITurn(entity), 1000);
+      } else {
+        console.log(`[Turn] AI disabled, waiting for manual input for ${entity.name}`);
+      }
     }
   }
 
   async executeAITurn(enemy) {
     console.log(`[Turn] Executing AI turn for ${enemy.name}`);
-    
+
     this.dispatch({
       type: 'EXECUTE_AI_TURN',
       payload: {
@@ -123,7 +128,7 @@ export class TurnSystem {
 
   performAction(entity, actionType, data = {}) {
     const check = this.canPerformAction(entity, actionType);
-    
+
     if (!check.canPerform) {
       console.warn(`[Turn] Cannot perform action: ${check.reason}`);
       return false;
@@ -146,10 +151,10 @@ export class TurnSystem {
 
   endTurnEarly(entity) {
     const actionsRemaining = entity.actionsRemaining || 0;
-    
+
     if (actionsRemaining > 0) {
       const bonusGained = actionsRemaining;
-      
+
       this.dispatch({
         type: 'EARLY_TURN_END_BONUS',
         payload: {

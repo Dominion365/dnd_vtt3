@@ -1,0 +1,380 @@
+/* Levels Panel Styles */
+
+.levels-panel {
+    position: fixed;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    border: 2px solid #4a90e2;
+    border-radius: 12px;
+    padding: 0;
+    min-width: 350px;
+    max-width: 400px;
+    box-shadow: 0 8px 32px rgba(74, 144, 226, 0.3),
+        0 0 20px rgba(74, 144, 226, 0.2);
+    z-index: 10001;
+    font-family: 'Inter', sans-serif;
+    color: #fff;
+    max-height: 80vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    top: 60px;
+    right: 20px;
+}
+
+.levels-panel .panel-header {
+    background: linear-gradient(135deg, #4a90e2 0%, #357abd 100%);
+    padding: 12px 16px;
+    border-radius: 10px 10px 0 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: grab;
+    cursor: -webkit-grab;
+    user-select: none;
+}
+
+.levels-panel .panel-header:active {
+    cursor: grabbing;
+    cursor: -webkit-grabbing;
+}
+
+.levels-panel .panel-header h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: #fff;
+}
+
+.levels-panel .close-button {
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    color: #fff;
+    font-size: 24px;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+}
+
+.levels-panel .close-button:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: scale(1.1);
+}
+
+.levels-panel .panel-content {
+    padding: 16px;
+    overflow-y: auto;
+    flex: 1;
+    max-height: calc(80vh - 50px);
+}
+
+.levels-panel .panel-section {
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.levels-panel .panel-section:last-child {
+    border-bottom: none;
+}
+
+.levels-panel .panel-section label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    font-size: 13px;
+    color: #4a90e2;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.levels-panel .button-group {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.levels-panel .tool-button,
+.levels-panel .action-button {
+    flex: 1;
+    padding: 8px 12px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 6px;
+    color: #fff;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.levels-panel .tool-button:hover,
+.levels-panel .action-button:hover {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: #4a90e2;
+    transform: translateY(-1px);
+}
+
+.levels-panel .tool-button.active,
+.levels-panel .action-button.active {
+    background: linear-gradient(135deg, #4a90e2 0%, #357abd 100%);
+    border-color: #4a90e2;
+    box-shadow: 0 0 10px rgba(74, 144, 226, 0.4);
+}
+
+.levels-panel .action-button.primary {
+    background: linear-gradient(135deg, #28a745 0%, #218838 100%);
+    border-color: #28a745;
+}
+
+.levels-panel .action-button.primary:hover {
+    background: linear-gradient(135deg, #2ecc51 0%, #25a83e 100%);
+    box-shadow: 0 0 10px rgba(40, 167, 69, 0.4);
+}
+
+.levels-panel .action-button.danger {
+    background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+    border-color: #dc3545;
+}
+
+.levels-panel .action-button.danger:hover {
+    background: linear-gradient(135deg, #e4606d 0%, #d63544 100%);
+    box-shadow: 0 0 10px rgba(220, 53, 69, 0.4);
+}
+
+.levels-panel .action-button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.levels-panel .help-text-small {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.6);
+    margin-top: 4px;
+    font-style: italic;
+}
+
+.levels-panel .help-text {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.7);
+    line-height: 1.6;
+    background: rgba(255, 255, 255, 0.05);
+    padding: 10px;
+    border-radius: 6px;
+    border-left: 3px solid #4a90e2;
+}
+
+.levels-panel .highlight-section {
+    background: rgba(74, 144, 226, 0.1);
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(74, 144, 226, 0.3);
+}
+
+.levels-panel .status-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.levels-panel .status-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 10px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 4px;
+    font-size: 12px;
+}
+
+.levels-panel .status-item.complete {
+    background: rgba(40, 167, 69, 0.2);
+    border: 1px solid rgba(40, 167, 69, 0.4);
+}
+
+.levels-panel .status-item.pending {
+    background: rgba(255, 193, 7, 0.1);
+    border: 1px solid rgba(255, 193, 7, 0.3);
+}
+
+.levels-panel .status-label {
+    color: rgba(255, 255, 255, 0.8);
+    font-weight: 500;
+}
+
+.levels-panel .status-value {
+    color: #4a90e2;
+    font-weight: 600;
+}
+
+/* Zone List */
+.levels-panel .zone-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.levels-panel .zone-item {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 6px;
+    padding: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+}
+
+.levels-panel .zone-item:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: #4a90e2;
+}
+
+.levels-panel .zone-item.selected {
+    background: rgba(74, 144, 226, 0.2);
+    border-color: #4a90e2;
+    box-shadow: 0 0 10px rgba(74, 144, 226, 0.3);
+}
+
+.levels-panel .zone-item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+}
+
+.levels-panel .zone-name {
+    font-weight: 600;
+    font-size: 13px;
+    color: #fff;
+}
+
+.levels-panel .zone-item-details {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.6);
+    margin-bottom: 6px;
+}
+
+.levels-panel .zone-item-actions {
+    display: flex;
+    gap: 4px;
+    justify-content: flex-end;
+}
+
+.levels-panel .zone-action-btn {
+    background: rgba(255, 255, 255, 0.1);
+    border: none;
+    border-radius: 4px;
+    padding: 4px 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 14px;
+}
+
+.levels-panel .zone-action-btn.delete:hover {
+    background: rgba(220, 53, 69, 0.3);
+    transform: scale(1.1);
+}
+
+/* Modal Styles */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10002;
+}
+
+.modal-content {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    border: 2px solid #4a90e2;
+    border-radius: 12px;
+    min-width: 400px;
+    max-width: 500px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+}
+
+.modal-header {
+    background: linear-gradient(135deg, #4a90e2 0%, #357abd 100%);
+    padding: 12px 16px;
+    border-radius: 10px 10px 0 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: grab;
+    cursor: -webkit-grab;
+}
+
+.modal-header:active {
+    cursor: grabbing;
+    cursor: -webkit-grabbing;
+}
+
+.modal-header h4 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: #fff;
+}
+
+.modal-body {
+    padding: 20px;
+}
+
+.modal-footer {
+    padding: 12px 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+    font-size: 13px;
+    color: #4a90e2;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 8px 12px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 6px;
+    color: #fff;
+    font-size: 13px;
+    outline: none;
+    transition: all 0.2s;
+}
+
+.form-group input:focus {
+    border-color: #4a90e2;
+    background: rgba(255, 255, 255, 0.15);
+    box-shadow: 0 0 10px rgba(74, 144, 226, 0.2);
+}
+
+.form-group small {
+    display: block;
+    margin-top: 4px;
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.5);
+    font-style: italic;
+}

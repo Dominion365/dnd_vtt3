@@ -1,0 +1,30 @@
+{
+  "id": "phase_spider_xmm",
+  "name": "Phase Spider",
+  "source": "XMM",
+  "type": "monstrosity",
+  "role": "skirmisher",
+  "behavior_tree": "goblin_br_follow_attack_bt",
+  "weights": {
+    "damage": 1,
+    "survivability": 1,
+    "tactical": 1,
+    "risk": 1,
+    "resource": 1,
+    "positioning": 1,
+    "cohesion": 1,
+    "crowding": 1,
+    "control": 0
+  },
+  "tactics": {
+    "target_priorities": [
+      "low_hp",
+      "spellcaster",
+      "closest"
+    ],
+    "retreat_threshold": 0.25,
+    "preferred_distance": 6,
+    "avoid_oas": true
+  },
+  "triggers": []
+}

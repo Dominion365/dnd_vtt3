@@ -6,8 +6,9 @@ import { logDiceRoll } from '../../../utils/debugLogger';
 /**
  * HitDiceTracker - Display and spend hit dice
  * Shows dots for available hit dice, click to spend
+ * In edit mode, clicking spent hit dice recovers them
  */
-const HitDiceTracker = ({ character }) => {
+const HitDiceTracker = ({ character, isEditMode = false }) => {
   const { dispatch } = useGame();
   
   const { total = 0, current = 0, die = 'd8' } = character.hitDice || {};
@@ -76,18 +77,38 @@ const HitDiceTracker = ({ character }) => {
     );
   }, [character, current, die, dispatch]);
   
+  // Handle recovering a hit die (edit mode only)
+  const handleRecoverHitDie = useCallback(() => {
+    if (!isEditMode) return;
+    if (current >= total) return; // Can't recover more than total
+    
+    dispatch({
+      type: 'UPDATE_HIT_DICE',
+      payload: {
+        characterId: character.id,
+        current: current + 1
+      }
+    });
+  }, [character, current, total, isEditMode, dispatch]);
+  
   // Render hit die dots
   const renderDots = () => {
     const dots = [];
     for (let i = 0; i < total; i++) {
       const isAvailable = i < current;
+      const canRecover = isEditMode && !isAvailable && current < total;
+      
       dots.push(
         <button
           key={i}
-          className={`pc-sidebar-hit-die-dot ${isAvailable ? 'available' : 'spent'}`}
-          onClick={isAvailable ? handleSpendHitDie : undefined}
-          disabled={!isAvailable}
-          title={isAvailable ? `Spend Hit Die (${die})` : 'Spent'}
+          className={`pc-sidebar-hit-die-dot ${isAvailable ? 'available' : 'spent'} ${isEditMode && !isAvailable ? 'editable' : ''}`}
+          onClick={isAvailable ? handleSpendHitDie : (canRecover ? handleRecoverHitDie : undefined)}
+          disabled={!isAvailable && !canRecover}
+          title={
+            isAvailable 
+              ? `Spend Hit Die (${die})` 
+              : (canRecover ? `Recover Hit Die (${die}) [Edit Mode]` : 'Spent')
+          }
         >
           ●
         </button>

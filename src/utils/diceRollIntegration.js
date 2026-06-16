@@ -344,15 +344,42 @@ export const performAttackSequence = async (dispatch, gameState, options) => {
 
     const totalDamage = Math.max(1, damageResult.finalTotal);
 
-    // Apply damage
-    const newHp = Math.max(0, target.hp - totalDamage);
+    // Apply damage - handle both hp and hitPoints.current formats
+    const currentHp = target.hp ?? target.hitPoints?.current ?? 0;
+    const newHp = Math.max(0, currentHp - totalDamage);
     dispatch({
       type: 'UPDATE_HP',
       payload: {
         entityId: target.id,
-        newHp: newHp
+        newHp: newHp,
+        damage: totalDamage,
+        isPlayer: target.isPlayer || false
       }
     });
+
+    // Show damage result popup for enemy attacks on player characters
+    if (target.isPlayer) {
+      dispatch({
+        type: 'SHOW_ACTION_RESULT_POPUP',
+        payload: {
+          actorName: attacker.name,
+          actorToken: attacker.portraitPath || attacker.tokenPath,
+          actionName: attackName,
+          actionIcon: '⚔️',
+          targetName: target.name || target.role,
+          targetToken: target.portraitPath || target.tokenPath,
+          roll: attackResult.rolls?.[0],
+          modifier: toHitBonus,
+          total: attackResult.finalTotal,
+          damage: totalDamage,
+          damageType: damageType,
+          success: true,
+          isCrit: attackResult.isCrit,
+          isFumble: false,
+          timestamp: Date.now()
+        }
+      });
+    }
 
     // Callbacks
     if (attackResult.isCrit && onCrit) {

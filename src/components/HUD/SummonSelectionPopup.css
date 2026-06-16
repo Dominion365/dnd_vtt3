@@ -1,0 +1,516 @@
+/**
+ * SummonSelectionPopup.css
+ * Styles for the summon creature selection popup
+ */
+
+.summon-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.summon-popup {
+  position: fixed;
+  width: 480px;
+  max-height: 85vh;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  border-radius: 12px;
+  border: 2px solid #9b59b6;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), 0 0 20px rgba(155, 89, 182, 0.3);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  user-select: none;
+}
+
+.summon-popup.flipped {
+  transform: rotate(180deg);
+}
+
+/* Header */
+.summon-header {
+  background: linear-gradient(90deg, #4a2c5c 0%, #2c1a3e 100%);
+  padding: 12px 16px;
+  cursor: grab;
+  position: relative;
+  border-bottom: 1px solid rgba(155, 89, 182, 0.3);
+}
+
+.summon-header:active {
+  cursor: grabbing;
+}
+
+.summon-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.summon-title h2 {
+  margin: 0;
+  color: #fff;
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.summon-icon {
+  font-size: 1.4rem;
+}
+
+.summon-subtitle {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.8rem;
+  margin-top: 4px;
+  line-height: 1.3;
+}
+
+.summon-close-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-size: 1.2rem;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.summon-close-btn:hover {
+  background: rgba(255, 100, 100, 0.5);
+}
+
+/* Progress Indicator */
+.summon-progress {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 16px;
+  background: rgba(0, 0, 0, 0.2);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  gap: 8px;
+}
+
+.progress-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  opacity: 0.5;
+  transition: opacity 0.2s ease;
+}
+
+.progress-step.active {
+  opacity: 1;
+}
+
+.progress-step.complete {
+  opacity: 1;
+}
+
+.progress-step .step-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.6);
+  font-weight: 600;
+}
+
+.progress-step.active .step-num {
+  background: #9b59b6;
+  color: #fff;
+}
+
+.progress-step.complete .step-num {
+  background: #27ae60;
+  color: #fff;
+}
+
+.progress-step.complete .step-num::after {
+  content: '✓';
+  font-size: 0.7rem;
+}
+
+.progress-step .step-label {
+  font-size: 0.7rem;
+  color: rgba(255, 255, 255, 0.5);
+  text-transform: uppercase;
+}
+
+.progress-step.active .step-label {
+  color: #9b59b6;
+}
+
+.progress-connector {
+  width: 30px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* Content */
+.summon-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  min-height: 200px;
+  max-height: 400px;
+}
+
+.summon-content::-webkit-scrollbar {
+  width: 8px;
+}
+
+.summon-content::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 4px;
+}
+
+.summon-content::-webkit-scrollbar-thumb {
+  background: rgba(155, 89, 182, 0.5);
+  border-radius: 4px;
+}
+
+.summon-content::-webkit-scrollbar-thumb:hover {
+  background: rgba(155, 89, 182, 0.7);
+}
+
+/* Options List (Step 1 for Conjure spells) */
+.summon-options-list h3 {
+  margin: 0 0 12px 0;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.9rem;
+}
+
+.summon-option-card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.summon-option-card:hover {
+  background: rgba(155, 89, 182, 0.15);
+  border-color: rgba(155, 89, 182, 0.4);
+}
+
+.option-description {
+  font-size: 0.95rem;
+  color: #fff;
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+
+.option-details {
+  display: flex;
+  gap: 12px;
+  font-size: 0.8rem;
+}
+
+.option-count {
+  color: #27ae60;
+  font-weight: 600;
+}
+
+.option-cr {
+  color: #f39c12;
+}
+
+.option-available {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+/* Creature List */
+.summon-creature-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.summon-search {
+  width: 100%;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+  color: #fff;
+  font-size: 0.9rem;
+}
+
+.summon-search::placeholder {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.summon-search:focus {
+  outline: none;
+  border-color: #9b59b6;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.creature-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.creature-card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.creature-card:hover {
+  background: rgba(155, 89, 182, 0.15);
+  border-color: rgba(155, 89, 182, 0.4);
+}
+
+.creature-card.selected {
+  background: rgba(155, 89, 182, 0.25);
+  border-color: #9b59b6;
+  box-shadow: 0 0 12px rgba(155, 89, 182, 0.3);
+}
+
+.creature-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.creature-name {
+  font-weight: 600;
+  color: #fff;
+  font-size: 0.85rem;
+}
+
+.creature-cr {
+  background: rgba(255, 200, 0, 0.2);
+  color: #ffc800;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.creature-stats {
+  display: flex;
+  gap: 8px;
+  font-size: 0.75rem;
+  margin-bottom: 4px;
+}
+
+.creature-hp,
+.creature-ac,
+.creature-size {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.creature-speed {
+  font-size: 0.7rem;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.no-creatures {
+  grid-column: span 2;
+  text-align: center;
+  padding: 20px;
+  color: rgba(255, 255, 255, 0.5);
+  font-style: italic;
+}
+
+.back-btn {
+  margin-top: 12px;
+  padding: 6px 12px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.back-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+}
+
+/* Confirm Step */
+.summon-confirm h3 {
+  margin: 0 0 16px 0;
+  color: #9b59b6;
+  font-size: 1.1rem;
+}
+
+.confirm-summary {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.confirm-creature {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.confirm-count {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #27ae60;
+}
+
+.confirm-name {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+.confirm-stats {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.confirm-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.confirm-stat .stat-label {
+  font-size: 0.7rem;
+  color: rgba(255, 255, 255, 0.5);
+  text-transform: uppercase;
+}
+
+.confirm-stat .stat-value {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+.confirm-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.info-row {
+  display: flex;
+  gap: 8px;
+  font-size: 0.85rem;
+}
+
+.info-label {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.info-value {
+  color: #fff;
+}
+
+.info-row.concentration {
+  color: #ff8c00;
+}
+
+.placement-hint {
+  background: rgba(155, 89, 182, 0.15);
+  border: 1px dashed rgba(155, 89, 182, 0.4);
+  border-radius: 6px;
+  padding: 12px;
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.7);
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+/* Action Buttons */
+.summon-actions {
+  display: flex;
+  gap: 12px;
+  padding: 12px 16px;
+  background: rgba(0, 0, 0, 0.2);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.summon-cancel-btn,
+.summon-confirm-btn {
+  flex: 1;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.summon-cancel-btn {
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.summon-cancel-btn:hover {
+  background: rgba(255, 100, 100, 0.2);
+  border-color: rgba(255, 100, 100, 0.4);
+  color: #ff6b6b;
+}
+
+.summon-confirm-btn {
+  background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%);
+  color: #fff;
+  border: 1px solid rgba(155, 89, 182, 0.5);
+}
+
+.summon-confirm-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, #a569c6 0%, #9b59b6 100%);
+  box-shadow: 0 0 15px rgba(155, 89, 182, 0.4);
+}
+
+.summon-confirm-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .summon-popup {
+    width: 95%;
+    max-width: 400px;
+  }
+  
+  .creature-grid {
+    grid-template-columns: 1fr;
+  }
+}

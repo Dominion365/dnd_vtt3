@@ -1,0 +1,29 @@
+{
+  "id": "nightmare_xmm",
+  "name": "Nightmare",
+  "source": "XMM",
+  "type": "fiend",
+  "role": "brute",
+  "behavior_tree": "goblin_br_follow_attack_bt",
+  "weights": {
+    "damage": 1.8,
+    "survivability": 1.2,
+    "tactical": 1.4,
+    "risk": 0.8,
+    "resource": 1.0,
+    "positioning": 1.4,
+    "cohesion": 0.4,
+    "crowding": 0.3,
+    "control": 0.6
+  },
+  "tactics": {
+    "target_priorities": ["closest", "low_hp"],
+    "retreat_threshold": 0.15,
+    "preferred_distance": 1,
+    "avoid_oas": false,
+    "seek_flanking": false
+  },
+  "triggers": [
+    { "condition": "low_hp", "response": "retreat_and_hide" }
+  ]
+}

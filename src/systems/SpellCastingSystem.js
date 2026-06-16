@@ -9,6 +9,13 @@
 import { rollDice } from '../utils/dice';
 import { calculateAbilityModifier } from '../models/PlayerCharacter';
 import { getSpellAnimationConfig, getSpellChargeEffectType, getSpellColor } from '../utils/spellEffects';
+import {
+  getSpellEffectType,
+  getSpellEffectDefinition,
+  createSpellEffect,
+  calculateHealing,
+  EFFECT_TYPES
+} from './SpellEffectManager';
 
 /**
  * SpellCastingSystem
@@ -44,7 +51,7 @@ export class SpellCastingSystem {
     // Check if it's a Monster EntityInstance
     if (caster.template && caster.template.spellcasting) {
       const spellcasting = caster.template.spellcasting;
-      
+
       // Extract spell save DC and attack bonus from monster data
       const spellSaveDC = spellcasting.dc || 10;
       const spellAttackBonus = spellcasting.attackBonus || 0;
@@ -84,8 +91,18 @@ export class SpellCastingSystem {
     // For PCs: Check spell slots
     if (caster.spellcasting && caster.spellcasting.spellSlots) {
       const slots = caster.spellcasting.spellSlots[spellLevel];
-      if (!slots || slots.current >= slots.max) {
-        return { canCast: false, reason: 'No spell slots available' };
+      // Handle different slot data formats
+      if (!slots) {
+        return { canCast: false, reason: 'No spell slots available at this level' };
+      }
+      // Plain number format: slots = 4 (total available)
+      if (typeof slots === 'number') {
+        if (slots <= 0) return { canCast: false, reason: 'No spell slots available' };
+      }
+      // Object format: { current: 2, max: 4 } where current = remaining
+      else if (typeof slots === 'object') {
+        const remaining = slots.remaining ?? slots.current ?? (slots.max - (slots.used || 0));
+        if (remaining <= 0) return { canCast: false, reason: 'No spell slots available' };
       }
 
       // Check if prepared (for preparation classes)
@@ -215,14 +232,14 @@ export class SpellCastingSystem {
 
     // Check for XPHB structured range/area data (fallback or primary)
     if (spell.range && typeof spell.range === 'object') {
-        if (['cone', 'sphere', 'line', 'radius'].includes(spell.range.type)) {
-             return {
-                 type: 'aoe',
-                 shape: spell.range.type,
-                 size: spell.range.distance.amount,
-                 range: 0 // Usually self origin for cones/lines in this format?
-             };
-        }
+      if (['cone', 'sphere', 'line', 'radius'].includes(spell.range.type)) {
+        return {
+          type: 'aoe',
+          shape: spell.range.type,
+          size: spell.range.distance.amount,
+          range: 0 // Usually self origin for cones/lines in this format?
+        };
+      }
     }
 
     // Check for multi-target spells (e.g., Magic Missile)
@@ -250,20 +267,20 @@ export class SpellCastingSystem {
     if (typeof range === 'number') return range;
 
     if (typeof range === 'string') {
-        if (range.toLowerCase().includes('self')) return 'self';
-        if (range.toLowerCase().includes('touch')) return 'touch';
+      if (range.toLowerCase().includes('self')) return 'self';
+      if (range.toLowerCase().includes('touch')) return 'touch';
 
-        const match = range.match(/(\d+)/);
-        return match ? parseInt(match[1], 10) : 60;
+      const match = range.match(/(\d+)/);
+      return match ? parseInt(match[1], 10) : 60;
     }
 
     if (typeof range === 'object') {
-        // XPHB format: { type: 'point', distance: { type: 'feet', amount: 60 } }
-        if (range.distance) {
-            if (range.distance.type === 'touch') return 'touch';
-            if (range.distance.type === 'self') return 'self';
-            if (range.distance.amount) return range.distance.amount;
-        }
+      // XPHB format: { type: 'point', distance: { type: 'feet', amount: 60 } }
+      if (range.distance) {
+        if (range.distance.type === 'touch') return 'touch';
+        if (range.distance.type === 'self') return 'self';
+        if (range.distance.amount) return range.distance.amount;
+      }
     }
 
     return 60;
@@ -305,20 +322,42 @@ export class SpellCastingSystem {
     const name = spell.name.toLowerCase();
     const description = (spell.description || '').toLowerCase();
 
-    if (name.includes('cure') || name.includes('heal') || description.includes('regain hit points')) {
+    // Healing spells
+    if (name.includes('cure') || name.includes('heal') || name.includes('restoration') ||
+      name.includes('revivify') || name.includes('mass heal') ||
+      description.includes('regain hit points') || description.includes('restore')) {
       return 'healing';
     }
 
-    if (spell.damage || spell.attackRoll || spell.savingThrow) {
-      return 'damage';
-    }
-
-    if (description.includes('grant') || description.includes('bonus to')) {
+    // Buff spells (check before damage since some buffs may have savingThrow)
+    const buffSpells = ['bless', 'shield of faith', 'heroism', 'aid', 'haste',
+      'stoneskin', 'barkskin', 'mirror image', 'invisibility', 'fly',
+      'greater invisibility', 'protection from', 'mage armor', 'shield',
+      'enhance ability', 'longstrider', 'freedom of movement', 'death ward'];
+    if (buffSpells.some(b => name.includes(b)) ||
+      description.includes('grant') || description.includes('bonus to')) {
       return 'buff';
     }
 
-    if (spell.savingThrow && description.includes('suffer')) {
+    // Debuff spells (check before damage since debuffs often have savingThrow)
+    const debuffSpells = ['bane', 'hold person', 'hold monster', 'blindness',
+      'deafness', 'bestow curse', 'hex', 'slow', 'faerie fire',
+      'entangle', 'web', 'command', 'sleep', 'suggestion',
+      'dominate', 'banishment', 'confusion', 'phantasmal'];
+    if (debuffSpells.some(d => name.includes(d)) ||
+      (spell.savingThrow && !spell.damage && !spell.damageInflict)) {
       return 'debuff';
+    }
+
+    // Damage spells
+    if (spell.damage || spell.attackRoll || spell.damageInflict ||
+      (spell.spellAttack && spell.damageInflict)) {
+      return 'damage';
+    }
+
+    // Saving throw spells that also have damage
+    if (spell.savingThrow && (spell.damage || spell.damageInflict)) {
+      return 'damage';
     }
 
     return 'utility';
@@ -334,11 +373,11 @@ export class SpellCastingSystem {
   getEntitiesInRange(caster, range, gameState) {
     let rangeInSquares = 60 / 5;
     if (typeof range === 'number') {
-        rangeInSquares = Math.ceil(range / 5);
+      rangeInSquares = Math.ceil(range / 5);
     } else if (range === 'touch') {
-        rangeInSquares = 1.5; // Adjacent (incl diagonals slightly)
+      rangeInSquares = 1.5; // Adjacent (incl diagonals slightly)
     } else if (range === 'self') {
-        return [caster];
+      return [caster];
     }
 
     const entities = [];
@@ -393,11 +432,11 @@ export class SpellCastingSystem {
     const distance = this.calculateDistance(caster, target, this.gameState);
 
     if (range === 'touch') {
-        return distance <= 1.5;
+      return distance <= 1.5;
     }
 
     if (typeof range === 'number') {
-        return distance * 5 <= range;
+      return distance * 5 <= range;
     }
 
     return true;
@@ -417,14 +456,14 @@ export class SpellCastingSystem {
     let size = 20;
 
     if (spell.aoe) {
-        type = spell.aoe.type;
-        size = spell.aoe.size;
+      type = spell.aoe.type;
+      size = spell.aoe.size;
     } else if (spell.range && typeof spell.range === 'object') {
-        // XPHB structure support
-        if (['cone', 'sphere', 'radius', 'cube', 'line'].includes(spell.range.type)) {
-            type = spell.range.type;
-            size = spell.range.distance.amount;
-        }
+      // XPHB structure support
+      if (['cone', 'sphere', 'radius', 'cube', 'line'].includes(spell.range.type)) {
+        type = spell.range.type;
+        size = spell.range.distance.amount;
+      }
     }
 
     const radiusInSquares = Math.ceil(size / 5);
@@ -434,17 +473,17 @@ export class SpellCastingSystem {
       case 'circle':
       case 'radius':
         return this.createCircleTemplate(position, radiusInSquares);
-      
+
       case 'cone':
         return this.createConeTemplate(position, radiusInSquares);
-      
+
       case 'line':
         return this.createLineTemplate(position, radiusInSquares, 5);
-      
+
       case 'cube':
       case 'square':
         return this.createCubeTemplate(position, radiusInSquares);
-      
+
       default:
         console.warn(`[SpellCastingSystem] Unknown AoE type: ${type}`);
         return this.createCircleTemplate(position, radiusInSquares);
@@ -494,7 +533,7 @@ export class SpellCastingSystem {
   createLineTemplate(position, length, width) {
     const cells = [];
     const widthSquares = Math.ceil(width / 5);
-    
+
     for (let i = 0; i <= length; i++) {
       for (let w = -Math.floor(widthSquares / 2); w <= Math.floor(widthSquares / 2); w++) {
         cells.push({
@@ -593,18 +632,18 @@ export class SpellCastingSystem {
     } else if (typeof spell.damage === 'object' && spell.damage !== null) {
       // Object format from 5e tools: { type: 'thunder', dice: '2d8', scalingDice: [...] }
       damageType = spell.damage.type || 'force';
-      
+
       // Check for scalingDice array (level-based damage)
       if (spell.damage.scalingDice && Array.isArray(spell.damage.scalingDice)) {
         // Find the appropriate scaling for the spell level
-        const scalingEntry = spell.damage.scalingDice.find(s => 
+        const scalingEntry = spell.damage.scalingDice.find(s =>
           s.level === spellLevel || (s.scaling && s.scaling.includes(spellLevel))
         );
         damageFormula = scalingEntry?.dice || spell.damage.dice;
       } else {
         damageFormula = spell.damage.dice;
       }
-      
+
       // If dice is "varies" or missing, try to get from damageInflict
       if (!damageFormula || damageFormula === 'varies') {
         // For spells like Thunderwave, damage is often in entries
@@ -674,9 +713,9 @@ export class SpellCastingSystem {
 
     let saveType = 'dex';
     if (Array.isArray(spell.savingThrow)) {
-        saveType = spell.savingThrow[0].toLowerCase();
+      saveType = spell.savingThrow[0].toLowerCase();
     } else if (typeof spell.savingThrow === 'string') {
-        saveType = spell.savingThrow.toLowerCase();
+      saveType = spell.savingThrow.toLowerCase();
     }
 
     const dc = casterStats.spellSaveDC;
@@ -732,22 +771,168 @@ export class SpellCastingSystem {
   }
 
   /**
-   * Execute full spell casting
+   * Execute spell by effect type (buff, debuff, healing, utility, or damage)
+   * Routes to appropriate dispatch action based on spell's effect type
    * @param {Object} spell - Spell object
    * @param {Object} caster - Caster entity
    * @param {Array} targets - Target entities
    * @param {number} spellLevel - Level to cast at
+   * @param {number} currentRound - Current combat round (for effect duration)
+   * @returns {Object} Spell execution results
+   */
+  executeSpellByEffectType(spell, caster, targets, spellLevel, currentRound = 1) {
+    const effectType = getSpellEffectType(spell);
+    const casterStats = this.extractCasterStats(caster);
+
+    console.log(`[SpellCastingSystem] Executing ${spell.name} (${effectType}) at level ${spellLevel}`);
+
+    switch (effectType) {
+      case EFFECT_TYPES.BUFF: {
+        // Create the buff effect
+        const effect = createSpellEffect(spell, caster, targets, spellLevel, currentRound);
+
+        // Dispatch APPLY_BUFF action
+        this.dispatch({
+          type: 'APPLY_BUFF',
+          payload: {
+            effect,
+            targets,
+            caster
+          }
+        });
+
+        // Trigger visual effects
+        this.triggerBuffVisualEffects(spell, caster, targets);
+
+        return {
+          spell,
+          caster,
+          targets: targets.map(t => ({ target: t, buffApplied: true })),
+          spellLevel,
+          effectType
+        };
+      }
+
+      case EFFECT_TYPES.DEBUFF: {
+        // Get the spell definition for save info
+        const definition = getSpellEffectDefinition(spell);
+        let saveResults = [];
+
+        // Roll saves for each target if spell requires
+        if (definition.savingThrow) {
+          saveResults = this.rollSavingThrows(targets, spell, casterStats);
+        }
+
+        // Create the debuff effect
+        const effect = createSpellEffect(spell, caster, targets, spellLevel, currentRound);
+
+        // Dispatch APPLY_DEBUFF action
+        this.dispatch({
+          type: 'APPLY_DEBUFF',
+          payload: {
+            effect,
+            targets,
+            caster,
+            saveResults
+          }
+        });
+
+        // Trigger visual effects
+        this.triggerDebuffVisualEffects(spell, caster, targets, saveResults);
+
+        return {
+          spell,
+          caster,
+          targets: targets.map((t, i) => ({
+            target: t,
+            saveResult: saveResults[i],
+            debuffApplied: !saveResults[i]?.success
+          })),
+          spellLevel,
+          effectType
+        };
+      }
+
+      case EFFECT_TYPES.HEALING: {
+        // Calculate healing for each target
+        const healingRolls = targets.map(() => calculateHealing(spell, caster, spellLevel));
+
+        // Dispatch APPLY_HEALING action
+        this.dispatch({
+          type: 'APPLY_HEALING',
+          payload: {
+            caster,
+            targets,
+            spellName: spell.name,
+            healingRolls
+          }
+        });
+
+        // Trigger visual effects
+        this.triggerHealingVisualEffects(spell, caster, targets, healingRolls);
+
+        return {
+          spell,
+          caster,
+          targets: targets.map((t, i) => ({
+            target: t,
+            healing: healingRolls[i]
+          })),
+          spellLevel,
+          effectType
+        };
+      }
+
+      case EFFECT_TYPES.UTILITY:
+      case EFFECT_TYPES.MOVEMENT:
+      case EFFECT_TYPES.SUMMONING: {
+        // Dispatch CAST_UTILITY_SPELL action
+        this.dispatch({
+          type: 'CAST_UTILITY_SPELL',
+          payload: {
+            caster,
+            spell,
+            spellLevel,
+            targets
+          }
+        });
+
+        // Trigger visual effects
+        this.triggerUtilityVisualEffects(spell, caster, targets);
+
+        return {
+          spell,
+          caster,
+          targets: targets.map(t => ({ target: t, utilityApplied: true })),
+          spellLevel,
+          effectType
+        };
+      }
+
+      case EFFECT_TYPES.DAMAGE:
+      case EFFECT_TYPES.CONTROL:
+      default:
+        // Fall through to standard damage spell handling
+        return this.executeDamageSpell(spell, caster, targets, spellLevel, casterStats);
+    }
+  }
+
+  /**
+   * Execute a damage-dealing spell
+   * @param {Object} spell - Spell object
+   * @param {Object} caster - Caster entity
+   * @param {Array} targets - Target entities
+   * @param {number} spellLevel - Level to cast at
+   * @param {Object} casterStats - Pre-extracted caster stats
    * @returns {Object} Complete spell execution results
    */
-  executeSpell(spell, caster, targets, spellLevel) {
-    console.log(`[SpellCastingSystem] Executing ${spell.name} at level ${spellLevel}`);
-
-    const casterStats = this.extractCasterStats(caster);
+  executeDamageSpell(spell, caster, targets, spellLevel, casterStats) {
     const results = {
       spell,
       caster,
       targets: [],
-      spellLevel
+      spellLevel,
+      effectType: EFFECT_TYPES.DAMAGE
     };
 
     // Handle spell attack spells
@@ -755,7 +940,7 @@ export class SpellCastingSystem {
       targets.forEach(target => {
         const attackRoll = this.rollSpellAttack(caster, spell, casterStats);
         const hit = attackRoll.total >= (target.ac || 10);
-        
+
         let damage = null;
         if (hit || attackRoll.crit) {
           damage = this.rollSpellDamage(spell, spellLevel, attackRoll.crit);
@@ -772,20 +957,243 @@ export class SpellCastingSystem {
     // Handle saving throw spells
     else if (spell.savingThrow) {
       const saveResults = this.rollSavingThrows(targets, spell, casterStats);
-      
+
       saveResults.forEach(saveResult => {
         let damage = null;
         if (spell.damage || (spell.damageInflict && spell.damageInflict.length > 0)) {
           const fullDamage = this.rollSpellDamage(spell, spellLevel);
           if (fullDamage) {
-              // Half damage on successful save (if applicable)
-              const halfOnSave = spell.halfDamageOnSave !== false; // default true if damage spell
-              damage = {
-                ...fullDamage,
-                total: halfOnSave && saveResult.success
-                  ? Math.floor(fullDamage.total / 2)
-                  : fullDamage.total
-              };
+            // Half damage on successful save (if applicable)
+            const halfOnSave = spell.halfDamageOnSave !== false; // default true if damage spell
+            damage = {
+              ...fullDamage,
+              total: halfOnSave && saveResult.success
+                ? Math.floor(fullDamage.total / 2)
+                : fullDamage.total
+            };
+          }
+        }
+
+        results.targets.push({
+          target: saveResult.target,
+          saveResult,
+          damage
+        });
+      });
+    }
+    // Automatic effect spells (no attack or save)
+    else {
+      targets.forEach(target => {
+        let damage = null;
+        if (spell.damage || (spell.damageInflict && spell.damageInflict.length > 0)) {
+          damage = this.rollSpellDamage(spell, spellLevel);
+        }
+
+        results.targets.push({
+          target,
+          damage,
+          autoHit: true
+        });
+      });
+    }
+
+    // Apply effects
+    this.applySpellEffects(results);
+
+    // Trigger visual effects
+    this.triggerVisualEffects(results);
+
+    return results;
+  }
+
+  /**
+   * Trigger visual effects for buff spells
+   */
+  triggerBuffVisualEffects(spell, caster, targets) {
+    const animationConfig = getSpellAnimationConfig(spell);
+
+    this.dispatch({
+      type: 'TRIGGER_SPELL_ANIMATION',
+      payload: {
+        spellName: spell.name,
+        animationConfig: { ...animationConfig, effectType: 'buff' },
+        caster: {
+          id: caster.id,
+          gridX: caster.gridX,
+          gridY: caster.gridY
+        },
+        targets: targets.map(t => ({
+          id: t.id,
+          gridX: t.gridX,
+          gridY: t.gridY,
+          hit: true,
+          buffed: true
+        }))
+      }
+    });
+  }
+
+  /**
+   * Trigger visual effects for debuff spells
+   */
+  triggerDebuffVisualEffects(spell, caster, targets, saveResults) {
+    const animationConfig = getSpellAnimationConfig(spell);
+
+    this.dispatch({
+      type: 'TRIGGER_SPELL_ANIMATION',
+      payload: {
+        spellName: spell.name,
+        animationConfig: { ...animationConfig, effectType: 'debuff' },
+        caster: {
+          id: caster.id,
+          gridX: caster.gridX,
+          gridY: caster.gridY
+        },
+        targets: targets.map((t, i) => ({
+          id: t.id,
+          gridX: t.gridX,
+          gridY: t.gridY,
+          hit: !saveResults[i]?.success,
+          evaded: saveResults[i]?.success,
+          debuffed: !saveResults[i]?.success
+        }))
+      }
+    });
+  }
+
+  /**
+   * Trigger visual effects for healing spells
+   */
+  triggerHealingVisualEffects(spell, caster, targets, healingRolls) {
+    const animationConfig = getSpellAnimationConfig(spell);
+
+    this.dispatch({
+      type: 'TRIGGER_SPELL_ANIMATION',
+      payload: {
+        spellName: spell.name,
+        animationConfig: { ...animationConfig, effectType: 'healing' },
+        caster: {
+          id: caster.id,
+          gridX: caster.gridX,
+          gridY: caster.gridY
+        },
+        targets: targets.map((t, i) => ({
+          id: t.id,
+          gridX: t.gridX,
+          gridY: t.gridY,
+          hit: true,
+          healed: true,
+          healingAmount: healingRolls[i]
+        }))
+      }
+    });
+  }
+
+  /**
+   * Trigger visual effects for utility spells
+   */
+  triggerUtilityVisualEffects(spell, caster, targets) {
+    const animationConfig = getSpellAnimationConfig(spell);
+
+    this.dispatch({
+      type: 'TRIGGER_SPELL_ANIMATION',
+      payload: {
+        spellName: spell.name,
+        animationConfig: { ...animationConfig, effectType: 'utility' },
+        caster: {
+          id: caster.id,
+          gridX: caster.gridX,
+          gridY: caster.gridY
+        },
+        targets: targets.map(t => ({
+          id: t.id,
+          gridX: t.gridX,
+          gridY: t.gridY,
+          hit: true
+        }))
+      }
+    });
+  }
+
+  /**
+   * Execute full spell casting
+   * @param {Object} spell - Spell object
+   * @param {Object} caster - Caster entity
+   * @param {Array} targets - Target entities
+   * @param {number} spellLevel - Level to cast at
+   * @param {number} currentRound - Current combat round (optional)
+   * @returns {Object} Complete spell execution results
+   */
+  executeSpell(spell, caster, targets, spellLevel, currentRound = 1) {
+    // Consume spell slot if it's a leveled spell (not a cantrip)
+    if (spellLevel > 0 && caster.isPlayer) {
+      this.dispatch({
+        type: 'USE_SPELL_SLOT',
+        payload: {
+          characterId: caster.id,
+          slotLevel: spellLevel
+        }
+      });
+
+      // Mark action as used (casting a spell uses your action)
+      this.dispatch({ type: 'USE_ACTION' });
+    }
+
+    // Route by effect type for non-damage spells
+    const effectType = getSpellEffectType(spell);
+
+    // If the spell is a buff, debuff, healing, or utility - use the new routing
+    if ([EFFECT_TYPES.BUFF, EFFECT_TYPES.DEBUFF, EFFECT_TYPES.HEALING, EFFECT_TYPES.UTILITY, EFFECT_TYPES.MOVEMENT, EFFECT_TYPES.SUMMONING].includes(effectType)) {
+      return this.executeSpellByEffectType(spell, caster, targets, spellLevel, currentRound);
+    }
+
+    // For damage spells, use the existing logic (with minor refactoring)
+    console.log(`[SpellCastingSystem] Executing ${spell.name} at level ${spellLevel}`);
+
+    const casterStats = this.extractCasterStats(caster);
+    const results = {
+      spell,
+      caster,
+      targets: [],
+      spellLevel
+    };
+
+    // Handle spell attack spells
+    if (spell.attackRoll || spell.spellAttack) {
+      targets.forEach(target => {
+        const attackRoll = this.rollSpellAttack(caster, spell, casterStats);
+        const hit = attackRoll.total >= (target.ac || 10);
+
+        let damage = null;
+        if (hit || attackRoll.crit) {
+          damage = this.rollSpellDamage(spell, spellLevel, attackRoll.crit);
+        }
+
+        results.targets.push({
+          target,
+          attackRoll,
+          hit,
+          damage
+        });
+      });
+    }
+    // Handle saving throw spells
+    else if (spell.savingThrow) {
+      const saveResults = this.rollSavingThrows(targets, spell, casterStats);
+
+      saveResults.forEach(saveResult => {
+        let damage = null;
+        if (spell.damage || (spell.damageInflict && spell.damageInflict.length > 0)) {
+          const fullDamage = this.rollSpellDamage(spell, spellLevel);
+          if (fullDamage) {
+            // Half damage on successful save (if applicable)
+            const halfOnSave = spell.halfDamageOnSave !== false; // default true if damage spell
+            damage = {
+              ...fullDamage,
+              total: halfOnSave && saveResult.success
+                ? Math.floor(fullDamage.total / 2)
+                : fullDamage.total
+            };
           }
         }
 
@@ -866,8 +1274,9 @@ export class SpellCastingSystem {
       // Apply damage - handle both hp and hitPoints.current formats
       if (targetResult.damage && targetResult.damage.total > 0) {
         const currentHp = target.hp ?? target.hitPoints?.current ?? 0;
-        const newHp = Math.max(0, currentHp - targetResult.damage.total);
-        
+        const totalDamage = targetResult.damage.total;
+        const newHp = Math.max(0, currentHp - totalDamage);
+
         this.dispatch({
           type: 'UPDATE_HP',
           payload: {
@@ -876,6 +1285,99 @@ export class SpellCastingSystem {
             isPlayer: target.isPlayer
           }
         });
+
+        // Record combat stats for victory screen
+        const currentRound = this.gameState?.rightPanel?.round || 1;
+        this.dispatch({
+          type: 'RECORD_COMBAT_DAMAGE',
+          payload: {
+            attackerId: results.caster.id,
+            targetId: target.id,
+            damage: totalDamage,
+            damageType: targetResult.damage.damageType || 'force',
+            weapon: results.spell.name,
+            isSpell: true,
+            isCritical: targetResult.attackRoll?.crit || false,
+            isRanged: true,
+            isFriendlyFire: results.caster.isPlayer && target.isPlayer,
+            round: currentRound,
+            attackerName: results.caster.name,
+            targetName: target.name
+          }
+        });
+
+        // Track personal missions
+        if (results.caster.isPlayer) {
+          this.dispatch({
+            type: 'PROCESS_PERSONAL_MISSION_EVENT',
+            payload: {
+              characterId: results.caster.id,
+              event: {
+                type: 'DAMAGE_DEALT',
+                amount: totalDamage,
+                targetId: target.id
+              }
+            }
+          });
+        }
+
+        if (target.isPlayer) {
+          this.dispatch({
+            type: 'PROCESS_PERSONAL_MISSION_EVENT',
+            payload: {
+              characterId: target.id,
+              event: { type: 'DAMAGE_TAKEN', amount: totalDamage }
+            }
+          });
+        }
+
+        if (results.caster.isPlayer && target.isPlayer) {
+          this.dispatch({
+            type: 'PROCESS_PERSONAL_MISSION_EVENT',
+            payload: {
+              characterId: results.caster.id,
+              event: { type: 'FRIENDLY_FIRE' }
+            }
+          });
+        }
+
+        // Check for kill
+        if (newHp <= 0) {
+          this.dispatch({
+            type: 'RECORD_COMBAT_KILL',
+            payload: {
+              killerId: results.caster.id,
+              enemyId: target.id,
+              round: currentRound,
+              weapon: results.spell.name,
+              killerName: results.caster.name
+            }
+          });
+
+          if (results.caster.isPlayer) {
+            this.dispatch({
+              type: 'PROCESS_PERSONAL_MISSION_EVENT',
+              payload: {
+                characterId: results.caster.id,
+                event: {
+                  type: 'KILL',
+                  targetId: target.id,
+                  isKillingBlow: true
+                }
+              }
+            });
+          }
+
+          if (target.isPlayer) {
+            this.dispatch({
+              type: 'PROCESS_PERSONAL_MISSION_EVENT',
+              payload: {
+                characterId: target.id,
+                event: { type: 'DROPPED_TO_ZERO' }
+              }
+            });
+          }
+        }
 
         // Combat log
         this.dispatch({
@@ -884,7 +1386,7 @@ export class SpellCastingSystem {
             entity: target.name || target.role,
             action: 'spell_damage',
             spell: results.spell.name,
-            damage: targetResult.damage.total,
+            damage: totalDamage,
             damageType: targetResult.damage.damageType
           }
         });
@@ -893,8 +1395,11 @@ export class SpellCastingSystem {
       // Apply healing (if spell heals)
       if (results.spell.healing) {
         const healRoll = rollDice(results.spell.healing);
-        const newHp = Math.min(target.maxHp || target.hp, target.hp + healRoll.total);
-        
+        const healAmount = healRoll.total;
+        const maxHp = target.maxHp || target.hp || 100;
+        const currentHp = target.hp ?? target.hitPoints?.current ?? 0;
+        const newHp = Math.min(maxHp, currentHp + healAmount);
+
         this.dispatch({
           type: 'UPDATE_HP',
           payload: {
@@ -905,12 +1410,42 @@ export class SpellCastingSystem {
         });
 
         this.dispatch({
+          type: 'RECORD_COMBAT_HEALING',
+          payload: {
+            healerId: results.caster.id,
+            targetId: target.id,
+            amount: healAmount,
+            spell: results.spell.name
+          }
+        });
+
+        if (target.isPlayer && currentHp <= 0 && newHp > 0) {
+          this.dispatch({
+            type: 'PROCESS_PERSONAL_MISSION_EVENT',
+            payload: {
+              characterId: target.id,
+              event: { type: 'REVIVED' }
+            }
+          });
+
+          if (results.caster.isPlayer && results.caster.id !== target.id) {
+            this.dispatch({
+              type: 'PROCESS_PERSONAL_MISSION_EVENT',
+              payload: {
+                characterId: results.caster.id,
+                event: { type: 'REVIVE_ALLY' }
+              }
+            });
+          }
+        }
+
+        this.dispatch({
           type: 'COMBAT_LOG',
           payload: {
             entity: target.name || target.role,
             action: 'spell_healing',
             spell: results.spell.name,
-            healing: healRoll.total
+            healing: healAmount
           }
         });
       }

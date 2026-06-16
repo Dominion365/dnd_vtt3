@@ -5,12 +5,12 @@ import './CollapsibleSection.css';
  * CollapsibleSection - Reusable collapsible section component
  * Supports localStorage persistence and smooth animations
  */
-const CollapsibleSection = ({ 
-  title, 
-  children, 
+const CollapsibleSection = ({
+  title,
+  children,
   defaultOpen = true,
   icon = null,
-  storageKey = null 
+  storageKey = null
 }) => {
   const [isOpen, setIsOpen] = useState(() => {
     if (storageKey) {
@@ -30,10 +30,10 @@ const CollapsibleSection = ({
 
   return (
     <div className="collapsible-section">
-      <div className="collapsible-header dnd-fantasy-header" onClick={toggleOpen}>
+      <div className="collapsible-header" onClick={toggleOpen}>
         <span className="collapse-icon">{isOpen ? '▼' : '▶'}</span>
         {icon && <span className="section-icon">{icon}</span>}
-        <span className="section-title">{title}</span>
+        <span className="collapsible-section-title">{title}</span>
       </div>
       <div className={`collapsible-content ${isOpen ? 'open' : 'closed'}`}>
         {children}

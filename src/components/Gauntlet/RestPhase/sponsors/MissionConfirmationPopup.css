@@ -1,0 +1,492 @@
+/**
+ * MissionConfirmationPopup.css - Pre-Combat Mission Confirmation Styling
+ */
+
+.mission-confirmation-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.85);
+  z-index: 10001;
+  padding: 20px;
+}
+
+.mission-confirmation-popup {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 700px;
+  max-height: 90vh;
+  background: rgba(15, 8, 30, 0.98);
+  border: 1px solid rgba(147, 112, 219, 0.4);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.6),
+              0 0 40px rgba(147, 112, 219, 0.2);
+}
+
+/* Header */
+.popup-header {
+  padding: 20px 24px;
+  background: linear-gradient(180deg, rgba(30, 15, 50, 0.9) 0%, rgba(15, 8, 30, 0.9) 100%);
+  border-bottom: 1px solid rgba(147, 112, 219, 0.3);
+  text-align: center;
+}
+
+.popup-title {
+  margin: 0 0 8px 0;
+  font-size: 22px;
+  font-weight: 600;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.title-icon {
+  font-size: 28px;
+}
+
+.popup-subtitle {
+  margin: 0;
+  font-size: 13px;
+  color: #a0a0b0;
+}
+
+/* Content */
+.popup-content {
+  flex: 1;
+  padding: 20px 24px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Section Titles */
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #e0d0ff;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.section-icon {
+  font-size: 16px;
+}
+
+.mission-count {
+  margin-left: auto;
+  padding: 2px 8px;
+  background: rgba(147, 112, 219, 0.2);
+  border: 1px solid rgba(147, 112, 219, 0.4);
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* Missions List */
+.missions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Mission Summary Card */
+.mission-summary-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: rgba(20, 10, 40, 0.8);
+  border: 1px solid rgba(147, 112, 219, 0.3);
+  border-radius: 10px;
+  position: relative;
+}
+
+.mission-summary-card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--faction-color, #9b59b6);
+  border-radius: 10px 0 0 10px;
+}
+
+.mission-summary-card.no-mission {
+  opacity: 0.6;
+}
+
+.mission-summary-card.no-mission::before {
+  background: #505060;
+}
+
+/* Character Info */
+.character-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 70px;
+}
+
+.char-portrait {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid rgba(147, 112, 219, 0.5);
+}
+
+.char-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.char-name {
+  font-size: 11px;
+  font-weight: 500;
+  color: #e0d0ff;
+  text-align: center;
+  max-width: 70px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* No Mission Info */
+.no-mission-info {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #808090;
+}
+
+.no-mission-icon {
+  font-size: 20px;
+  opacity: 0.5;
+}
+
+.no-mission-text {
+  font-size: 13px;
+  font-style: italic;
+}
+
+/* Mission Info */
+.mission-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.faction-indicator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.faction-indicator .faction-icon {
+  font-size: 14px;
+}
+
+.faction-indicator .faction-name {
+  font-size: 11px;
+  color: var(--faction-color, #a0a0b0);
+  font-weight: 500;
+}
+
+.mission-details .mission-name {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.mission-details .mission-desc {
+  margin: 2px 0 0 0;
+  font-size: 11px;
+  color: #a0a0b0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.standing-preview {
+  display: flex;
+  gap: 12px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.standing-preview .standing-gain {
+  color: #4ade80;
+}
+
+.standing-preview .standing-loss {
+  color: #f87171;
+}
+
+/* Cancel Mission Button */
+.cancel-mission-btn {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(248, 113, 113, 0.1);
+  border: 1px solid rgba(248, 113, 113, 0.3);
+  border-radius: 50%;
+  color: #f87171;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.cancel-mission-btn:hover {
+  background: rgba(248, 113, 113, 0.2);
+  border-color: rgba(248, 113, 113, 0.5);
+  transform: scale(1.1);
+}
+
+/* Group Mission Section */
+.group-mission-section {
+  padding-top: 16px;
+  border-top: 1px solid rgba(147, 112, 219, 0.2);
+}
+
+.group-mission-card {
+  padding: 16px;
+  background: rgba(20, 40, 60, 0.6);
+  border: 1px solid rgba(100, 200, 255, 0.3);
+  border-radius: 10px;
+}
+
+.group-mission-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.group-icon {
+  font-size: 28px;
+}
+
+.group-mission-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.group-mission-name {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.group-faction-name {
+  font-size: 11px;
+  color: #64c8ff;
+}
+
+.group-mission-desc {
+  margin: 0 0 12px 0;
+  font-size: 12px;
+  color: #a0a0b0;
+  line-height: 1.4;
+}
+
+.group-standing-preview {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.group-standing-preview .standing-gain {
+  color: #4ade80;
+}
+
+.group-standing-preview .standing-loss {
+  color: #f87171;
+}
+
+.cancel-group-btn {
+  padding: 8px 16px;
+  background: rgba(248, 113, 113, 0.1);
+  border: 1px solid rgba(248, 113, 113, 0.3);
+  border-radius: 8px;
+  color: #f87171;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.cancel-group-btn:hover {
+  background: rgba(248, 113, 113, 0.2);
+  border-color: rgba(248, 113, 113, 0.5);
+}
+
+/* Info Notice */
+.info-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  background: rgba(100, 200, 255, 0.1);
+  border: 1px solid rgba(100, 200, 255, 0.3);
+  border-radius: 8px;
+}
+
+.info-icon {
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.info-text {
+  font-size: 12px;
+  color: #64c8ff;
+  line-height: 1.5;
+}
+
+/* Footer */
+.popup-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 24px;
+  background: rgba(10, 5, 20, 0.9);
+  border-top: 1px solid rgba(147, 112, 219, 0.3);
+}
+
+.back-btn {
+  padding: 12px 24px;
+  background: rgba(100, 100, 100, 0.3);
+  border: 1px solid rgba(100, 100, 100, 0.5);
+  border-radius: 8px;
+  color: #e0d0ff;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.back-btn:hover {
+  background: rgba(120, 120, 120, 0.3);
+}
+
+.proceed-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 28px;
+  background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%);
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.proceed-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 20px rgba(155, 89, 182, 0.5);
+}
+
+.proceed-icon {
+  font-size: 18px;
+}
+
+/* Scrollbar */
+.popup-content::-webkit-scrollbar {
+  width: 6px;
+}
+
+.popup-content::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 3px;
+}
+
+.popup-content::-webkit-scrollbar-thumb {
+  background: rgba(147, 112, 219, 0.4);
+  border-radius: 3px;
+}
+
+.popup-content::-webkit-scrollbar-thumb:hover {
+  background: rgba(147, 112, 219, 0.6);
+}
+
+/* Mobile Adjustments */
+@media (max-width: 600px) {
+  .mission-confirmation-popup {
+    max-height: 95vh;
+  }
+  
+  .mission-summary-card {
+    flex-wrap: wrap;
+  }
+  
+  .character-info {
+    flex-direction: row;
+    min-width: auto;
+    gap: 8px;
+  }
+  
+  .char-portrait {
+    width: 36px;
+    height: 36px;
+  }
+  
+  .mission-info {
+    flex: 1 1 100%;
+    margin-top: 8px;
+  }
+  
+  .cancel-mission-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 24px;
+    height: 24px;
+  }
+  
+  .popup-footer {
+    flex-direction: column;
+  }
+  
+  .back-btn,
+  .proceed-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .cancel-mission-btn,
+  .proceed-btn,
+  .back-btn,
+  .cancel-group-btn {
+    transition: none;
+  }
+}

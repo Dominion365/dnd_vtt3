@@ -16,10 +16,13 @@ const GroundItemToken = ({
   gridOffsetY = 0,
   isHighlighted = false,
   dimmed = false,
-  isBeingPickedUp = false
+  isBeingPickedUp = false,
+  isHoveredExternal = false // Controlled externally via position-based detection
 }) => {
-  const [isHovered, setIsHovered] = useState(false);
   const [pickupAnimation, setPickupAnimation] = useState(false);
+  
+  // Use external hover state (position-based detection from parent)
+  const isHovered = isHoveredExternal;
   
   // Calculate pixel position using grid coordinates
   // Position is relative to the game board's grid system
@@ -81,8 +84,6 @@ const GroundItemToken = ({
         top: pixelY,
         '--glow-color': getGlowColor()
       }}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
     >
       <div className="ground-item-glow" />
       <div className="ground-item-icon">
@@ -120,10 +121,63 @@ export const GroundItemsLayer = ({
   visibleCells = null
 }) => {
   const [groundItems, setGroundItems] = useState(items);
+  const [hoveredItemId, setHoveredItemId] = useState(null);
+  const layerRef = React.useRef(null);
   
   useEffect(() => {
     setGroundItems(items);
   }, [items]);
+  
+  // Position-based hover detection using document mousemove
+  useEffect(() => {
+    const handleMouseMove = (e) => {
+      if (!layerRef.current || groundItems.length === 0) {
+        if (hoveredItemId) setHoveredItemId(null);
+        return;
+      }
+      
+      // Get layer bounds
+      const layerRect = layerRef.current.getBoundingClientRect();
+      
+      // Calculate mouse position relative to layer
+      const mouseX = e.clientX - layerRect.left;
+      const mouseY = e.clientY - layerRect.top;
+      
+      // Account for pan and zoom transforms
+      // The inner container has: translate(panOffsetX, panOffsetY) scale(zoomScale)
+      // So we need to reverse that transformation
+      const adjustedX = (mouseX - panOffsetX) / zoomScale;
+      const adjustedY = (mouseY - panOffsetY) / zoomScale;
+      
+      // Find if mouse is over any item
+      let foundItem = null;
+      const itemRadius = 30; // Half of token size (50px) + some margin
+      
+      for (const item of groundItems) {
+        // Calculate item pixel position (same formula as GroundItemToken)
+        const itemPixelX = gridOffsetX + (item.gridX * gridSize) + (gridSize / 2);
+        const itemPixelY = gridOffsetY + (item.gridY * gridSize) + (gridSize / 2);
+        
+        // Check distance from mouse to item center
+        const dx = adjustedX - itemPixelX;
+        const dy = adjustedY - itemPixelY;
+        const distance = Math.sqrt(dx * dx + dy * dy);
+        
+        if (distance <= itemRadius) {
+          foundItem = item;
+          break;
+        }
+      }
+      
+      const newHoveredId = foundItem?.id || null;
+      if (newHoveredId !== hoveredItemId) {
+        setHoveredItemId(newHoveredId);
+      }
+    };
+    
+    document.addEventListener('mousemove', handleMouseMove);
+    return () => document.removeEventListener('mousemove', handleMouseMove);
+  }, [groundItems, gridSize, gridOffsetX, gridOffsetY, panOffsetX, panOffsetY, zoomScale, hoveredItemId]);
   
   // Report items at player positions to parent (for HUD actions)
   // Use a ref to track last reported state and avoid infinite loops
@@ -210,7 +264,7 @@ export const GroundItemsLayer = ({
   };
   
   return (
-    <div className="ground-items-layer" style={layerStyle}>
+    <div className="ground-items-layer" style={layerStyle} ref={layerRef}>
       <div className="ground-items-inner" style={innerStyle}>
         {groundItems.map(item => (
           <GroundItemToken
@@ -224,6 +278,7 @@ export const GroundItemsLayer = ({
             dimmed={!isItemVisible(item)}
             isHighlighted={isPlayerOnItem(item)}
             isBeingPickedUp={pickingUpItemId === item.id}
+            isHoveredExternal={hoveredItemId === item.id}
           />
         ))}
       </div>

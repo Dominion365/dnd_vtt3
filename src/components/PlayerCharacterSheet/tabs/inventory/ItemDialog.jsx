@@ -19,7 +19,9 @@ const ItemDialog = ({ character, item, onClose }) => {
     weight: item?.weight || 0,
     description: item?.description || '',
     equipped: item?.equipped || false,
-    
+    originalName: item?.originalName || (isEditing ? item?.name : ''),
+    useOriginalImage: !!item?.originalName,
+
     // Weapon-specific
     weaponData: item?.weaponData || {
       attackBonus: 0,
@@ -27,7 +29,7 @@ const ItemDialog = ({ character, item, onClose }) => {
       damageType: 'slashing',
       properties: []
     },
-    
+
     // Armor-specific
     armorData: item?.armorData || {
       ac: 10,
@@ -96,17 +98,29 @@ const ItemDialog = ({ character, item, onClose }) => {
 
     if (isEditing) {
       // Update existing item
+      const updates = { ...formData };
+      if (!updates.useOriginalImage) {
+        updates.originalName = null;
+      }
+      delete updates.useOriginalImage;
+
       dispatch({
         type: 'UPDATE_INVENTORY_ITEM',
         payload: {
           characterId: character.id,
           itemId: item.id,
-          updates: formData
+          updates: updates
         }
       });
     } else {
       // Add new item
-      const newItem = createInventoryItem(formData);
+      const itemToCreate = { ...formData };
+      if (!itemToCreate.useOriginalImage) {
+        itemToCreate.originalName = null;
+      }
+      delete itemToCreate.useOriginalImage;
+
+      const newItem = createInventoryItem(itemToCreate);
       dispatch({
         type: 'ADD_INVENTORY_ITEM',
         payload: {
@@ -138,7 +152,7 @@ const ItemDialog = ({ character, item, onClose }) => {
         <div className="pc-dialog-content">
           {/* Basic Info */}
           <div className="pc-dialog-section">
-            <label className="pc-dialog-label">
+            <label className="pc-dialog-label" title="The display name of the item.">
               Item Name *
               <input
                 type="text"
@@ -149,7 +163,7 @@ const ItemDialog = ({ character, item, onClose }) => {
               />
             </label>
 
-            <label className="pc-dialog-label">
+            <label className="pc-dialog-label" title="Controls how the item is categorized and which specific properties are available.">
               Item Type
               <select
                 className="pc-dialog-select"
@@ -165,7 +179,7 @@ const ItemDialog = ({ character, item, onClose }) => {
             </label>
 
             <div className="pc-dialog-row">
-              <label className="pc-dialog-label">
+              <label className="pc-dialog-label" title="How many of this item the character possesses.">
                 Quantity
                 <input
                   type="number"
@@ -176,7 +190,7 @@ const ItemDialog = ({ character, item, onClose }) => {
                 />
               </label>
 
-              <label className="pc-dialog-label">
+              <label className="pc-dialog-label" title="The weight of a single unit of this item in pounds.">
                 Weight (lbs)
                 <input
                   type="number"
@@ -189,14 +203,25 @@ const ItemDialog = ({ character, item, onClose }) => {
               </label>
             </div>
 
-            <label className="pc-dialog-label">
-              <input
-                type="checkbox"
-                checked={formData.equipped}
-                onChange={(e) => handleChange('equipped', e.target.checked)}
-              />
-              {' '}Equipped
-            </label>
+            <div className="pc-dialog-row">
+              <label className="pc-dialog-label" title="Whether the character is currently using or wearing this item.">
+                <input
+                  type="checkbox"
+                  checked={formData.equipped}
+                  onChange={(e) => handleChange('equipped', e.target.checked)}
+                />
+                {' '}Equipped
+              </label>
+
+              <label className="pc-dialog-label" title="If enabled, renaming the item won't lose the original compendium image.">
+                <input
+                  type="checkbox"
+                  checked={formData.useOriginalImage}
+                  onChange={(e) => handleChange('useOriginalImage', e.target.checked)}
+                />
+                {' '}Use Original Image
+              </label>
+            </div>
           </div>
 
           {/* Weapon-specific fields */}
@@ -204,7 +229,7 @@ const ItemDialog = ({ character, item, onClose }) => {
             <div className="pc-dialog-section">
               <h3 className="pc-dialog-section-title">Weapon Properties</h3>
 
-              <label className="pc-dialog-label">
+              <label className="pc-dialog-label" title="The dice rolled for weapon damage (e.g., 1d8, 2d6).">
                 Damage
                 <input
                   type="text"
@@ -215,7 +240,7 @@ const ItemDialog = ({ character, item, onClose }) => {
                 />
               </label>
 
-              <label className="pc-dialog-label">
+              <label className="pc-dialog-label" title="The type of damage dealt by this weapon.">
                 Damage Type
                 <select
                   className="pc-dialog-select"
@@ -238,7 +263,7 @@ const ItemDialog = ({ character, item, onClose }) => {
                 </select>
               </label>
 
-              <label className="pc-dialog-label">
+              <label className="pc-dialog-label" title="Flat bonus to attack and damage rolls (e.g., +1, +2).">
                 Magic Bonus
                 <input
                   type="number"
@@ -250,7 +275,7 @@ const ItemDialog = ({ character, item, onClose }) => {
                 />
               </label>
 
-              <div className="pc-dialog-label">
+              <div className="pc-dialog-label" title="Special weapon properties like Finesse, Reach, or Versatile.">
                 Properties
                 <div className="pc-weapon-properties-input">
                   <input
@@ -261,7 +286,7 @@ const ItemDialog = ({ character, item, onClose }) => {
                     onKeyPress={(e) => e.key === 'Enter' && handleAddProperty()}
                     placeholder="e.g., finesse, versatile (1d10)"
                   />
-                  <button 
+                  <button
                     className="pc-add-property-btn"
                     onClick={handleAddProperty}
                   >
@@ -272,7 +297,7 @@ const ItemDialog = ({ character, item, onClose }) => {
                   {formData.weaponData.properties.map((prop, idx) => (
                     <span key={idx} className="pc-weapon-property-tag">
                       {prop}
-                      <button 
+                      <button
                         className="pc-remove-property-btn"
                         onClick={() => handleRemoveProperty(idx)}
                       >
@@ -290,7 +315,7 @@ const ItemDialog = ({ character, item, onClose }) => {
             <div className="pc-dialog-section">
               <h3 className="pc-dialog-section-title">Armor Properties</h3>
 
-              <label className="pc-dialog-label">
+              <label className="pc-dialog-label" title="The defensive value provided by this armor.">
                 Armor Class (AC)
                 <input
                   type="number"
@@ -302,7 +327,7 @@ const ItemDialog = ({ character, item, onClose }) => {
                 />
               </label>
 
-              <label className="pc-dialog-label">
+              <label className="pc-dialog-label" title="The category of armor (affects calculation logic).">
                 Armor Type
                 <select
                   className="pc-dialog-select"
@@ -316,7 +341,7 @@ const ItemDialog = ({ character, item, onClose }) => {
                 </select>
               </label>
 
-              <label className="pc-dialog-label">
+              <label className="pc-dialog-label" title="Check this if the armor makes it harder to sneak (forces Disadvantage on Stealth checks).">
                 <input
                   type="checkbox"
                   checked={formData.armorData.stealthDisadvantage}
@@ -329,7 +354,7 @@ const ItemDialog = ({ character, item, onClose }) => {
 
           {/* Description */}
           <div className="pc-dialog-section">
-            <label className="pc-dialog-label">
+            <label className="pc-dialog-label" title="Detailed information or flavor text for the item.">
               Description
               <textarea
                 className="pc-dialog-textarea"

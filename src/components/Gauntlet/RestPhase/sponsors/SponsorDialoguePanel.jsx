@@ -1,437 +1,369 @@
 /**
- * SponsorDialoguePanel.jsx - Fullscreen Dialogue Component for Sponsor Interactions
+ * SponsorDialoguePanel.jsx - Interactive Dialogue System for Sponsor Visits
  * 
- * Provides immersive dialogue experience with faction sponsors,
- * including dialogue trees, gift giving, and mission selection.
+ * Displays dialogue trees allowing players to converse with faction leaders.
+ * Supports branching conversations, effects, and actions.
  */
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useCallback, memo, useMemo, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { useGauntlet } from '../../../../context/GauntletContext';
 import { 
   FACTION_DATA, 
-  DIALOGUE_TREES,
+  DIALOGUE_TREES, 
   getStandingLevel,
-  getStandingLabel,
   getStandingColor 
 } from './SponsorDialogueData';
-import { 
-  calculateGiftValue, 
-  getGiftResponse,
-  getGiftableItems 
-} from './GiftingSystem';
-import GiftPanel from './GiftPanel';
-import SponsorMissionPanel from './SponsorMissionPanel';
 import './SponsorDialoguePanel.css';
 
-const SponsorDialoguePanel = ({ 
-  factionId, 
-  character, 
+const SponsorDialoguePanel = memo(({
+  factionId,
+  standing = 0,
   onClose,
-  corner = 'bottomLeft'
+  onAction,
+  onStandingChange,
+  isRotated = false,
+  uiScale = 1,
+  compact = false
 }) => {
-  const { 
-    state, 
-    updateFactionStanding,
-    addGold,
-    spendGold
-  } = useGauntlet();
-  
-  const [currentNode, setCurrentNode] = useState('greeting');
+  const [currentNodeId, setCurrentNodeId] = useState('greeting');
   const [dialogueHistory, setDialogueHistory] = useState([]);
-  const [showGiftPanel, setShowGiftPanel] = useState(false);
-  const [showMissionPanel, setShowMissionPanel] = useState(false);
-  const [isAnimating, setIsAnimating] = useState(false);
-  const [typewriterText, setTypewriterText] = useState('');
-  const [isTyping, setIsTyping] = useState(false);
+  const [isTyping, setIsTyping] = useState(true);
+  const [displayedText, setDisplayedText] = useState('');
   
   const faction = FACTION_DATA[factionId];
-  const standing = state.factionStandings?.[factionId] || 10;
-  const standingLevel = getStandingLevel(standing);
   const dialogueTree = DIALOGUE_TREES[factionId];
   
-  // Get appropriate greeting based on standing
-  const getGreeting = useCallback(() => {
-    if (!dialogueTree?.greetings) return null;
-    
-    if (standing <= -50) return dialogueTree.greetings.hostile;
-    if (standing >= 50) return dialogueTree.greetings.favored;
-    if (standing >= 25) return dialogueTree.greetings.friendly;
-    return dialogueTree.greetings.neutral;
-  }, [dialogueTree, standing]);
+  // Get standing level for greeting selection
+  const standingLevel = useMemo(() => getStandingLevel(standing), [standing]);
   
-  // Initialize with greeting
-  useEffect(() => {
-    const greeting = getGreeting();
-    if (greeting) {
-      typeText(greeting.text);
+  // Get current dialogue node
+  const currentNode = useMemo(() => {
+    if (!dialogueTree) return null;
+    
+    if (currentNodeId === 'greeting') {
+      // Map standing level to greeting key
+      let greetingKey = 'neutral';
+      if (standingLevel === 'hostile' || standingLevel === 'unfriendly') {
+        greetingKey = 'hostile';
+      } else if (standingLevel === 'friendly') {
+        greetingKey = 'friendly';
+      } else if (standingLevel === 'favored' || standingLevel === 'champion') {
+        greetingKey = 'favored';
+      }
+      
+      return dialogueTree.greetings?.[greetingKey] || dialogueTree.greetings?.neutral;
     }
-  }, [factionId]);
-  
-  // Typewriter effect
-  const typeText = (text) => {
-    setIsTyping(true);
-    setTypewriterText('');
     
+    return dialogueTree.nodes?.[currentNodeId];
+  }, [dialogueTree, currentNodeId, standingLevel]);
+  
+  // Typewriter effect for dialogue text
+  useEffect(() => {
+    if (!currentNode?.text) return;
+    
+    setIsTyping(true);
+    setDisplayedText('');
+    
+    const text = currentNode.text;
     let index = 0;
-    const timer = setInterval(() => {
+    
+    const typeInterval = setInterval(() => {
       if (index < text.length) {
-        setTypewriterText(prev => prev + text[index]);
+        setDisplayedText(text.slice(0, index + 1));
         index++;
       } else {
-        clearInterval(timer);
         setIsTyping(false);
+        clearInterval(typeInterval);
       }
-    }, 20); // Adjust speed as needed
+    }, 20); // 20ms per character
     
-    return () => clearInterval(timer);
-  };
+    return () => clearInterval(typeInterval);
+  }, [currentNode?.text]);
   
-  // Skip typewriter effect
-  const skipTypewriter = () => {
-    const currentDialogue = currentNode === 'greeting' 
-      ? getGreeting() 
-      : dialogueTree?.nodes?.[currentNode];
-    
-    if (currentDialogue && isTyping) {
-      setTypewriterText(currentDialogue.text);
+  // Skip typing animation
+  const handleSkipTyping = useCallback(() => {
+    if (currentNode?.text) {
+      setDisplayedText(currentNode.text);
       setIsTyping(false);
     }
-  };
+  }, [currentNode?.text]);
   
-  const handleOptionSelect = (option) => {
+  // Handle option selection
+  const handleSelectOption = useCallback((option) => {
     if (isTyping) {
-      skipTypewriter();
+      handleSkipTyping();
       return;
     }
     
-    setIsAnimating(true);
-    
-    // Add player response to history
+    // Add to history
     setDialogueHistory(prev => [...prev, {
-      speaker: 'player',
-      text: option.text
+      nodeId: currentNodeId,
+      text: currentNode?.text,
+      selectedOption: option.text
     }]);
     
-    setTimeout(() => {
-      // Handle special actions
+    // Handle action if present
+    if (option.action) {
       if (option.action === 'leave') {
-        onClose();
+        onClose?.();
         return;
       }
       
-      if (option.action === 'open_gift_interface') {
-        setShowGiftPanel(true);
-        setIsAnimating(false);
-        return;
-      }
+      // Pass action to parent (show_missions, open_gift_interface, etc.)
+      onAction?.(option.action, option);
       
-      if (option.action === 'show_missions' || option.action === 'show_elite_missions') {
-        setShowMissionPanel(true);
-        setIsAnimating(false);
-        return;
-      }
-      
-      if (option.action === 'receive_blessing') {
-        handleReceiveBlessing(option.blessing);
-        setIsAnimating(false);
-        return;
-      }
-      
-      if (option.action === 'buy_intel') {
-        handleBuyIntel(option.cost);
-        setIsAnimating(false);
-        return;
-      }
-      
-      if (option.action === 'pay_debt') {
-        handlePayDebt(option.cost);
-        setIsAnimating(false);
-        return;
-      }
-      
-      // Navigate to next node
-      if (option.next) {
-        navigateToNode(option.next);
-      }
-      
-      setIsAnimating(false);
-    }, 300);
-  };
-  
-  const navigateToNode = (nodeId) => {
-    const nextNode = dialogueTree?.nodes?.[nodeId];
-    
-    if (!nextNode) {
-      console.warn(`Dialogue node '${nodeId}' not found`);
-      return;
-    }
-    
-    // Check requirements
-    if (nextNode.requirement) {
-      if (nextNode.requirement.standing && standing < nextNode.requirement.standing) {
-        // Add rejection message
-        setDialogueHistory(prev => [...prev, {
-          speaker: 'npc',
-          text: "You haven't earned that privilege yet."
-        }]);
-        typeText("You haven't earned that privilege yet.");
+      // If it's just an action without next node, close
+      if (!option.next) {
+        onClose?.();
         return;
       }
     }
     
-    // Apply effects
-    if (nextNode.effects) {
-      nextNode.effects.forEach(effect => {
-        if (effect.type === 'standing') {
-          updateFactionStanding(factionId, effect.amount);
+    // Apply effects if present
+    if (currentNode?.effects) {
+      currentNode.effects.forEach(effect => {
+        if (effect.type === 'standing' && onStandingChange) {
+          onStandingChange(factionId, effect.amount);
         }
-        // Handle other effect types (knowledge, etc.) as needed
       });
     }
     
-    setCurrentNode(nodeId);
-    setDialogueHistory(prev => [...prev, {
-      speaker: 'npc',
-      text: nextNode.text
-    }]);
-    typeText(nextNode.text);
-  };
-  
-  const handleGift = (item) => {
-    const standingGain = calculateGiftValue(item, factionId);
-    const response = getGiftResponse(standingGain, factionId);
-    
-    // Update standing
-    updateFactionStanding(factionId, standingGain);
-    
-    // Remove item from inventory (this would need to be implemented in the game context)
-    // For now, we just update the dialogue
-    
-    setShowGiftPanel(false);
-    setDialogueHistory(prev => [...prev, {
-      speaker: 'npc',
-      text: response
-    }]);
-    typeText(response);
-    
-    // Reset to neutral greeting options
-    setCurrentNode('gift_response');
-  };
-  
-  const handleReceiveBlessing = (blessingId) => {
-    // Apply standing cost (already defined in dialogue node effects)
-    
-    // Add blessing to character (this would need implementation in game context)
-    
-    const blessingResponse = `The blessing is granted. May it serve you well in the arena.`;
-    setDialogueHistory(prev => [...prev, {
-      speaker: 'npc',
-      text: blessingResponse
-    }]);
-    typeText(blessingResponse);
-  };
-  
-  const handleBuyIntel = (cost) => {
-    if (!spendGold(cost)) {
-      const response = "You don't have enough gold.";
-      setDialogueHistory(prev => [...prev, {
-        speaker: 'npc',
-        text: response
-      }]);
-      typeText(response);
-      return;
+    // Navigate to next node
+    if (option.next) {
+      setCurrentNodeId(option.next);
     }
-    
-    const response = "The information you seek... your enemies have weaknesses. Watch for them in the next battle.";
-    setDialogueHistory(prev => [...prev, {
-      speaker: 'npc',
-      text: response
-    }]);
-    typeText(response);
-  };
+  }, [isTyping, handleSkipTyping, currentNodeId, currentNode, onClose, onAction, onStandingChange, factionId]);
   
-  const handlePayDebt = (cost) => {
-    if (!spendGold(cost)) {
-      const response = "Come back when you have the gold.";
-      setDialogueHistory(prev => [...prev, {
-        speaker: 'npc',
-        text: response
-      }]);
-      typeText(response);
-      return;
+  // Handle clicking on dialogue area to skip typing
+  const handleDialogueClick = useCallback(() => {
+    if (isTyping) {
+      handleSkipTyping();
     }
-    
-    // Improve standing
-    updateFactionStanding(factionId, 15);
-    
-    const response = "Debt paid. We're square. For now.";
-    setDialogueHistory(prev => [...prev, {
-      speaker: 'npc',
-      text: response
-    }]);
-    typeText(response);
-    setCurrentNode('greeting');
-  };
+  }, [isTyping, handleSkipTyping]);
   
-  const handleMissionPanelClose = () => {
-    setShowMissionPanel(false);
+  // Filter options based on requirements
+  const availableOptions = useMemo(() => {
+    if (!currentNode?.options) return [];
     
-    // Return to dialogue
-    const response = "Choose wisely in the arena.";
-    setDialogueHistory(prev => [...prev, {
-      speaker: 'npc',
-      text: response
-    }]);
-    typeText(response);
-  };
-  
-  // Get current dialogue options
-  const getCurrentOptions = () => {
-    if (currentNode === 'greeting') {
-      return getGreeting()?.options || [];
-    }
-    if (currentNode === 'gift_response') {
-      // After gifting, show greeting options again
-      return getGreeting()?.options || [];
-    }
-    return dialogueTree?.nodes?.[currentNode]?.options || [];
-  };
-  
-  const isRotated = corner === 'topLeft' || corner === 'topRight';
+    return currentNode.options.filter(option => {
+      // Check if option has requirements
+      if (option.requirement) {
+        if (option.requirement.standing && standing < option.requirement.standing) {
+          return false;
+        }
+      }
+      return true;
+    });
+  }, [currentNode?.options, standing]);
   
   if (!faction || !dialogueTree) {
     return null;
   }
   
-  return createPortal(
-    <div className={`sponsor-dialogue-overlay ${isRotated ? 'rotated' : ''}`}>
-      {/* Background with faction theming */}
+  // Compact mode: render inline (for use inside HudPopup)
+  if (compact) {
+    return (
       <div 
-        className="dialogue-backdrop"
-        style={{ 
-          '--faction-primary': faction.colors.primary,
+        className={`sponsor-dialogue-compact ${isRotated ? 'rotated' : ''}`}
+        style={{
+          '--faction-color': faction.colors.primary,
           '--faction-secondary': faction.colors.secondary,
           '--faction-glow': faction.colors.glow
         }}
-        onClick={() => isTyping ? skipTypewriter() : null}
-      />
-      
-      {/* Main dialogue container */}
-      <div className="dialogue-container">
-        {/* Leader portrait and info */}
-        <div className="dialogue-leader-section">
-          <div 
-            className="leader-portrait-frame"
-            style={{ borderColor: faction.colors.primary }}
-          >
-            <div 
-              className="leader-portrait"
-              style={{ 
-                backgroundImage: faction.leader.portrait 
-                  ? `url(${faction.leader.portrait})` 
-                  : undefined,
-                backgroundColor: faction.colors.primary
+      >
+        {/* Compact Header */}
+        <div className="dialogue-compact-header">
+          <div className="dialogue-speaker-compact">
+            <img 
+              src={faction.leader.portrait}
+              alt={faction.leader.name}
+              className="speaker-portrait-compact"
+              onError={(e) => {
+                e.target.src = '/assets/characterportraits/default_character.webp';
               }}
-            >
-              {!faction.leader.portrait && (
-                <span className="faction-icon-large">{faction.icon}</span>
-              )}
+            />
+            <div className="speaker-info-compact">
+              <span className="speaker-name-compact">{faction.leader.name}</span>
+              <span className="speaker-faction-compact">{faction.shortName || faction.name}</span>
             </div>
           </div>
-          
-          <div className="leader-info">
-            <h2 className="leader-name">
-              {faction.leader.title} {faction.leader.name}
-            </h2>
-            <span className="faction-name">{faction.name}</span>
-            <div 
-              className="standing-display"
-              style={{ color: getStandingColor(standing) }}
-            >
-              <span className="standing-label">{getStandingLabel(standing)}</span>
-              <span className="standing-value">({standing})</span>
-            </div>
+          <div 
+            className="standing-badge-compact"
+            style={{ color: getStandingColor(standing) }}
+          >
+            {standing > 0 ? `+${standing}` : standing}
           </div>
         </div>
         
-        {/* Dialogue history */}
-        <div className="dialogue-history">
-          {dialogueHistory.map((entry, i) => (
-            <div key={i} className={`dialogue-entry ${entry.speaker}`}>
-              {entry.speaker === 'npc' && (
-                <span className="speaker-name">{faction.leader.name}:</span>
-              )}
-              {entry.speaker === 'player' && (
-                <span className="speaker-name">You:</span>
-              )}
-              <p>{entry.text}</p>
-            </div>
+        {/* Dialogue Content */}
+        <div 
+          className="dialogue-content-compact"
+          onClick={handleDialogueClick}
+        >
+          <p className="dialogue-text-compact">
+            {displayedText}
+            {isTyping && <span className="typing-cursor">▌</span>}
+          </p>
+        </div>
+        
+        {/* Options */}
+        <div className="dialogue-options-compact">
+          {!isTyping && availableOptions.map((option, index) => (
+            <button
+              key={index}
+              className={`dialogue-option-compact ${option.action === 'leave' ? 'leave' : ''}`}
+              onClick={() => handleSelectOption(option)}
+            >
+              <span className="option-number">{index + 1}.</span>
+              <span className="option-text">{option.text}</span>
+            </button>
           ))}
+          
+          {isTyping && (
+            <div className="dialogue-continue-prompt-compact">
+              Tap to continue...
+            </div>
+          )}
+          
+          {!isTyping && availableOptions.length === 0 && (
+            <button
+              className="dialogue-option-compact leave"
+              onClick={onClose}
+            >
+              Farewell.
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
+  
+  // Full-screen mode (original behavior)
+  const content = (
+    <div 
+      className={`sponsor-dialogue-overlay ${isRotated ? 'rotated' : ''}`}
+      style={{
+        '--faction-color': faction.colors.primary,
+        '--faction-secondary': faction.colors.secondary,
+        '--faction-glow': faction.colors.glow,
+        '--ui-scale': uiScale
+      }}
+    >
+      <div className="sponsor-dialogue-panel">
+        {/* Header with faction info */}
+        <div className="dialogue-header">
+          <div className="dialogue-speaker">
+            <div className="speaker-portrait">
+              <img 
+                src={faction.leader.portrait}
+                alt={faction.leader.name}
+                onError={(e) => {
+                  e.target.src = '/assets/characterportraits/default_character.webp';
+                }}
+              />
+            </div>
+            <div className="speaker-info">
+              <h3 className="speaker-name">
+                {faction.leader.title} {faction.leader.name}
+              </h3>
+              <span className="speaker-faction">{faction.name}</span>
+            </div>
+          </div>
+          <button className="dialogue-close-btn" onClick={onClose}>
+            ✕
+          </button>
         </div>
         
-        {/* Current dialogue */}
-        <div className="dialogue-current">
-          <div className="dialogue-text-box">
-            <span className="speaker-indicator">{faction.leader.name}:</span>
-            <p 
-              className={`dialogue-text ${isTyping ? 'typing' : ''}`}
-              onClick={skipTypewriter}
-            >
-              {typewriterText}
-              {isTyping && <span className="typing-cursor">|</span>}
-            </p>
-          </div>
-          
-          {/* Response options */}
-          {!isTyping && (
-            <div className="dialogue-options">
-              {getCurrentOptions().map((option, i) => (
-                <button 
-                  key={i}
-                  className={`dialogue-option ${option.action === 'leave' ? 'leave-option' : ''}`}
-                  onClick={() => handleOptionSelect(option)}
-                  disabled={isAnimating}
-                >
-                  {option.text}
-                </button>
+        {/* Dialogue content area */}
+        <div 
+          className="dialogue-content"
+          onClick={handleDialogueClick}
+        >
+          {/* Dialogue history */}
+          {dialogueHistory.length > 0 && (
+            <div className="dialogue-history">
+              {dialogueHistory.map((entry, index) => (
+                <div key={index} className="history-entry">
+                  <p className="history-npc-text">{entry.text}</p>
+                  <p className="history-player-response">➤ {entry.selectedOption}</p>
+                </div>
               ))}
             </div>
           )}
-        </div>
-        
-        {/* Close button */}
-        <button className="dialogue-close-btn" onClick={onClose}>
-          ✕
-        </button>
-      </div>
-      
-      {/* Gift Panel */}
-      {showGiftPanel && (
-        <GiftPanel
-          factionId={factionId}
-          character={character}
-          inventory={character?.inventory?.items || []}
-          onGift={handleGift}
-          onClose={() => setShowGiftPanel(false)}
-        />
-      )}
-      
-      {/* Mission Panel */}
-      {showMissionPanel && (
-        <div className="mission-panel-overlay">
-          <div className="mission-panel-container">
-            <SponsorMissionPanel
-              character={character}
-              corner={corner}
-              onClose={handleMissionPanelClose}
-            />
+          
+          {/* Current dialogue */}
+          <div className="dialogue-current">
+            <p className="dialogue-text">
+              {displayedText}
+              {isTyping && <span className="typing-cursor">▌</span>}
+            </p>
           </div>
         </div>
-      )}
-    </div>,
-    document.body
+        
+        {/* Dialogue options */}
+        <div className="dialogue-options">
+          {!isTyping && availableOptions.map((option, index) => (
+            <button
+              key={index}
+              className={`dialogue-option ${option.action === 'leave' ? 'leave' : ''}`}
+              onClick={() => handleSelectOption(option)}
+            >
+              <span className="option-number">{index + 1}.</span>
+              <span className="option-text">{option.text}</span>
+              {option.cost && (
+                <span className="option-cost">({option.cost} gold)</span>
+              )}
+            </button>
+          ))}
+          
+          {/* Show continue prompt while typing */}
+          {isTyping && (
+            <div className="dialogue-continue-prompt">
+              Click to continue...
+            </div>
+          )}
+          
+          {/* If node has an action but no options, show a continue button to trigger the action */}
+          {!isTyping && availableOptions.length === 0 && currentNode?.action && (
+            <button
+              className="dialogue-option action"
+              onClick={() => {
+                onAction?.(currentNode.action, currentNode);
+                onClose?.();
+              }}
+            >
+              <span className="option-text">Continue...</span>
+            </button>
+          )}
+          
+          {/* If no options and no action (dead end), show leave option */}
+          {!isTyping && availableOptions.length === 0 && !currentNode?.action && (
+            <button
+              className="dialogue-option leave"
+              onClick={onClose}
+            >
+              <span className="option-text">Farewell.</span>
+            </button>
+          )}
+        </div>
+        
+        {/* Standing indicator */}
+        <div className="dialogue-standing">
+          <span className="standing-label">Standing:</span>
+          <span 
+            className="standing-value"
+            style={{ color: getStandingColor(standing) }}
+          >
+            {standing}
+          </span>
+        </div>
+      </div>
+    </div>
   );
-};
+  
+  return createPortal(content, document.body);
+});
+
+SponsorDialoguePanel.displayName = 'SponsorDialoguePanel';
 
 export default SponsorDialoguePanel;

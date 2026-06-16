@@ -1,0 +1,497 @@
+/**
+ * RangerResourceDisplay.css
+ * Styles for Ranger HUD resource display
+ * Theme: Forest green / Natural colors
+ */
+
+/* ========== COMPACT MODE ========== */
+.ranger-resources-compact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  padding: 2px 0;
+}
+
+.ranger-resources-compact .resource-compact-btn {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid rgba(46, 125, 50, 0.5);
+  background: linear-gradient(135deg, rgba(46, 125, 50, 0.3), rgba(27, 94, 32, 0.3));
+  color: #a5d6a7;
+  font-size: 0.7rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.ranger-resources-compact .resource-compact-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, rgba(46, 125, 50, 0.5), rgba(27, 94, 32, 0.5));
+  border-color: #4caf50;
+  transform: scale(1.05);
+}
+
+.ranger-resources-compact .resource-compact-btn:disabled,
+.ranger-resources-compact .resource-compact-btn.unavailable {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ranger-resources-compact .resource-compact-btn.available {
+  border-color: #4caf50;
+  box-shadow: 0 0 6px rgba(76, 175, 80, 0.4);
+}
+
+.ranger-resources-compact .resource-icon {
+  font-size: 0.85rem;
+}
+
+.ranger-resources-compact .resource-count {
+  font-weight: bold;
+  color: #c8e6c9;
+}
+
+/* Hunter's Mark Active (Compact) */
+.hunters-mark-active-compact {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: linear-gradient(135deg, rgba(255, 152, 0, 0.3), rgba(230, 81, 0, 0.3));
+  border: 1px solid #ff9800;
+}
+
+.hunters-mark-active-compact .mark-target {
+  font-size: 0.65rem;
+  color: #ffcc80;
+  max-width: 60px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hunters-mark-active-compact .move-mark-btn {
+  padding: 1px 3px;
+  font-size: 0.7rem;
+  background: rgba(255, 152, 0, 0.3);
+  border: 1px solid #ffa726;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+/* Beast Companion Compact */
+.companion-compact-indicator {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: linear-gradient(135deg, rgba(121, 85, 72, 0.3), rgba(78, 52, 46, 0.3));
+  border: 1px solid #8d6e63;
+}
+
+.companion-compact-indicator .companion-hp {
+  font-size: 0.65rem;
+  color: #bcaaa4;
+}
+
+.companion-compact-indicator .command-btn {
+  padding: 1px 3px;
+  font-size: 0.7rem;
+  background: rgba(121, 85, 72, 0.3);
+  border: 1px solid #a1887f;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+/* Passive Indicators Compact */
+.passive-indicator-compact {
+  display: flex;
+  align-items: center;
+  padding: 2px 4px;
+  border-radius: 3px;
+  background: rgba(46, 125, 50, 0.2);
+  border: 1px solid rgba(46, 125, 50, 0.4);
+}
+
+.passive-indicator-compact .passive-icon {
+  font-size: 0.7rem;
+}
+
+/* ========== FULL MODE ========== */
+.ranger-resources-display {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  background: linear-gradient(135deg, rgba(27, 94, 32, 0.2), rgba(46, 125, 50, 0.1));
+  border-radius: 6px;
+  border: 1px solid rgba(46, 125, 50, 0.3);
+}
+
+/* Spell Save DC */
+.ranger-save-dc {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px 8px;
+  background: rgba(46, 125, 50, 0.2);
+  border-radius: 4px;
+  border: 1px solid rgba(46, 125, 50, 0.4);
+}
+
+.ranger-save-dc .dc-icon {
+  font-size: 0.9rem;
+}
+
+.ranger-save-dc .dc-label {
+  font-size: 0.7rem;
+  color: #a5d6a7;
+}
+
+.ranger-save-dc .dc-value {
+  font-size: 0.9rem;
+  font-weight: bold;
+  color: #c8e6c9;
+}
+
+/* Resource Blocks */
+.ranger-resource {
+  padding: 6px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 4px;
+  border: 1px solid rgba(46, 125, 50, 0.3);
+}
+
+.ranger-resource .resource-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.ranger-resource .resource-icon {
+  font-size: 1rem;
+}
+
+.ranger-resource .resource-label {
+  flex: 1;
+  font-size: 0.75rem;
+  font-weight: bold;
+  color: #a5d6a7;
+}
+
+.ranger-resource .resource-count {
+  font-size: 0.75rem;
+  font-weight: bold;
+  color: #c8e6c9;
+  padding: 2px 6px;
+  background: rgba(46, 125, 50, 0.3);
+  border-radius: 3px;
+}
+
+/* Resource Pips */
+.resource-pips {
+  display: flex;
+  gap: 3px;
+  margin: 4px 0;
+}
+
+.resource-pip {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid #4caf50;
+  transition: all 0.2s ease;
+}
+
+.resource-pip.filled {
+  background: linear-gradient(135deg, #66bb6a, #43a047);
+  box-shadow: 0 0 4px rgba(102, 187, 106, 0.5);
+}
+
+.resource-pip.empty {
+  background: rgba(0, 0, 0, 0.3);
+}
+
+/* Resource Info */
+.resource-info {
+  margin: 4px 0;
+}
+
+.resource-info .info-text {
+  font-size: 0.65rem;
+  color: #81c784;
+  font-style: italic;
+}
+
+/* Use Buttons */
+.use-button {
+  padding: 4px 8px;
+  font-size: 0.7rem;
+  border-radius: 4px;
+  border: 1px solid #4caf50;
+  background: linear-gradient(135deg, rgba(46, 125, 50, 0.4), rgba(27, 94, 32, 0.4));
+  color: #c8e6c9;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-top: 4px;
+}
+
+.use-button:hover:not(:disabled) {
+  background: linear-gradient(135deg, rgba(76, 175, 80, 0.5), rgba(46, 125, 50, 0.5));
+  transform: scale(1.02);
+}
+
+.use-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Hunter's Mark Active State */
+.ranger-resource.hunters-mark.active {
+  border-color: #ff9800;
+  background: rgba(255, 152, 0, 0.1);
+}
+
+.hunters-mark-active {
+  padding: 4px;
+  background: rgba(255, 152, 0, 0.1);
+  border-radius: 4px;
+}
+
+.mark-target-info {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.mark-label {
+  font-size: 0.65rem;
+  color: #ffcc80;
+}
+
+.mark-target-name {
+  font-size: 0.75rem;
+  font-weight: bold;
+  color: #ffb74d;
+}
+
+.mark-damage {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-top: 2px;
+}
+
+.damage-label {
+  font-size: 0.65rem;
+  color: #ffcc80;
+}
+
+.damage-dice {
+  font-size: 0.75rem;
+  font-weight: bold;
+  color: #ff9800;
+}
+
+.precise-hunter-bonus {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  margin-top: 4px;
+  padding: 2px 4px;
+  background: rgba(255, 193, 7, 0.2);
+  border-radius: 3px;
+}
+
+.precise-hunter-bonus .bonus-icon {
+  font-size: 0.7rem;
+}
+
+.precise-hunter-bonus .bonus-text {
+  font-size: 0.65rem;
+  color: #ffd54f;
+}
+
+.mark-actions {
+  display: flex;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.mark-actions .move-mark {
+  flex: 1;
+  background: linear-gradient(135deg, rgba(255, 152, 0, 0.3), rgba(230, 81, 0, 0.3));
+  border-color: #ff9800;
+}
+
+.mark-actions .end-mark {
+  background: linear-gradient(135deg, rgba(244, 67, 54, 0.3), rgba(183, 28, 28, 0.3));
+  border-color: #f44336;
+}
+
+/* Companion Section */
+.ranger-resource.companion {
+  border-color: #8d6e63;
+}
+
+.companion-info {
+  padding: 4px;
+}
+
+.companion-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.7rem;
+}
+
+.companion-type {
+  color: #bcaaa4;
+  font-style: italic;
+}
+
+.companion-info .companion-hp {
+  color: #ef9a9a;
+}
+
+.companion-info .companion-ac {
+  color: #90caf9;
+}
+
+.companion-feature {
+  display: flex;
+  gap: 4px;
+  margin-top: 4px;
+  padding: 2px 4px;
+  background: rgba(121, 85, 72, 0.2);
+  border-radius: 3px;
+}
+
+.companion-feature .feature-icon {
+  font-size: 0.7rem;
+}
+
+.companion-feature .feature-text {
+  font-size: 0.65rem;
+  color: #d7ccc8;
+}
+
+.companion-actions {
+  display: flex;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.companion-actions .command-companion {
+  flex: 1;
+  background: linear-gradient(135deg, rgba(121, 85, 72, 0.4), rgba(78, 52, 46, 0.4));
+  border-color: #8d6e63;
+}
+
+.companion-actions .dismiss-companion {
+  background: linear-gradient(135deg, rgba(244, 67, 54, 0.3), rgba(183, 28, 28, 0.3));
+  border-color: #f44336;
+}
+
+/* Subclass Sections */
+.ranger-resource.gloom-stalker {
+  border-color: #5c6bc0;
+  background: rgba(63, 81, 181, 0.1);
+}
+
+.ranger-resource.hunter {
+  border-color: #ff7043;
+  background: rgba(255, 87, 34, 0.1);
+}
+
+.ranger-resource.fey-wanderer {
+  border-color: #ab47bc;
+  background: rgba(171, 71, 188, 0.1);
+}
+
+.subclass-features {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.feature-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 6px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 3px;
+}
+
+.feature-item .feature-icon {
+  font-size: 0.8rem;
+}
+
+.feature-item .feature-name {
+  font-size: 0.7rem;
+  font-weight: bold;
+  color: #e0e0e0;
+}
+
+.feature-item .feature-detail {
+  font-size: 0.6rem;
+  color: #9e9e9e;
+  margin-left: auto;
+}
+
+.feature-item .feature-status {
+  font-size: 0.6rem;
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+
+.feature-status.available {
+  background: rgba(76, 175, 80, 0.3);
+  color: #a5d6a7;
+}
+
+.feature-status.used {
+  background: rgba(244, 67, 54, 0.3);
+  color: #ef9a9a;
+}
+
+.misty-wanderer-feature .misty-wanderer-btn {
+  margin-left: auto;
+  padding: 2px 6px;
+  font-size: 0.65rem;
+}
+
+/* Passive Features */
+.ranger-passives {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding-top: 4px;
+  border-top: 1px solid rgba(46, 125, 50, 0.2);
+}
+
+.passive-indicator {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px;
+  background: rgba(46, 125, 50, 0.2);
+  border-radius: 3px;
+  border: 1px solid rgba(46, 125, 50, 0.3);
+}
+
+.passive-indicator .passive-icon {
+  font-size: 0.7rem;
+}
+
+.passive-indicator .passive-label {
+  font-size: 0.6rem;
+  color: #a5d6a7;
+}

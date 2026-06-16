@@ -1,0 +1,29 @@
+{
+  "id": "quaggoth_xmm",
+  "name": "Quaggoth",
+  "source": "XMM",
+  "type": "monstrosity",
+  "role": "brute",
+  "behavior_tree": "goblin_br_follow_attack_bt",
+  "weights": {
+    "damage": 2.0,
+    "survivability": 0.8,
+    "tactical": 0.6,
+    "risk": 0.3,
+    "resource": 0.8,
+    "positioning": 1.0,
+    "cohesion": 0.8,
+    "crowding": 1.0,
+    "control": 0.4
+  },
+  "tactics": {
+    "target_priorities": ["closest", "low_hp"],
+    "retreat_threshold": 0.05,
+    "preferred_distance": 1,
+    "avoid_oas": false,
+    "seek_flanking": false
+  },
+  "triggers": [
+    { "condition": "low_hp", "response": "increase_aggression" }
+  ]
+}

@@ -11,9 +11,9 @@ import './InitiativeTracker.css';
  */
 const getInjuryState = (currentHp, maxHp) => {
   if (!maxHp || maxHp <= 0) return { state: 'unknown', label: 'Unknown', color: '#888' };
-  
+
   const hpPercent = (currentHp / maxHp) * 100;
-  
+
   if (currentHp <= 0) {
     return { state: 'dead', label: 'Dead', color: '#2a2a2a' };
   } else if (hpPercent <= 10) {
@@ -120,14 +120,14 @@ const InitiativeTracker = () => {
       clearTimeout(animationTimerRef.current);
       animationTimerRef.current = null;
     }
-    
+
     // Clear any existing highlight first to ensure animation restarts
     highlightEntity(null);
-    
+
     // Use a small delay to force animation restart
     setTimeout(() => {
       highlightEntity(entity.id);
-      
+
       // Remove highlight after full animation (0.5s per pulse * 3 pulses = 1.5s)
       animationTimerRef.current = setTimeout(() => {
         highlightEntity(null);
@@ -138,7 +138,7 @@ const InitiativeTracker = () => {
 
   const getInitiativeRotation = () => {
     const orientation = state.settings.initiativeBarOrientation;
-    
+
     if (orientation === 'fixed') {
       return 0;
     } else if (orientation === 'flip_with_screen') {
@@ -161,27 +161,46 @@ const InitiativeTracker = () => {
   const getTransform = () => {
     const rotation = getInitiativeRotation();
     const position = getPositionClass();
-    let transform = `rotate(${rotation}deg)`;
+    const uiScale = state.settings?.uiScale || 1;
+    let transform = `rotate(${rotation}deg) scale(${uiScale})`;
 
     if (position === 'top-center' || position === 'bottom-center') {
-       transform = `translateX(-50%) ${transform}`;
+      transform = `translateX(-50%) ${transform}`;
     } else if (position === 'left-center' || position === 'right-center') {
-       transform = `translateY(-50%) ${transform}`;
+      transform = `translateY(-50%) ${transform}`;
     }
     return transform;
   };
+
+  // Get popup transparency setting
+  const popupTransparency = state.settings?.popupTransparency || 0;
 
   return (
     <div
       className={`initiative-tracker ${getPositionClass()}`}
       style={{
-        transform: getTransform()
+        transform: getTransform(),
+        opacity: 1 - popupTransparency
       }}
     >
       <div ref={turnListRef} className="turn-list">
         {state.turnOrder.map((entity, index) => {
-          const injuryState = getInjuryState(entity.hp, entity.maxHp);
-          const hpPercent = Math.max(0, Math.min(100, (entity.hp / entity.maxHp) * 100));
+          // Get the most up-to-date entity data from characters/enemies arrays
+          const liveEntity = entity.isPlayer
+            ? (state.characters?.find(c => c.id === entity.id) || entity)
+            : (state.enemies?.find(e => e.id === entity.id) || entity);
+
+          // Use live HP data, with fallbacks
+          const currentHp = liveEntity.hp ?? liveEntity.hitPoints?.current ?? entity.hp ?? 0;
+          const maxHp = liveEntity.maxHp ?? liveEntity.hitPoints?.max ?? entity.maxHp ?? 1;
+
+          const injuryState = getInjuryState(currentHp, maxHp);
+          const hpPercent = Math.max(0, Math.min(100, (currentHp / maxHp) * 100));
+
+          // For enemies: always show full bar, but color reflects damage state
+          // For players: show actual HP percentage
+          const displayPercent = entity.isPlayer ? hpPercent : 100;
+
           const isDragging = draggedItem && draggedItem.id === entity.id;
           const isDragOver = dragOverIndex === index;
 
@@ -194,24 +213,40 @@ const InitiativeTracker = () => {
               onTouchStart={(e) => handleDragStart(index, e)}
               onTouchMove={(e) => handleDragOver(index, e)}
               onTouchEnd={(e) => handleDragEnd(index, e)}
-              title={`${entity.role || entity.name} - ${injuryState.label} (${entity.hp}/${entity.maxHp} HP) - Click to locate, Long press to reorder`}
+              title={`${entity.name || entity.role} - ${injuryState.label} (${currentHp}/${maxHp} HP) - Click to locate, Long press to reorder`}
             >
               <div className="turn-drag-handle" />
               <div className="turn-portrait">
-                <img src={entity.portraitPath} alt={entity.role || entity.name} />
-                {entity.hp <= 0 && <div className="death-overlay">💀</div>}
+                <img
+                  src={entity.tokenPath || entity.portraitPath || entity.image || '/tokens/default.png'}
+                  alt={entity.name || entity.role}
+                  onError={(e) => { e.target.src = '/tokens/default.png'; }}
+                />
+                {currentHp <= 0 && <div className="death-overlay">💀</div>}
               </div>
               <div className="turn-info">
-                <div className="turn-name">{entity.role || entity.name}</div>
+                <div className="turn-name-row">
+                  <span className="turn-name">{entity.name || entity.role}</span>
+                  {entity.initiative !== undefined && (
+                    <span className="turn-initiative" title="Initiative">
+                      ⚡{entity.initiative}
+                    </span>
+                  )}
+                </div>
                 <div className="turn-hp-container">
                   <div
                     className="turn-hp-bar"
                     style={{
-                      width: `${hpPercent}%`,
+                      width: `${displayPercent}%`,
                       backgroundColor: injuryState.color
                     }}
                   />
-                  <span className="turn-hp-text">{entity.hp}/{entity.maxHp}</span>
+                  {/* Show HP numbers for players, just injury state for enemies */}
+                  {entity.isPlayer ? (
+                    <span className="turn-hp-text">{currentHp}/{maxHp}</span>
+                  ) : (
+                    <span className="turn-hp-text turn-hp-hidden">{injuryState.label}</span>
+                  )}
                 </div>
                 <div className={`turn-injury-state ${injuryState.state}`}>
                   {injuryState.label}

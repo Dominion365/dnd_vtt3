@@ -1,16 +1,62 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useDragScroll } from '../../hooks/useDragScroll';
 import './LogsPanel.css';
 
-const LogsPanel = ({ 
-  messages = [], 
-  diceRolls = [], 
-  onSendMessage, 
+// Define message type categories for filtering
+const COMBAT_MESSAGE_TYPES = ['combat', 'system', 'narrative', 'warning', 'damage'];
+const DICE_MESSAGE_TYPES = ['roll', 'dice'];
+
+// Roll type icons and labels
+const ROLL_TYPE_CONFIG = {
+  attack: { icon: '⚔️', label: 'Attack', className: 'roll-type-attack' },
+  damage: { icon: '💥', label: 'Damage', className: 'roll-type-damage' },
+  save: { icon: '🛡️', label: 'Save', className: 'roll-type-save' },
+  saving: { icon: '🛡️', label: 'Save', className: 'roll-type-save' },
+  check: { icon: '🎯', label: 'Check', className: 'roll-type-check' },
+  skill: { icon: '🎯', label: 'Skill', className: 'roll-type-check' },
+  spell: { icon: '✨', label: 'Spell', className: 'roll-type-spell' },
+  healing: { icon: '💚', label: 'Healing', className: 'roll-type-healing' },
+  initiative: { icon: '⚡', label: 'Initiative', className: 'roll-type-initiative' },
+  default: { icon: '🎲', label: 'Roll', className: 'roll-type-default' }
+};
+
+// Damage type colors and icons
+const DAMAGE_TYPE_CONFIG = {
+  fire: { icon: '🔥', color: '#ff6b35', className: 'damage-fire' },
+  cold: { icon: '❄️', color: '#4fc3f7', className: 'damage-cold' },
+  lightning: { icon: '⚡', color: '#ffd93d', className: 'damage-lightning' },
+  thunder: { icon: '💨', color: '#90caf9', className: 'damage-thunder' },
+  acid: { icon: '🧪', color: '#76ff03', className: 'damage-acid' },
+  poison: { icon: '☠️', color: '#9ccc65', className: 'damage-poison' },
+  necrotic: { icon: '💀', color: '#9c27b0', className: 'damage-necrotic' },
+  radiant: { icon: '☀️', color: '#ffc107', className: 'damage-radiant' },
+  force: { icon: '💫', color: '#e1bee7', className: 'damage-force' },
+  psychic: { icon: '🧠', color: '#f48fb1', className: 'damage-psychic' },
+  slashing: { icon: '🗡️', color: '#bdbdbd', className: 'damage-physical' },
+  piercing: { icon: '🏹', color: '#bdbdbd', className: 'damage-physical' },
+  bludgeoning: { icon: '🔨', color: '#bdbdbd', className: 'damage-physical' },
+  default: { icon: '💢', color: '#ff5722', className: 'damage-default' }
+};
+
+const LogsPanel = ({
+  messages = [],
+  diceRolls = [],
+  onSendMessage,
   onRollDice,
   onClearChat,
   onClearDice
 }) => {
   const [messageInput, setMessageInput] = useState('');
+
+  // Filter messages to only show player chat and system messages (not combat/dice messages)
+  const chatMessages = useMemo(() => {
+    return messages.filter(msg =>
+      msg.type === 'chat' ||
+      msg.type === 'player' ||
+      msg.type === 'system' || // Include system messages (e.g., roll table results)
+      (!msg.type && !msg.rollData) // Untyped messages without roll data are chat
+    );
+  }, [messages]);
   const [splitRatio, setSplitRatio] = useState(60); // Percentage for chat section
   const [isDraggingDivider, setIsDraggingDivider] = useState(false);
   const [shouldAutoScrollChat, setShouldAutoScrollChat] = useState(true);
@@ -40,8 +86,8 @@ const LogsPanel = ({
     friction: 0.95,
     threshold: 5,
     allowClickThrough: true,
-    onDragStart: () => {},
-    onDragEnd: () => {}
+    onDragStart: () => { },
+    onDragEnd: () => { }
   });
 
   // Initialize drag-to-scroll for dice rolls
@@ -51,15 +97,15 @@ const LogsPanel = ({
     friction: 0.95,
     threshold: 5,
     allowClickThrough: true,
-    onDragStart: () => {},
-    onDragEnd: () => {}
+    onDragStart: () => { },
+    onDragEnd: () => { }
   });
 
   // Check if scrolled to bottom for chat
   const checkChatScrollPosition = () => {
     const container = chatMessagesRef.current;
     if (!container) return;
-    
+
     const threshold = 10; // pixels from bottom
     const isAtBottom = container.scrollHeight - container.scrollTop - container.clientHeight < threshold;
     setShouldAutoScrollChat(isAtBottom);
@@ -69,7 +115,7 @@ const LogsPanel = ({
   const checkDiceScrollPosition = () => {
     const container = diceRollsRef.current;
     if (!container) return;
-    
+
     const threshold = 10; // pixels from bottom
     const isAtBottom = container.scrollHeight - container.scrollTop - container.clientHeight < threshold;
     setShouldAutoScrollDice(isAtBottom);
@@ -93,11 +139,11 @@ const LogsPanel = ({
   useEffect(() => {
     const handleMouseMove = (e) => {
       if (!isDraggingDivider || !containerRef.current) return;
-      
+
       const containerRect = containerRef.current.getBoundingClientRect();
       const relativeY = e.clientY - containerRect.top;
       const newRatio = (relativeY / containerRect.height) * 100;
-      
+
       // Constrain between 20% and 80%
       const constrainedRatio = Math.max(20, Math.min(80, newRatio));
       setSplitRatio(constrainedRatio);
@@ -145,6 +191,7 @@ const LogsPanel = ({
       user: 'Quick Roll',
       character: null,
       purpose: `Quick d${sides} Roll`,
+      rollType: 'check',
       dieType: `d${sides}`,
       notation: `1d${sides}`,
       modifier: 0,
@@ -166,19 +213,57 @@ const LogsPanel = ({
     }
   };
 
-  const getDiceResultClass = (roll, dieType) => {
-    if (dieType === 'd20') {
-      if (roll === 20) return 'dice-critical-success';
-      if (roll === 1) return 'dice-critical-fail';
+  // Get roll type configuration
+  const getRollTypeConfig = (rollType, purpose) => {
+    if (rollType && ROLL_TYPE_CONFIG[rollType.toLowerCase()]) {
+      return ROLL_TYPE_CONFIG[rollType.toLowerCase()];
     }
+    // Try to detect from purpose string
+    const purposeLower = (purpose || '').toLowerCase();
+    if (purposeLower.includes('attack')) return ROLL_TYPE_CONFIG.attack;
+    if (purposeLower.includes('damage')) return ROLL_TYPE_CONFIG.damage;
+    if (purposeLower.includes('save') || purposeLower.includes('saving')) return ROLL_TYPE_CONFIG.save;
+    if (purposeLower.includes('heal')) return ROLL_TYPE_CONFIG.healing;
+    if (purposeLower.includes('spell')) return ROLL_TYPE_CONFIG.spell;
+    if (purposeLower.includes('initiative')) return ROLL_TYPE_CONFIG.initiative;
+    if (purposeLower.includes('check') || purposeLower.includes('skill')) return ROLL_TYPE_CONFIG.check;
+    return ROLL_TYPE_CONFIG.default;
+  };
+
+  // Get damage type configuration
+  const getDamageTypeConfig = (damageType) => {
+    if (damageType && DAMAGE_TYPE_CONFIG[damageType.toLowerCase()]) {
+      return DAMAGE_TYPE_CONFIG[damageType.toLowerCase()];
+    }
+    return DAMAGE_TYPE_CONFIG.default;
+  };
+
+  // Determine crit/fumble status
+  const getCritStatus = (roll, individualRolls, dieType) => {
+    // Check if this is a d20 roll
+    const isD20 = dieType?.includes('d20') || dieType === 'd20';
+    if (!isD20) return { isCrit: false, isFumble: false };
+
+    // Check the first die result for natural 20 or 1
+    const firstRoll = individualRolls?.[0] ?? roll;
+    return {
+      isCrit: firstRoll === 20,
+      isFumble: firstRoll === 1
+    };
+  };
+
+  // Get class for individual dice result
+  const getDieResultClass = (value, maxValue) => {
+    if (value === maxValue) return 'die-result-max';
+    if (value === 1) return 'die-result-min';
     return '';
   };
 
   const formatTimestamp = (timestamp) => {
     const date = new Date(timestamp);
-    return date.toLocaleTimeString('en-US', { 
-      hour: '2-digit', 
-      minute: '2-digit' 
+    return date.toLocaleTimeString('en-US', {
+      hour: '2-digit',
+      minute: '2-digit'
     });
   };
 
@@ -194,19 +279,25 @@ const LogsPanel = ({
     }
   };
 
+  // Parse die max value from notation
+  const getDieMaxValue = (dieType) => {
+    const match = dieType?.match(/d(\d+)/);
+    return match ? parseInt(match[1]) : 20;
+  };
+
   return (
     <div className="logs-panel" ref={containerRef}>
-      <div 
-        className="chat-log-section" 
+      <div
+        className="chat-log-section"
         style={{ height: `${splitRatio}%` }}
       >
         <div className="section-header">
           <span className="section-title">Chat Log</span>
-          <button 
-            className="clear-log-button" 
+          <button
+            className="clear-log-button"
             onClick={handleClearChat}
             title="Clear chat log"
-            disabled={messages.length === 0}
+            disabled={chatMessages.length === 0}
           >
             🗑️
           </button>
@@ -218,10 +309,10 @@ const LogsPanel = ({
           aria-label="Chat messages"
           onScroll={checkChatScrollPosition}
         >
-          {messages.length === 0 ? (
+          {chatMessages.length === 0 ? (
             <div className="empty-state">No messages yet</div>
           ) : (
-            messages.map((msg, index) => (
+            chatMessages.map((msg, index) => (
               <div key={msg.id || index} className={`message ${getMessageClass(msg.type)}`}>
                 <div className="message-header">
                   <span className="message-sender">{msg.sender}</span>
@@ -269,8 +360,8 @@ const LogsPanel = ({
             <span className="char-counter">
               {messageInput.length}/{MAX_CHARS}
             </span>
-            <button 
-              className="send-button" 
+            <button
+              className="send-button"
               onClick={handleSendMessage}
               disabled={!messageInput.trim() || messageInput.length > MAX_CHARS}
             >
@@ -280,7 +371,7 @@ const LogsPanel = ({
         </div>
       </div>
 
-      <div 
+      <div
         ref={dividerRef}
         className={`resize-divider ${isDraggingDivider ? 'dragging' : ''}`}
         onMouseDown={handleDividerMouseDown}
@@ -289,8 +380,8 @@ const LogsPanel = ({
         <div className="resize-handle">⋮</div>
       </div>
 
-      <div 
-        className="dice-log-section" 
+      <div
+        className="dice-log-section"
         style={{ height: `${100 - splitRatio}%` }}
       >
         <div className="section-header dice-header">
@@ -307,8 +398,8 @@ const LogsPanel = ({
               </button>
             ))}
           </div>
-          <button 
-            className="clear-log-button" 
+          <button
+            className="clear-log-button"
             onClick={handleClearDice}
             title="Clear dice roll log"
             disabled={diceRolls.length === 0}
@@ -327,105 +418,174 @@ const LogsPanel = ({
             <div className="empty-state">No dice rolls yet</div>
           ) : (
             diceRolls.map((roll, index) => {
-              
-              // Parse die type from notation if not provided
-              const dieType = roll.dieType || (roll.notation?.match(/\d*d\d+/)?.[0]) || '';
-              
+
+              // Support both ADD_DICE_ROLL_LOG format (result) and ADD_COMBAT_MESSAGE format (rollData)
+              const rollSource = roll.result || roll.rollData || {};
+
+              // Parse die type from notation if not provided - check multiple sources
+              const dieType = roll.dieType || roll.notation || rollSource?.dice ||
+                (rollSource?.notation?.match(/\d*d\d+/)?.[0]) || '';
+              const dieMaxValue = getDieMaxValue(dieType);
+
               // Handle both simple numbers and complex dice roll objects
               let baseRoll, rollTotal, individualRolls;
-              
-              if (typeof roll.result === 'object' && roll.result !== null) {
+
+              if (typeof rollSource === 'object' && rollSource !== null) {
                 // Complex dice roll object with {rolls, keptRolls, total, notation, parsed, modifier}
-                individualRolls = roll.result.rolls || roll.result.keptRolls || [];
-                
+                // Also handles rollData format: {dice, rolls, modifier, total}
+                individualRolls = rollSource.rolls || rollSource.keptRolls || [];
+
                 // Calculate base roll sum from individual dice (without modifier)
                 if (individualRolls.length > 0) {
                   baseRoll = individualRolls.reduce((a, b) => a + b, 0);
+                } else if (rollSource.rawRoll !== undefined) {
+                  // ActionExecutionSystem format with rawRoll
+                  baseRoll = rollSource.rawRoll;
+                  individualRolls = [rollSource.rawRoll];
                 } else {
                   // Fallback: use total minus modifier to get base roll
-                  baseRoll = (roll.result.total || 0) - (roll.result.modifier || 0);
+                  baseRoll = (rollSource.total || 0) - (rollSource.modifier || 0);
                 }
-                
-                rollTotal = roll.result.total || baseRoll;
-              } else {
-                // Simple number
+
+                rollTotal = rollSource.total || baseRoll;
+              } else if (typeof roll.result === 'number') {
+                // Simple number result
                 baseRoll = roll.result;
                 rollTotal = roll.result;
+                individualRolls = [roll.result];
+              } else {
+                // No result data - show as unknown
+                baseRoll = 0;
+                rollTotal = roll.total || 0;
                 individualRolls = [];
               }
-              
-              
-              // Ensure all display values are primitive types for React rendering
-              const purpose = typeof roll.purpose === 'string' ? roll.purpose : String(roll.purpose || 'Roll');
-              const user = typeof roll.user === 'string' ? roll.user : String(roll.user || 'Unknown');
+
+              // Extract roll information robustly from multiple possible property names
+              const rollerName = roll.user || roll.sender || roll.roller || roll.character?.name || 'Unknown';
+              const purpose = roll.purpose || roll.content || roll.rollType || 'Roll';
+              const targetName = roll.target || rollSource?.target || roll.rollData?.target || '';
+              const rollType = roll.rollType || rollSource?.rollType || '';
+              const damageType = roll.damageType || rollSource?.damageType || '';
+
+              // Build display strings
+              const user = typeof rollerName === 'string' ? rollerName : String(rollerName || 'Unknown');
+              const purposeStr = typeof purpose === 'string' ? purpose : String(purpose || 'Roll');
               const timestamp = roll.timestamp || new Date().toISOString();
-              const modifier = typeof roll.modifier === 'number' ? roll.modifier : 0;
-              const finalTotal = typeof roll.total === 'number' ? roll.total : rollTotal;
-              const target = roll.target ? ` vs ${roll.target}` : '';
-              
-              // Calculate the display value for base roll (sum of individual dice)
-              const displayBaseRoll = individualRolls.length > 0
-                ? individualRolls.reduce((a, b) => a + b, 0)
-                : baseRoll;
-              
+              const modifier = roll.modifier ?? (rollSource?.modifier ?? 0);
+              const finalTotal = roll.total ?? (rollSource?.total ?? rollTotal);
+
+              // Get configurations
+              const rollTypeConfig = getRollTypeConfig(rollType, purposeStr);
+              const damageTypeConfig = damageType ? getDamageTypeConfig(damageType) : null;
+
+              // Determine crit/fumble status
+              const critStatus = getCritStatus(baseRoll, individualRolls, dieType);
+
+              // Build item class
+              let itemClass = 'dice-roll-item';
+              itemClass += ` ${rollTypeConfig.className}`;
+              if (critStatus.isCrit) itemClass += ' dice-critical-success';
+              if (critStatus.isFumble) itemClass += ' dice-critical-fail';
+              if (damageTypeConfig) itemClass += ` ${damageTypeConfig.className}`;
+
               return (
                 <div
                   key={roll.id || index}
-                  className={`dice-roll-item ${getDiceResultClass(displayBaseRoll, dieType)}`}
+                  className={itemClass}
                 >
-                  <div className="dice-roll-header">
-                    <span className="dice-roll-purpose">{purpose}{target}</span>
+                  {/* Roll Type Badge */}
+                  <div className="dice-roll-badge-row">
+                    <span className={`roll-type-badge ${rollTypeConfig.className}`}>
+                      <span className="badge-icon">{rollTypeConfig.icon}</span>
+                      <span className="badge-label">{rollTypeConfig.label}</span>
+                    </span>
+                    {damageTypeConfig && (
+                      <span className={`damage-type-badge ${damageTypeConfig.className}`} style={{ '--damage-color': damageTypeConfig.color }}>
+                        <span className="badge-icon">{damageTypeConfig.icon}</span>
+                        <span className="badge-label">{damageType}</span>
+                      </span>
+                    )}
                     <span className="dice-roll-timestamp">
                       {formatTimestamp(timestamp)}
                     </span>
                   </div>
-                  <div className="dice-roll-details">
+
+                  {/* Purpose and Target */}
+                  <div className="dice-roll-header">
+                    <span className="dice-roll-purpose">
+                      {purposeStr}
+                      {targetName && <span className="dice-roll-target"> vs {targetName}</span>}
+                    </span>
                     <span className="dice-roll-user">{user}</span>
-                    <div className="dice-roll-formula">
-                      <span className="die-type">{dieType}</span>
-                      {modifier !== 0 && (
-                        <span className="modifier">
-                          {modifier > 0 ? '+' : ''}{modifier}
-                        </span>
-                      )}
-                    </div>
                   </div>
-                  <div className="dice-roll-result">
-                    {individualRolls.length > 0 ? (
-                      <>
-                        <span className="individual-rolls">
-                          [{individualRolls.join(', ')}]
-                        </span>
-                        {modifier !== 0 && (
-                          <>
-                            <span className="operator">
-                              {modifier > 0 ? ' + ' : ' - '}
-                            </span>
-                            <span className="modifier-value">
-                              {Math.abs(modifier)}
-                            </span>
-                          </>
-                        )}
-                        <span className="equals"> = </span>
-                        <span className="total-value">{finalTotal}</span>
-                      </>
-                    ) : (
-                      <>
-                        <span className="roll-value">{displayBaseRoll}</span>
-                        {modifier !== 0 && (
-                          <>
-                            <span className="operator">
-                              {modifier > 0 ? ' + ' : ' - '}
-                            </span>
-                            <span className="modifier-value">
-                              {Math.abs(modifier)}
-                            </span>
-                            <span className="equals"> = </span>
-                            <span className="total-value">{finalTotal}</span>
-                          </>
-                        )}
-                      </>
+
+                  {/* Crit/Fumble Banner */}
+                  {critStatus.isCrit && (
+                    <div className="crit-banner">
+                      <span className="crit-icon">👑</span>
+                      <span className="crit-text">CRITICAL HIT!</span>
+                      <span className="crit-icon">👑</span>
+                    </div>
+                  )}
+                  {critStatus.isFumble && (
+                    <div className="fumble-banner">
+                      <span className="fumble-icon">💀</span>
+                      <span className="fumble-text">FUMBLE!</span>
+                      <span className="fumble-icon">💀</span>
+                    </div>
+                  )}
+
+                  {/* Save Result Banner - show SAVED or FAILED for saving throws */}
+                  {roll.saveDC !== undefined && roll.savePassed === true && (
+                    <div className="save-passed-banner">
+                      <span className="save-icon">✓</span>
+                      <span className="save-text">SAVED! (DC {roll.saveDC})</span>
+                      <span className="save-icon">✓</span>
+                    </div>
+                  )}
+                  {roll.saveDC !== undefined && roll.savePassed === false && (
+                    <div className="save-failed-banner">
+                      <span className="save-icon">✗</span>
+                      <span className="save-text">FAILED! (DC {roll.saveDC})</span>
+                      <span className="save-icon">✗</span>
+                    </div>
+                  )}
+
+                  {/* Dice Results */}
+                  <div className="dice-roll-result-section">
+                    {/* Individual Dice Boxes */}
+                    {individualRolls.length > 0 && (
+                      <div className="dice-boxes">
+                        {individualRolls.map((dieValue, dieIdx) => (
+                          <span
+                            key={dieIdx}
+                            className={`die-box ${getDieResultClass(dieValue, dieMaxValue)}`}
+                            title={dieValue === dieMaxValue ? 'Max roll!' : dieValue === 1 ? 'Min roll' : ''}
+                          >
+                            {dieValue}
+                          </span>
+                        ))}
+                      </div>
                     )}
+
+                    {/* Formula and Total */}
+                    <div className="dice-roll-calculation">
+                      <span className="die-notation">{dieType}</span>
+                      {modifier !== 0 && (
+                        <>
+                          <span className="calc-operator">
+                            {modifier > 0 ? '+' : '−'}
+                          </span>
+                          <span className="calc-modifier">
+                            {Math.abs(modifier)}
+                          </span>
+                        </>
+                      )}
+                      <span className="calc-equals">=</span>
+                      <span className={`calc-total ${critStatus.isCrit ? 'total-crit' : ''} ${critStatus.isFumble ? 'total-fumble' : ''}`}>
+                        {finalTotal}
+                      </span>
+                    </div>
                   </div>
                 </div>
               );

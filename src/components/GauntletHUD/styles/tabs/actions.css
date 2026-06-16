@@ -673,97 +673,137 @@
   font-size: 24px;
 }
 
-/* Action Selection Modal for Quick Slots */
-.action-selection-modal-backdrop {
+/* Action Selection Modal for Quick Slots - Compact, no backdrop fade */
+.action-selection-modal-container {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.7);
   z-index: 2000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  pointer-events: none;
 }
 
 .action-selection-modal {
+  position: fixed;
+  pointer-events: auto;
   background: linear-gradient(135deg, rgba(30, 30, 50, 0.98), rgba(40, 40, 60, 0.98));
   border: 2px solid rgba(155, 89, 182, 0.6);
-  border-radius: 12px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
-  max-width: 400px;
-  max-height: 80vh;
+  border-radius: 10px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5), 0 0 15px rgba(155, 89, 182, 0.2);
+  max-width: 280px;
+  max-height: 350px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  user-select: none;
+}
+
+.action-selection-modal.compact {
+  max-width: 300px;
+  min-width: 280px;
+  max-height: 320px;
 }
 
 .action-selection-modal.rotated {
   transform: rotate(180deg);
 }
 
+.action-selection-modal.dragging {
+  cursor: grabbing;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6), 0 0 25px rgba(155, 89, 182, 0.4);
+}
+
 .action-selection-header {
-  padding: 12px 16px;
+  padding: 8px 10px;
   background: linear-gradient(135deg, rgba(155, 89, 182, 0.3), rgba(74, 158, 255, 0.2));
   border-bottom: 1px solid rgba(155, 89, 182, 0.4);
   display: flex;
   justify-content: space-between;
   align-items: center;
+  cursor: grab;
+}
+
+.action-selection-header:active {
+  cursor: grabbing;
 }
 
 .action-selection-title {
-  font-size: 0.85rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--text-primary);
 }
 
 .action-selection-close-btn {
-  background: transparent;
-  border: none;
+  background: rgba(255, 100, 100, 0.2);
+  border: 1px solid rgba(255, 100, 100, 0.3);
+  border-radius: 4px;
   color: var(--text-muted);
-  font-size: 1rem;
+  font-size: 0.8rem;
   cursor: pointer;
-  padding: 4px;
+  padding: 2px 6px;
+  transition: all 0.2s ease;
 }
 
 .action-selection-close-btn:hover {
+  background: rgba(255, 100, 100, 0.4);
   color: var(--text-primary);
 }
 
 .action-selection-content {
-  padding: 12px;
+  padding: 8px;
   overflow-y: auto;
-  max-height: 60vh;
+  overflow-x: hidden;
+  max-height: 260px;
+}
+
+/* Purple scrollbar styling to match HUD */
+.action-selection-content::-webkit-scrollbar {
+  width: 6px;
+}
+
+.action-selection-content::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 3px;
+}
+
+.action-selection-content::-webkit-scrollbar-thumb {
+  background: rgba(155, 89, 182, 0.4);
+  border-radius: 3px;
+}
+
+.action-selection-content::-webkit-scrollbar-thumb:hover {
+  background: rgba(155, 89, 182, 0.6);
 }
 
 .action-selection-section {
-  margin-bottom: 12px;
+  margin-bottom: 8px;
 }
 
 .action-selection-section-title {
-  font-size: 0.7rem;
+  font-size: 0.6rem;
   color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  margin-bottom: 6px;
-  padding-bottom: 4px;
+  margin-bottom: 4px;
+  padding-bottom: 2px;
   border-bottom: 1px solid var(--border-subtle);
 }
 
 .action-selection-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 6px;
+  gap: 4px;
+  min-width: 0;
 }
 
 .action-selection-item {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 10px;
+  gap: 6px;
+  padding: 5px 6px;
   background: rgba(60, 60, 80, 0.4);
   border: 1px solid var(--border-subtle);
-  border-radius: 6px;
+  border-radius: 5px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all 0.15s ease;
 }
 
 .action-selection-item:hover {
@@ -772,25 +812,27 @@
 }
 
 .action-selection-item-icon {
-  width: 28px;
-  height: 28px;
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 18px;
+  font-size: 14px;
 }
 
 .action-selection-item-icon img {
-  width: 28px;
-  height: 28px;
-  border-radius: 4px;
+  width: 22px;
+  height: 22px;
+  border-radius: 3px;
   object-fit: contain;
 }
 
 .action-selection-item-name {
-  font-size: 0.7rem;
+  font-size: 0.6rem;
   color: var(--text-primary);
   flex: 1;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -799,13 +841,13 @@
 /* Clear slot option */
 .action-selection-clear {
   width: 100%;
-  padding: 10px;
-  margin-top: 8px;
+  padding: 6px;
+  margin-top: 6px;
   background: rgba(255, 100, 100, 0.1);
   border: 1px solid rgba(255, 100, 100, 0.3);
-  border-radius: 6px;
+  border-radius: 5px;
   color: var(--text-secondary);
-  font-size: 0.75rem;
+  font-size: 0.65rem;
   cursor: pointer;
   transition: all 0.2s ease;
   text-align: center;
@@ -814,4 +856,215 @@
 .action-selection-clear:hover {
   background: rgba(255, 100, 100, 0.2);
   border-color: rgba(255, 100, 100, 0.5);
+}
+
+/* Drag hint indicator */
+.action-selection-modal .action-selection-header::before {
+  content: '⋮⋮';
+  font-size: 0.6rem;
+  color: var(--text-muted);
+  margin-right: 6px;
+  opacity: 0.6;
+}
+
+/* =====================================================
+   ACTION ECONOMY STATUS BAR
+   Shows Action/Bonus Action/Movement availability
+   ===================================================== */
+
+.action-economy-status {
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+  background: linear-gradient(135deg, rgba(40, 40, 60, 0.6), rgba(30, 30, 50, 0.6));
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+
+.economy-indicator {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.economy-indicator.available {
+  background: linear-gradient(135deg, rgba(74, 255, 122, 0.15), rgba(74, 255, 122, 0.05));
+  border: 1px solid rgba(74, 255, 122, 0.4);
+}
+
+.economy-indicator.available .economy-label {
+  color: rgba(74, 255, 122, 0.9);
+}
+
+.economy-indicator.used {
+  background: linear-gradient(135deg, rgba(255, 100, 100, 0.15), rgba(255, 100, 100, 0.05));
+  border: 1px solid rgba(255, 100, 100, 0.4);
+  opacity: 0.7;
+}
+
+.economy-indicator.used .economy-label {
+  color: rgba(255, 100, 100, 0.9);
+  text-decoration: line-through;
+}
+
+.economy-icon {
+  font-size: 16px;
+}
+
+.economy-label {
+  font-size: 0.6rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.economy-check {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  font-size: 10px;
+  color: rgba(255, 100, 100, 0.8);
+}
+
+/* =====================================================
+   ACTION USED STATE
+   Visual feedback when an action type has been used
+   ===================================================== */
+
+.action-btn.action-used {
+  opacity: 0.5;
+  background: rgba(60, 60, 80, 0.3) !important;
+  border-color: rgba(100, 100, 120, 0.3) !important;
+  position: relative;
+}
+
+.action-btn.action-used::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    45deg,
+    transparent,
+    transparent 5px,
+    rgba(100, 100, 120, 0.1) 5px,
+    rgba(100, 100, 120, 0.1) 10px
+  );
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.action-used-indicator {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  font-size: 12px;
+  color: rgba(74, 255, 122, 0.8);
+  background: rgba(0, 0, 0, 0.5);
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Action type badges */
+.action-type-badge {
+  font-size: 0.5rem;
+  font-weight: 700;
+  padding: 1px 4px;
+  border-radius: 3px;
+  margin-left: 4px;
+}
+
+.action-type-badge[data-type="B"],
+.spell-tag.bonus {
+  background: rgba(255, 170, 74, 0.3);
+  color: var(--color-warning);
+}
+
+.action-type-badge[data-type="R"],
+.spell-tag.reaction {
+  background: rgba(155, 89, 182, 0.3);
+  color: var(--accent-purple);
+}
+
+/* Section status indicator */
+.section-status {
+  font-size: 0.55rem;
+  margin-left: 8px;
+  font-weight: normal;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.section-status.used {
+  color: rgba(255, 100, 100, 0.8);
+}
+
+/* =====================================================
+   END TURN BUTTON - HIGHLIGHTED STATE
+   Shows when all actions are exhausted
+   ===================================================== */
+
+.end-turn-btn.highlighted {
+  background: linear-gradient(135deg, rgba(74, 255, 122, 0.4), rgba(50, 200, 100, 0.4));
+  border-color: rgba(74, 255, 122, 0.8);
+  color: rgba(74, 255, 122, 1);
+  animation: end-turn-pulse 1.5s ease-in-out infinite;
+  box-shadow: 0 0 20px rgba(74, 255, 122, 0.4);
+}
+
+.end-turn-btn.highlighted:hover {
+  background: linear-gradient(135deg, rgba(74, 255, 122, 0.6), rgba(50, 200, 100, 0.6));
+  box-shadow: 0 0 30px rgba(74, 255, 122, 0.6);
+}
+
+@keyframes end-turn-pulse {
+  0%, 100% { 
+    box-shadow: 0 0 10px rgba(74, 255, 122, 0.3);
+    transform: scale(1);
+  }
+  50% { 
+    box-shadow: 0 0 25px rgba(74, 255, 122, 0.6);
+    transform: scale(1.02);
+  }
+}
+
+.end-turn-ready {
+  display: inline-block;
+  margin-left: 8px;
+  font-size: 0.7rem;
+  background: rgba(0, 0, 0, 0.3);
+  padding: 2px 8px;
+  border-radius: 10px;
+  animation: ready-bounce 0.5s ease infinite alternate;
+}
+
+@keyframes ready-bounce {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-2px); }
+}
+
+/* =====================================================
+   MOVEMENT SECTION - Enhanced for action economy
+   ===================================================== */
+
+.movement-section .action-btn.action-used {
+  background: rgba(100, 100, 120, 0.2) !important;
+}
+
+.movement-section .action-btn .action-stats {
+  transition: color 0.3s ease;
+}
+
+.movement-section .action-btn.action-used .action-stats {
+  color: rgba(255, 100, 100, 0.7);
 }

@@ -1,7 +1,12 @@
 import React, { useState } from 'react';
 import { useGame } from '../../context/GameContext';
+import { useDice } from '../../hooks/useDice';
+import { calculateAbilityModifier, getTotalAbilityScore, calculateProficiencyBonus } from '../../models/PlayerCharacter';
 import DropZone from '../shared/DropZone';
 import CompendiumItemWindow from '../../components/Compendium/CompendiumItemWindow';
+import { transformCompendiumItem } from '../../utils/compendiumTransformers';
+import { expandWeaponProperties, getWeaponPropertyDescription } from '../../utils/5etoolsTransformers';
+import { isItemCompatibleWithSlot } from '../../utils/itemUtils';
 import './EquipmentSlot.css';
 
 /**
@@ -23,6 +28,7 @@ import './EquipmentSlot.css';
  */
 const EquipmentSlot = ({ slotType, equippedItem, characterId, label }) => {
   const { dispatch, state } = useGame();
+  const { roll } = useDice();
   const [isDragOver, setIsDragOver] = useState(false);
   const [isValidDrag, setIsValidDrag] = useState(false);
   const [showTooltip, setShowTooltip] = useState(false);
@@ -31,99 +37,143 @@ const EquipmentSlot = ({ slotType, equippedItem, characterId, label }) => {
   // Get the character to access current AC
   const character = state?.playerCharacters?.get(characterId);
 
+  // Check for Two-Handed weapon in Main Hand if this is the Off Hand slot
+  const isOffHandBlocked = (() => {
+    if (slotType !== 'offHand' || !character?.equipment?.mainHand) return false;
+
+    // Check main hand item properties
+    const mainHandItem = character.equipment.mainHand;
+    const properties = mainHandItem.properties || mainHandItem.property || [];
+    const propsArray = Array.isArray(properties)
+      ? properties
+      : (typeof properties === 'string' ? properties.split(',') : []);
+
+    // Check for "Two-Handed" or "2H"
+    return propsArray.some(p => {
+      const pStr = String(p).toLowerCase().trim();
+      return pStr === 'two-handed' || pStr === '2h'; // 2H is the code, Two-Handed is the expanded name
+    });
+  })();
+
+  // Helper to get item type consistently
+  const getItemType = (item) => {
+    return item?.type || item?.itemType || 'unknown';
+  };
+
   /**
    * Determine if an item can be equipped in this slot
    */
   const canEquipItemInSlot = (item) => {
-    if (!item) return false;
+    if (!item) {
+      return false;
+    }
+    const compatible = isItemCompatibleWithSlot(item, slotType);
 
-    const itemType = item.type || item.itemType;
-    const itemSubtype = item.subtype || item.itemSubtype;
-    const itemProperty = item.property || item.properties;
+    return compatible;
+  };
 
-    switch (slotType) {
-      case 'armor':
-        // Accept both 'armor' type and armor type codes (LA, MA, HA)
-        return (itemType === 'armor' && itemSubtype !== 'shield') ||
-               ['LA', 'MA', 'HA', 'light', 'medium', 'heavy', 'LA|DMG', 'MA|DMG', 'HA|DMG'].includes(itemType) ||
-               (itemType && itemType.split('|')[0] && ['LA', 'MA', 'HA'].includes(itemType.split('|')[0]));
-      
-      case 'shield':
-        const baseShieldType = itemType ? itemType.split('|')[0] : itemType; // Extract base type before pipe
-        return (itemType === 'armor' && itemSubtype === 'shield') ||
-               itemType === 'shield' ||
-               baseShieldType === 'S' || // Shield type code
-               (itemType === 'weapon' && itemProperty && itemProperty.includes('shield'));
-      
-      case 'mainHand':
-        // Main hand can accept any weapon, two-handed weapons, or shields
-        const mainHandWeaponType = itemType ? itemType.split('|')[0] : itemType; // Extract base type before pipe
-        return itemType === 'weapon' ||
-               ['M', 'S', 'R', 'T', 'PS', 'P', 'M/S', 'M/R', 'S/R', 'S/M', 'R/M', 'R/S'].includes(mainHandWeaponType) || // Weapon type codes (handle M|XPHB format)
-               (itemType === 'armor' && itemSubtype === 'shield') ||
-               itemType === 'shield' ||
-               (itemType === 'weapon' && itemProperty && !itemProperty.includes('two-handed'));
-      
-      case 'offHand':
-        // Off hand can accept light weapons, shields, or off-hand specific items
-        const offHandWeaponType = itemType ? itemType.split('|')[0] : itemType; // Extract base type before pipe
-        return itemType === 'weapon' ||
-               ['M', 'S', 'R', 'T', 'PS', 'P', 'M/S', 'M/R', 'S/R', 'S/M', 'R/M', 'R/S'].includes(offHandWeaponType) || // Weapon type codes (handle M|XPHB format)
-               (itemType === 'armor' && itemSubtype === 'shield') ||
-               itemType === 'shield' ||
-               (itemType === 'weapon' && itemProperty &&
-                (itemProperty.includes('light') || itemProperty.includes('finesse') || itemProperty.includes('off-hand')));
-      
-      case 'ring1':
-      case 'ring2':
-        const baseItemType = itemType ? itemType.split('|')[0] : itemType; // Extract base type before pipe
-        return (itemType === 'wondrous' && (itemSubtype === 'ring' || item.name && item.name.toLowerCase().includes('ring'))) ||
-               (baseItemType && baseItemType.includes('RG')) || // Handle RG|DMG format
-               (baseItemType && baseItemType.includes('RD')) || // Handle RD|DMG format (rods can also be worn)
-               (item.name && item.name.toLowerCase().includes('ring')); // Fallback to name matching
-      
-      case 'necklace':
-        return itemType === 'wondrous' &&
-               (itemSubtype === 'necklace' ||
-                itemSubtype === 'amulet' ||
-                item.name && (item.name.toLowerCase().includes('necklace') ||
-                             item.name.toLowerCase().includes('amulet') ||
-                             item.name.toLowerCase().includes('pendant')));
-      
-      case 'cloak':
-        return itemType === 'wondrous' &&
-               (itemSubtype === 'cloak' ||
-                item.name && item.name.toLowerCase().includes('cloak'));
-      
-      case 'boots':
-        return itemType === 'wondrous' &&
-               (itemSubtype === 'boots' ||
-                item.name && (item.name.toLowerCase().includes('boots') ||
-                             item.name.toLowerCase().includes('shoes')));
-      
-      case 'gloves':
-        return itemType === 'wondrous' &&
-               (itemSubtype === 'gloves' ||
-                item.name && (item.name.toLowerCase().includes('gloves') ||
-                             item.name.toLowerCase().includes('gauntlets')));
-      
-      case 'belt':
-        return itemType === 'wondrous' &&
-               (itemSubtype === 'belt' ||
-                item.name && (item.name.toLowerCase().includes('belt') ||
-                             item.name.toLowerCase().includes('sash')));
-      
-      case 'headband':
-        return itemType === 'wondrous' &&
-               (itemSubtype === 'headband' ||
-                itemSubtype === 'circlet' ||
-                item.name && (item.name.toLowerCase().includes('headband') ||
-                             item.name.toLowerCase().includes('circlet') ||
-                             item.name.toLowerCase().includes('crown') ||
-                             item.name.toLowerCase().includes('helmet')));
-      
-      default:
-        return false;
+  const calculateWeaponAttackBonus = (weapon) => {
+    const weaponData = weapon.weaponData || {};
+    const properties = weaponData.properties || [];
+    const isFinesse = properties.some(prop => typeof prop === 'string' && prop.toLowerCase().includes('finesse'));
+    const strMod = character?.abilityScores?.strength ? calculateAbilityModifier(getTotalAbilityScore(character.abilityScores.strength)) : 0;
+    const dexMod = character?.abilityScores?.dexterity ? calculateAbilityModifier(getTotalAbilityScore(character.abilityScores.dexterity)) : 0;
+    const abilityMod = isFinesse ? Math.max(strMod, dexMod) : strMod;
+    const profBonus = weapon.equipped ? calculateProficiencyBonus(character?.level || 1) : 0;
+    const weaponAtkBonus = parseInt(weaponData.attackBonus || 0, 10);
+    return abilityMod + profBonus + weaponAtkBonus;
+  };
+
+  const calculateWeaponDamageBonus = (weapon) => {
+    const weaponData = weapon.weaponData || {};
+    const properties = weaponData.properties || [];
+    const isFinesse = properties.some(prop => typeof prop === 'string' && prop.toLowerCase().includes('finesse'));
+    const strMod = character?.abilityScores?.strength ? calculateAbilityModifier(getTotalAbilityScore(character.abilityScores.strength)) : 0;
+    const dexMod = character?.abilityScores?.dexterity ? calculateAbilityModifier(getTotalAbilityScore(character.abilityScores.dexterity)) : 0;
+    const abilityMod = isFinesse ? Math.max(strMod, dexMod) : strMod;
+    const weaponDmgBonus = parseInt(weaponData.attackBonus || 0, 10);
+    return abilityMod + weaponDmgBonus;
+  };
+
+  const handleAttackRoll = (e, weapon) => {
+    e.stopPropagation(); // Prevent drag/click propagation
+    const attackBonus = calculateWeaponAttackBonus(weapon);
+    const notation = attackBonus >= 0 ? `1d20+${attackBonus}` : `1d20${attackBonus}`;
+    const result = roll(notation, {
+      character,
+      forceRoll: true,
+      rollLabel: `${weapon.name} Attack`,
+      modifier: attackBonus,
+      rollType: 'attack'
+    });
+
+    const processResult = (res) => {
+      if (res && res.rolls && res.rolls.length > 0) {
+        dispatch({
+          type: 'ADD_DICE_ROLL_LOG',
+          payload: {
+            id: `roll-${Date.now()}-${Math.random()}`,
+            user: character.name || 'Player',
+            character: character,
+            purpose: `${weapon.name} Attack`,
+            rollType: 'attack',
+            dieType: 'd20',
+            notation: notation,
+            modifier: attackBonus,
+            result: res,
+            total: res.total,
+            timestamp: Date.now()
+          }
+        });
+      }
+    };
+
+    if (result && typeof result.then === 'function') {
+      result.then(processResult);
+    } else {
+      processResult(result);
+    }
+  };
+
+  const handleDamageRoll = (e, weapon) => {
+    e.stopPropagation();
+    const weaponData = weapon.weaponData || {};
+    const damageBonus = calculateWeaponDamageBonus(weapon);
+    const damage = weaponData.damage || '1d6';
+    const notation = damageBonus > 0 ? `${damage}+${damageBonus}` : damageBonus < 0 ? `${damage}${damageBonus}` : damage;
+    const result = roll(notation, {
+      character,
+      forceRoll: true,
+      rollLabel: `${weapon.name} Damage`,
+      modifier: damageBonus,
+      rollType: 'damage'
+    });
+
+    const processResult = (res) => {
+      if (res && res.rolls && res.rolls.length > 0) {
+        dispatch({
+          type: 'ADD_DICE_ROLL_LOG',
+          payload: {
+            id: `roll-${Date.now()}-${Math.random()}`,
+            user: character.name || 'Player',
+            character: character,
+            purpose: `${weapon.name} Damage (${weaponData.damageType || 'physical'})`,
+            rollType: 'damage',
+            dieType: damage,
+            notation: notation,
+            modifier: damageBonus,
+            result: res,
+            total: res.total,
+            timestamp: Date.now()
+          }
+        });
+      }
+    };
+
+    if (result && typeof result.then === 'function') {
+      result.then(processResult);
+    } else {
+      processResult(result);
     }
   };
 
@@ -138,34 +188,42 @@ const EquipmentSlot = ({ slotType, equippedItem, characterId, label }) => {
     setIsValidDrag(false);
   };
 
-  const handleDrop = (item) => {
+  const handleDrop = (item, detectedType, payloadType) => {
     setIsDragOver(false);
     setIsValidDrag(false);
 
     try {
-      // Validate item can be equipped in this slot
-      if (!canEquipItemInSlot(item)) {
-        console.warn(`Cannot equip ${item.name} in ${slotType} slot`);
+      if (!item) return;
+
+      const isCompendiumItem = payloadType === 'COMPENDIUM_ITEM';
+
+      // Transform ONLY if it's a raw compendium item, otherwise use as-is (inventory item)
+      const inventoryItem = isCompendiumItem ? transformCompendiumItem(item) : item;
+
+      if (!inventoryItem) {
+        console.error('Failed to transform item for equipment');
         return;
       }
 
-      // Dispatch EQUIP_ITEM action
+      // Dispatch EQUIP_ITEM directly. 
+      // The enhanced reducer will handle adding it to inventory if it's new.
       dispatch({
         type: 'EQUIP_ITEM',
         payload: {
           characterId,
-          item,
+          item: inventoryItem,
           slot: slotType
         }
       });
 
-      console.log(`Equipped ${item.name} to ${slotType} slot`);
+      console.log(`Equipped ${item.name} in ${slotType} slot`);
     } catch (error) {
       console.error('Error handling drop:', error);
     }
   };
 
-  const handleUnequip = () => {
+  const handleUnequip = (e) => {
+    e.stopPropagation();
     if (!equippedItem) return;
 
     dispatch({
@@ -180,7 +238,8 @@ const EquipmentSlot = ({ slotType, equippedItem, characterId, label }) => {
     console.log(`Unequipped ${equippedItem.name} from ${slotType} slot`);
   };
 
-  const handleShowInfo = () => {
+  const handleShowInfo = (e) => {
+    e.stopPropagation();
     setShowItemInfo(true);
   };
 
@@ -195,53 +254,88 @@ const EquipmentSlot = ({ slotType, equippedItem, characterId, label }) => {
     const itemType = item.type || item.itemType;
     const itemSubtype = item.subtype || item.itemSubtype;
     const itemProperties = item.property || item.properties || [];
-    
+
+    // Extract data from nested objects if they exist (used for edited items)
+    const weaponData = item.weaponData || {};
+    const armorData = item.armorData || {};
+
     switch (slotType) {
       case 'armor':
-        const armorAC = item.armorClass || item.ac || 0;
-        const armorType = item.armorType || itemSubtype || 'unknown';
+        const armorAC = armorData.ac || item.armorClass || item.ac || 0;
+        const armorType = armorData.armorType || item.armorType || itemSubtype || 'unknown';
         const armorDexBonus = item.dex || 0;
-        const armorStrReq = item.strength || null;
-        const armorStealthDisadv = item.stealthDisadvantage || false;
-        
+        const armorStrReq = armorData.strength || item.strength || null;
+        const armorStealthDisadv = armorData.stealthDisadvantage || item.stealthDisadvantage || false;
+
         let armorDetails = `AC: ${armorAC}`;
         if (armorDexBonus > 0) armorDetails += ` (Dex ${armorDexBonus})`;
         if (armorStrReq) armorDetails += ` • Str ${armorStrReq}+`;
         if (armorStealthDisadv) armorDetails += ' • Stealth Disadv.';
-        
+
         return {
           primary: `AC: ${armorAC}`,
           secondary: `${armorType.charAt(0).toUpperCase() + armorType.slice(1)} Armor`,
           icon: '🛡️'
         };
-      
+
       case 'shield':
-        const shieldAC = item.armorClass || item.ac || 0;
-        const shieldType = itemSubtype || 'shield';
+        const shieldAC = armorData.ac || item.armorClass || item.ac || 0;
+        const shieldType = armorData.armorType || itemSubtype || 'shield';
         return {
           primary: `AC: +${shieldAC}`,
           secondary: `${shieldType.charAt(0).toUpperCase() + shieldType.slice(1)}`,
           icon: '🛡️'
         };
-      
+
       case 'mainHand':
       case 'offHand':
-        const weaponDamage = item.damage || '1d6';
-        const weaponBonus = item.bonus || item.attackBonus || 0;
-        const weaponDamageType = item.damageType || 'slashing';
+        const weaponDamage = weaponData.damage || item.damage || '1d6';
+        const weaponDamageType = weaponData.damageType || item.damageType || 'slashing';
         const weaponProperties = Array.isArray(itemProperties) ? itemProperties.join(', ') : itemProperties;
         const isTwoHanded = weaponProperties.includes('two-handed') || weaponProperties.includes('2h');
         const isRanged = weaponProperties.includes('ranged') || weaponProperties.includes('ammunition');
-        
-        const formattedDamage = weaponBonus > 0 ? `${weaponDamage}+${weaponBonus}` : weaponDamage;
-        const weaponType = isRanged ? 'Ranged' : (isTwoHanded ? '2H Weapon' : '1H Weapon');
-        
+        const weaponTypeDisplay = weaponData.weaponType || (isRanged ? 'Ranged' : (isTwoHanded ? '2H Weapon' : '1H Weapon'));
+
+        // Pre-calculate bonuses for display
+        const atkBonus = calculateWeaponAttackBonus(equippedItem);
+        const dmgBonus = calculateWeaponDamageBonus(equippedItem);
+        const dmgDisplay = dmgBonus > 0 ? `+${dmgBonus}` : (dmgBonus < 0 ? `${dmgBonus}` : '');
+
         return {
-          primary: formattedDamage,
-          secondary: `${weaponDamageType} ${weaponType}`,
-          icon: isRanged ? '🏹' : '⚔️'
+          primary: (
+            <div className="equipment-slot__weapon-info">
+              <div className="equipment-slot__weapon-stat">
+                {/* Attack Button */}
+                <button
+                  className="equipment-slot__roll-btn equipment-slot__roll-btn--attack"
+                  onClick={(e) => handleAttackRoll(e, equippedItem)}
+                  title="Roll Attack"
+                >
+                  ⚔️ Attack {atkBonus >= 0 ? '+' : ''}{atkBonus}
+                </button>
+              </div>
+              <div className="equipment-slot__weapon-stat">
+                {/* Damage Button */}
+                <button
+                  className="equipment-slot__roll-btn equipment-slot__roll-btn--damage"
+                  onClick={(e) => handleDamageRoll(e, equippedItem)}
+                  title="Roll Damage"
+                >
+                  🎲 Damage {weaponDamage}{dmgDisplay}
+                </button>
+              </div>
+            </div>
+          ),
+          secondary: null, // We used all space in primary
+          icon: null, // Icon integrated into buttons/layout if needed, or we keep it to the left
+          tags: Array.isArray(itemProperties)
+            ? (expandWeaponProperties(itemProperties).display || itemProperties).map(tag => ({
+              label: tag,
+              description: getWeaponPropertyDescription(tag)
+            }))
+            : [],
         };
-      
+
       case 'ring1':
       case 'ring2':
         const ringBonus = item.bonus || 0;
@@ -251,7 +345,7 @@ const EquipmentSlot = ({ slotType, equippedItem, characterId, label }) => {
           secondary: item.rarity || 'Ring',
           icon: '💍'
         };
-      
+
       case 'necklace':
         const necklaceType = item.name || 'Necklace';
         const necklaceBonus = item.bonus || 0;
@@ -260,7 +354,7 @@ const EquipmentSlot = ({ slotType, equippedItem, characterId, label }) => {
           secondary: item.rarity || 'Amulet',
           icon: '📿'
         };
-      
+
       case 'cloak':
         const cloakType = item.name || 'Cloak';
         const cloakBonus = item.bonus || 0;
@@ -269,7 +363,7 @@ const EquipmentSlot = ({ slotType, equippedItem, characterId, label }) => {
           secondary: item.rarity || 'Magic Cloak',
           icon: '🧥'
         };
-      
+
       case 'boots':
         const bootsType = item.name || 'Boots';
         const bootsBonus = item.bonus || 0;
@@ -278,7 +372,7 @@ const EquipmentSlot = ({ slotType, equippedItem, characterId, label }) => {
           secondary: item.rarity || 'Magic Boots',
           icon: '👢'
         };
-      
+
       case 'gloves':
         const glovesType = item.name || 'Gloves';
         const glovesBonus = item.bonus || 0;
@@ -287,7 +381,7 @@ const EquipmentSlot = ({ slotType, equippedItem, characterId, label }) => {
           secondary: item.rarity || 'Magic Gloves',
           icon: '🧤'
         };
-      
+
       case 'belt':
         const beltType = item.name || 'Belt';
         const beltBonus = item.bonus || 0;
@@ -296,7 +390,7 @@ const EquipmentSlot = ({ slotType, equippedItem, characterId, label }) => {
           secondary: item.rarity || 'Magic Belt',
           icon: '🎗️'
         };
-      
+
       case 'headband':
         const headbandType = item.name || 'Headband';
         const headbandBonus = item.bonus || 0;
@@ -305,7 +399,7 @@ const EquipmentSlot = ({ slotType, equippedItem, characterId, label }) => {
           secondary: item.rarity || 'Magic Headband',
           icon: '👑'
         };
-      
+
       default:
         return {
           primary: item.name || 'Item',
@@ -321,11 +415,31 @@ const EquipmentSlot = ({ slotType, equippedItem, characterId, label }) => {
     isDragOver ? 'equipment-slot--drag-over' : '',
     isValidDrag ? 'equipment-slot--valid' : '',
     isDragOver && !isValidDrag ? 'equipment-slot--invalid' : '',
-    equippedItem ? 'equipment-slot--filled' : 'equipment-slot--empty'
+    isDragOver && !isValidDrag ? 'equipment-slot--invalid' : '',
+    equippedItem ? 'equipment-slot--filled' : (isOffHandBlocked ? 'equipment-slot--blocked' : 'equipment-slot--empty')
   ].filter(Boolean).join(' ');
 
-  // Get rarity class for styling
+  // Get rarity class for styling (only if not blocked)
   const rarityClass = equippedItem?.rarity ? `rarity-${equippedItem.rarity.toLowerCase()}` : '';
+
+  // Render BLOCKED slot (Two-Handed Weapon)
+  if (isOffHandBlocked && !equippedItem) {
+    const mainHandItem = character.equipment.mainHand;
+    return (
+      <div className="equipment-slot-container">
+        <div className={`equipment-slot ${slotClasses}`}>
+          <div className="equipment-slot__placeholder equipment-slot__placeholder--blocked">
+            <div className="equipment-slot__icon" style={{ opacity: 0.3 }}>✋</div>
+            <div className="equipment-slot__label" style={{ color: 'rgba(255,100,100,0.7)', fontSize: '0.75rem' }}>
+              Occupied by<br />
+              <span style={{ fontWeight: 'bold', color: 'rgba(255,200,200,0.9)' }}>{mainHandItem.name}</span>
+              <div style={{ fontSize: '0.65rem', marginTop: '2px', opacity: 0.8 }}>(Two-Handed)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="equipment-slot-container">
@@ -333,7 +447,7 @@ const EquipmentSlot = ({ slotType, equippedItem, characterId, label }) => {
         onDrop={handleDrop}
         onDragEnter={handleDragEnter}
         onDragLeave={handleDragLeave}
-        acceptedTypes={['COMPENDIUM_ITEM', 'item', 'weapon', 'armor', 'shield', 'wondrous']}
+        acceptedTypes={['item', 'weapon', 'armor', 'shield', 'ring', 'wondrous']}
         className={`equipment-slot-dropzone ${slotClasses}`}
         dropHint={`Equip ${formatSlotName(slotType)}`}
         invalidHint={`This item cannot be equipped in ${formatSlotName(slotType)}`}
@@ -364,6 +478,28 @@ const EquipmentSlot = ({ slotType, equippedItem, characterId, label }) => {
                   })()}
                 </div>
               </div>
+
+              {/* Weapon Tags/Keywords Column */}
+              {(() => {
+                const displayInfo = getItemDisplayInfo(equippedItem);
+                if (displayInfo && displayInfo.tags && displayInfo.tags.length > 0) {
+                  return (
+                    <div className="equipment-slot__keywords">
+                      {displayInfo.tags.map((tagObj, i) => (
+                        <span
+                          key={i}
+                          className="equipment-slot__keyword"
+                          title={tagObj.description || tagObj.label}
+                        >
+                          {tagObj.label}
+                        </span>
+                      ))}
+                    </div>
+                  );
+                }
+                return null;
+              })()}
+
               <div className="equipment-slot__actions">
                 <button
                   className="equipment-slot__info-btn"
@@ -445,10 +581,10 @@ const EquipmentSlot = ({ slotType, equippedItem, characterId, label }) => {
  */
 function getSlotIcon(slotType) {
   const icons = {
-    armor: '🦺',  // More armor-like icon
-    shield: '🛡️',  // Current armor icon becomes shield
-    mainHand: '⚔️',
-    offHand: '🗡️',
+    armor: '🛡️',  // Shield icon for armor
+    shield: '🛡️',  // Shield icon for shield
+    mainHand: '⚔️',  // Crossed swords for main hand
+    offHand: '✋',   // Hand emoji for off-hand slot
     ring1: '💍',
     ring2: '💍',
     necklace: '📿',

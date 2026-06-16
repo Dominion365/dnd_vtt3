@@ -4,6 +4,36 @@
  */
 
 import { calculateAbilityModifier, getTotalAbilityScore, calculateProficiencyBonus } from '../models/PlayerCharacter.js';
+import { normalizeDamageType, getWeaponDamageType } from './damageTypeUtils.js';
+import { getMartialArtsDie, getMaxFocusPoints, getFocusSaveDC, getFlurryStrikes, getPatientDefenseTempHP } from './monkUtils.js';
+import { 
+  getMaxSecondWindUses, 
+  getSecondWindHealing, 
+  getTacticalShiftSpeed,
+  getMaxActionSurgeUses, 
+  getExtraAttackCount,
+  getMaxIndomitableUses,
+  getIndomitableBonus,
+  getSuperiorityDiceCount,
+  getSuperiorityDieType,
+  getManeuverSaveDC,
+  getPsionicEnergyDiceCount,
+  getPsionicEnergyDieType,
+  getPsionicSaveDC,
+  getChampionCritRange
+} from './fighterUtils.js';
+import {
+  getMaxRageUses,
+  getRageDamageBonus,
+  getBrutalStrikeDamage,
+  getBrutalStrikeEffectCount,
+  getAvailableBrutalStrikeEffects,
+  getRelentlessRageDC,
+  getRelentlessRageHP,
+  getInstinctivePounceMovement,
+  getBarbarianSaveDC,
+  getDivineFuryDamage
+} from './barbarianUtils.js';
 
 /**
  * Action type constants
@@ -71,7 +101,8 @@ export function getWeaponAttack(character, weapon, hand = 'mainHand') {
   
   // Get damage dice
   const damageDice = weapon.dmg1 || weapon.damage || '1d4';
-  const damageType = weapon.dmgType || weapon.damageType || 'bludgeoning';
+  // Normalize damage type - converts 'P', 'S', 'B' abbreviations to full names
+  const damageType = getWeaponDamageType(weapon, 'bludgeoning');
   
   return {
     id: `attack-${hand}-${weapon.name?.toLowerCase().replace(/\s+/g, '-')}`,
@@ -95,6 +126,7 @@ export function getWeaponAttack(character, weapon, hand = 'mainHand') {
  * Get unarmed strike data
  * Per 5e rules: "On a hit, an unarmed strike deals bludgeoning damage equal to 1 + your Strength modifier."
  * You are proficient with your unarmed strikes.
+ * XPHB 2024 Monk: Martial Arts die is 1d6/1d8/1d10/1d12 based on level
  * @param {Object} character - Character object
  * @returns {Object} - Unarmed strike action data
  */
@@ -110,15 +142,12 @@ export function getUnarmedStrike(character) {
   let abilityUsed = 'STR';
   
   if (isMonk) {
-    // Monk uses DEX or STR, whichever is higher
+    // Monk uses DEX or STR, whichever is higher (Dexterous Attacks)
     abilityMod = Math.max(strMod, dexMod);
     abilityUsed = dexMod > strMod ? 'DEX' : 'STR';
     
-    // Martial Arts die based on level
-    if (character.level >= 17) damageDice = '1d10';
-    else if (character.level >= 11) damageDice = '1d8';
-    else if (character.level >= 5) damageDice = '1d6';
-    else damageDice = '1d4';
+    // XPHB 2024 Martial Arts die progression: 1d6 → 1d8 → 1d10 → 1d12
+    damageDice = getMartialArtsDie(character.level);
   } else {
     // Non-monk unarmed strike: 1 + STR modifier (5e PHB p.195)
     // Format as "1d1" so the damage parser can handle it correctly
@@ -129,7 +158,6 @@ export function getUnarmedStrike(character) {
   const attackBonus = abilityMod + profBonus;
   
   // Calculate total damage for description
-  const minDamage = isMonk ? 1 + abilityMod : 1 + abilityMod;
   const damageDisplay = isMonk 
     ? `${damageDice}${abilityMod >= 0 ? '+' : ''}${abilityMod}`
     : `${1 + abilityMod}`;
@@ -231,45 +259,269 @@ export const FEATURE_EFFECT_TYPES = {
  * Maps feature names to their activation behavior
  */
 const KNOWN_FEATURES = {
-  // Barbarian
+  // Barbarian (XPHB 2024)
   'rage': { 
     actionType: 'bonus', 
     icon: '😤', 
     effectType: FEATURE_EFFECT_TYPES.TOGGLE,
     condition: 'raging',
-    duration: 10 // rounds (1 minute)
+    duration: 10, // rounds (1 minute)
+    grantsResistance: ['bludgeoning', 'piercing', 'slashing'],
+    grantsAdvantage: ['strength_checks', 'strength_saves'],
+    grantsBonusDamage: true,  // Uses getRageDamageBonus(level)
+    noConcentration: true,
+    noSpellcasting: true,
+    grantsInstinctivePounce: true  // Level 7+: Move half speed
   },
   'reckless attack': { 
     actionType: 'free', 
     icon: '💥', 
     effectType: FEATURE_EFFECT_TYPES.SELF_BUFF,
     condition: 'reckless',
-    duration: 1
+    duration: 1,
+    grantsAdvantage: ['strength_melee_attacks'],
+    enemiesGainAdvantage: true
   },
   'danger sense': { actionType: 'passive', icon: '⚠️', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
-  'brutal critical': { actionType: 'passive', icon: '💀', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
-  'relentless rage': { actionType: 'passive', icon: '🔥', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'unarmored defense': { actionType: 'passive', icon: '🛡️', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'primal knowledge': { actionType: 'passive', icon: '🌲', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'fast movement': { actionType: 'passive', icon: '🏃', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'feral instinct': { actionType: 'passive', icon: '🐺', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'instinctive pounce': { 
+    actionType: 'free', 
+    icon: '🦁', 
+    effectType: FEATURE_EFFECT_TYPES.UTILITY,
+    triggeredOnRage: true
+  },
+  'brutal strike': { 
+    actionType: 'free', 
+    icon: '💀', 
+    effectType: FEATURE_EFFECT_TYPES.UTILITY,
+    requiresReckless: true,
+    forgoAdvantage: true,
+    opensEffectSelector: true
+  },
+  'relentless rage': { 
+    actionType: 'free', 
+    icon: '🔥', 
+    effectType: FEATURE_EFFECT_TYPES.UTILITY,
+    triggeredOnZeroHP: true,
+    requiresRaging: true,
+    saveDC: 'relentless',  // Starts at 10, +5 per use
+    saveAbility: 'constitution'
+  },
+  'persistent rage': { actionType: 'passive', icon: '♾️', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'indomitable might': { actionType: 'passive', icon: '💪', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'primal champion': { actionType: 'passive', icon: '👑', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  // Berserker subclass
+  'frenzy': { 
+    actionType: 'bonus', 
+    icon: '⚔️😤', 
+    effectType: FEATURE_EFFECT_TYPES.UTILITY,
+    requiresRaging: true,
+    grantsExtraAttack: true
+  },
+  'mindless rage': { actionType: 'passive', icon: '🧠', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'retaliation': { 
+    actionType: 'reaction', 
+    icon: '↩️⚔️', 
+    effectType: FEATURE_EFFECT_TYPES.UTILITY,
+    triggeredOnDamage: true
+  },
+  'intimidating presence': { 
+    actionType: 'bonus', 
+    icon: '😨', 
+    effectType: FEATURE_EFFECT_TYPES.SAVE_TARGET,
+    saveDC: 'barbarian',
+    saveAbility: 'wisdom',
+    condition: 'frightened',
+    duration: 10
+  },
+  // Wild Heart subclass
+  'rage of the wilds': { 
+    actionType: 'free', 
+    icon: '�', 
+    effectType: FEATURE_EFFECT_TYPES.UTILITY,
+    requiresRaging: true,
+    opensAspectSelector: true,
+    choices: ['bear', 'eagle', 'wolf']
+  },
+  'aspect of the wilds': { actionType: 'passive', icon: '🦉', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'power of the wilds': { 
+    actionType: 'free', 
+    icon: '🐻💫', 
+    effectType: FEATURE_EFFECT_TYPES.UTILITY,
+    requiresRaging: true,
+    targetsAlly: true
+  },
+  // World Tree subclass
+  'vitality of the tree': { 
+    actionType: 'free', 
+    icon: '🌳💚', 
+    effectType: FEATURE_EFFECT_TYPES.UTILITY,
+    triggeredOnRage: true,
+    grantsTempHP: true
+  },
+  'branches of the tree': { 
+    actionType: 'bonus', 
+    icon: '🌳✨', 
+    effectType: FEATURE_EFFECT_TYPES.UTILITY,
+    requiresRaging: true,
+    teleport: 60
+  },
+  'battering roots': { 
+    actionType: 'free', 
+    icon: '🌳💥', 
+    effectType: FEATURE_EFFECT_TYPES.SAVE_TARGET,
+    requiresRaging: true,
+    saveDC: 'barbarian',
+    saveAbility: 'strength',
+    onFailPush: 10,
+    onFailProne: true
+  },
+  'travel along the tree': { 
+    actionType: 'action', 
+    icon: '🌳�', 
+    effectType: FEATURE_EFFECT_TYPES.UTILITY
+  },
+  // Zealot subclass
+  'divine fury': { 
+    actionType: 'free', 
+    icon: '⚡', 
+    effectType: FEATURE_EFFECT_TYPES.DAMAGE_TARGET,
+    requiresRaging: true,
+    oncePerTurn: true,
+    damageType: ['necrotic', 'radiant']
+  },
+  'warrior of the gods': { actionType: 'passive', icon: '✝️', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'fanatical focus': { 
+    actionType: 'free', 
+    icon: '🎯', 
+    effectType: FEATURE_EFFECT_TYPES.UTILITY,
+    requiresRaging: true,
+    rerollSave: true,
+    oncePerRage: true
+  },
+  'zealous presence': { 
+    actionType: 'bonus', 
+    icon: '✨🙏', 
+    effectType: FEATURE_EFFECT_TYPES.UTILITY,
+    grantsAdvantageToAllies: true,
+    range: 60
+  },
+  'rage of the gods': { 
+    actionType: 'free', 
+    icon: '⚡💀', 
+    effectType: FEATURE_EFFECT_TYPES.DAMAGE_TARGET,
+    requiresRaging: true,
+    oncePerTurn: true,
+    areaEffect: true,
+    areaRadius: 10
+  },
   
-  // Fighter
+  // Fighter (XPHB 2024)
   'action surge': { 
     actionType: 'free', 
     icon: '⚡', 
     effectType: FEATURE_EFFECT_TYPES.UTILITY,
-    grantsExtraAction: true
+    grantsExtraAction: true,
+    usesPerTurn: 1
   },
   'second wind': { 
     actionType: 'bonus', 
     icon: '💨', 
     effectType: FEATURE_EFFECT_TYPES.HEAL_SELF,
-    healing: { dice: '1d10', addLevel: true }
+    healing: { dice: '1d10', addLevel: true },
+    grantsTacticalShift: true  // Level 5+: Move half speed without OA
   },
   'indomitable': { 
     actionType: 'reaction', 
     icon: '🛡️', 
-    effectType: FEATURE_EFFECT_TYPES.UTILITY 
+    effectType: FEATURE_EFFECT_TYPES.UTILITY,
+    rerollSave: true,
+    addLevelBonus: true
   },
   'fighting style': { actionType: 'passive', icon: '⚔️', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
   'extra attack': { actionType: 'passive', icon: '⚔️', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'tactical mind': { 
+    actionType: 'free', 
+    icon: '🧠', 
+    effectType: FEATURE_EFFECT_TYPES.UTILITY,
+    usesSecondWind: true  // Uses Second Wind instead of healing
+  },
+  'tactical shift': { actionType: 'passive', icon: '🏃', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'tactical master': { actionType: 'passive', icon: '⚔️', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'studied attacks': { actionType: 'passive', icon: '🎯', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'weapon mastery': { actionType: 'passive', icon: '⚔️', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  // Battle Master
+  'combat superiority': { 
+    actionType: 'varies', 
+    icon: '🎖️', 
+    effectType: FEATURE_EFFECT_TYPES.RESOURCE_POOL,
+    isSuperiority: true
+  },
+  'maneuver': { 
+    actionType: 'free', 
+    icon: '🎖️', 
+    effectType: FEATURE_EFFECT_TYPES.UTILITY,
+    costSuperiority: 1
+  },
+  'know your enemy': { 
+    actionType: 'action', 
+    icon: '👁️', 
+    effectType: FEATURE_EFFECT_TYPES.UTILITY 
+  },
+  'relentless': { actionType: 'passive', icon: '♾️', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  // Champion
+  'improved critical': { actionType: 'passive', icon: '💥', effectType: FEATURE_EFFECT_TYPES.PASSIVE, critRange: 19 },
+  'heroic warrior': { actionType: 'passive', icon: '💥', effectType: FEATURE_EFFECT_TYPES.PASSIVE, critRange: 18 },
+  'superior critical': { actionType: 'passive', icon: '💥', effectType: FEATURE_EFFECT_TYPES.PASSIVE, critRange: 17 },
+  'additional fighting style': { actionType: 'passive', icon: '⚔️', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'survivor': { actionType: 'passive', icon: '💚', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  // Eldritch Knight
+  'war magic': { actionType: 'passive', icon: '⚔️✨', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'eldritch strike': { actionType: 'passive', icon: '⚔️💫', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'arcane charge': { actionType: 'passive', icon: '⚡✨', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'improved war magic': { actionType: 'passive', icon: '⚔️🔮', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  // Psi Warrior
+  'psionic power': { 
+    actionType: 'varies', 
+    icon: '🧠', 
+    effectType: FEATURE_EFFECT_TYPES.RESOURCE_POOL,
+    isPsionicEnergy: true
+  },
+  'protective field': { 
+    actionType: 'reaction', 
+    icon: '🛡️🧠', 
+    effectType: FEATURE_EFFECT_TYPES.UTILITY,
+    costPsionicEnergy: 1
+  },
+  'psionic strike': { 
+    actionType: 'free', 
+    icon: '⚔️🧠', 
+    effectType: FEATURE_EFFECT_TYPES.DAMAGE_TARGET,
+    costPsionicEnergy: 1
+  },
+  'telekinetic movement': { 
+    actionType: 'action', 
+    icon: '🖐️', 
+    effectType: FEATURE_EFFECT_TYPES.UTILITY,
+    costPsionicEnergy: 1
+  },
+  'telekinetic adept': { actionType: 'passive', icon: '🧠', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'guarded mind': { actionType: 'passive', icon: '🧠🛡️', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'bulwark of force': { 
+    actionType: 'reaction', 
+    icon: '🛡️✨', 
+    effectType: FEATURE_EFFECT_TYPES.UTILITY,
+    costPsionicEnergy: 1
+  },
+  'telekinetic master': { 
+    actionType: 'action', 
+    icon: '🧠💫', 
+    effectType: FEATURE_EFFECT_TYPES.UTILITY,
+    costPsionicEnergy: 2
+  },
   
   // Rogue
   'sneak attack': { actionType: 'passive', icon: '🗡️', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
@@ -291,8 +543,8 @@ const KNOWN_FEATURES = {
   'elusive': { actionType: 'passive', icon: '🌀', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
   'stroke of luck': { actionType: 'free', icon: '��', effectType: FEATURE_EFFECT_TYPES.UTILITY },
   
-  // Monk
-  'ki': { 
+  // Monk (XPHB 2024 - Focus Points instead of Ki)
+  'focus points': { 
     actionType: 'varies', 
     icon: '🔮', 
     effectType: FEATURE_EFFECT_TYPES.RESOURCE_POOL 
@@ -301,29 +553,42 @@ const KNOWN_FEATURES = {
     actionType: 'bonus', 
     icon: '👊', 
     effectType: FEATURE_EFFECT_TYPES.UTILITY,
-    costKi: 1
+    costFocusPoints: 1,
+    requiresAttack: true
   },
   'patient defense': { 
     actionType: 'bonus', 
     icon: '🛡️', 
     effectType: FEATURE_EFFECT_TYPES.SELF_BUFF,
-    costKi: 1,
+    costFocusPoints: 1,
     condition: 'dodging',
+    grantsDisengage: true,
     duration: 1
   },
   'step of the wind': { 
     actionType: 'bonus', 
     icon: '💨', 
     effectType: FEATURE_EFFECT_TYPES.UTILITY,
-    costKi: 1
+    costFocusPoints: 1,
+    grantsDisengage: true,
+    grantsDash: true
   },
   'stunning strike': { 
     actionType: 'free', 
     icon: '✨', 
     effectType: FEATURE_EFFECT_TYPES.SAVE_TARGET,
-    costKi: 1,
+    costFocusPoints: 1,
     condition: 'stunned',
-    saveDC: 'ki'
+    saveDC: 'focus',
+    saveAbility: 'constitution',
+    oncePerTurn: true
+  },
+  'deflect attacks': { 
+    actionType: 'reaction', 
+    icon: '🛡️', 
+    effectType: FEATURE_EFFECT_TYPES.UTILITY,
+    costFocusPoints: 1,
+    costOptional: true  // Only costs FP if redirecting
   },
   'deflect missiles': { 
     actionType: 'reaction', 
@@ -335,10 +600,102 @@ const KNOWN_FEATURES = {
     icon: '🍂', 
     effectType: FEATURE_EFFECT_TYPES.UTILITY 
   },
+  'uncanny metabolism': {
+    actionType: 'free',
+    icon: '💫',
+    effectType: FEATURE_EFFECT_TYPES.HEAL_SELF,
+    triggeredOnInitiative: true
+  },
   'martial arts': { actionType: 'passive', icon: '🥋', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
   'unarmored defense': { actionType: 'passive', icon: '🧘', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
   'unarmored movement': { actionType: 'passive', icon: '🏃', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
-  'stillness of mind': { actionType: 'action', icon: '🧘', effectType: FEATURE_EFFECT_TYPES.UTILITY },
+  'empowered strikes': { actionType: 'passive', icon: '✨', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'evasion': { actionType: 'passive', icon: '💨', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'acrobatic movement': { actionType: 'passive', icon: '🏃', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'self-restoration': { actionType: 'passive', icon: '🧘', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'disciplined survivor': { actionType: 'passive', icon: '💎', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'perfect focus': { actionType: 'passive', icon: '🔮', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'superior defense': { 
+    actionType: 'free', 
+    icon: '🛡️', 
+    effectType: FEATURE_EFFECT_TYPES.SELF_BUFF,
+    costFocusPoints: 3,
+    condition: 'superior_defense',
+    duration: 10 // 1 minute = 10 rounds
+  },
+  'body and mind': { actionType: 'passive', icon: '🌟', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  // Monk subclass features - Warrior of Mercy
+  "physician's touch": { actionType: 'free', icon: '�', effectType: FEATURE_EFFECT_TYPES.UTILITY },
+  'flurry of healing and harm': { actionType: 'passive', icon: '⚕️', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'hand of ultimate mercy': { 
+    actionType: 'action', 
+    icon: '🤲', 
+    effectType: FEATURE_EFFECT_TYPES.HEAL_OTHER,
+    costFocusPoints: 4
+  },
+  // Monk subclass features - Warrior of Shadow
+  'shadow arts': { 
+    actionType: 'action', 
+    icon: '🌑', 
+    effectType: FEATURE_EFFECT_TYPES.UTILITY,
+    costFocusPoints: 2
+  },
+  'shadow step': { 
+    actionType: 'bonus', 
+    icon: '👤', 
+    effectType: FEATURE_EFFECT_TYPES.UTILITY
+  },
+  'cloak of shadows': { 
+    actionType: 'bonus', 
+    icon: '🌫️', 
+    effectType: FEATURE_EFFECT_TYPES.SELF_BUFF,
+    condition: 'invisible'
+  },
+  'opportunist': { actionType: 'reaction', icon: '⚔️', effectType: FEATURE_EFFECT_TYPES.UTILITY },
+  // Monk subclass features - Warrior of Elements
+  'elemental disciplines': { 
+    actionType: 'action', 
+    icon: '🌀', 
+    effectType: FEATURE_EFFECT_TYPES.UTILITY,
+    costFocusPoints: 'varies'
+  },
+  'elemental burst': { 
+    actionType: 'bonus', 
+    icon: '💥', 
+    effectType: FEATURE_EFFECT_TYPES.DAMAGE_TARGET,
+    costFocusPoints: 2,
+    areaEffect: true
+  },
+  'stride of the elements': { actionType: 'passive', icon: '🌊', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'elemental epitome': { 
+    actionType: 'bonus', 
+    icon: '🔥', 
+    effectType: FEATURE_EFFECT_TYPES.TOGGLE,
+    costFocusPoints: 4
+  },
+  // Monk subclass features - Warrior of Open Hand
+  'open hand technique': { actionType: 'free', icon: '🤚', effectType: FEATURE_EFFECT_TYPES.UTILITY },
+  'wholeness of body': { 
+    actionType: 'bonus', 
+    icon: '💚', 
+    effectType: FEATURE_EFFECT_TYPES.HEAL_SELF
+  },
+  'fleet step': { actionType: 'passive', icon: '💨', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'quivering palm': { 
+    actionType: 'free', 
+    icon: '🖐️', 
+    effectType: FEATURE_EFFECT_TYPES.SAVE_TARGET,
+    costFocusPoints: 4,
+    saveDC: 'focus',
+    saveAbility: 'constitution'
+  },
+  // Legacy Ki features (for backwards compatibility)
+  'ki': { 
+    actionType: 'varies', 
+    icon: '🔮', 
+    effectType: FEATURE_EFFECT_TYPES.RESOURCE_POOL 
+  },
+  'stillness of mind': { actionType: 'action', icon: '�🧘', effectType: FEATURE_EFFECT_TYPES.UTILITY },
   'purity of body': { actionType: 'passive', icon: '✨', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
   'tongue of the sun and moon': { actionType: 'passive', icon: '🗣️', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
   'diamond soul': { actionType: 'passive', icon: '💎', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
@@ -347,7 +704,7 @@ const KNOWN_FEATURES = {
     actionType: 'action', 
     icon: '👻', 
     effectType: FEATURE_EFFECT_TYPES.SELF_BUFF,
-    costKi: 4
+    costFocusPoints: 4
   },
   'perfect self': { actionType: 'passive', icon: '🌟', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
   
@@ -385,19 +742,98 @@ const KNOWN_FEATURES = {
     effectType: FEATURE_EFFECT_TYPES.UTILITY 
   },
   
-  // Cleric
+  // Cleric (XPHB 2024)
+  'channel divinity': { 
+    actionType: 'varies', 
+    icon: '✝️', 
+    effectType: FEATURE_EFFECT_TYPES.RESOURCE_POOL,
+    isChannelDivinity: true
+  },
+  'divine spark': { 
+    actionType: 'action', 
+    icon: '✨', 
+    effectType: FEATURE_EFFECT_TYPES.UTILITY,
+    costChannelDivinity: 1,
+    requiresChoice: true,
+    choices: ['heal', 'damage']
+  },
   'turn undead': { 
     actionType: 'action', 
     icon: '☀️', 
     effectType: FEATURE_EFFECT_TYPES.SAVE_TARGET,
-    areaEffect: true
+    costChannelDivinity: 1,
+    areaEffect: true,
+    saveDC: 'cleric',
+    saveAbility: 'wisdom'
   },
+  'sear undead': { actionType: 'passive', icon: '🔥', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
   'destroy undead': { actionType: 'passive', icon: '💀', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
   'divine intervention': { 
     actionType: 'action', 
     icon: '🙏', 
-    effectType: FEATURE_EFFECT_TYPES.UTILITY 
+    effectType: FEATURE_EFFECT_TYPES.UTILITY,
+    opensSpellSelector: true,
+    maxSpellLevel: 5
   },
+  'greater divine intervention': { 
+    actionType: 'action', 
+    icon: '🌟', 
+    effectType: FEATURE_EFFECT_TYPES.UTILITY,
+    opensSpellSelector: true,
+    canCastWish: true
+  },
+  'blessed strikes': { actionType: 'passive', icon: '⚔️', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'divine strike': { actionType: 'passive', icon: '⚔️✨', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'potent spellcasting': { actionType: 'passive', icon: '📿', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  // Life Domain
+  'disciple of life': { actionType: 'passive', icon: '💚', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'blessed healer': { actionType: 'passive', icon: '💚', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'supreme healing': { actionType: 'passive', icon: '💚', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  // Light Domain
+  'warding flare': { 
+    actionType: 'reaction', 
+    icon: '💡', 
+    effectType: FEATURE_EFFECT_TYPES.UTILITY,
+    imposesDisadvantage: true
+  },
+  'improved flare': { actionType: 'passive', icon: '💡', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  'corona of light': { 
+    actionType: 'action', 
+    icon: '☀️', 
+    effectType: FEATURE_EFFECT_TYPES.DAMAGE_TARGET,
+    costChannelDivinity: 1,
+    areaEffect: true
+  },
+  // Trickery Domain
+  'blessing of the trickster': { 
+    actionType: 'action', 
+    icon: '🎭', 
+    effectType: FEATURE_EFFECT_TYPES.UTILITY,
+    targetsAlly: true
+  },
+  'invoke duplicity': { 
+    actionType: 'bonus', 
+    icon: '👤', 
+    effectType: FEATURE_EFFECT_TYPES.UTILITY,
+    costChannelDivinity: 1
+  },
+  'improved duplicity': { actionType: 'passive', icon: '👥', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
+  // War Domain
+  'war priest': { 
+    actionType: 'bonus', 
+    icon: '⚔️', 
+    effectType: FEATURE_EFFECT_TYPES.UTILITY,
+    grantsExtraAttack: true
+  },
+  "war god's blessing": { 
+    actionType: 'reaction', 
+    icon: '⚔️✨', 
+    effectType: FEATURE_EFFECT_TYPES.UTILITY,
+    costChannelDivinity: 1,
+    targetsAlly: true,
+    attackBonus: 10
+  },
+  'avatar of battle': { actionType: 'passive', icon: '🛡️', effectType: FEATURE_EFFECT_TYPES.PASSIVE },
   
   // Wizard
   'arcane recovery': { 

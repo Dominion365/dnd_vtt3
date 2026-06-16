@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useNotifications } from '../../context/NotificationContext';
+import { extractItemFromDragData, getItemType } from '../../utils/itemUtils';
 import './DropZone.css';
 
 /**
@@ -36,7 +37,9 @@ const DropZone = ({
   dropHint,
   invalidHint,
   onValidate,
-  showDragPreview = true
+  showDragPreview = true,
+  onDragEnter,
+  onDragLeave
 }) => {
   const { dragSuccess, dragError, dragValidationError } = useNotifications();
   const [isDragOver, setIsDragOver] = useState(false);
@@ -46,10 +49,42 @@ const DropZone = ({
   const [dropEffect, setDropEffect] = useState('none');
   const dragOperationRef = useRef(false);
   const dragDataRef = useRef(null);
-  
+
   // Global drag data storage - this will be set by the drag source components
   const globalDragDataRef = useRef(null);
-  
+
+  // Scrollable parent cache for autoscroll
+  const scrollParentRef = useRef(null);
+  const scrollIntervalRef = useRef(null);
+
+  const findScrollParent = (node) => {
+    if (!node) return null;
+    try {
+      if (node.scrollHeight > node.clientHeight &&
+        (window.getComputedStyle(node).overflowY === 'auto' ||
+          window.getComputedStyle(node).overflowY === 'scroll')) {
+        return node;
+      }
+    } catch (e) { }
+    return findScrollParent(node.parentNode) || document.documentElement;
+  };
+
+  const startAutoscroll = (direction, speed, container) => {
+    if (scrollIntervalRef.current) return;
+    scrollIntervalRef.current = setInterval(() => {
+      if (container) {
+        container.scrollTop += direction * speed;
+      }
+    }, 16); // ~60fps
+  };
+
+  const stopAutoscroll = () => {
+    if (scrollIntervalRef.current) {
+      clearInterval(scrollIntervalRef.current);
+      scrollIntervalRef.current = null;
+    }
+  };
+
   /**
    * Announce to screen readers
    */
@@ -60,9 +95,9 @@ const DropZone = ({
     announcement.setAttribute('aria-atomic', 'true');
     announcement.className = 'sr-only';
     announcement.textContent = message;
-    
+
     document.body.appendChild(announcement);
-    
+
     // Remove after announcement
     setTimeout(() => {
       document.body.removeChild(announcement);
@@ -74,7 +109,7 @@ const DropZone = ({
    */
   const handleKeyDown = (e) => {
     if (disabled) return;
-    
+
     // Space or Enter to trigger drop action for keyboard users
     if ((e.key === ' ' || e.key === 'Enter') && dragDataRef.current) {
       e.preventDefault();
@@ -95,11 +130,11 @@ const DropZone = ({
         globalDragDataRef.current = window.globalDragData;
       }
     };
-    
+
     // Check immediately and then periodically
     checkGlobalData();
     const interval = setInterval(checkGlobalData, 16);
-    
+
     return () => clearInterval(interval);
   }, []);
 
@@ -113,7 +148,7 @@ const DropZone = ({
   const isItemTypeCompatible = (itemType, acceptedTypes) => {
     // Extract base type before pipe for complex type codes like "RG|DMG"
     const baseType = itemType ? itemType.split('|')[0] : itemType;
-    
+
     // 5e Tools type code mappings
     const typeMappings = {
       // Weapon types
@@ -130,24 +165,24 @@ const DropZone = ({
       'S/M': 'weapon',   // Simple/Melee
       'R/M': 'weapon',   // Ranged/Melee
       'R/S': 'weapon',   // Ranged/Simple
-      
+
       // Armor types
       'LA': 'armor',     // Light armor
       'MA': 'armor',     // Medium armor
       'HA': 'armor',     // Heavy armor
-      'S': 'shield',     // Shield
-      
+      // 'S': 'shield',     // Shield (Duplicate key, 'S' is also Simple Weapon)
+
       // Item categories
       'G': 'item',       // Generic item
       'ST': 'item',      // Staff
       'RD': 'item',      // Rod
       'RG': 'wondrous',  // Ring - changed to wondrous for better compatibility
       'SC': 'item',      // Scroll
-      'P': 'item',       // Potion
+      // 'P': 'item',       // Potion (Duplicate key, 'P' is also Polearm)
       'WD': 'wand',      // Wand
       'SCF': 'wondrous', // Spellcasting Focus
       'INS': 'item',     // Instrument
-      
+
       // Equipment types that can be treated as items
       'A': 'adventuring gear', // Adventuring gear
       'AIR': 'wondrous', // Amulet/Insignia/Ring
@@ -159,11 +194,16 @@ const DropZone = ({
       'VEH': 'vehicle',  // Vehicle
       'MNT': 'mount',   // Mount
       'VG': 'vehicle',   // Vehicle
-      '$': 'treasure'   // Treasure
+      '$': 'item',       // Treasure
+      '$A': 'item',      // Art Object
+      '$G': 'item',      // Gemstone
+      '$V': 'item',      // Valuable
+      'EXP': 'item',     // Explorer/Adventurer item
+      'FOOD': 'item'     // Food
     };
-    
+
     const mappedType = typeMappings[baseType];
-    
+
     // Check if the mapped type or original type is in accepted types
     return mappedType ? acceptedTypes.includes(mappedType) : acceptedTypes.includes(baseType);
   };
@@ -184,7 +224,14 @@ const DropZone = ({
       'wand': { icon: '🪄', label: 'Wand', color: '#8b5cf6' },
       'spell': { icon: '🔮', label: 'Spell', color: '#8b5cf6' },
       'feat': { icon: '⭐', label: 'Feat', color: '#f59e0b' },
-      
+
+      'ring': { icon: '💍', label: 'Ring', color: '#f59e0b' },
+      'potion': { icon: '🧪', label: 'Potion', color: '#ef4444' },
+      'scroll': { icon: '📜', label: 'Scroll', color: '#8b5cf6' },
+      'ammo': { icon: '🏹', label: 'Ammuniton', color: '#ef4444' },
+      'gear': { icon: '📦', label: 'Gear', color: '#6b7280' },
+      'wondrous': { icon: '✨', label: 'Wondrous', color: '#8b5cf6' },
+
       // 5e Tools type codes
       'M': { icon: '⚔️', label: 'Melee Weapon', color: '#ef4444' },
       'R': { icon: '🏹', label: 'Ranged Weapon', color: '#ef4444' },
@@ -202,13 +249,11 @@ const DropZone = ({
       'LA': { icon: '🛡️', label: 'Light Armor', color: '#6b7280' },
       'MA': { icon: '🛡️', label: 'Medium Armor', color: '#6b7280' },
       'HA': { icon: '🛡️', label: 'Heavy Armor', color: '#6b7280' },
-      'S': { icon: '🛡️', label: 'Shield', color: '#6b7280' },
       'G': { icon: '🎒', label: 'Item', color: '#3b82f6' },
       'ST': { icon: '🪄', label: 'Staff', color: '#8b5cf6' },
       'RD': { icon: '🔮', label: 'Rod', color: '#8b5cf6' },
       'RG': { icon: '💍', label: 'Ring', color: '#f59e0b' },
       'SC': { icon: '📜', label: 'Scroll', color: '#8b5cf6' },
-      'P': { icon: '🧪', label: 'Potion', color: '#ef4444' },
       'WD': { icon: '🪄', label: 'Wand', color: '#8b5cf6' },
       'SCF': { icon: '🔮', label: 'Spellcasting Focus', color: '#8b5cf6' },
       'INS': { icon: '🎵', label: 'Instrument', color: '#3b82f6' },
@@ -229,11 +274,13 @@ const DropZone = ({
    */
   const createDragPreview = (data) => {
     try {
-      const actualData = data.data || data;
-      const itemType = actualData.type || data.type || data.compendiumType || data.itemType;
-      const itemName = actualData.name || data.name || 'Unknown Item';
+      const actualData = extractItemFromDragData(data);
+      if (!actualData) return null;
+
+      const itemType = getItemType(actualData);
+      const itemName = actualData.name || 'Unknown Item';
       const typeInfo = getItemTypeInfo(itemType);
-      
+
       return {
         name: itemName,
         type: itemType,
@@ -254,34 +301,37 @@ const DropZone = ({
    */
   const validateDragType = (dataTransfer) => {
     try {
-      let draggedData = dataTransfer.getData('application/json');
+      let draggedData = dataTransfer.getData ? dataTransfer.getData('application/json') : null;
       if (!draggedData) {
         draggedData = dragDataRef.current || globalDragDataRef.current || window.globalDragData;
       }
       if (!draggedData) return false;
 
-      const data = JSON.parse(draggedData);
-      
-      
-      // Handle compendium data structure: { type: 'COMPENDIUM_RACE', data: {...} }
-      const actualData = data.data || data;
-      const itemType = actualData.type || data.type || data.compendiumType || data.itemType;
-      
-      
+      const parsed = typeof draggedData === 'string' ? JSON.parse(draggedData) : draggedData;
+      const item = extractItemFromDragData(parsed);
+
+      if (!item) {
+        console.warn('[DropZone] Could not extract item from payload:', parsed);
+        return false;
+      }
+
+      const itemType = getItemType(item);
+      // console.log(`[DropZone] validateDragType: ${item.name} -> ${itemType}`);
+
       // Create drag preview for display
-      const preview = createDragPreview(data);
+      const preview = createDragPreview(parsed);
       setDragPreview(preview);
-      
+
       // Check if dragged item type is in acceptedTypes
       if (acceptedTypes.length === 0) {
         setValidationMessage('Any item can be dropped here');
         setDropEffect('copy');
-        return true; // Accept all if no types specified
+        return true;
       }
-      
+
       // Use custom validation if provided
       if (onValidate) {
-        const isValid = onValidate(actualData);
+        const isValid = onValidate(item);
         setValidationMessage(isValid ?
           `Valid ${getItemTypeInfo(itemType).label.toLowerCase()} - Drop to add` :
           `This ${getItemTypeInfo(itemType).label.toLowerCase()} cannot be dropped here`
@@ -289,20 +339,21 @@ const DropZone = ({
         setDropEffect(isValid ? 'copy' : 'none');
         return isValid;
       }
-      
-const isValid = acceptedTypes.includes(itemType) || isItemTypeCompatible(itemType, acceptedTypes);
-      
+
+      const isValid = acceptedTypes.includes(itemType) || isItemTypeCompatible(itemType, acceptedTypes);
+
       // Set validation message based on result
       if (isValid) {
         const typeInfo = getItemTypeInfo(itemType);
         setValidationMessage(dropHint || `Valid ${typeInfo.label.toLowerCase()} - Drop to add`);
         setDropEffect('copy');
       } else {
+        const typeInfo = getItemTypeInfo(itemType);
         const acceptedTypeNames = acceptedTypes.map(t => getItemTypeInfo(t).label).join(', ');
-        setValidationMessage(invalidHint || `Invalid type. Accepts: ${acceptedTypeNames}`);
+        setValidationMessage(invalidHint || `Invalid type: ${typeInfo.label}. Accepts: ${acceptedTypeNames}`);
         setDropEffect('none');
       }
-      
+
       return isValid;
     } catch (error) {
       console.error('Error validating drag type:', error);
@@ -315,108 +366,103 @@ const isValid = acceptedTypes.includes(itemType) || isItemTypeCompatible(itemTyp
   const handleDragEnter = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    if (disabled) {
-      return;
-    }
-    
-    // Always set drag over state when entering
+    if (disabled) return;
+
     setIsDragOver(true);
     dragOperationRef.current = true;
-    
-    // Announce to screen readers
-    announceToScreenReader('Drag entered drop zone');
-    
-    // Try to get data from dataTransfer (though this often doesn't work)
-    let dragData = null;
-    try {
-      dragData = e.dataTransfer.getData('application/json');
-      } catch (error) {
-      }
-    
-    // Use global drag data if available (set by drag source components)
-    if (!dragData && globalDragDataRef.current) {
-      dragData = globalDragDataRef.current;
-      }
-    
-    // Also try window.globalDragData as a fallback
-    if (!dragData && window.globalDragData) {
-      dragData = window.globalDragData;
-      }
-    
+
+    // Use global data if available
+    const dragData = e.dataTransfer.getData('application/json') ||
+      globalDragDataRef.current ||
+      window.globalDragData;
+
     dragDataRef.current = dragData;
-    
+
     // Validate the drag data
-    let isValid = false;
-    if (dragData) {
-      try {
-        const parsedData = JSON.parse(dragData);
-        const actualData = parsedData.data || parsedData;
-        const itemType = actualData.type || parsedData.type || parsedData.compendiumType || parsedData.itemType;
-        
-        
-isValid = acceptedTypes.length === 0 ||
-                  acceptedTypes.includes(itemType) ||
-                  isItemTypeCompatible(itemType, acceptedTypes);
-        
-        } catch (error) {
-          console.error('🔍 DropZone Debug - ERROR VALIDATING DRAG DATA:', error);
-        }
-    } else {
-      console.log('[DropZone] No drag data available for validation');
-    }
-    
+    const isValid = dragData ? validateDragType(e.dataTransfer) : false;
     setIsValidDrag(isValid);
+
+    if (onDragEnter) {
+      onDragEnter(isValid);
+    }
+
+    announceToScreenReader('Drag entered drop zone');
   };
 
   const handleDragOver = (e) => {
     e.preventDefault();
     e.stopPropagation();
     if (disabled) return;
-    
+
     // Force drag over state to be true
-    setIsDragOver(true);
-    dragOperationRef.current = true;
-    
-    // Always set copy to ensure drop event fires reliably, validate type inside drop handler
-    e.dataTransfer.dropEffect = 'copy';
-    
-    // Continue validation if we haven't validated yet
-    if (!dragPreview && dragDataRef.current) {
-      const isValid = validateDragType(e.dataTransfer);
-      setIsValidDrag(isValid);
-    } else if (!dragPreview && globalDragDataRef.current) {
-      // Try to validate using global data
-      try {
-        const globalData = globalDragDataRef.current;
-        if (globalData) {
-          const parsedData = JSON.parse(globalData);
-          const isValid = validateDragType({ getData: () => globalData });
-          setIsValidDrag(isValid);
-        }
-      } catch (error) {
-        console.log('[DropZone] Error validating global data:', error);
+    if (!isDragOver) {
+      setIsDragOver(true);
+      dragOperationRef.current = true;
+
+      if (!scrollParentRef.current) {
+        scrollParentRef.current = findScrollParent(e.currentTarget);
       }
+    }
+
+    // Match effectAllowed for compatibility
+    e.dataTransfer.dropEffect = e.dataTransfer.effectAllowed === 'move' ? 'move' : 'copy';
+
+    // Autoscroll logic
+    const scrollParent = scrollParentRef.current;
+    if (scrollParent) {
+      const rect = scrollParent.getBoundingClientRect();
+      const mouseY = e.clientY;
+      const threshold = 100; // Larger threshold for easier scrolling
+      const maxSpeed = 20;
+
+      // Adjust rect boundaries to viewport if parent is larger than viewport
+      const topBoundary = Math.max(rect.top, 0);
+      const bottomBoundary = Math.min(rect.bottom, window.innerHeight);
+
+      if (mouseY < topBoundary + threshold) {
+        const speed = Math.max(5, maxSpeed * (1 - (mouseY - topBoundary) / threshold));
+        stopAutoscroll();
+        startAutoscroll(-1, speed, scrollParent);
+      } else if (mouseY > bottomBoundary - threshold) {
+        const speed = Math.max(5, maxSpeed * (1 - (bottomBoundary - mouseY) / threshold));
+        stopAutoscroll();
+        startAutoscroll(1, speed, scrollParent);
+      } else {
+        stopAutoscroll();
+      }
+    }
+
+    // Capture position if needed
+    if (!dragPreview && (dragDataRef.current || globalDragDataRef.current)) {
+      setIsValidDrag(validateDragType(e.dataTransfer));
     }
   };
 
   const handleDragLeave = (e) => {
-    
+
     e.preventDefault();
     if (disabled) return;
-    
+
     // Only reset if we're leaving the drop zone entirely
     const isLeaving = !e.currentTarget.contains(e.relatedTarget) && e.relatedTarget !== e.currentTarget;
-    
+
     if (isLeaving) {
       setIsDragOver(false);
       setIsValidDrag(false);
       setDragPreview(null);
       setValidationMessage('');
       setDropEffect('none');
-      
+
+      stopAutoscroll();
+      scrollParentRef.current = null;
+
+      if (onDragLeave) {
+        onDragLeave();
+      }
+
       // Announce to screen readers
       announceToScreenReader('Drag left drop zone');
-      
+
       // Don't reset dragOperationRef immediately - give time for drop to complete
       setTimeout(() => {
         if (!isDragOver) {
@@ -430,19 +476,19 @@ isValid = acceptedTypes.length === 0 ||
   const handleDrop = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    
+
     if (disabled) {
       return;
     }
-    
+
     e.preventDefault();
     e.stopPropagation();
-    
+
     if (disabled) {
       console.log('[DropZone] Drop zone is disabled, ignoring drop');
       return;
     }
-    
+
     setIsDragOver(false);
     setIsValidDrag(false);
     setDragPreview(null);
@@ -451,12 +497,15 @@ isValid = acceptedTypes.length === 0 ||
     dragOperationRef.current = false;
     dragDataRef.current = null;
 
+    stopAutoscroll();
+    scrollParentRef.current = null;
+
     // Announce to screen readers
     announceToScreenReader('Item dropped');
 
     try {
       const draggedData = e.dataTransfer.getData('application/json');
-      
+
       if (!draggedData) {
         // Try to get data from global storage as fallback
         const globalData = globalDragDataRef.current || window.globalDragData;
@@ -472,18 +521,27 @@ isValid = acceptedTypes.length === 0 ||
       }
 
       const parsedData = JSON.parse(draggedData || globalDragDataRef.current || window.globalDragData);
-      
-      // Handle compendium data structure: { type: 'COMPENDIUM_ITEM', data: {...} }
-      // Extract the actual item data from nested structure
-      const actualData = parsedData.data || parsedData;
-      const itemType = actualData.type || parsedData.type || parsedData.compendiumType || parsedData.itemType;
+
+      // Extract the actual item data using shared utility
+      const actualData = extractItemFromDragData(parsedData);
+
+      if (!actualData) {
+        throw new Error('Could not extract item data from drag payload');
+      }
+
+      // Use shared utility for type detection
+      const itemType = getItemType(actualData);
       const itemName = actualData.name || parsedData.name || 'Unknown Item';
-      
-      
-      // Validate type before calling onDrop
-      if (acceptedTypes.length > 0 &&
-          !acceptedTypes.includes(itemType) &&
-          !isItemTypeCompatible(itemType, acceptedTypes)) {
+      const payloadType = parsedData.type; // e.g. 'COMPENDIUM_ITEM' or 'INVENTORY_ITEM'
+
+
+      // Validate type or use custom validation before calling onDrop
+      const isCustomValid = onValidate ? onValidate(actualData) : false;
+      const isTypeCompatible = acceptedTypes.length === 0 ||
+        acceptedTypes.includes(itemType) ||
+        isItemTypeCompatible(itemType, acceptedTypes);
+
+      if (!isTypeCompatible && !isCustomValid) {
         const errorMessage = `Invalid drop type: ${itemType}. Accepted types: ${acceptedTypes.join(', ')}`;
         console.warn(errorMessage);
         dragValidationError(itemType, acceptedTypes);
@@ -491,12 +549,12 @@ isValid = acceptedTypes.length === 0 ||
         return;
       }
 
-      
-      // Call the onDrop callback with the actual item data (not the wrapper)
+
+      // Call the onDrop callback with additional context
       if (onDrop) {
         try {
-          const result = onDrop(actualData);
-          
+          const result = onDrop(actualData, itemType, payloadType);
+
           // Show success notification if onDrop completed successfully
           if (result !== false) {
             dragSuccess(itemName, 'Item dropped successfully');
@@ -515,6 +573,12 @@ isValid = acceptedTypes.length === 0 ||
     }
   };
 
+  // Add touch-specific classes for visual feedback
+  const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+  const touchOverClass = isTouchDevice && isDragOver ? 'touch-over' : '';
+  const touchValidClass = isTouchDevice && isDragOver && isValidDrag ? 'valid' : '';
+  const touchInvalidClass = isTouchDevice && isDragOver && !isValidDrag ? 'invalid' : '';
+
   const dropZoneClasses = [
     'drop-zone',
     className,
@@ -522,21 +586,25 @@ isValid = acceptedTypes.length === 0 ||
     isValidDrag ? 'drop-zone--valid' : '',
     isDragOver && !isValidDrag ? 'drop-zone--invalid' : '',
     disabled ? 'drop-zone--disabled' : '',
-    dragPreview ? 'drop-zone--has-preview' : ''
+    dragPreview ? 'drop-zone--has-preview' : '',
+    touchOverClass,
+    touchValidClass,
+    touchInvalidClass
   ].filter(Boolean).join(' ');
 
   // Add a global mouseup listener to catch any drops that don't trigger the drop event
   useEffect(() => {
     const handleGlobalMouseUp = (e) => {
-      
+      // console.log('[DropZone] GLOBAL mouseup event');
+
       // Be more aggressive - if we recently had a drag operation, try to handle it
       const recentlyDragged = dragOperationRef.current || isDragOver;
-      
+
       if (recentlyDragged) {
         // Check if mouseup is over or near our drop zone
         const dropZone = e.target.closest('.drop-zone');
         const isOverDropZone = dropZone || isDragOver;
-        
+
         // If we're not directly over a drop zone, check if we're over any element inside a drop zone
         let foundDropZone = dropZone;
         if (!foundDropZone) {
@@ -549,38 +617,38 @@ isValid = acceptedTypes.length === 0 ||
             element = element.parentElement;
           }
         }
-        
+
         // Only handle drop if actually over a drop zone (not just recent drag)
         const shouldHandleDrop = foundDropZone;
-        
+
         if (!shouldHandleDrop) {
           return;
         }
-        
+
         // Try to get drag data from multiple sources in priority order
         let dragData = null;
-        
+
         // 1. Try to get from event dataTransfer
         try {
           dragData = e.dataTransfer.getData('application/json');
-          } catch (error) {
-          }
-        
+        } catch (error) {
+        }
+
         // 2. Fall back to stored data from drag enter
         if (!dragData && dragDataRef.current) {
           dragData = dragDataRef.current;
-          }
-        
+        }
+
         // 3. Fall back to global drag data (set by drag source)
         if (!dragData && globalDragDataRef.current) {
           dragData = globalDragDataRef.current;
-          }
-        
+        }
+
         // 4. Try to get it from all available data transfer types
         if (!dragData && e.dataTransfer && e.dataTransfer.types) {
           try {
             const allTypes = e.dataTransfer.types;
-            
+
             for (const type of allTypes) {
               const data = e.dataTransfer.getData(type);
               if (data && data.startsWith('{')) {
@@ -590,26 +658,31 @@ isValid = acceptedTypes.length === 0 ||
               }
             }
           } catch (error) {
-            }
+          }
         }
-        
-        
+
+
         if (dragData && dragData.trim()) {
           try {
             const parsedData = JSON.parse(dragData);
             const actualData = parsedData.data || parsedData;
             const itemType = actualData.type || parsedData.type || parsedData.compendiumType || parsedData.itemType;
             const itemName = actualData.name || parsedData.name || 'Unknown Item';
-            
-            
-            if (acceptedTypes.length === 0 ||
-                acceptedTypes.includes(itemType) ||
-                isItemTypeCompatible(itemType, acceptedTypes)) {
+
+
+            const isCustomValid = onValidate ? onValidate(actualData) : false;
+            const isTypeCompatible = acceptedTypes.length === 0 ||
+              acceptedTypes.includes(itemType) ||
+              isItemTypeCompatible(itemType, acceptedTypes);
+
+            if (isTypeCompatible || isCustomValid) {
               if (onDrop) {
                 try {
-                  console.log('[DropZone] Calling onDrop with:', actualData);
-                  const result = onDrop(actualData);
-                   
+                  const payloadType = parsedData.type;
+                  console.log(`[DropZone] MouseUp drop - calling onDrop for ${itemName}. Type: ${itemType}, Payload: ${payloadType}`);
+
+                  const result = onDrop(actualData, itemType, payloadType);
+
                   // Show success notification if onDrop completed successfully
                   if (result !== false) {
                     dragSuccess(itemName, 'Item dropped successfully');
@@ -634,7 +707,7 @@ isValid = acceptedTypes.length === 0 ||
           dragError('Drop Failed', 'No valid drag data available');
           announceToScreenReader('Drop failed: No valid drag data available');
         }
-        
+
         // Clear the drag operation
         dragOperationRef.current = false;
         dragDataRef.current = null;
@@ -654,22 +727,335 @@ isValid = acceptedTypes.length === 0 ||
     };
   }, [acceptedTypes, onDrop, isDragOver, dragSuccess, dragError, dragValidationError, announceToScreenReader]);
 
+  // Add global touchend listener to catch touch drops
+  useEffect(() => {
+    const handleGlobalTouchEnd = (e) => {
+      // Always check for touch drops, regardless of recent drag state
+      // This ensures we catch drops even if state got out of sync
+
+      // Get the touch point
+      const touch = e.changedTouches[0];
+      if (!touch) return;
+
+      // Check if touch ended over our drop zone
+      const dropZone = document.elementFromPoint(touch.clientX, touch.clientY)?.closest('.drop-zone');
+      if (!dropZone) {
+        // Not over a drop zone, clean up
+        dragOperationRef.current = false;
+        dragDataRef.current = null;
+        globalDragDataRef.current = null;
+        setIsDragOver(false);
+        setIsValidDrag(false);
+        setDragPreview(null);
+        setValidationMessage('');
+        setDropEffect('none');
+        return;
+      }
+
+      // Check if this is the current drop zone
+      const isThisDropZone = dropZone === elementRef.current;
+      if (!isThisDropZone) {
+        return; // Let the other drop zone handle it
+      }
+
+      // Try to get drag data from global storage (set by touch drag source)
+      const dragData = globalDragDataRef.current || window.globalDragData;
+
+      if (!dragData) {
+        // No drag data, but this might be a regular touch - ignore
+        return;
+      }
+
+      try {
+        const parsedData = JSON.parse(dragData);
+
+        // Extract the actual item data using shared utility
+        const actualData = extractItemFromDragData(parsedData);
+        if (!actualData) return;
+
+        // Use shared utility for type detection
+        const itemType = getItemType(actualData);
+        const itemName = actualData.name || parsedData.name || 'Unknown Item';
+
+        console.log('[DropZone] Touch drop detected:', {
+          touchX: touch.clientX,
+          touchY: touch.clientY,
+          dropZoneRect: dropZone.getBoundingClientRect(),
+          itemType,
+          itemName,
+          acceptedTypes,
+          actualData,
+          parsedData
+        });
+
+        // Validate type or use custom validation
+        const isCustomValid = onValidate ? onValidate(actualData) : false;
+        const isTypeCompatible = acceptedTypes.length === 0 ||
+          acceptedTypes.includes(itemType) ||
+          isItemTypeCompatible(itemType, acceptedTypes);
+
+        if (!isTypeCompatible && !isCustomValid) {
+          dragValidationError(itemType, acceptedTypes);
+          announceToScreenReader(`Invalid drop type: ${itemType}`);
+          return;
+        }
+
+        // Call onDrop callback
+        if (onDrop) {
+          try {
+            const payloadType = parsedData.type;
+            console.log(`[DropZone] Touch drop - calling onDrop for ${itemName}. Type: ${itemType}, Payload: ${payloadType}`);
+
+            const result = onDrop(actualData, itemType, payloadType);
+
+            // Show success notification if onDrop completed successfully
+            if (result !== false) {
+              dragSuccess(itemName, 'Item dropped successfully');
+              announceToScreenReader(`${itemName} dropped successfully`);
+
+              // Add success visual feedback
+              dropZone.classList.add('drop-zone--success');
+              setTimeout(() => {
+                dropZone.classList.remove('drop-zone--success');
+              }, 1000);
+            }
+          } catch (error) {
+            console.error('Error in onDrop callback:', error);
+            dragError(itemName, error.message || 'Unknown error occurred');
+            announceToScreenReader(`Drop failed: ${error.message || 'Unknown error'}`);
+          }
+        }
+      } catch (parseError) {
+        console.error('Error parsing drag data:', parseError);
+        dragError('Drop Failed', 'Invalid drag data format');
+        announceToScreenReader('Drop failed: Invalid data format');
+      }
+
+      // Clean up
+      dragOperationRef.current = false;
+      dragDataRef.current = null;
+      globalDragDataRef.current = null;
+      setIsDragOver(false);
+      setIsValidDrag(false);
+      setDragPreview(null);
+      setValidationMessage('');
+      setDropEffect('none');
+    };
+
+    document.addEventListener('touchend', handleGlobalTouchEnd);
+
+    return () => {
+      document.removeEventListener('touchend', handleGlobalTouchEnd);
+    };
+  }, [acceptedTypes, onDrop, dragSuccess, dragError, dragValidationError, announceToScreenReader]);
+
+  // Touch event handlers for mobile support
+  const handleTouchStart = (e) => {
+    if (disabled) return;
+
+    // Don't prevent default - allow scrolling unless we detect a drag
+    const touch = e.touches[0];
+
+    // Store initial touch position for drag detection
+    if (!touchStartRef.current) {
+      touchStartRef.current = {
+        startX: touch.clientX,
+        startY: touch.clientY,
+        hasMoved: false
+      };
+    }
+
+    // Also check if there's global drag data available (from a DraggableItem)
+    // This helps when the touch starts inside the DropZone but we need to know if a drag is active
+    const hasGlobalDragData = !!(globalDragDataRef.current || window.globalDragData);
+    if (hasGlobalDragData && !isDragOver) {
+      // If there's global drag data and we're not already showing drag over, 
+      // it means a drag operation started elsewhere
+      setIsDragOver(true);
+      dragOperationRef.current = true;
+
+      // Validate immediately
+      const dragData = globalDragDataRef.current || window.globalDragData;
+      if (dragData) {
+        try {
+          const parsedData = JSON.parse(dragData);
+          const actualData = parsedData.data || parsedData;
+          const itemType = actualData.type || parsedData.type || parsedData.compendiumType || parsedData.itemType;
+
+          const isValid = acceptedTypes.length === 0 ||
+            acceptedTypes.includes(itemType) ||
+            isItemTypeCompatible(itemType, acceptedTypes);
+
+          setIsValidDrag(isValid);
+
+          if (isValid) {
+            const typeInfo = getItemTypeInfo(itemType);
+            setValidationMessage(dropHint || `Valid ${typeInfo.label.toLowerCase()} - Drop to add`);
+            setDropEffect('copy');
+          } else {
+            const acceptedTypeNames = acceptedTypes.map(t => getItemTypeInfo(t).label).join(', ');
+            setValidationMessage(invalidHint || `Invalid type. Accepts: ${acceptedTypeNames}`);
+            setDropEffect('none');
+          }
+
+          // Create preview
+          const preview = createDragPreview(parsedData);
+          setDragPreview(preview);
+        } catch (error) {
+          console.log('[DropZone] Error validating on touch start:', error);
+        }
+      }
+    }
+  };
+
+  const handleTouchMove = (e) => {
+    if (disabled) return;
+
+    const touch = e.touches[0];
+    if (!touchStartRef.current) return;
+
+    const { startX, startY, hasMoved } = touchStartRef.current;
+    const dx = Math.abs(touch.clientX - startX);
+    const dy = Math.abs(touch.clientY - startY);
+
+    // If we've moved significantly, we're in a drag operation
+    if (!hasMoved && (dx > 10 || dy > 10)) {
+      touchStartRef.current.hasMoved = true;
+
+      // Prevent scrolling and show we're in drag mode
+      e.preventDefault();
+
+      // Check if we're over this drop zone
+      const element = document.elementFromPoint(touch.clientX, touch.clientY);
+      const isOverThisZone = element?.closest('.drop-zone') === e.currentTarget;
+
+      if (isOverThisZone) {
+        setIsDragOver(true);
+        dragOperationRef.current = true;
+
+        // Try to validate using global drag data
+        const dragData = globalDragDataRef.current || window.globalDragData;
+        if (dragData) {
+          try {
+            const parsedData = JSON.parse(dragData);
+            const actualData = parsedData.data || parsedData;
+            const itemType = actualData.type || parsedData.type || parsedData.compendiumType || parsedData.itemType;
+
+            const isValid = acceptedTypes.length === 0 ||
+              acceptedTypes.includes(itemType) ||
+              isItemTypeCompatible(itemType, acceptedTypes);
+
+            setIsValidDrag(isValid);
+
+            if (isValid) {
+              const typeInfo = getItemTypeInfo(itemType);
+              setValidationMessage(dropHint || `Valid ${typeInfo.label.toLowerCase()} - Drop to add`);
+              setDropEffect('copy');
+            } else {
+              const acceptedTypeNames = acceptedTypes.map(t => getItemTypeInfo(t).label).join(', ');
+              setValidationMessage(invalidHint || `Invalid type. Accepts: ${acceptedTypeNames}`);
+              setDropEffect('none');
+            }
+
+            // Create preview
+            const preview = createDragPreview(parsedData);
+            setDragPreview(preview);
+          } catch (error) {
+            console.log('[DropZone] Error validating touch drag:', error);
+          }
+        }
+      }
+    }
+
+    // Update position if we're in a drag
+    if (touchStartRef.current.hasMoved) {
+      e.preventDefault();
+
+      // Check if we're still over the drop zone
+      const element = document.elementFromPoint(touch.clientX, touch.clientY);
+      const isOverThisZone = element?.closest('.drop-zone') === e.currentTarget;
+
+      if (isOverThisZone) {
+        setIsDragOver(true);
+        dragOperationRef.current = true;
+      } else {
+        setIsDragOver(false);
+        setIsValidDrag(false);
+        setDragPreview(null);
+        setValidationMessage('');
+        setDropEffect('none');
+      }
+    }
+  };
+
+  const handleTouchEnd = (e) => {
+    if (disabled) return;
+
+    // Clean up touch state
+    touchStartRef.current = null;
+
+    // If we were dragging over this zone, the global touchend handler will handle the drop
+    // Just clean up our local state
+    if (isDragOver) {
+      setTimeout(() => {
+        setIsDragOver(false);
+        setIsValidDrag(false);
+        setDragPreview(null);
+        setValidationMessage('');
+        setDropEffect('none');
+      }, 100);
+    }
+  };
+
+  // Add touch event listeners to child elements to ensure they don't block touch events
+  useEffect(() => {
+    const element = elementRef.current;
+    if (!element) return;
+
+    // Ensure child elements don't block touch events for dragging
+    const preventChildInterference = (e) => {
+      // If this is a touch event and we have global drag data, it's a drag operation
+      const hasGlobalDragData = !!(globalDragDataRef.current || window.globalDragData);
+      if (hasGlobalDragData && e.type === 'touchstart') {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    };
+
+    element.addEventListener('touchstart', preventChildInterference, { passive: false });
+
+    return () => {
+      if (element) {
+        element.removeEventListener('touchstart', preventChildInterference);
+      }
+    };
+  }, []);
+
+  // Ref for touch tracking
+  const touchStartRef = useRef(null);
+  const elementRef = useRef(null);
+
   return (
     <div
+      ref={elementRef}
       className={dropZoneClasses}
       onDragEnter={handleDragEnter}
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
       onKeyDown={handleKeyDown}
       role="button"
       tabIndex={disabled ? -1 : 0}
       aria-label={label || `Drop zone for ${acceptedTypes.join(', ')}`}
       aria-describedby={isDragOver ? 'drop-zone-status' : undefined}
       aria-dropeffect={dropEffect}
+      style={{ touchAction: 'manipulation' }}
     >
       {label && <div className="drop-zone__label">{label}</div>}
-      
+
       {/* Enhanced drag preview */}
       {showDragPreview && dragPreview && isDragOver && (
         <div className="drop-zone__preview">
@@ -699,7 +1085,7 @@ isValid = acceptedTypes.length === 0 ||
           </div>
         </div>
       )}
-      
+
       {/* Validation message */}
       {isDragOver && validationMessage && (
         <div
@@ -709,7 +1095,7 @@ isValid = acceptedTypes.length === 0 ||
           {validationMessage}
         </div>
       )}
-      
+
       {children || (
         <div className="drop-zone__placeholder">
           {isDragOver

@@ -4,6 +4,7 @@
  */
 
 import React from 'react';
+import { CONDITIONS } from './conditions';
 
 /**
  * Parse a single entry (can be string, object, or nested array)
@@ -14,12 +15,12 @@ import React from 'react';
  */
 export function renderEntry(entry, context = {}, depth = 0) {
   if (!entry) return null;
-  
+
   // String entry - parse inline tags
   if (typeof entry === 'string') {
     return parseInlineTags(entry, context);
   }
-  
+
   // Array entry - render each item
   if (Array.isArray(entry)) {
     return entry.map((item, idx) => (
@@ -28,12 +29,12 @@ export function renderEntry(entry, context = {}, depth = 0) {
       </React.Fragment>
     ));
   }
-  
+
   // Object entry - handle based on type
   if (typeof entry === 'object') {
     return renderEntryObject(entry, context, depth);
   }
-  
+
   return null;
 }
 
@@ -46,30 +47,30 @@ export function renderEntry(entry, context = {}, depth = 0) {
  */
 function renderEntryObject(entry, context, depth) {
   const { type } = entry;
-  
+
   switch (type) {
     case 'entries':
       return renderEntriesBlock(entry, context, depth);
-    
+
     case 'list':
       return renderList(entry, context, depth);
-    
+
     case 'table':
       return renderTable(entry, context, depth);
-    
+
     case 'inset':
     case 'insetReadaloud':
       return renderInset(entry, context, depth);
-    
+
     case 'quote':
       return renderQuote(entry, context, depth);
-    
+
     case 'item':
       return renderItemEntry(entry, context, depth);
-    
+
     case 'attack':
       return renderAttack(entry, context, depth);
-    
+
     default:
       // Unknown type or no type - check if it has name+entries (trait/action format)
       if (entry.name && entry.entries) {
@@ -92,7 +93,7 @@ function renderEntryObject(entry, context, depth) {
  */
 function renderEntriesBlock(entry, context, depth) {
   const { name, entries } = entry;
-  
+
   return (
     <div className="entry-block" style={{ marginLeft: `${depth * 10}px` }}>
       {name && <strong>{parseInlineTags(name, context)}: </strong>}
@@ -111,7 +112,7 @@ function renderEntriesBlock(entry, context, depth) {
 function renderList(entry, context, depth) {
   const { items, style } = entry;
   const ListTag = style === 'list-hang-notitle' ? 'ul' : 'ul';
-  
+
   return (
     <ListTag className="entry-list">
       {items && items.map((item, idx) => (
@@ -132,7 +133,7 @@ function renderList(entry, context, depth) {
  */
 function renderTable(entry, context, depth) {
   const { caption, colLabels, rows } = entry;
-  
+
   return (
     <table className="entry-table">
       {caption && <caption>{parseInlineTags(caption, context)}</caption>}
@@ -171,7 +172,7 @@ function renderTable(entry, context, depth) {
  */
 function renderInset(entry, context, depth) {
   const { name, entries } = entry;
-  
+
   return (
     <div className="entry-inset">
       {name && <h4>{parseInlineTags(name, context)}</h4>}
@@ -189,7 +190,7 @@ function renderInset(entry, context, depth) {
  */
 function renderQuote(entry, context, depth) {
   const { entries, by } = entry;
-  
+
   return (
     <blockquote className="entry-quote">
       {entries && renderEntry(entries, context, depth + 1)}
@@ -207,7 +208,7 @@ function renderQuote(entry, context, depth) {
  */
 function renderItemEntry(entry, context, depth) {
   const { name, entry: itemEntry, entries } = entry;
-  
+
   return (
     <div className="entry-item">
       {name && <strong>{parseInlineTags(name, context)}: </strong>}
@@ -226,7 +227,7 @@ function renderItemEntry(entry, context, depth) {
  */
 function renderAttack(entry, context, depth) {
   const { attackType, attackEntries } = entry;
-  
+
   return (
     <div className="entry-attack">
       {attackType && <em>{attackType} Attack:</em>}
@@ -243,35 +244,35 @@ function renderAttack(entry, context, depth) {
  */
 export function parseInlineTags(text, context = {}) {
   if (typeof text !== 'string') return text;
-  
+
   // Pattern to match {@tag ...} or {@tag} (with optional content)
   const tagPattern = /{@(\w+)(?:\s+([^}]+))?}/g;
   const parts = [];
   let lastIndex = 0;
   let match;
-  
+
   while ((match = tagPattern.exec(text)) !== null) {
     // Add text before the tag
     if (match.index > lastIndex) {
       parts.push(text.substring(lastIndex, match.index));
     }
-    
+
     // Add the rendered tag
     const [fullMatch, tagType, tagContent] = match;
     parts.push(renderTag(tagType, tagContent || '', context));
-    
+
     lastIndex = match.index + fullMatch.length;
   }
-  
+
   // Add remaining text
   if (lastIndex < text.length) {
     parts.push(text.substring(lastIndex));
   }
-  
+
   // Return as React fragment if multiple parts
   if (parts.length === 0) return text;
   if (parts.length === 1) return parts[0];
-  
+
   return parts.map((part, idx) => (
     <React.Fragment key={idx}>{part}</React.Fragment>
   ));
@@ -286,53 +287,57 @@ export function parseInlineTags(text, context = {}) {
  */
 function renderTag(tagType, content, context) {
   switch (tagType) {
+    case 'atkr':
+      return renderAttackRollTag(content, context);
+
     case 'atk':
       return renderAttackTag(content, context);
-    
+
     case 'h':
       return renderHitPrefixTag(content, context);
-    
+
     case 'damage':
     case 'dice':
     case 'd20':
+    case 'chance':
       return renderDiceTag(content, context);
-    
+
     case 'dc':
       return renderDCTag(content, context);
-    
+
     case 'hit':
       return renderHitTag(content, context);
-    
+
     case 'condition':
       return renderConditionTag(content, context);
-    
+
     case 'spell':
       return renderSpellTag(content, context);
-    
+
     case 'item':
       return renderItemTag(content, context);
-    
+
     case 'creature':
       return renderCreatureTag(content, context);
-    
+
     case 'action':
       return renderActionTag(content, context);
-    
+
     case 'skill':
       return renderSkillTag(content, context);
-    
+
     case 'sense':
       return renderSenseTag(content, context);
-    
+
     case 'recharge':
       return renderRechargeTag(content, context);
-    
+
     case 'variantrule':
       return renderVariantRuleTag(content, context);
-    
-    case 'd20':
-      return renderD20Tag(content, context);
-    
+
+    case 'note':
+      return renderNoteTag(content, context);
+
     default:
       // Unknown tag - just return content
       return content;
@@ -347,17 +352,17 @@ function renderAttackTag(content, context) {
   // Split on | for source specification, but for attack tags, just use the content before |
   const parts = content.split('|');
   const attackContent = parts[0]?.trim() || '';
-  
+
   const attackTypes = {
     'mw': 'Melee Weapon',
     'rw': 'Ranged Weapon',
     'ms': 'Melee Spell',
     'rs': 'Ranged Spell'
   };
-  
+
   // Handle comma-separated attack types (e.g., "mw,rw")
   const types = attackContent.toLowerCase().split(',').map(t => t.trim());
-  
+
   let attackText;
   if (types.length > 1) {
     // Multiple attack types: "Melee or Ranged Weapon Attack"
@@ -367,11 +372,60 @@ function renderAttackTag(content, context) {
     // Single attack type: "Melee Weapon Attack"
     attackText = (attackTypes[types[0]] || types[0]) + ' Attack';
   }
-  
+
   return (
     <em className="tag-attack">
       {attackText}:
     </em>
+  );
+}
+
+/**
+ * Render attack roll tag {@atkr m} → "Melee Attack:"
+ */
+function renderAttackRollTag(content, context) {
+  // Split on | for source specification
+  const parts = content.split('|');
+  const attackContent = parts[0]?.trim() || '';
+
+  const attackTypes = {
+    'm': 'Melee',
+    'r': 'Ranged',
+    'ms': 'Melee Spell',
+    'rs': 'Ranged Spell',
+    'mw': 'Melee Weapon',
+    'rw': 'Ranged Weapon'
+  };
+
+  // Handle comma-separated
+  const types = attackContent.toLowerCase().split(',').map(t => t.trim());
+
+  let attackText;
+  if (types.length > 1) {
+    const attackNames = types.map(t => attackTypes[t] || t);
+    attackText = attackNames.join(' or ') + ' Attack';
+  } else {
+    attackText = (attackTypes[types[0]] || types[0]) + ' Attack';
+  }
+
+  return (
+    <em className="tag-attack">
+      {attackText}:
+    </em>
+  );
+}
+
+/**
+ * Render note tag {@note ...} → italicized note
+ */
+function renderNoteTag(content, context) {
+  const parts = content.split('|');
+  const noteContent = parts[0]?.trim() || '';
+
+  return (
+    <i className="tag-note">
+      {noteContent}
+    </i>
   );
 }
 
@@ -382,13 +436,13 @@ function renderDiceTag(content, context) {
   // Split on | for source specification, but for dice tags, just use the content before |
   const parts = content.split('|');
   const diceContent = parts[0]?.trim() || '';
-  
+
   const handleDiceClick = () => {
     if (context.onDiceRoll) {
       context.onDiceRoll(diceContent);
     }
   };
-  
+
   return (
     <button
       className="tag-dice"
@@ -407,7 +461,7 @@ function renderDCTag(content, context) {
   // Split on | for source specification, but for DC tags, just use the content before |
   const parts = content.split('|');
   const dcContent = parts[0]?.trim() || '';
-  
+
   return (
     <strong className="tag-dc">
       DC {dcContent}
@@ -422,7 +476,7 @@ function renderHitTag(content, context) {
   // Split on | for source specification, but for hit tags, just use the content before |
   const parts = content.split('|');
   const hitContent = parts[0]?.trim() || '';
-  
+
   const bonus = hitContent.startsWith('+') || hitContent.startsWith('-') ? hitContent : `+${hitContent}`;
   return (
     <strong className="tag-hit">
@@ -439,7 +493,7 @@ function renderHitPrefixTag(content, context) {
   // Split on | for source specification, but for hit prefix tags, just use the content before |
   const parts = content.split('|');
   const prefixContent = parts[0]?.trim() || '';
-  
+
   // If there's content (like {@h}4), just return the content with "Hit: " prefix
   // If no content, just return "Hit: "
   return (
@@ -454,11 +508,11 @@ function renderHitPrefixTag(content, context) {
  */
 function renderRechargeTag(content, context) {
   if (!content) return null;
-  
+
   // Split on | for source specification, but for recharge tags, just use the content before |
   const parts = content.split('|');
   const rechargeContent = parts[0]?.trim() || '';
-  
+
   const value = rechargeContent.trim();
   return (
     <span className="tag-recharge">
@@ -469,30 +523,40 @@ function renderRechargeTag(content, context) {
 
 /**
  * Render condition tag {@condition stunned} → "stunned" (with link) or {@condition Frightened|XPHB} → "Frightened"
+ * Includes hover tooltip with full condition rules
  */
 function renderConditionTag(content, context) {
   // Split on | for source specification
   // Format: {@condition conditionname|source} or just {@condition conditionname}
- const parts = content.split('|');
+  const parts = content.split('|');
   const conditionName = parts[0]?.trim() || '';
   const source = parts[1]?.trim() || '';
-  
+
+  // Find the condition description from the CONDITIONS data
+  const conditionData = CONDITIONS.find(
+    c => c.name.toLowerCase() === conditionName.toLowerCase()
+  );
+  const conditionDescription = conditionData?.description || 'No description available.';
+
   const handleConditionClick = () => {
     if (context.onConditionClick) {
       context.onConditionClick(conditionName);
     }
   };
-  
-  const title = source ? `Condition: ${conditionName} (${source.toUpperCase()})` : `Condition: ${conditionName}`;
-  
+
   return (
-    <button
-      className="tag-condition"
-      title={title}
-      onClick={handleConditionClick}
-    >
-      {conditionName}
-    </button>
+    <span className="tag-condition-wrapper">
+      <button
+        className="tag-condition"
+        onClick={handleConditionClick}
+      >
+        {conditionName}
+      </button>
+      <span className="tag-condition-tooltip">
+        <span className="tag-condition-tooltip-title">{conditionName}</span>
+        <span className="tag-condition-tooltip-text">{conditionDescription}</span>
+      </span>
+    </span>
   );
 }
 
@@ -506,18 +570,18 @@ function renderSpellTag(content, context) {
   const spell = parts[0]?.trim() || '';
   const source = parts[1]?.trim() || '';
   const displayText = parts[2]?.trim() || '';
-  
+
   // Use displayText if provided, otherwise use the spell name
   const display = displayText || spell;
-  
+
   const handleSpellClick = () => {
     if (context.onSpellClick) {
       context.onSpellClick(spell);
     }
   };
-  
+
   const title = source ? `Spell: ${spell} (${source.toUpperCase()})` : `Spell: ${spell}`;
-  
+
   return (
     <button
       className="tag-spell"
@@ -542,15 +606,15 @@ function renderItemTag(content, context) {
   const itemName = parts[0]?.trim() || '';
   const source = parts[1]?.trim() || '';
   const displayText = parts[2]?.trim() || '';
-  
+
   const display = displayText || itemName;
-  
+
   const handleItemClick = () => {
     if (context.onItemClick) {
       context.onItemClick(itemName, source);
     }
   };
-  
+
   return (
     <button
       className="item-link tag-item"
@@ -570,18 +634,18 @@ function renderItemTag(content, context) {
 function renderCreatureTag(content, context) {
   // Split on | for source specification
   // Format: {@creature creaturename|source} or just {@creature creaturename}
- const parts = content.split('|');
+  const parts = content.split('|');
   const creatureName = parts[0]?.trim() || '';
   const source = parts[1]?.trim() || '';
-  
+
   const handleCreatureClick = () => {
     if (context.onCreatureClick) {
       context.onCreatureClick(creatureName);
     }
   };
-  
+
   const title = source ? `Creature: ${creatureName} (${source.toUpperCase()})` : `Creature: ${creatureName}`;
-  
+
   return (
     <button
       className="tag-creature"
@@ -601,16 +665,16 @@ function renderActionTag(content, context) {
   // Format: {@action actionname|source} or just {@action actionname}
   const parts = content.split('|');
   const actionName = parts[0]?.trim() || '';
- const source = parts[1]?.trim() || '';
-  
+  const source = parts[1]?.trim() || '';
+
   const handleActionClick = () => {
     if (context.onActionClick) {
       context.onActionClick(actionName);
     }
   };
-  
+
   const title = source ? `Action: ${actionName} (${source.toUpperCase()})` : `Action: ${actionName}`;
-  
+
   return (
     <button
       className="tag-action"
@@ -631,15 +695,15 @@ function renderSkillTag(content, context) {
   const parts = content.split('|');
   const skillName = parts[0]?.trim() || '';
   const source = parts[1]?.trim() || '';
-  
+
   const handleSkillClick = () => {
     if (context.onSkillClick) {
       context.onSkillClick(skillName);
     }
   };
-  
+
   const title = source ? `Skill: ${skillName} (${source.toUpperCase()})` : `Skill: ${skillName}`;
-  
+
   return (
     <button
       className="tag-skill"
@@ -659,10 +723,10 @@ function renderSenseTag(content, context) {
   // Format: {@sense sensename|source} or just {@sense sensename}
   const parts = content.split('|');
   const senseName = parts[0]?.trim() || '';
- const source = parts[1]?.trim() || '';
-  
+  const source = parts[1]?.trim() || '';
+
   const title = source ? `Sense: ${senseName} (${source.toUpperCase()})` : `Sense: ${senseName}`;
-  
+
   return (
     <span className="tag-sense" title={title}>
       {senseName}
@@ -679,19 +743,19 @@ function renderVariantRuleTag(content, context) {
   const parts = content.split('|');
   const rule = parts[0]?.trim() || '';
   const source = parts[1]?.trim() || '';
- const displayText = parts[2]?.trim() || '';
-  
+  const displayText = parts[2]?.trim() || '';
+
   // Use displayText if provided, otherwise use the rule name
   const display = displayText || rule;
-  
+
   const handleVariantRuleClick = () => {
     if (context.onVariantRuleClick) {
       context.onVariantRuleClick(rule);
     }
   };
-  
+
   const title = source ? `Variant Rule: ${rule} (${source.toUpperCase()})` : `Variant Rule: ${rule}`;
-  
+
   return (
     <button
       className="tag-variantrule"
@@ -713,18 +777,18 @@ function renderD20Tag(content, context) {
   const test = parts[0]?.trim() || '';
   const source = parts[1]?.trim() || '';
   const displayText = parts[2]?.trim() || '';
-  
+
   // Use displayText if provided, otherwise use the test name
   const display = displayText || test;
-  
+
   const handleD20Click = () => {
     if (context.onD20Click) {
       context.onD20Click(test);
     }
   };
-  
+
   const title = source ? `D20 Test: ${test} (${source.toUpperCase()})` : `D20 Test: ${test}`;
-  
+
   return (
     <button
       className="tag-d20"
@@ -744,7 +808,7 @@ function renderD20Tag(content, context) {
  */
 export function renderEntries(entries, context = {}) {
   if (!Array.isArray(entries)) return null;
-  
+
   return entries.map((entry, idx) => (
     <div key={idx} className="rendered-entry">
       {renderEntry(entry, context)}

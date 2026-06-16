@@ -1,0 +1,29 @@
+{
+  "id": "blue_slaad_xmm",
+  "name": "Blue Slaad",
+  "source": "XMM",
+  "type": "aberration",
+  "role": "brute",
+  "behavior_tree": "zombie_attack_bt",
+  "weights": {
+    "damage": 1.5,
+    "survivability": 0.5,
+    "tactical": 1,
+    "risk": 0.5,
+    "resource": 1,
+    "positioning": 1,
+    "cohesion": 1,
+    "crowding": 1,
+    "control": 0
+  },
+  "tactics": {
+    "target_priorities": [
+      "closest"
+    ],
+    "retreat_threshold": 0.1,
+    "preferred_distance": 1,
+    "avoid_oas": false,
+    "stall_tactics": true
+  },
+  "triggers": []
+}

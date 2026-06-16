@@ -1,0 +1,31 @@
+{
+  "id": "aboleth_xmm",
+  "name": "Aboleth",
+  "source": "XMM",
+  "type": "aberration",
+  "role": "controller",
+  "behavior_tree": "controller_root_bt",
+  "weights": {
+    "damage": 0.8,
+    "survivability": 1.5,
+    "tactical": 1,
+    "risk": 1,
+    "resource": 1,
+    "positioning": 1,
+    "cohesion": 1,
+    "crowding": 1,
+    "control": 2
+  },
+  "tactics": {
+    "target_priorities": [
+      "weak_will",
+      "charmed",
+      "closest"
+    ],
+    "retreat_threshold": 0.1,
+    "preferred_distance": 6,
+    "avoid_oas": false,
+    "grapple_focus": true
+  },
+  "triggers": []
+}

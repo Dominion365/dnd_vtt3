@@ -597,6 +597,26 @@
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
+   PANEL OVERLAY - Generic Overlay for Popups/Panels
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.gauntlet-panel-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 5000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    animation: fadeIn 0.3s ease;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
    SHOP STYLES - Glassmorphism
    ═══════════════════════════════════════════════════════════════════════════ */
 

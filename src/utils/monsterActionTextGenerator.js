@@ -104,6 +104,49 @@ const ACTION_TEMPLATES = {
     "{monster} repositions",
     "{monster} moves tactically",
     "{monster} adjusts position"
+  ],
+  cast_spell: [
+    "{monster} hurls {attack} at {target}!",
+    "{monster} weaves dark magic, casting {attack}!",
+    "{monster} raises its hands and unleashes {attack}!",
+    "{monster} channels arcane power into {attack}!",
+    "{monster} conjures {attack} against {target}!"
+  ],
+  reaction_parry: [
+    "{monster} deflects the blow!",
+    "{monster} parries the incoming attack!",
+    "{monster} catches the strike on its weapon!",
+    "{monster} raises its weapon in a swift parry!"
+  ],
+  reaction_shield: [
+    "{monster} conjures a magical Shield!",
+    "{monster} raises a shimmering barrier!",
+    "{monster} reacts with a Shield spell!",
+    "A glowing Shield springs up around {monster}!"
+  ],
+  reaction_hellish_rebuke: [
+    "{monster} retaliates with Hellish Rebuke!",
+    "{monster} calls down hellfire in response!",
+    "Hellfire erupts from {monster} in retaliation!",
+    "{monster} answers the strike with infernal flames!"
+  ],
+  reaction_counterspell: [
+    "{monster} interrupts the spell with Counterspell!",
+    "{monster} counters the incoming magic!",
+    "{monster} reaches out to unravel the spell!",
+    "The spell fizzles as {monster} intervenes!"
+  ],
+  legendary_action: [
+    "{monster} acts with legendary speed!",
+    "{monster} strikes between the turns of its foes!",
+    "{monster} seizes the moment with a legendary action!",
+    "With supernatural reflexes, {monster} takes action!"
+  ],
+  bonus_action: [
+    "{monster} follows up with {attack}!",
+    "{monster} presses the attack with {attack}!",
+    "{monster} takes a swift bonus action!",
+    "{monster} acts again with {attack}!"
   ]
 };
 
@@ -123,6 +166,39 @@ const DAMAGE_TEMPLATES = {
     "CRITICAL HIT! {monster}'s {attack} devastates {target} for {damage} damage!",
     "{monster} lands a critical blow on {target} with {attack}! {damage} damage!",
     "Critical strike! {attack} tears into {target} for {damage} damage!"
+  ],
+  spell_hit: [
+    "{monster}'s {attack} strikes {target} for {damage} damage!",
+    "{attack} tears through {target} for {damage} damage!",
+    "{monster} channels {attack} into {target} — {damage} damage!",
+    "{target} is struck by {monster}'s {attack} for {damage} damage!"
+  ],
+  spell_miss: [
+    "{monster}'s {attack} misses {target}",
+    "{target} sidesteps {monster}'s {attack}",
+    "{monster}'s {attack} fails to connect with {target}"
+  ],
+  spell_save_fail: [
+    "{target} fails the save against {monster}'s {attack} — {damage} damage!",
+    "{attack} overcomes {target}'s defenses for {damage} damage!",
+    "{target} couldn't resist {monster}'s {attack} — {damage} damage!"
+  ],
+  spell_save_pass: [
+    "{target} resists {monster}'s {attack}, taking only {damage} damage.",
+    "{monster}'s {attack} is partially shrugged off by {target} — {damage} damage.",
+    "{target} weathers {monster}'s {attack} for {damage} reduced damage."
+  ],
+  spell_condition_fail: [
+    "{target} fails their save against {monster}'s {attack}!",
+    "{monster}'s {attack} takes hold of {target}!",
+    "{target} succumbs to {monster}'s {attack}!",
+    "{attack} ensnares {target}!"
+  ],
+  spell_condition_pass: [
+    "{target} resists {monster}'s {attack}.",
+    "{monster}'s {attack} fails to take hold of {target}.",
+    "{target} shakes off {monster}'s {attack}.",
+    "{attack} fails to affect {target}."
   ]
 };
 
@@ -261,18 +337,46 @@ export const generateTurnActionSequence = (monster, actions, target) => {
  */
 export const generateCombatNarration = ({ monster, action, target, attackName, roll, damage, isCrit, isHit }) => {
   const actionText = generateMonsterActionText(monster, action, target, attackName);
-  
+
   if (roll !== undefined) {
     const resultText = generateDamageText(monster, target, attackName, damage || 0, isCrit, isHit);
     return `${actionText}... ${resultText}`;
   }
-  
+
   return actionText;
+};
+
+/**
+ * Generate narration text for a spell result (hit, miss, or saving throw)
+ * @param {Object} monster - Casting monster
+ * @param {Object} target - Target entity
+ * @param {string} spellName - Name of the spell
+ * @param {number} damage - Damage dealt (0 for miss/condition-only)
+ * @param {'hit'|'miss'|'save_fail'|'save_pass'|'condition_fail'|'condition_pass'} resultType - Outcome of the spell
+ * @returns {string} Flavored spell result text
+ */
+export const generateSpellNarration = (monster, target, spellName, damage, resultType = 'hit') => {
+  const key = resultType === 'hit' ? 'spell_hit'
+    : resultType === 'miss' ? 'spell_miss'
+    : resultType === 'save_fail' ? 'spell_save_fail'
+    : resultType === 'save_pass' ? 'spell_save_pass'
+    : resultType === 'condition_fail' ? 'spell_condition_fail'
+    : 'spell_condition_pass';
+
+  const templates = DAMAGE_TEMPLATES[key];
+  const template = templates[Math.floor(Math.random() * templates.length)];
+
+  return template
+    .replace('{monster}', monster?.name || 'Enemy')
+    .replace('{target}', target?.name || 'target')
+    .replace('{attack}', spellName || 'spell')
+    .replace('{damage}', damage.toString());
 };
 
 export default {
   generateMonsterActionText,
   generateDamageText,
+  generateSpellNarration,
   getMonsterAttackName,
   generateTurnActionSequence,
   generateCombatNarration

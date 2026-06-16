@@ -11,16 +11,18 @@ import './CharacterSelectionModal.css';
  * @param {string} props.title - Modal title
  * @param {string} props.message - Message explaining what the user needs to do
  */
-const CharacterSelectionModal = ({ 
-  characters, 
-  onSelect, 
-  onClose, 
-  title = "Select Character", 
-  message = "Choose which character should receive this item:" 
+const CharacterSelectionModal = ({
+  characters,
+  onSelect,
+  onClose,
+  title = "Select Character",
+  message = "Choose which character should receive this item:",
+  maxQuantity = 1
 }) => {
-  
+  const [quantity, setQuantity] = React.useState(1);
+
   const handleCharacterSelect = (character) => {
-    onSelect(character);
+    onSelect(character, quantity);
   };
 
   const handleBackdropClick = (e) => {
@@ -54,10 +56,32 @@ const CharacterSelectionModal = ({
             ✕
           </button>
         </div>
-        
+
         <div className="character-selection-modal-content">
           <p className="character-selection-modal-message">{message}</p>
-          
+
+          {maxQuantity > 1 && (
+            <div className="character-selection-quantity">
+              <label>Quantity to give: {quantity}</label>
+              <div className="quantity-controls">
+                <input
+                  type="range"
+                  min="1"
+                  max={maxQuantity}
+                  value={quantity}
+                  onChange={(e) => setQuantity(parseInt(e.target.value))}
+                />
+                <input
+                  type="number"
+                  min="1"
+                  max={maxQuantity}
+                  value={quantity}
+                  onChange={(e) => setQuantity(Math.max(1, Math.min(maxQuantity, parseInt(e.target.value) || 1)))}
+                />
+              </div>
+            </div>
+          )}
+
           <div className="character-selection-list">
             {characters.length === 0 ? (
               <div className="character-selection-empty">
@@ -92,7 +116,7 @@ const CharacterSelectionModal = ({
             )}
           </div>
         </div>
-        
+
         <div className="character-selection-modal-footer">
           <p className="character-selection-hint">
             Click outside this window or press ESC to cancel

@@ -28,6 +28,8 @@
   min-width: 180px;
   text-align: center;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+  position: relative;
+  z-index: 1;
 }
 
 /* Positive favor change */

@@ -1,0 +1,162 @@
+/**
+ * ConcentrationCheckPopup.css
+ * Styles for the concentration check popup
+ */
+
+.concentration-check-popup-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  animation: fadeIn 0.2s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.concentration-check-popup {
+  background: linear-gradient(145deg, #1a1a2e, #16213e);
+  border: 2px solid #3498db;
+  border-radius: 12px;
+  padding: 24px;
+  min-width: 350px;
+  max-width: 450px;
+  box-shadow: 0 8px 32px rgba(52, 152, 219, 0.3),
+              inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  animation: popIn 0.3s ease-out;
+}
+
+@keyframes popIn {
+  from {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.concentration-check-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(52, 152, 219, 0.3);
+}
+
+.concentration-icon {
+  font-size: 28px;
+}
+
+.concentration-check-header h3 {
+  margin: 0;
+  color: #3498db;
+  font-size: 1.4rem;
+  text-shadow: 0 0 10px rgba(52, 152, 219, 0.5);
+}
+
+.concentration-check-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.character-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: rgba(52, 152, 219, 0.1);
+  border-radius: 8px;
+  border: 1px solid rgba(52, 152, 219, 0.2);
+}
+
+.character-portrait {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2px solid #3498db;
+  object-fit: cover;
+}
+
+.character-name {
+  color: #fff;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.check-details {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.check-details p {
+  margin: 0;
+  color: #a0a0b0;
+  font-size: 0.95rem;
+}
+
+.check-details strong {
+  color: #fff;
+}
+
+.spell-name {
+  color: #3498db !important;
+}
+
+.spell-name strong {
+  color: #5dade2 !important;
+}
+
+.damage-taken strong {
+  color: #e74c3c !important;
+}
+
+.dc-info strong {
+  color: #f39c12 !important;
+}
+
+.modifier-info strong {
+  color: #2ecc71 !important;
+}
+
+.concentration-check-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+.roll-button {
+  background: linear-gradient(145deg, #3498db, #2980b9);
+  color: white;
+  border: none;
+  padding: 14px 32px;
+  border-radius: 8px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 15px rgba(52, 152, 219, 0.4);
+}
+
+.roll-button:hover {
+  background: linear-gradient(145deg, #5dade2, #3498db);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(52, 152, 219, 0.5);
+}
+
+.roll-button:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 10px rgba(52, 152, 219, 0.3);
+}

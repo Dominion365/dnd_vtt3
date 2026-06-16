@@ -174,12 +174,18 @@
   gap: 6px;
 }
 
+/* Condition pill wrapper for tooltip positioning */
+.condition-pill-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
 .condition-pill {
   padding: 6px 12px;
-  background: rgba(100, 100, 100, 0.3);
-  border: 1px solid rgba(150, 150, 150, 0.4);
+  background: rgba(40, 40, 50, 0.8);
+  border: 1px solid rgba(100, 100, 120, 0.6);
   border-radius: 16px;
-  color: rgba(200, 200, 200, 0.8);
+  color: rgba(220, 220, 230, 0.95);
   font-family: 'Inter', sans-serif;
   font-size: 11px;
   cursor: pointer;
@@ -188,23 +194,76 @@
 }
 
 .condition-pill:hover {
-  background: rgba(130, 130, 130, 0.4);
-  border-color: rgba(180, 180, 180, 0.5);
+  background: rgba(60, 60, 80, 0.9);
+  border-color: rgba(150, 150, 180, 0.7);
   transform: translateY(-1px);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
 }
 
 .condition-pill.active {
-  background: rgba(218, 165, 32, 0.6);
-  border-color: rgba(218, 165, 32, 0.8);
+  background: rgba(180, 60, 60, 0.7);
+  border-color: rgba(220, 80, 80, 0.9);
   color: rgba(255, 255, 255, 1);
-  box-shadow: 0 0 12px rgba(218, 165, 32, 0.5);
+  box-shadow: 0 0 12px rgba(200, 60, 60, 0.5);
   font-weight: 600;
 }
 
 .condition-pill.active:hover {
-  background: rgba(238, 185, 52, 0.7);
-  box-shadow: 0 0 16px rgba(218, 165, 32, 0.6);
+  background: rgba(200, 70, 70, 0.8);
+  box-shadow: 0 0 16px rgba(220, 80, 80, 0.6);
+}
+
+/* Condition tooltip */
+.condition-tooltip {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 280px;
+  padding: 12px;
+  background: rgba(20, 20, 30, 0.98);
+  border: 1px solid rgba(218, 165, 32, 0.6);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
+  z-index: 1000;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s, visibility 0.2s;
+  margin-bottom: 8px;
+}
+
+.condition-pill-wrapper:hover .condition-tooltip {
+  opacity: 1;
+  visibility: visible;
+}
+
+.condition-tooltip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 8px solid transparent;
+  border-top-color: rgba(218, 165, 32, 0.6);
+}
+
+.condition-tooltip-title {
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: rgba(218, 165, 32, 0.95);
+  margin-bottom: 8px;
+  text-transform: capitalize;
+  border-bottom: 1px solid rgba(218, 165, 32, 0.3);
+  padding-bottom: 6px;
+}
+
+.condition-tooltip-text {
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  line-height: 1.5;
+  color: rgba(220, 220, 230, 0.95);
 }
 
 /* Death Saves */
@@ -370,6 +429,18 @@
   backdrop-filter: blur(10px);
   border: 1px solid rgba(218, 165, 32, 0.3);
   transition: all 0.3s ease;
+  will-change: transform, left, top;
+  transform: translateZ(0);
+  /* Ensure smooth dragging */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Optimize for smooth dragging */
+.character-sheet-window.dragging {
+  transition: none;
+  will-change: left, top;
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.7);
 }
 
 .character-sheet-window.maximized {
@@ -737,8 +808,8 @@
   margin-bottom: 8px;
 }
 
-.hp-bar {
-  height: 24px;
+.hp-bar-container .hp-bar {
+  height: 50px;
   background: rgba(0, 0, 0, 0.5);
   border-radius: 4px;
   overflow: hidden;
@@ -772,10 +843,10 @@
   left: 50%;
   transform: translate(-50%, -50%);
   font-family: 'Inter', sans-serif;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 700;
   color: white;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9), 0 0 8px rgba(0, 0, 0, 0.7);
   z-index: 1;
   width: 100%;
   text-align: center;
@@ -823,6 +894,47 @@
   border-radius: 6px;
   padding: 8px;
   text-align: center;
+}
+
+/* Ability Scores Grid for monster sheets */
+.ability-scores-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+/* Ability score card styling for monster sheets */
+.ability-score-card {
+  background: rgba(20, 20, 30, 0.9);
+  border: 1px solid rgba(218, 165, 32, 0.4);
+  border-radius: 6px;
+  padding: 10px 8px;
+  text-align: center;
+}
+
+.ability-score-card.proficient-save {
+  border-color: rgba(100, 200, 255, 0.5);
+  background: rgba(25, 35, 50, 0.9);
+}
+
+.ability-score-card .ability-name {
+  color: rgba(218, 165, 32, 0.9);
+  font-weight: 600;
+}
+
+.ability-score-card .ability-value {
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.ability-score-card .ability-modifier {
+  color: rgba(200, 200, 220, 0.9);
+}
+
+.ability-score-card .ability-save {
+  font-size: 10px;
+  color: rgba(100, 200, 255, 0.9);
+  margin-top: 2px;
 }
 
 .ability-name {
@@ -935,10 +1047,80 @@
   font-weight: 600;
 }
 
+/* Condition tag wrapper for inline tooltips in action text */
+.tag-condition-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
 .tag-condition {
-  color: rgba(255, 200, 100, 0.9);
-  border-bottom: 1px dotted rgba(255, 200, 100, 0.5);
+  color: rgba(220, 180, 255, 0.95);
+  background: rgba(80, 60, 120, 0.4);
+  border: 1px solid rgba(150, 120, 200, 0.5);
+  border-radius: 3px;
+  padding: 1px 5px;
   cursor: help;
+  font-weight: 500;
+}
+
+.tag-condition:hover {
+  background: rgba(100, 80, 140, 0.6);
+  border-color: rgba(180, 150, 230, 0.7);
+}
+
+/* Inline condition tooltip in action text */
+.tag-condition-tooltip {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 280px;
+  padding: 10px;
+  background: rgba(20, 20, 30, 0.98);
+  border: 1px solid rgba(150, 120, 200, 0.6);
+  border-radius: 6px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+  z-index: 1000;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s, visibility 0.2s;
+  margin-bottom: 6px;
+}
+
+.tag-condition-wrapper:hover .tag-condition-tooltip {
+  opacity: 1;
+  visibility: visible;
+}
+
+.tag-condition-tooltip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 6px solid transparent;
+  border-top-color: rgba(150, 120, 200, 0.6);
+}
+
+.tag-condition-tooltip-title {
+  display: block;
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: rgba(200, 170, 255, 0.95);
+  margin-bottom: 6px;
+  text-transform: capitalize;
+  border-bottom: 1px solid rgba(150, 120, 200, 0.3);
+  padding-bottom: 4px;
+}
+
+.tag-condition-tooltip-text {
+  display: block;
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  line-height: 1.4;
+  color: rgba(220, 220, 230, 0.95);
 }
 
 .tag-spell {
@@ -956,9 +1138,88 @@
   border-color: rgba(150, 100, 255, 0.6);
 }
 
+/* Skill tag wrapper for inline tooltips */
+.tag-skill-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+.tag-skill {
+  color: rgba(180, 220, 255, 0.95);
+  background: rgba(50, 80, 120, 0.5);
+  border: 1px solid rgba(100, 150, 200, 0.5);
+  border-radius: 3px;
+  padding: 1px 5px;
+  cursor: pointer;
+  font-weight: 500;
+  font-family: inherit;
+  font-size: inherit;
+  transition: all 0.2s ease;
+}
+
+.tag-skill:hover {
+  background: rgba(70, 110, 160, 0.7);
+  border-color: rgba(130, 180, 230, 0.7);
+  transform: translateY(-1px);
+}
+
+/* Skill tooltip - shown on hover */
+.tag-skill-tooltip {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 200px;
+  padding: 8px;
+  background: rgba(20, 20, 30, 0.98);
+  border: 1px solid rgba(100, 150, 200, 0.6);
+  border-radius: 6px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+  z-index: 1000;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s, visibility 0.2s;
+  margin-bottom: 6px;
+}
+
+.tag-skill-wrapper:hover .tag-skill-tooltip {
+  opacity: 1;
+  visibility: visible;
+}
+
+.tag-skill-tooltip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 6px solid transparent;
+  border-top-color: rgba(100, 150, 200, 0.6);
+}
+
+.tag-skill-tooltip-title {
+  display: block;
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  color: rgba(180, 220, 255, 0.95);
+  text-transform: capitalize;
+}
+
+.tag-skill-tooltip-text {
+  display: block;
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  line-height: 1.4;
+  color: rgba(220, 220, 230, 0.95);
+  margin-top: 4px;
+}
+
 .tag-attack {
   font-weight: 600;
   color: rgba(255, 150, 150, 0.9);
+}
 
 /* Dice Roll Button Styles */
 .roll-btn {
@@ -1013,6 +1274,58 @@
 .save-btn.proficient:hover {
   background: rgba(100, 200, 255, 0.4);
   box-shadow: 0 0 8px rgba(100, 200, 255, 0.6);
+}
+
+/* Dice SVG button styling */
+.dice-svg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px 6px;
+  min-width: 28px;
+  min-height: 28px;
+  background: rgba(25, 25, 35, 0.95) !important;
+  border: 1px solid rgba(218, 165, 32, 0.5);
+  border-radius: 4px;
+}
+
+.dice-svg-btn:hover {
+  background: rgba(40, 40, 55, 0.95) !important;
+  border-color: rgba(218, 165, 32, 0.8);
+}
+
+.dice-svg-btn .dice-svg-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dice-svg-btn:hover .dice-svg {
+  filter: brightness(1.2) drop-shadow(0 0 4px currentColor);
+}
+
+.save-btn.dice-svg-btn .save-label {
+  font-family: 'Inter', sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  margin-left: 1px;
+  text-transform: uppercase;
+  color: rgba(218, 165, 32, 0.95);
+}
+
+.save-btn.proficient.dice-svg-btn {
+  background: rgba(20, 35, 50, 0.95) !important;
+  border-color: rgba(100, 200, 255, 0.5);
+}
+
+.save-btn.proficient.dice-svg-btn:hover {
+  background: rgba(30, 50, 70, 0.95) !important;
+  border-color: rgba(100, 200, 255, 0.8);
+}
+
+.save-btn.proficient.dice-svg-btn .save-label {
+  color: rgba(100, 200, 255, 0.95);
 }
 
 /* Skills List */
@@ -1132,7 +1445,6 @@
   margin: 0.25rem;
   font-weight: bold;
 }
-}
 
 /* Tooltips */
 .ability-name,
@@ -1176,4 +1488,113 @@
   border-top-color: rgba(218, 165, 32, 0.5);
   z-index: 1000;
   pointer-events: none;
+}
+
+/* =============================================
+   TOUCH-FRIENDLY IMPROVEMENTS
+   ============================================= */
+
+/* Apply touch-action to all interactive elements */
+.window-btn,
+.sheet-tab,
+.hp-btn,
+.roll-btn,
+.condition-pill,
+.death-save-box,
+.reset-btn,
+.quick-action-btn,
+.ability-check-btn,
+.save-btn,
+.skill-roll-btn,
+.tag-dice,
+.tag-spell {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+/* Ensure all buttons are properly sized on touch devices */
+@media (pointer: coarse) {
+  .window-btn {
+    width: 36px;
+    height: 36px;
+    font-size: 16px;
+  }
+  
+  .sheet-tab {
+    padding: 14px 18px;
+    font-size: 15px;
+    min-height: 48px;
+  }
+  
+  .hp-btn {
+    min-height: 44px;
+    padding: 10px 16px;
+    font-size: 14px;
+  }
+  
+  .hp-btn.small {
+    min-height: 40px;
+    padding: 8px 14px;
+    min-width: 48px;
+  }
+  
+  .roll-btn {
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+    font-size: 1rem;
+  }
+  
+  .condition-pill {
+    min-height: 40px;
+    padding: 10px 16px;
+    font-size: 13px;
+  }
+  
+  .death-save-box {
+    width: 40px;
+    height: 40px;
+    font-size: 20px;
+  }
+  
+  .reset-btn {
+    min-height: 40px;
+    padding: 8px 14px;
+    font-size: 13px;
+  }
+  
+  .quick-action-btn {
+    min-height: 48px;
+    padding: 14px 16px;
+    font-size: 14px;
+  }
+  
+  .ability-check-btn,
+  .save-btn,
+  .skill-roll-btn {
+    min-height: 40px;
+    padding: 8px 12px;
+    font-size: 14px;
+  }
+  
+  .tag-dice,
+  .tag-spell {
+    padding: 6px 10px;
+    font-size: 14px;
+  }
+  
+  .skill-row {
+    min-height: 48px;
+    padding: 10px 12px;
+  }
+  
+  .ability-score {
+    padding: 12px;
+  }
+  
+  .hp-input,
+  .temp-hp-input {
+    min-height: 44px;
+    font-size: 16px;
+  }
 }

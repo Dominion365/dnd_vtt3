@@ -11,7 +11,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useGauntlet } from '../../../../context/GauntletContext';
 import { getMerchant, getRarityClass, formatPrice } from './MerchantData';
-import { generateMerchantInventory } from './MerchantInventoryGenerator';
+import { generateMerchantInventory } from '../../../../systems/MerchantInventoryGenerator';
 import {
   attemptHaggle,
   canHaggle,
@@ -309,19 +309,22 @@ const EnhancedMerchantPanel = ({
   const merchant = getMerchant(merchantId);
   const merchantRelation = state.merchantRelations?.[merchantId] || { priceModifier: 1.0 };
   
-  // Get or generate inventory
+  // Get or generate inventory (system-level generator uses seeded RNG)
   const inventory = useMemo(() => {
-    const existingInventory = state.merchantInventories?.[merchantId];
+    const merchantEntry = state.merchantInventories?.[merchantId];
+    // merchantInventories stores { ...config, inventory: [...] } per merchant
+    const existingInventory = Array.isArray(merchantEntry) ? merchantEntry : merchantEntry?.inventory;
     if (existingInventory && existingInventory.length > 0) {
       return existingInventory;
     }
-    // Generate new inventory if none exists
+    // Generate new seeded inventory if none exists
     return generateMerchantInventory(
-      merchantId, 
-      state.wave || 1, 
-      state.factionStandings || {}
+      merchantId,
+      character?.id || 'party',
+      state.wave || 1,
+      { previousPurchases: state.merchantPreviousPurchases || [] }
     );
-  }, [merchantId, state.merchantInventories, state.wave, state.factionStandings]);
+  }, [merchantId, state.merchantInventories, state.wave, character?.id, state.merchantPreviousPurchases]);
   
   // Apply haggle result to inventory item
   const displayInventory = useMemo(() => {
@@ -364,16 +367,32 @@ const EnhancedMerchantPanel = ({
     dispatch({ type: 'SPEND_GOLD', payload: finalPrice });
     
     // Mark item as purchased in inventory
-    if (state.merchantInventories?.[merchantId]) {
-      const updatedInventory = state.merchantInventories[merchantId].map(i => 
-        i.instanceId === item.instanceId ? { ...i, purchased: true } : i
-      );
+    const merchantEntry = state.merchantInventories?.[merchantId];
+    if (merchantEntry) {
+      const existingInventory = Array.isArray(merchantEntry) ? merchantEntry : merchantEntry?.inventory;
+      if (existingInventory) {
+        const updatedInventory = existingInventory.map(i =>
+          i.instanceId === item.instanceId ? { ...i, purchased: true } : i
+        );
+        // Preserve the merchant config object shape if present
+        const updatedMerchantEntry = Array.isArray(merchantEntry)
+          ? updatedInventory
+          : { ...merchantEntry, inventory: updatedInventory };
+        dispatch({
+          type: 'SET_MERCHANT_INVENTORIES',
+          payload: {
+            ...state.merchantInventories,
+            [merchantId]: updatedMerchantEntry
+          }
+        });
+      }
+    }
+
+    // Track limited item purchases to prevent reappearing
+    if (item.limited) {
       dispatch({
-        type: 'SET_MERCHANT_INVENTORIES',
-        payload: {
-          ...state.merchantInventories,
-          [merchantId]: updatedInventory
-        }
+        type: 'TRACK_MERCHANT_PURCHASE',
+        payload: item.id
       });
     }
     

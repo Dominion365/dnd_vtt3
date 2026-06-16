@@ -1,0 +1,261 @@
+/**
+ * SaveSlotCard.css
+ * 
+ * Styles for individual save slot cards
+ */
+
+.save-slot-card {
+  position: relative;
+  background: linear-gradient(135deg, rgba(40, 40, 60, 0.9) 0%, rgba(30, 30, 50, 0.9) 100%);
+  border: 1px solid rgba(100, 100, 150, 0.3);
+  border-radius: 10px;
+  padding: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-height: 80px;
+}
+
+.save-slot-card:hover {
+  border-color: rgba(100, 100, 200, 0.5);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.save-slot-card.selected {
+  border-color: #6688ff;
+  background: linear-gradient(135deg, rgba(50, 50, 80, 0.95) 0%, rgba(40, 40, 70, 0.95) 100%);
+  box-shadow: 0 0 15px rgba(100, 100, 255, 0.2), inset 0 0 20px rgba(100, 100, 255, 0.05);
+}
+
+.save-slot-card.empty {
+  opacity: 0.7;
+  border-style: dashed;
+}
+
+.save-slot-card.empty:hover {
+  opacity: 1;
+}
+
+.save-slot-card.autosave {
+  border-left: 3px solid #44aaff;
+}
+
+.save-slot-card.autosave .slot-label {
+  color: #88ccff;
+}
+
+/* Slot Label */
+.slot-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+
+.autosave-icon {
+  font-size: 1rem;
+}
+
+/* Empty Slot */
+.empty-slot-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 0;
+  color: #666;
+}
+
+.empty-icon {
+  font-size: 2rem;
+  margin-bottom: 8px;
+  opacity: 0.5;
+}
+
+.empty-text {
+  font-size: 0.9rem;
+  color: #888;
+}
+
+/* Filled Slot Content */
+.slot-content {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Save Name */
+.save-name {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #e0e0ff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* Info Rows */
+.save-info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.85rem;
+}
+
+.wave-info {
+  color: #ffaa66;
+  font-weight: 500;
+}
+
+.gold-info {
+  color: #ffdd44;
+}
+
+/* Character List */
+.character-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.character-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: rgba(100, 100, 150, 0.2);
+  border: 1px solid rgba(100, 100, 150, 0.3);
+  border-radius: 12px;
+  padding: 2px 8px;
+  font-size: 0.75rem;
+  color: #aabbcc;
+}
+
+/* Time Row */
+.save-time-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8rem;
+  color: #888;
+  margin-top: 4px;
+}
+
+.play-time {
+  color: #99aacc;
+}
+
+.save-date {
+  color: #888;
+}
+
+/* Delete Section */
+.delete-section {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}
+
+.delete-btn {
+  background: rgba(255, 80, 80, 0.1);
+  border: 1px solid rgba(255, 80, 80, 0.3);
+  border-radius: 4px;
+  padding: 4px 8px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  opacity: 0.6;
+  transition: all 0.2s ease;
+}
+
+.delete-btn:hover {
+  opacity: 1;
+  background: rgba(255, 80, 80, 0.2);
+}
+
+.delete-confirm {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(0, 0, 0, 0.8);
+  border: 1px solid rgba(255, 80, 80, 0.5);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 0.8rem;
+  color: #ff8888;
+}
+
+.delete-confirm button {
+  padding: 3px 10px;
+  border-radius: 4px;
+  border: none;
+  cursor: pointer;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.confirm-yes {
+  background: #dd4444;
+  color: white;
+}
+
+.confirm-yes:hover {
+  background: #ee5555;
+}
+
+.confirm-no {
+  background: rgba(100, 100, 100, 0.5);
+  color: #ccc;
+}
+
+.confirm-no:hover {
+  background: rgba(100, 100, 100, 0.7);
+}
+
+/* Selection Indicator */
+.selection-indicator {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  width: 24px;
+  height: 24px;
+  background: linear-gradient(135deg, #4CAF50, #2E7D32);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: bold;
+  font-size: 0.9rem;
+  box-shadow: 0 2px 6px rgba(76, 175, 80, 0.4);
+}
+
+/* Thumbnail Preview (if available) */
+.slot-thumbnail {
+  width: 60px;
+  height: 45px;
+  border-radius: 4px;
+  object-fit: cover;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  float: right;
+  margin-left: 10px;
+}
+
+/* Compact mode for many slots */
+.save-slot-card.compact {
+  min-height: 60px;
+  padding: 10px;
+}
+
+.save-slot-card.compact .save-name {
+  font-size: 0.9rem;
+}
+
+.save-slot-card.compact .character-list {
+  display: none;
+}

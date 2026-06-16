@@ -6,119 +6,124 @@ import BackstoryEditor from './biography/BackstoryEditor';
 import NotesSection from './biography/NotesSection';
 import '../PCSheet.css';
 
-// Inline styles to force biography styling to apply
-const biographyTabStyles = {
-  fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-  backgroundColor: "linear-gradient(135deg, rgba(30, 30, 40, 0.8), rgba(20, 20, 35, 0.95))",
-  borderRadius: "12px",
-  backdropFilter: "blur(10px)",
-  width: "100%",
-  height: "100%",
-  overflowY: "auto",
-  border: "1px solid rgba(255, 215, 0, 0.3)",
-  padding: "20px"
-};
-
-const scrollContainerStyles = {
-  height: "100%",
-  overflowY: "auto",
-  padding: "20px",
-  display: "flex",
-  flexDirection: "column",
-  gap: "24px"
-};
-
-const sectionTitleStyles = {
-  margin: "0 0 16px 0",
-  fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-  fontSize: "18px",
-  fontWeight: "600",
-  color: "#FFD700",
-  paddingBottom: "8px",
-  borderBottom: "2px solid rgba(255, 215, 0, 0.3)",
-  textShadow: "0 0 8px rgba(255, 215, 0, 0.2)",
-  letterSpacing: "normal",
-  textTransform: "uppercase"
-};
-
-const sectionStyles = {
-  background: "rgba(20, 20, 30, 0.4)",
-  border: "2px solid rgba(255, 215, 0, 0.3)",
-  borderRadius: "12px",
-  padding: "20px",
-  backdropFilter: "blur(5px)",
-  transition: "all 0.3s ease",
-  marginBottom: "16px"
-};
-
-const fieldLabelStyles = {
-  fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-  fontSize: "12px",
-  fontWeight: "600",
-  color: "#FFD700",
-  textTransform: "uppercase",
-  letterSpacing: "0.5px",
-  marginBottom: "8px",
-  display: "block"
-};
-
-const inputStyles = {
-  background: "rgba(0, 0, 0, 0.3)",
-  border: "2px solid rgba(255, 215, 0, 0.3)",
-  borderRadius: "8px",
-  padding: "10px 14px",
-  fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-  fontSize: "13px",
-  color: "#FFFFFF",
-  outline: "none",
-  transition: "all 0.3s ease",
-  boxShadow: "0 0 0 rgba(0, 0, 0, 0)",
-  marginBottom: "8px",
-  width: "100%"
-};
-
-const selectStyles = {
-  ...inputStyles,
-  appearance: "none",
-  backgroundImage: `url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23FFD700' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m6 8 4 4 4-4'/%3e%3c/svg%3e")`,
-  backgroundRepeat: "no-repeat",
-  backgroundPosition: "right 12px center",
-  backgroundSize: "12px",
-  cursor: "pointer"
-};
-
-const textareaStyles = {
-  ...inputStyles,
-  padding: "12px 16px",
-  lineHeight: "1.6",
-  resize: "vertical",
-  minHeight: "120px"
-};
-
-// Specific styles for notes textarea
-const notesTextareaStyles = {
-  ...textareaStyles,
-  minHeight: "280px"
-};
-
-// Specific styles for backstory textarea
-const backstoryTextareaStyles = {
-  ...textareaStyles,
-  minHeight: "320px",
-  fontSize: "14px",
-  lineHeight: "1.7"
-};
-
 // Export styles for child components
 export const BiographyStyles = {
-  sectionTitle: sectionTitleStyles,
-  section: sectionStyles,
-  fieldLabel: fieldLabelStyles,
-  input: inputStyles,
-  select: selectStyles,
-  textarea: textareaStyles,
-  notesTextarea: notesTextareaStyles,
-  backstoryTextarea: backstoryTextareaStyles,
+  sectionTitle: {
+    margin: "0 0 16px 0",
+    fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+    fontSize: "18px",
+    fontWeight: "600",
+    color: "#FFD700",
+    paddingBottom: "8px",
+    borderBottom: "2px solid rgba(255, 215, 0, 0.3)",
+    textShadow: "0 0 8px rgba(255, 215, 0, 0.2)",
+    letterSpacing: "normal",
+    textTransform: "uppercase"
+  },
+  section: {
+    background: "rgba(20, 20, 30, 0.4)",
+    border: "2px solid rgba(255, 215, 0, 0.3)",
+    borderRadius: "12px",
+    padding: "20px",
+    backdropFilter: "blur(5px)",
+    transition: "all 0.3s ease",
+    marginBottom: "16px"
+  },
+  fieldLabel: {
+    fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+    fontSize: "12px",
+    fontWeight: "600",
+    color: "#FFD700",
+    textTransform: "uppercase",
+    letterSpacing: "0.5px",
+    marginBottom: "8px",
+    display: "block"
+  },
+  input: {
+    background: "rgba(0, 0, 0, 0.3)",
+    border: "2px solid rgba(255, 215, 0, 0.3)",
+    borderRadius: "8px",
+    padding: "10px 14px",
+    fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+    fontSize: "13px",
+    color: "#FFFFFF",
+    outline: "none",
+    transition: "all 0.3s ease",
+    boxShadow: "0 0 0 rgba(0, 0, 0, 0)",
+    marginBottom: "8px",
+    width: "100%"
+  },
+  select: {
+    background: "rgba(0, 0, 0, 0.3)",
+    border: "2px solid rgba(255, 215, 0, 0.3)",
+    borderRadius: "8px",
+    padding: "10px 14px",
+    fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+    fontSize: "13px",
+    color: "#FFFFFF",
+    outline: "none",
+    transition: "all 0.3s ease",
+    boxShadow: "0 0 0 rgba(0, 0, 0, 0)",
+    marginBottom: "8px",
+    width: "100%",
+    appearance: "none",
+    backgroundImage: `url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23FFD700' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m6 8 4 4 4-4'/%3e%3c/svg%3e")`,
+    backgroundRepeat: "no-repeat",
+    backgroundPosition: "right 12px center",
+    backgroundSize: "12px",
+    cursor: "pointer"
+  },
+  textarea: {
+    background: "rgba(0, 0, 0, 0.3)",
+    border: "2px solid rgba(255, 215, 0, 0.3)",
+    borderRadius: "8px",
+    padding: "12px 16px",
+    fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+    fontSize: "13px",
+    color: "#FFFFFF",
+    outline: "none",
+    transition: "all 0.3s ease",
+    boxShadow: "0 0 0 rgba(0, 0, 0, 0)",
+    marginBottom: "8px",
+    width: "100%",
+    lineHeight: "1.6",
+    resize: "vertical",
+    minHeight: "120px"
+  },
+  notesTextarea: {
+    background: "rgba(0, 0, 0, 0.3)",
+    border: "2px solid rgba(255, 215, 0, 0.3)",
+    borderRadius: "8px",
+    padding: "12px 16px",
+    fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+    fontSize: "13px",
+    color: "#FFFFFF",
+    outline: "none",
+    transition: "all 0.3s ease",
+    boxShadow: "0 0 0 rgba(0, 0, 0, 0)",
+    marginBottom: "8px",
+    width: "100%",
+    lineHeight: "1.6",
+    resize: "vertical",
+    minHeight: "280px"
+  },
+  backstoryTextarea: {
+    background: "rgba(0, 0, 0, 0.3)",
+    border: "2px solid rgba(255, 215, 0, 0.3)",
+    borderRadius: "8px",
+    padding: "12px 16px",
+    fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+    fontSize: "14px",
+    color: "#FFFFFF",
+    outline: "none",
+    transition: "all 0.3s ease",
+    boxShadow: "0 0 0 rgba(0, 0, 0, 0)",
+    marginBottom: "8px",
+    width: "100%",
+    lineHeight: "1.7",
+    resize: "vertical",
+    minHeight: "320px"
+  },
   hintContainer: {
     display: "flex",
     alignItems: "center",
@@ -159,57 +164,50 @@ const BiographyTab = ({ character }) => {
   const fontSizeMultiplier = fontSize === 'small' ? 0.85 : fontSize === 'large' ? 1.15 : 1;
   
   // Create dynamic styles based on font size setting
-  const dynamicBiographyTabStyles = {
-    ...biographyTabStyles,
-    fontSize: `${14 * fontSizeMultiplier}px`
-  };
-  
   const dynamicSectionTitleStyles = {
-    ...sectionTitleStyles,
+    ...BiographyStyles.sectionTitle,
     fontSize: `${18 * fontSizeMultiplier}px`
   };
   
   const dynamicFieldLabelStyles = {
-    ...fieldLabelStyles,
+    ...BiographyStyles.fieldLabel,
     fontSize: `${12 * fontSizeMultiplier}px`
   };
   
   const dynamicInputStyles = {
-    ...inputStyles,
+    ...BiographyStyles.input,
     fontSize: `${13 * fontSizeMultiplier}px`
   };
   
   const dynamicSelectStyles = {
-    ...selectStyles,
+    ...BiographyStyles.select,
     fontSize: `${13 * fontSizeMultiplier}px`
   };
   
   const dynamicTextareaStyles = {
-    ...textareaStyles,
+    ...BiographyStyles.textarea,
     fontSize: `${13 * fontSizeMultiplier}px`
   };
   
   const dynamicNotesTextareaStyles = {
-    ...notesTextareaStyles,
+    ...BiographyStyles.notesTextarea,
     fontSize: `${13 * fontSizeMultiplier}px`
   };
   
   const dynamicBackstoryTextareaStyles = {
-    ...backstoryTextareaStyles,
+    ...BiographyStyles.backstoryTextarea,
     fontSize: `${14 * fontSizeMultiplier}px`
   };
   
   const dynamicHintTextStyles = {
-    fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-    fontSize: `${12 * fontSizeMultiplier}px`,
-    color: "#FFFFFF",
-    fontStyle: "italic"
+    ...BiographyStyles.hintText,
+    fontSize: `${12 * fontSizeMultiplier}px`
   };
   
   // Create dynamic styles object for child components
   const dynamicBiographyStyles = {
     sectionTitle: dynamicSectionTitleStyles,
-    section: sectionStyles,
+    section: BiographyStyles.section,
     fieldLabel: dynamicFieldLabelStyles,
     input: dynamicInputStyles,
     select: dynamicSelectStyles,
@@ -224,6 +222,47 @@ const BiographyTab = ({ character }) => {
   return (
     <div className={`pc-biography-tab pc-sheet-font-${fontSize}`}>
       <div className="pc-biography-scroll-container">
+        {/* Portrait Display */}
+        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', marginBottom: '24px' }}>
+          {character.images?.portrait ? (
+            <img 
+              src={character.images.portrait} 
+              alt={character.name} 
+              style={{
+                width: '100%',
+                maxWidth: '100%',
+                height: 'auto',
+                maxHeight: '512px',
+                objectFit: 'contain',
+                borderRadius: '8px',
+                border: '3px solid rgba(255, 215, 0, 0.3)',
+                boxShadow: '0 0 16px rgba(255, 215, 0, 0.4), 0 0 32px rgba(255, 215, 0, 0.2)',
+                cursor: 'pointer'
+              }}
+            />
+          ) : (
+            <div style={{
+              width: '100%',
+              maxWidth: '1024px',
+              aspectRatio: '1',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              background: 'rgba(20, 20, 30, 0.6)',
+              border: '3px dashed rgba(255, 215, 0, 0.3)',
+              borderRadius: '8px',
+              fontFamily: "'Cinzel', serif",
+              fontSize: '72px',
+              fontWeight: '600',
+              color: 'rgba(255, 215, 0, 0.95)',
+              cursor: 'pointer',
+              boxShadow: '0 0 16px rgba(255, 215, 0, 0.2)'
+            }}>
+              {character.name ? character.name.charAt(0).toUpperCase() : '?'}
+            </div>
+          )}
+        </div>
+        
         <BackgroundInfo character={character} biographyStyles={dynamicBiographyStyles} />
         <PersonalityFields character={character} biographyStyles={dynamicBiographyStyles} />
         <AppearanceSection character={character} biographyStyles={dynamicBiographyStyles} />

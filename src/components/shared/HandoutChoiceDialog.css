@@ -1,0 +1,126 @@
+.handout-choice-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.7);
+    z-index: 19000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: handoutFadeIn 0.15s ease;
+}
+
+.handout-choice-dialog {
+    width: 420px;
+    max-width: 92vw;
+    background: #1a1a2e;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+    padding: 16px;
+    box-shadow: 0 12px 48px rgba(0, 0, 0, 0.6);
+    color: #e0e0e0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.handout-choice-preview {
+    background: #111;
+    border-radius: 4px;
+    padding: 8px;
+    display: flex;
+    justify-content: center;
+    max-height: 260px;
+    overflow: hidden;
+}
+
+.handout-choice-preview img {
+    max-width: 100%;
+    max-height: 244px;
+    object-fit: contain;
+}
+
+.handout-choice-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #e0e0e0;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.handout-choice-body {
+    font-size: 0.85rem;
+    color: #b8b8c0;
+    text-align: center;
+}
+
+.handout-choice-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.handout-choice-btn {
+    padding: 10px 14px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.05);
+    color: #e0e0e0;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+}
+
+.handout-choice-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.25);
+}
+
+.handout-choice-btn.primary {
+    background: linear-gradient(135deg, #1e3a5f 0%, #162447 100%);
+    border-color: rgba(74, 144, 226, 0.4);
+}
+
+.handout-choice-btn.primary:hover {
+    background: linear-gradient(135deg, #24477a 0%, #1b2d5e 100%);
+}
+
+.handout-choice-btn.reveal {
+    background: linear-gradient(135deg, #4a2570 0%, #2f1a48 100%);
+    border-color: rgba(155, 93, 229, 0.45);
+}
+
+.handout-choice-btn.reveal:hover {
+    background: linear-gradient(135deg, #5e2f8a 0%, #3c2359 100%);
+}
+
+.handout-choice-btn.upload {
+    background: linear-gradient(135deg, #1e5f3a 0%, #14472c 100%);
+    border-color: rgba(80, 200, 120, 0.45);
+}
+
+.handout-choice-btn.upload:hover {
+    background: linear-gradient(135deg, #247849 0%, #1a5a36 100%);
+}
+
+.handout-choice-btn:disabled {
+    opacity: 0.55;
+    cursor: progress;
+}
+
+.handout-choice-error {
+    margin-top: 4px;
+    padding: 8px 10px;
+    border-radius: 4px;
+    background: rgba(220, 53, 69, 0.15);
+    border: 1px solid rgba(220, 53, 69, 0.4);
+    color: #ffb3b9;
+    font-size: 0.8rem;
+    text-align: center;
+}
+
+@keyframes handoutFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}

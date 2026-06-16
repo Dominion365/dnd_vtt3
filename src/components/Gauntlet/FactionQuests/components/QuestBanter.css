@@ -1,0 +1,237 @@
+/**
+ * QuestBanter.css - Styling for party banter display
+ */
+
+.quest-banter {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  background: linear-gradient(180deg, #1a1a2e 0%, #0d0d1a 100%);
+  border: 2px solid var(--faction-color, #9b59b6);
+  border-radius: 12px;
+  color: #e8e8e8;
+  box-shadow: 0 0 20px var(--faction-glow, rgba(155, 89, 182, 0.3));
+  cursor: pointer;
+}
+
+.quest-banter.rotated {
+  transform: rotate(180deg);
+}
+
+/* ============================================
+   HEADER
+   ============================================ */
+
+.qb-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.qb-icon {
+  font-size: 1.3rem;
+}
+
+.qb-title {
+  flex: 1;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+.qb-progress {
+  font-size: 0.85rem;
+  color: #888;
+  background: rgba(0, 0, 0, 0.3);
+  padding: 4px 10px;
+  border-radius: 10px;
+}
+
+/* ============================================
+   PARTY ROW
+   ============================================ */
+
+.qb-party-row {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+}
+
+.qb-member {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  opacity: 0.6;
+  transition: all 0.3s ease;
+}
+
+.qb-member.speaking {
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+.qb-portrait-container {
+  position: relative;
+}
+
+.qb-portrait {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  transition: border-color 0.3s ease;
+}
+
+.qb-member.speaking .qb-portrait {
+  border-color: var(--faction-color, #9b59b6);
+  box-shadow: 0 0 15px var(--faction-glow, rgba(155, 89, 182, 0.5));
+}
+
+.qb-reaction {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  font-size: 1.2rem;
+  background: rgba(0, 0, 0, 0.9);
+  padding: 2px;
+  border-radius: 50%;
+  animation: reactionPop 0.3s ease;
+}
+
+@keyframes reactionPop {
+  0% { transform: scale(0); }
+  50% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+
+.qb-speaking-indicator {
+  position: absolute;
+  bottom: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--faction-color, #9b59b6);
+  font-size: 0.8rem;
+  animation: bounce 0.5s infinite;
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(-4px); }
+}
+
+.qb-member-name {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #fff;
+  max-width: 70px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.qb-member-class {
+  font-size: 0.65rem;
+  color: #888;
+}
+
+/* ============================================
+   DIALOGUE BUBBLE
+   ============================================ */
+
+.qb-dialogue-bubble {
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 12px;
+  padding: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  min-height: 80px;
+}
+
+.qb-speaker-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+}
+
+.qb-speaker-icon {
+  font-size: 1.1rem;
+}
+
+.qb-speaker-name {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--faction-color, #9b59b6);
+}
+
+.qb-dialogue-text {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: #e8e8e8;
+}
+
+.qb-cursor {
+  color: var(--faction-color, #9b59b6);
+  animation: blink 0.8s infinite;
+  margin-left: 2px;
+}
+
+@keyframes blink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0; }
+}
+
+.qb-action-text {
+  display: block;
+  margin-top: 10px;
+  font-size: 0.9rem;
+  color: #888;
+  font-style: italic;
+}
+
+/* ============================================
+   CONTINUE PROMPT
+   ============================================ */
+
+.qb-continue-prompt {
+  text-align: center;
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.5);
+  font-style: italic;
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+
+@media (max-width: 768px) {
+  .quest-banter {
+    padding: 16px;
+  }
+  
+  .qb-party-row {
+    gap: 12px;
+  }
+  
+  .qb-portrait {
+    width: 44px;
+    height: 44px;
+  }
+  
+  .qb-dialogue-text {
+    font-size: 0.95rem;
+  }
+}

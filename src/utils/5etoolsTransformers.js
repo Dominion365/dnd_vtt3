@@ -89,6 +89,25 @@ const WEAPON_PROPERTIES = {
 };
 
 /**
+ * Weapon property descriptions (Rules)
+ */
+const WEAPON_PROPERTY_DESCRIPTIONS = {
+  'Two-Handed': 'This weapon requires two hands when you attack with it.',
+  'Ammunition': 'You can use a weapon that has the ammunition property to make a ranged attack only if you have ammunition to fire from the weapon. Each time you attack with the weapon, you expend one piece of ammunition.',
+  'Ammunition (futuristic)': 'This weapon uses futuristic ammunition.',
+  'Burst Fire': 'A weapon that has the burst fire property can be used to make a normal single-target attack, or it can be used to spray a 10-foot-cube area within normal range with shots.',
+  'Finesse': 'When making an attack with a finesse weapon, you use your choice of your Strength or Dexterity modifier for the attack and damage rolls. You must use the same modifier for both rolls.',
+  'Heavy': 'Small creatures have disadvantage on attack rolls with heavy weapons.',
+  'Light': 'A light weapon is small and easy to handle, making it ideal for use when fighting with two weapons.',
+  'Loading': 'Because of the time required to load this weapon, you can fire only one piece of ammunition from it when you use an action, bonus action, or reaction to fire it, regardless of the number of attacks you can normally make.',
+  'Reach': 'This weapon adds 5 feet to your reach when you attack with it, as well as when determining your reach for opportunity attacks with it.',
+  'Reload': 'A limited number of shots can be made with this weapon before you must spend an action or a bonus action to reload it.',
+  'Special': 'A weapon with the special property has unusual rules governing its use, detailed in the weapon\'s description.',
+  'Thrown': 'If a weapon has the thrown property, you can throw the weapon to make a ranged attack. If the weapon is a melee weapon, you use the same ability modifier for that attack roll and damage roll that you would use for a melee attack with the weapon.',
+  'Versatile': 'This weapon can be used with one or two hands. A damage value in parentheses appears with the property—the damage when the weapon is used with two hands to make a melee attack.'
+};
+
+/**
  * Spell school code mappings
  */
 const SPELL_SCHOOLS = {
@@ -180,7 +199,7 @@ function parseSourceReference(ref) {
   if (!ref || typeof ref !== 'string') {
     return { name: '', source: '' };
   }
-  
+
   const parts = ref.split('|');
   return {
     name: parts[0] || '',
@@ -294,7 +313,7 @@ function formatEquipmentArray(equipArray) {
 
   // Handle {_: [...]} format
   const items = Array.isArray(equipArray) ? equipArray : (equipArray._ || []);
-  
+
   const equipment = [];
   const sources = [];
 
@@ -321,19 +340,19 @@ function formatEquipmentArray(equipArray) {
         const parsed = parseSourceReference(ref);
         let name = capitalizeFirst(parsed.name);
         if (item.displayName) name = item.displayName;
-        
+
         // Add quantity if present
         if (item.quantity && item.quantity > 1) {
           name = `${name} (x${item.quantity})`;
         }
-        
+
         equipment.push(name);
         sources.push(parsed.source);
       } else if (item.equipmentType) {
         // Equipment type object {"equipmentType": "weaponMartialMelee"} → "Any martial melee weapon"
         const equipmentType = item.equipmentType;
         let displayText = '';
-        
+
         if (equipmentType === 'weaponMartialMelee') {
           displayText = 'Any martial melee weapon';
         } else if (equipmentType === 'weaponMartial') {
@@ -356,7 +375,7 @@ function formatEquipmentArray(equipArray) {
           // Fallback for unknown equipment types
           displayText = `Any ${typeof equipmentType === 'string' ? equipmentType.replace(/([A-Z])/g, ' $1').trim() : 'item'}`;
         }
-        
+
         equipment.push(displayText);
         sources.push('equipmentType');
       } else if (item.equipmentTypes) {
@@ -407,7 +426,7 @@ function resolveItemReference(itemRef) {
   }
 
   const parsed = parseSourceReference(itemRef);
-  
+
   return {
     display: capitalizeFirst(parsed.name),
     raw: itemRef,
@@ -478,6 +497,16 @@ function expandWeaponProperties(propArray) {
   };
 }
 
+/**
+ * Get description/rules for a weapon property
+ * 
+ * @param {string} propertyName - Full name of the property (e.g., "Finesse")
+ * @returns {string} Description of the property
+ */
+function getWeaponPropertyDescription(propertyName) {
+  return WEAPON_PROPERTY_DESCRIPTIONS[propertyName] || '';
+}
+
 // ============================================================================
 // MOVEMENT & SPEED TRANSFORMERS
 // ============================================================================
@@ -499,7 +528,7 @@ function formatSpeedObject(speedObj) {
   }
 
   const speeds = [];
-  
+
   for (const [type, value] of Object.entries(speedObj)) {
     if (typeof value === 'number') {
       speeds.push(`${value} ft. ${type}`);
@@ -548,7 +577,7 @@ function formatDuration(durationObj) {
   }
 
   const { type, duration, concentration } = durationObj;
-  
+
   let display = '';
 
   if (type === 'instant') {
@@ -653,7 +682,7 @@ function formatAbilityScoreIncrease(abilityObj) {
   return {
     display,
     raw: abilityObj,
-    metadata: { 
+    metadata: {
       fixed: Object.keys(abilityObj).filter(k => k !== 'choose'),
       hasChoice: !!abilityObj.choose
     }
@@ -668,33 +697,35 @@ export {
   // Proficiency transformers
   formatProficiencyObject,
   formatLanguageProficiency,
-  
+
   // Equipment transformers
   formatEquipmentArray,
   resolveItemReference,
-  
+
   // Armor & weapon transformers
   expandArmorTypeCode,
   expandWeaponProperties,
-  
+
   // Movement transformers
   formatSpeedObject,
-  
+
   // Spell transformers
   formatDuration,
   expandSpellSchool,
-  
+
   // Ability score transformers
   formatAbilityScoreIncrease,
-  
+
   // Helper functions
   capitalizeFirst,
   parseSourceReference,
-  
+  getWeaponPropertyDescription,
+
   // Constants (for testing/reference)
   ARMOR_TYPES,
   ITEM_TYPES,
   WEAPON_PROPERTIES,
+  WEAPON_PROPERTY_DESCRIPTIONS,
   SPELL_SCHOOLS,
   DAMAGE_TYPES,
   ABILITY_SCORES,

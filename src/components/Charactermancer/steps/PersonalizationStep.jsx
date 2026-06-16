@@ -19,7 +19,7 @@ const ALIGNMENTS = [
 function PersonalizationStep({ validationWarning }) {
   const { state, actions } = useCharactermancer();
   const stepData = state.step7_personalization;
-  
+
   const handleIdentityChange = (field, value) => {
     actions.updateStepData('step7_personalization', {
       identity: {
@@ -28,7 +28,7 @@ function PersonalizationStep({ validationWarning }) {
       }
     });
   };
-  
+
   const handlePersonalityChange = (field, value) => {
     actions.updateStepData('step7_personalization', {
       personality: {
@@ -37,7 +37,7 @@ function PersonalizationStep({ validationWarning }) {
       }
     });
   };
-  
+
   return (
     <div className="step-container">
       <ValidationWarning
@@ -48,12 +48,12 @@ function PersonalizationStep({ validationWarning }) {
       <p className="flavor-text">
         Define your character's identity, appearance, and personality to make them truly unique.
       </p>
-      
+
       <div className="grid-2">
         {/* Basic Identity */}
         <div className="form-section">
           <h3 className="subsection-title">Identity</h3>
-          
+
           <div className="form-group">
             <label className="form-label">Character Name *</label>
             <input
@@ -64,7 +64,7 @@ function PersonalizationStep({ validationWarning }) {
               placeholder="Enter character name"
             />
           </div>
-          
+
           <div className="form-group">
             <label className="form-label">Alignment *</label>
             <select
@@ -77,7 +77,7 @@ function PersonalizationStep({ validationWarning }) {
               ))}
             </select>
           </div>
-          
+
           <div className="form-group">
             <label className="form-label">Deity or Patron</label>
             <input
@@ -89,11 +89,11 @@ function PersonalizationStep({ validationWarning }) {
             />
           </div>
         </div>
-        
+
         {/* Physical Appearance */}
         <div className="form-section">
           <h3 className="subsection-title">Appearance</h3>
-          
+
           <div className="form-group">
             <label className="form-label">Age</label>
             <input
@@ -104,7 +104,7 @@ function PersonalizationStep({ validationWarning }) {
               placeholder="e.g., 25"
             />
           </div>
-          
+
           <div className="form-group">
             <label className="form-label">Height</label>
             <input
@@ -115,7 +115,7 @@ function PersonalizationStep({ validationWarning }) {
               placeholder="e.g., 5'10"
             />
           </div>
-          
+
           <div className="form-group">
             <label className="form-label">Weight</label>
             <input
@@ -128,7 +128,7 @@ function PersonalizationStep({ validationWarning }) {
           </div>
         </div>
       </div>
-      
+
       <div className="grid-3">
         <div className="form-group">
           <label className="form-label">Eyes</label>
@@ -140,7 +140,7 @@ function PersonalizationStep({ validationWarning }) {
             placeholder="e.g., Blue"
           />
         </div>
-        
+
         <div className="form-group">
           <label className="form-label">Skin</label>
           <input
@@ -151,7 +151,7 @@ function PersonalizationStep({ validationWarning }) {
             placeholder="e.g., Tan"
           />
         </div>
-        
+
         <div className="form-group">
           <label className="form-label">Hair</label>
           <input
@@ -163,11 +163,11 @@ function PersonalizationStep({ validationWarning }) {
           />
         </div>
       </div>
-      
+
       {/* Personality */}
       <div className="form-section">
         <h3 className="subsection-title">Personality</h3>
-        
+
         <div className="form-group">
           <label className="form-label">Ideals</label>
           <input
@@ -178,7 +178,7 @@ function PersonalizationStep({ validationWarning }) {
             placeholder="What drives your character?"
           />
         </div>
-        
+
         <div className="form-group">
           <label className="form-label">Bonds</label>
           <input
@@ -189,7 +189,7 @@ function PersonalizationStep({ validationWarning }) {
             placeholder="Who or what is important to your character?"
           />
         </div>
-        
+
         <div className="form-group">
           <label className="form-label">Flaws</label>
           <input
@@ -200,7 +200,7 @@ function PersonalizationStep({ validationWarning }) {
             placeholder="What are your character's weaknesses?"
           />
         </div>
-        
+
         <div className="form-group">
           <label className="form-label">Backstory</label>
           <textarea
@@ -212,7 +212,7 @@ function PersonalizationStep({ validationWarning }) {
           />
         </div>
       </div>
-      
+
       {/* Portrait Upload Placeholder */}
       <div className="form-section">
         <h3 className="subsection-title">Character Portrait</h3>

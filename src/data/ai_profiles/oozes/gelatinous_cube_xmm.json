@@ -1,0 +1,29 @@
+{
+  "id": "gelatinous_cube_xmm",
+  "name": "Gelatinous Cube",
+  "source": "XMM",
+  "type": "ooze",
+  "role": "brute",
+  "behavior_tree": "zombie_attack_bt",
+  "weights": {
+    "damage": 1.5,
+    "survivability": 0.5,
+    "tactical": 1,
+    "risk": 0.5,
+    "resource": 1,
+    "positioning": 1,
+    "cohesion": 1,
+    "crowding": 1,
+    "control": 1.5
+  },
+  "tactics": {
+    "target_priorities": [
+      "closest"
+    ],
+    "retreat_threshold": 0.1,
+    "preferred_distance": 1,
+    "avoid_oas": false,
+    "grapple_focus": true
+  },
+  "triggers": []
+}

@@ -8,6 +8,10 @@
  * - Passive Checks
  * 
  * D&D 5e Rules Implementation
+ * 
+ * Supports 3D dice rolling when enabled:
+ * - Player characters: Check hudSettings.diceMode === 'digital'
+ * - Monsters/enemies: Check state.settings.use3DDice
  */
 
 import { rollDice } from '../utils/dice';
@@ -283,7 +287,7 @@ export function getSaveModifier(character, ability) {
 // ============================================================================
 
 /**
- * Roll a d20 with optional advantage or disadvantage
+ * Roll a d20 with optional advantage or disadvantage (synchronous version)
  * @param {string} rollType - 'normal', 'advantage', or 'disadvantage'
  * @returns {Object} Roll result with both dice and final value
  */
@@ -314,6 +318,94 @@ export function rollD20(rollType = 'normal') {
     isCrit: finalRoll === 20,
     isFumble: finalRoll === 1
   };
+}
+
+/**
+ * Roll a d20 using 3D dice system (async version)
+ * @param {Function} dispatch - Redux dispatch function
+ * @param {string} rollType - 'normal', 'advantage', or 'disadvantage'
+ * @param {Object} options - Additional options for 3D dice display
+ * @returns {Promise<Object>} Roll result with both dice and final value
+ */
+export function rollD20With3DDice(dispatch, rollType = 'normal', options = {}) {
+  return new Promise((resolve) => {
+    const {
+      rollerId = null,
+      rollerName = 'Unknown',
+      rollerToken = null,
+      rollLabel = 'Roll',
+      position = 'center',
+      diceColor = '#9b59b6',
+      diceScale = 6
+    } = options;
+    
+    // Determine dice notation based on roll type
+    const notation = rollType === 'normal' ? '1d20' : '2d20';
+    
+    dispatch({
+      type: 'SHOW_3D_DICE',
+      payload: {
+        notation,
+        autoRoll: true,
+        position,
+        rollerId,
+        rollerName,
+        rollerToken,
+        rollType: 'contest',
+        rollLabel,
+        diceColor,
+        diceScale,
+        showPopup: true,
+        popupDuration: 3000,
+        onComplete: (result) => {
+          let finalRoll;
+          let rolls = result.rolls || [result.total];
+          
+          if (rollType === 'advantage') {
+            finalRoll = Math.max(...rolls);
+          } else if (rollType === 'disadvantage') {
+            finalRoll = Math.min(...rolls);
+          } else {
+            finalRoll = rolls[0];
+          }
+          
+          resolve({
+            rolls,
+            finalRoll,
+            rollType,
+            isCrit: finalRoll === 20,
+            isFumble: finalRoll === 1
+          });
+        }
+      }
+    });
+  });
+}
+
+/**
+ * Determine if 3D dice should be used for an entity
+ * @param {Object} entity - Character or monster entity
+ * @param {Object} gameState - Current game state
+ * @param {string} hudCorner - HUD corner for player characters (optional)
+ * @returns {boolean} True if 3D dice should be used
+ */
+export function shouldUse3DDice(entity, gameState, hudCorner = null) {
+  // Check if entity is a player character
+  const isPlayerCharacter = entity?.isPlayerCharacter || 
+    entity?.type === 'player' || 
+    gameState?.playerCharacters?.has(entity?.id);
+  
+  if (isPlayerCharacter && hudCorner) {
+    // Player characters use per-HUD setting
+    const hudSettings = gameState?.gauntletHudSettings?.[hudCorner] || {};
+    return hudSettings.diceMode === 'digital';
+  } else if (!isPlayerCharacter) {
+    // Monsters use global setting
+    return gameState?.settings?.use3DDice || false;
+  }
+  
+  // Default to global setting
+  return gameState?.settings?.use3DDice || false;
 }
 
 // ============================================================================
@@ -441,7 +533,7 @@ function generateAttackMessage(attacker, target, isHit, isCrit, isFumble, damage
 // ============================================================================
 
 /**
- * Resolve a saving throw
+ * Resolve a saving throw (synchronous version)
  * @param {Object} character - Character making the save
  * @param {string} ability - Ability for the save (str, dex, con, int, wis, cha)
  * @param {number} dc - Difficulty Class to beat
@@ -508,6 +600,206 @@ export function resolveSavingThrow(character, ability, dc, options = {}) {
 }
 
 /**
+ * Resolve a saving throw with 3D dice support (async version)
+ * Used for concentration checks, death saves, and other saves
+ * @param {Object} character - Character making the save
+ * @param {string} ability - Ability for the save (str, dex, con, int, wis, cha)
+ * @param {number} dc - Difficulty Class to beat
+ * @param {Object} options - Save options including 3D dice settings
+ * @returns {Promise<Object>} Save result
+ */
+export async function resolveSavingThrowWith3DDice(character, ability, dc, options = {}) {
+  const {
+    advantage = false,
+    disadvantage = false,
+    bonusMod = 0,
+    source = 'Effect',
+    autoSuccess = false,
+    autoFail = false,
+    // 3D dice options
+    dispatch,
+    gameState,
+    hudCorner = null,
+    rollLabel = null,
+    diceColor = null
+  } = options;
+  
+  // Handle auto results
+  if (autoSuccess) {
+    return {
+      success: true,
+      autoResult: true,
+      message: `${character.name || character.role} automatically succeeds on the ${ability.toUpperCase()} save!`
+    };
+  }
+  
+  if (autoFail) {
+    return {
+      success: false,
+      autoResult: true,
+      message: `${character.name || character.role} automatically fails the ${ability.toUpperCase()} save!`
+    };
+  }
+  
+  // Determine roll type
+  let rollType = 'normal';
+  if (advantage && !disadvantage) rollType = 'advantage';
+  if (disadvantage && !advantage) rollType = 'disadvantage';
+  
+  // Check if we should use 3D dice
+  const use3D = dispatch && shouldUse3DDice(character, gameState, hudCorner);
+  
+  let d20Result;
+  if (use3D) {
+    d20Result = await rollD20With3DDice(dispatch, rollType, {
+      rollerId: character.id,
+      rollerName: character.name || character.role || 'Character',
+      rollerToken: character.images?.token || character.tokenPath,
+      rollLabel: rollLabel || `${ability.toUpperCase()} Save vs ${source}`,
+      position: hudCorner || 'center',
+      diceColor: diceColor || '#e74c3c' // Red for saves
+    });
+  } else {
+    d20Result = rollD20(rollType);
+  }
+  
+  const saveModifier = getSaveModifier(character, ability) + bonusMod;
+  const total = d20Result.finalRoll + saveModifier;
+  
+  // Nat 20 always succeeds, Nat 1 always fails
+  const success = d20Result.isCrit || (!d20Result.isFumble && total >= dc);
+  
+  return {
+    character: character.name || character.role,
+    ability,
+    dc,
+    roll: {
+      rolls: d20Result.rolls,
+      finalRoll: d20Result.finalRoll,
+      modifier: saveModifier,
+      total,
+      rollType
+    },
+    isCrit: d20Result.isCrit,
+    isFumble: d20Result.isFumble,
+    success,
+    source,
+    message: generateSaveMessage(character, ability, dc, total, success, d20Result.isCrit, d20Result.isFumble, source)
+  };
+}
+
+/**
+ * Resolve a death saving throw with 3D dice support
+ * Death saves have special rules: Nat 20 = stabilize + 1 HP, Nat 1 = 2 failures
+ * @param {Object} character - Character making the death save
+ * @param {Object} options - Options including 3D dice settings
+ * @returns {Promise<Object>} Death save result
+ */
+export async function resolveDeathSaveWith3DDice(character, options = {}) {
+  const {
+    advantage = false,
+    disadvantage = false,
+    bonusMod = 0,
+    dispatch,
+    gameState,
+    hudCorner = null
+  } = options;
+  
+  // Determine roll type
+  let rollType = 'normal';
+  if (advantage && !disadvantage) rollType = 'advantage';
+  if (disadvantage && !advantage) rollType = 'disadvantage';
+  
+  // Check if we should use 3D dice
+  const use3D = dispatch && shouldUse3DDice(character, gameState, hudCorner);
+  
+  let d20Result;
+  if (use3D) {
+    d20Result = await rollD20With3DDice(dispatch, rollType, {
+      rollerId: character.id,
+      rollerName: character.name || character.role || 'Character',
+      rollerToken: character.images?.token || character.tokenPath,
+      rollLabel: 'Death Save',
+      position: hudCorner || 'center',
+      diceColor: '#2c3e50' // Dark color for death saves
+    });
+  } else {
+    d20Result = rollD20(rollType);
+  }
+  
+  const total = d20Result.finalRoll + bonusMod;
+  
+  // Death save special rules
+  const isNat20 = d20Result.finalRoll === 20;
+  const isNat1 = d20Result.finalRoll === 1;
+  const success = total >= 10;
+  
+  let result = {
+    character: character.name || character.role,
+    roll: {
+      rolls: d20Result.rolls,
+      finalRoll: d20Result.finalRoll,
+      modifier: bonusMod,
+      total,
+      rollType
+    },
+    isNat20,
+    isNat1,
+    success,
+    successCount: 0,
+    failureCount: 0
+  };
+  
+  // Apply death save results
+  if (isNat20) {
+    // Nat 20: Regain 1 HP, stabilize
+    result.successCount = 3; // Instantly stabilize
+    result.regainHP = 1;
+    result.message = `${character.name || character.role} rolls a NAT 20 on death save! They regain 1 HP and are conscious!`;
+  } else if (isNat1) {
+    // Nat 1: 2 failures
+    result.failureCount = 2;
+    result.message = `${character.name || character.role} rolls a NAT 1 on death save! Two death save failures!`;
+  } else if (success) {
+    result.successCount = 1;
+    result.message = `${character.name || character.role} succeeds on death save (${total})!`;
+  } else {
+    result.failureCount = 1;
+    result.message = `${character.name || character.role} fails death save (${total}).`;
+  }
+  
+  return result;
+}
+
+/**
+ * Resolve a concentration check with 3D dice support
+ * DC is either 10 or half the damage taken, whichever is higher
+ * @param {Object} character - Character making the concentration check
+ * @param {number} damageTaken - Amount of damage that triggered the check
+ * @param {Object} options - Options including 3D dice settings
+ * @returns {Promise<Object>} Concentration check result
+ */
+export async function resolveConcentrationCheckWith3DDice(character, damageTaken, options = {}) {
+  const dc = Math.max(10, Math.floor(damageTaken / 2));
+  
+  const result = await resolveSavingThrowWith3DDice(character, 'con', dc, {
+    ...options,
+    source: 'Concentration',
+    rollLabel: `Concentration (DC ${dc})`,
+    diceColor: '#3498db' // Blue for concentration
+  });
+  
+  return {
+    ...result,
+    damageTaken,
+    concentrationMaintained: result.success,
+    message: result.success 
+      ? `${character.name || character.role} maintains concentration! (${result.roll.total} vs DC ${dc})`
+      : `${character.name || character.role} loses concentration! (${result.roll.total} vs DC ${dc})`
+  };
+}
+
+/**
  * Generate saving throw result message
  */
 function generateSaveMessage(character, ability, dc, total, success, isCrit, isFumble, source) {
@@ -534,7 +826,7 @@ function generateSaveMessage(character, ability, dc, total, success, isCrit, isF
 // ============================================================================
 
 /**
- * Resolve a contested check between two characters
+ * Resolve a contested check between two characters (synchronous version)
  * @param {Object} initiator - Character initiating the contest
  * @param {Object} defender - Character defending
  * @param {string} contestType - Type of contest (from CONTEST_TYPES)
@@ -589,14 +881,180 @@ export function resolveContestedCheck(initiator, defender, contestType, options 
   if (defenderAdvantage && !defenderDisadvantage) defenderRollType = 'advantage';
   if (defenderDisadvantage && !defenderAdvantage) defenderRollType = 'disadvantage';
   
-  // Roll for both sides
-  const initiatorD20 = rollD20(initiatorRollType);
-  const defenderD20 = rollD20(defenderRollType);
+  // Check for prerolled values (from 3D dice)
+  const { prerolledInitiatorRoll, prerolledDefenderRoll } = options;
+  
+  // Roll for both sides (use prerolled values if provided)
+  let initiatorD20;
+  if (prerolledInitiatorRoll !== undefined) {
+    initiatorD20 = {
+      rolls: [prerolledInitiatorRoll],
+      finalRoll: prerolledInitiatorRoll,
+      rollType: initiatorRollType,
+      isCrit: prerolledInitiatorRoll === 20,
+      isFumble: prerolledInitiatorRoll === 1
+    };
+  } else {
+    initiatorD20 = rollD20(initiatorRollType);
+  }
+  
+  let defenderD20;
+  if (prerolledDefenderRoll !== undefined) {
+    defenderD20 = {
+      rolls: [prerolledDefenderRoll],
+      finalRoll: prerolledDefenderRoll,
+      rollType: defenderRollType,
+      isCrit: prerolledDefenderRoll === 20,
+      isFumble: prerolledDefenderRoll === 1
+    };
+  } else {
+    defenderD20 = rollD20(defenderRollType);
+  }
   
   const initiatorTotal = initiatorD20.finalRoll + initiatorMod;
   const defenderTotal = defenderD20.finalRoll + defenderMod;
   
   // Determine winner (ties go to defender - status quo maintained)
+  const initiatorWins = initiatorTotal > defenderTotal;
+  
+  return {
+    contestType,
+    description: config.description,
+    initiator: {
+      name: initiator.name || initiator.role,
+      skill: initiatorSkill,
+      roll: {
+        rolls: initiatorD20.rolls,
+        finalRoll: initiatorD20.finalRoll,
+        modifier: initiatorMod,
+        total: initiatorTotal,
+        rollType: initiatorRollType
+      }
+    },
+    defender: {
+      name: defender.name || defender.role,
+      skill: defenderSkill,
+      roll: {
+        rolls: defenderD20.rolls,
+        finalRoll: defenderD20.finalRoll,
+        modifier: defenderMod,
+        total: defenderTotal,
+        rollType: defenderRollType
+      }
+    },
+    initiatorWins,
+    isTie: initiatorTotal === defenderTotal,
+    effect: initiatorWins ? config.successEffect : config.failureEffect,
+    message: generateContestMessage(
+      initiator, defender, 
+      initiatorSkill, defenderSkill,
+      initiatorTotal, defenderTotal,
+      initiatorWins, config.description
+    )
+  };
+}
+
+/**
+ * Resolve a contested check with 3D dice support (async version)
+ * @param {Object} initiator - Character initiating the contest
+ * @param {Object} defender - Character defending
+ * @param {string} contestType - Type of contest (from CONTEST_TYPES)
+ * @param {Object} options - Contest options including 3D dice settings
+ * @returns {Promise<Object>} Contest result
+ */
+export async function resolveContestedCheckWith3DDice(initiator, defender, contestType, options = {}) {
+  const config = CONTEST_CONFIGS[contestType] || options.customConfig;
+  
+  if (!config) {
+    console.error(`Unknown contest type: ${contestType}`);
+    return { success: false, error: 'Unknown contest type' };
+  }
+  
+  const {
+    initiatorAdvantage = false,
+    initiatorDisadvantage = false,
+    defenderAdvantage = false,
+    defenderDisadvantage = false,
+    defenderSkillChoice = null,
+    bonusInitiator = 0,
+    bonusDefender = 0,
+    // 3D dice options
+    dispatch,
+    gameState,
+    initiatorHudCorner = null,
+    defenderHudCorner = null
+  } = options;
+  
+  // Get initiator's skill and modifier
+  const initiatorSkill = config.initiatorSkill;
+  const initiatorMod = getSkillModifier(initiator, initiatorSkill) + bonusInitiator;
+  
+  // Get defender's skill and modifier
+  let defenderSkill;
+  if (config.defenderSkills.length === 1) {
+    defenderSkill = config.defenderSkills[0];
+  } else if (defenderSkillChoice && config.defenderSkills.includes(defenderSkillChoice)) {
+    defenderSkill = defenderSkillChoice;
+  } else {
+    defenderSkill = config.defenderSkills.reduce((best, skill) => {
+      const skillMod = getSkillModifier(defender, skill);
+      const bestMod = getSkillModifier(defender, best);
+      return skillMod > bestMod ? skill : best;
+    }, config.defenderSkills[0]);
+  }
+  
+  const defenderMod = getSkillModifier(defender, defenderSkill) + bonusDefender;
+  
+  // Determine roll types
+  let initiatorRollType = 'normal';
+  if (initiatorAdvantage && !initiatorDisadvantage) initiatorRollType = 'advantage';
+  if (initiatorDisadvantage && !initiatorAdvantage) initiatorRollType = 'disadvantage';
+  
+  let defenderRollType = 'normal';
+  if (defenderAdvantage && !defenderDisadvantage) defenderRollType = 'advantage';
+  if (defenderDisadvantage && !defenderAdvantage) defenderRollType = 'disadvantage';
+  
+  // Determine if each participant should use 3D dice
+  const initiatorUse3D = dispatch && shouldUse3DDice(initiator, gameState, initiatorHudCorner);
+  const defenderUse3D = dispatch && shouldUse3DDice(defender, gameState, defenderHudCorner);
+  
+  // Roll for initiator
+  let initiatorD20;
+  if (initiatorUse3D) {
+    initiatorD20 = await rollD20With3DDice(dispatch, initiatorRollType, {
+      rollerId: initiator.id,
+      rollerName: initiator.name || initiator.role || 'Initiator',
+      rollerToken: initiator.images?.token || initiator.tokenPath,
+      rollLabel: `${config.description}: ${initiatorSkill}`,
+      position: initiatorHudCorner || 'center'
+    });
+  } else {
+    initiatorD20 = rollD20(initiatorRollType);
+  }
+  
+  // Small delay between rolls for visual clarity
+  if (initiatorUse3D || defenderUse3D) {
+    await new Promise(resolve => setTimeout(resolve, 500));
+  }
+  
+  // Roll for defender
+  let defenderD20;
+  if (defenderUse3D) {
+    defenderD20 = await rollD20With3DDice(dispatch, defenderRollType, {
+      rollerId: defender.id,
+      rollerName: defender.name || defender.role || 'Defender',
+      rollerToken: defender.images?.token || defender.tokenPath,
+      rollLabel: `${config.description}: ${defenderSkill}`,
+      position: defenderHudCorner || 'center'
+    });
+  } else {
+    defenderD20 = rollD20(defenderRollType);
+  }
+  
+  const initiatorTotal = initiatorD20.finalRoll + initiatorMod;
+  const defenderTotal = defenderD20.finalRoll + defenderMod;
+  
+  // Determine winner (ties go to defender)
   const initiatorWins = initiatorTotal > defenderTotal;
   
   return {
@@ -662,7 +1120,7 @@ function generateContestMessage(initiator, defender, initSkill, defSkill, initTo
 // ============================================================================
 
 /**
- * Attempt to grapple a target
+ * Attempt to grapple a target (synchronous version)
  * @param {Object} grappler - Character attempting grapple
  * @param {Object} target - Target to grapple
  * @param {Object} options - Grapple options
@@ -693,7 +1151,38 @@ export function attemptGrapple(grappler, target, options = {}) {
 }
 
 /**
- * Attempt to shove a target
+ * Attempt to grapple a target with 3D dice support (async version)
+ * @param {Object} grappler - Character attempting grapple
+ * @param {Object} target - Target to grapple
+ * @param {Object} options - Grapple options including 3D dice settings
+ * @returns {Promise<Object>} Grapple result
+ */
+export async function attemptGrappleWith3DDice(grappler, target, options = {}) {
+  // Size check - can't grapple creatures more than one size larger
+  const sizeOrder = ['tiny', 'small', 'medium', 'large', 'huge', 'gargantuan'];
+  const grapplerSizeIndex = sizeOrder.indexOf((grappler.size || 'medium').toLowerCase());
+  const targetSizeIndex = sizeOrder.indexOf((target.size || 'medium').toLowerCase());
+  
+  if (targetSizeIndex - grapplerSizeIndex > 1) {
+    return {
+      success: false,
+      canAttempt: false,
+      message: `${grappler.name || grappler.role} cannot grapple ${target.name || target.role} - target is too large!`
+    };
+  }
+  
+  const result = await resolveContestedCheckWith3DDice(grappler, target, CONTEST_TYPES.GRAPPLE, options);
+  
+  return {
+    ...result,
+    canAttempt: true,
+    success: result.initiatorWins,
+    condition: result.initiatorWins ? 'grappled' : null
+  };
+}
+
+/**
+ * Attempt to shove a target (synchronous version)
  * @param {Object} shover - Character attempting shove
  * @param {Object} target - Target to shove
  * @param {string} shoveType - 'prone' or 'push'
@@ -715,6 +1204,44 @@ export function attemptShove(shover, target, shoveType = 'prone', options = {}) 
   }
   
   const result = resolveContestedCheck(shover, target, CONTEST_TYPES.SHOVE, options);
+  
+  let effect = null;
+  if (result.initiatorWins) {
+    effect = shoveType === 'push' ? 'pushed_5ft' : 'prone';
+  }
+  
+  return {
+    ...result,
+    canAttempt: true,
+    success: result.initiatorWins,
+    shoveType,
+    condition: effect
+  };
+}
+
+/**
+ * Attempt to shove a target with 3D dice support (async version)
+ * @param {Object} shover - Character attempting shove
+ * @param {Object} target - Target to shove
+ * @param {string} shoveType - 'prone' or 'push'
+ * @param {Object} options - Shove options including 3D dice settings
+ * @returns {Promise<Object>} Shove result
+ */
+export async function attemptShoveWith3DDice(shover, target, shoveType = 'prone', options = {}) {
+  // Size check - can't shove creatures more than one size larger
+  const sizeOrder = ['tiny', 'small', 'medium', 'large', 'huge', 'gargantuan'];
+  const shoverSizeIndex = sizeOrder.indexOf((shover.size || 'medium').toLowerCase());
+  const targetSizeIndex = sizeOrder.indexOf((target.size || 'medium').toLowerCase());
+  
+  if (targetSizeIndex - shoverSizeIndex > 1) {
+    return {
+      success: false,
+      canAttempt: false,
+      message: `${shover.name || shover.role} cannot shove ${target.name || target.role} - target is too large!`
+    };
+  }
+  
+  const result = await resolveContestedCheckWith3DDice(shover, target, CONTEST_TYPES.SHOVE, options);
   
   let effect = null;
   if (result.initiatorWins) {
@@ -973,20 +1500,28 @@ export default {
   isProficientInSave,
   getSkillModifier,
   getSaveModifier,
+  shouldUse3DDice,
   
   // Dice rolling
   rollD20,
+  rollD20With3DDice,
   
   // Attack resolution
   resolveAttackRoll,
   
   // Saving throws
   resolveSavingThrow,
+  resolveSavingThrowWith3DDice,
+  resolveDeathSaveWith3DDice,
+  resolveConcentrationCheckWith3DDice,
   
   // Contested checks
   resolveContestedCheck,
+  resolveContestedCheckWith3DDice,
   attemptGrapple,
+  attemptGrappleWith3DDice,
   attemptShove,
+  attemptShoveWith3DDice,
   attemptEscapeGrapple,
   
   // Passive checks

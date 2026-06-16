@@ -14,23 +14,32 @@ import React, { useMemo } from 'react';
 import { useGame } from '../../../context/GameContext';
 import './SpellCastingInfo.css';
 
-const SpellCastingInfo = ({ corner, isRotated }) => {
+const SpellCastingInfo = ({ corner, isRotated, characterId }) => {
   const { state, dispatch } = useGame();
   
-  const spellTargeting = state.spellTargeting;
+  // Use spellCastingState from combatReducer's START_SPELL_TARGETING
+  const spellCasting = state.spellCastingState;
   
-  if (!spellTargeting?.active) {
+  if (!spellCasting?.active) {
     return null;
   }
   
-  const { spell, casterId, casterName, slotLevel } = spellTargeting;
+  const { spell, casterId, spellLevel } = spellCasting;
+  const slotLevel = spellLevel; // Alias for compatibility
   
   if (!spell) {
     return null;
   }
   
-  // Get caster for calculating DC
-  const caster = state.characters?.find(c => c.id === casterId) || 
+  // Only show in the HUD that belongs to the caster
+  // This prevents showing 4 identical popups (one per corner)
+  if (characterId && casterId && characterId !== casterId) {
+    return null;
+  }
+  
+  // Get caster for calculating DC - prefer from spellCastingState, fallback to lookup
+  const caster = spellCasting.caster || 
+                 state.characters?.find(c => c.id === casterId) || 
                  state.playerCharacters?.get(casterId);
   
   // Calculate spell DC

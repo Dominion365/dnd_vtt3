@@ -1,0 +1,675 @@
+/* Extracted from PCSheet.css - tabs/BiographyTab.css */
+
+/* ============================================================================
+   BIOGRAPHY TAB - Phase 12
+   Character biography, personality, appearance, backstory, and notes
+   ============================================================================ */
+
+/* Biography Tab Container */
+.pc-biography-tab {
+  padding: 6px;
+  background: linear-gradient(135deg, rgba(20, 20, 30, 0.75), rgba(30, 30, 45, 0.85));
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  border-radius: 6px;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  border: 1px solid rgba(218, 165, 32, 0.25);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+}
+
+.pc-biography-scroll-container {
+  height: 100%;
+  overflow-y: auto;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Section Titles - MAXIMUM SPECIFICITY OVERRIDE */
+.pc-sheet-window .pc-biography-tab .pc-bio-section-title,
+.pc-biography-tab .pc-bio-background-section .pc-bio-section-title,
+.pc-biography-tab .pc-bio-personality-section .pc-bio-section-title,
+.pc-biography-tab .pc-bio-appearance-section .pc-bio-section-title,
+.pc-biography-tab .pc-bio-backstory-section .pc-bio-section-title,
+.pc-biography-tab .pc-bio-notes-section .pc-bio-section-title {
+  margin: 0 0 16px 0 !important;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+  font-size: 13px !important;
+  /* Same size as tab headers */
+  font-weight: 600 !important;
+  color: rgba(218, 165, 32, 0.95) !important;
+  /* Same gold color as active tab */
+  padding-bottom: 8px !important;
+  border-bottom: 2px solid rgba(255, 215, 0, 0.3) !important;
+  text-shadow: 0 0 8px rgba(255, 215, 0, 0.2) !important;
+  letter-spacing: normal !important;
+  text-transform: uppercase !important;
+}
+
+/* Override ALL global h3 styles for biography tab */
+.pc-sheet-window .pc-biography-tab h3.pc-bio-section-title,
+.pc-biography-tab h3.pc-bio-section-title {
+  color: rgba(218, 165, 32, 0.95) !important;
+  /* Same gold color as active tab */
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+  font-weight: 600 !important;
+  letter-spacing: normal !important;
+  text-transform: uppercase !important;
+}
+
+/* Font size overrides for biography tab */
+.pc-sheet-window .pc-biography-tab.pc-sheet-font-small .pc-bio-section-title {
+  font-size: 14px !important;
+}
+
+.pc-sheet-window .pc-biography-tab.pc-sheet-font-large .pc-bio-section-title {
+  font-size: 20px !important;
+}
+
+.pc-sheet-window .pc-biography-tab.pc-sheet-font-small .pc-bio-field-label {
+  font-size: 10px !important;
+}
+
+.pc-sheet-window .pc-biography-tab.pc-sheet-font-large .pc-bio-field-label {
+  font-size: 14px !important;
+}
+
+.pc-sheet-window .pc-biography-tab.pc-sheet-font-small .pc-bio-input,
+.pc-sheet-window .pc-biography-tab.pc-sheet-font-small .pc-bio-select {
+  font-size: 11px !important;
+}
+
+.pc-sheet-window .pc-biography-tab.pc-sheet-font-large .pc-bio-input,
+.pc-sheet-window .pc-biography-tab.pc-sheet-font-large .pc-bio-select {
+  font-size: 15px !important;
+}
+
+.pc-sheet-window .pc-biography-tab.pc-sheet-font-small .pc-bio-textarea {
+  font-size: 11px !important;
+}
+
+.pc-sheet-window .pc-biography-tab.pc-sheet-font-large .pc-bio-textarea {
+  font-size: 15px !important;
+}
+
+.pc-sheet-window .pc-biography-tab.pc-sheet-font-small .pc-bio-notes-textarea {
+  font-size: 11px !important;
+}
+
+.pc-sheet-window .pc-biography-tab.pc-sheet-font-large .pc-bio-notes-textarea {
+  font-size: 15px !important;
+}
+
+.pc-sheet-window .pc-biography-tab.pc-sheet-font-small .pc-bio-backstory {
+  font-size: 12px !important;
+}
+
+.pc-sheet-window .pc-biography-tab.pc-sheet-font-large .pc-bio-backstory {
+  font-size: 16px !important;
+}
+
+.pc-sheet-window .pc-biography-tab.pc-sheet-font-small .pc-bio-hint-text {
+  font-size: 10px !important;
+}
+
+.pc-sheet-window .pc-biography-tab.pc-sheet-font-large .pc-bio-hint-text {
+  font-size: 14px !important;
+}
+
+/* Section Styling */
+.pc-bio-background-section,
+.pc-bio-personality-section,
+.pc-bio-appearance-section,
+.pc-bio-backstory-section,
+.pc-bio-notes-section {
+  background: linear-gradient(135deg, rgba(20, 20, 30, 0.3), rgba(30, 30, 40, 0.4));
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 2px solid rgba(218, 165, 32, 0.25);
+  border-radius: 12px;
+  padding: 20px;
+  transition: all 0.3s ease;
+  margin-bottom: 16px !important;
+  /* Consistent 16px spacing between sections */
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.pc-bio-background-section:hover,
+.pc-bio-personality-section:hover,
+.pc-bio-appearance-section:hover,
+.pc-bio-backstory-section:hover,
+.pc-bio-notes-section:hover {
+  border-color: var(--border-hover);
+  background: rgba(20, 20, 30, 0.5);
+  box-shadow: 0 4px 16px var(--gold-shadow);
+}
+
+.pc-bio-background-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 20px;
+}
+
+.pc-bio-personality-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 8px !important;
+  /* Consistent 8px spacing between personality fields */
+}
+
+.pc-bio-appearance-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.pc-bio-field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 8px !important;
+  /* Consistent 8px spacing between field groups */
+}
+
+.pc-bio-field-full {
+  grid-column: 1 / -1;
+}
+
+/* Field Labels - MAXIMUM SPECIFICITY OVERRIDE */
+.pc-sheet-window .pc-biography-tab .pc-bio-field-label,
+.pc-biography-tab .pc-bio-background-section .pc-bio-field-label,
+.pc-biography-tab .pc-bio-personality-section .pc-bio-field-label,
+.pc-biography-tab .pc-bio-appearance-section .pc-bio-field-label,
+.pc-biography-tab .pc-bio-backstory-section .pc-bio-field-label,
+.pc-biography-tab .pc-bio-notes-section .pc-bio-field-label {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: #FFD700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.5px !important;
+  margin-bottom: 8px !important;
+  /* Consistent 8px spacing */
+}
+
+/* Input Fields - MAXIMUM SPECIFICITY OVERRIDE */
+.pc-sheet-window .pc-biography-tab .pc-bio-input,
+.pc-biography-tab .pc-bio-background-section .pc-bio-input,
+.pc-biography-tab .pc-bio-personality-section .pc-bio-input,
+.pc-biography-tab .pc-bio-appearance-section .pc-bio-input,
+.pc-biography-tab .pc-bio-backstory-section .pc-bio-input,
+.pc-biography-tab .pc-bio-notes-section .pc-bio-input {
+  background: rgba(0, 0, 0, 0.3) !important;
+  border: 2px solid rgba(255, 215, 0, 0.3) !important;
+  border-radius: 8px !important;
+  padding: 10px 14px !important;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+  font-size: 13px !important;
+  color: #FFFFFF !important;
+  outline: none !important;
+  transition: all 0.3s ease !important;
+  box-shadow: 0 0 0 rgba(0, 0, 0, 0) !important;
+  margin-bottom: 8px !important;
+  /* Consistent 8px spacing between fields */
+}
+
+.pc-sheet-window .pc-biography-tab .pc-bio-input:hover,
+.pc-biography-tab .pc-bio-input:hover {
+  border-color: rgba(255, 215, 0, 0.5) !important;
+  background: rgba(0, 0, 0, 0.4) !important;
+  transform: translateY(-1px) !important;
+}
+
+.pc-sheet-window .pc-biography-tab .pc-bio-input:focus,
+.pc-biography-tab .pc-bio-input:focus {
+  border-color: rgba(255, 215, 0, 0.7) !important;
+  background: rgba(0, 0, 0, 0.5) !important;
+  box-shadow: 0 0 12px rgba(255, 215, 0, 0.2), 0 0 0 rgba(0, 0, 0, 0) !important;
+  transform: translateY(-1px) !important;
+}
+
+.pc-bio-input-small {
+  padding: 8px 12px;
+  font-size: 13px;
+}
+
+/* Select Dropdowns - MAXIMUM SPECIFICITY OVERRIDE */
+.pc-sheet-window .pc-biography-tab .pc-bio-select,
+.pc-biography-tab .pc-bio-background-section .pc-bio-select,
+.pc-biography-tab .pc-bio-personality-section .pc-bio-select,
+.pc-biography-tab .pc-bio-appearance-section .pc-bio-select,
+.pc-biography-tab .pc-bio-backstory-section .pc-bio-select,
+.pc-biography-tab .pc-bio-notes-section .pc-bio-select {
+  background: rgba(0, 0, 0, 0.3) !important;
+  border: 2px solid rgba(255, 215, 0, 0.3) !important;
+  border-radius: 8px !important;
+  padding: 10px 14px !important;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+  font-size: 13px !important;
+  color: #FFFFFF !important;
+  outline: none !important;
+  transition: all 0.3s ease !important;
+  cursor: pointer !important;
+  appearance: none !important;
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23FFD700' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m6 8 4 4 4-4'/%3e%3c/svg%3e") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 12px center !important;
+  background-size: 12px !important;
+  margin-bottom: 8px !important;
+  /* Consistent 8px spacing between fields */
+}
+
+.pc-sheet-window .pc-biography-tab .pc-bio-select:hover,
+.pc-biography-tab .pc-bio-select:hover {
+  border-color: rgba(255, 215, 0, 0.5) !important;
+  background: rgba(0, 0, 0, 0.4) !important;
+  transform: translateY(-1px) !important;
+}
+
+.pc-sheet-window .pc-biography-tab .pc-bio-select:focus,
+.pc-biography-tab .pc-bio-select:focus {
+  border-color: rgba(255, 215, 0, 0.7) !important;
+  background: rgba(0, 0, 0, 0.5) !important;
+  box-shadow: 0 0 12px rgba(255, 215, 0, 0.2) !important;
+  transform: translateY(-1px) !important;
+}
+
+/* Textareas - MAXIMUM SPECIFICITY OVERRIDE */
+.pc-sheet-window .pc-biography-tab .pc-bio-textarea,
+.pc-biography-tab .pc-bio-background-section .pc-bio-textarea,
+.pc-biography-tab .pc-bio-personality-section .pc-bio-textarea,
+.pc-biography-tab .pc-bio-appearance-section .pc-bio-textarea,
+.pc-biography-tab .pc-bio-backstory-section .pc-bio-textarea,
+.pc-biography-tab .pc-bio-notes-section .pc-bio-textarea {
+  background: rgba(0, 0, 0, 0.3) !important;
+  border: 2px solid rgba(255, 215, 0, 0.3) !important;
+  border-radius: 8px !important;
+  padding: 12px 16px !important;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+  font-size: 13px !important;
+  line-height: 1.6 !important;
+  color: #FFFFFF !important;
+  outline: none !important;
+  transition: all 0.3s ease !important;
+  resize: vertical !important;
+  min-height: 120px !important;
+  box-shadow: 0 0 0 rgba(0, 0, 0, 0) !important;
+  margin-bottom: 8px !important;
+  /* Consistent 8px spacing between fields */
+}
+
+.pc-sheet-window .pc-biography-tab .pc-bio-textarea:hover,
+.pc-biography-tab .pc-bio-textarea:hover {
+  border-color: rgba(255, 215, 0, 0.5) !important;
+  background: rgba(0, 0, 0, 0.4) !important;
+  transform: translateY(-1px) !important;
+}
+
+.pc-sheet-window .pc-biography-tab .pc-bio-textarea:focus,
+.pc-biography-tab .pc-bio-textarea:focus {
+  border-color: rgba(255, 215, 0, 0.7) !important;
+  background: rgba(0, 0, 0, 0.5) !important;
+  box-shadow: 0 0 16px rgba(255, 215, 0, 0.2), 0 0 0 rgba(0, 0, 0, 0) !important;
+  transform: translateY(-1px) !important;
+}
+
+.pc-bio-textarea::placeholder {
+  color: var(--gold-border-hover);
+  font-style: italic;
+  opacity: 0.7;
+}
+
+/* Backstory Textarea */
+.pc-bio-backstory {
+  min-height: 320px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* Notes Textarea */
+.pc-bio-notes {
+  min-height: 280px;
+}
+
+/* Hints */
+.pc-bio-backstory-hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: rgba(60, 60, 80, 0.3);
+  border: 1px solid var(--border-primary);
+  border-radius: 8px;
+  margin-top: 6px;
+}
+
+.pc-bio-hint-icon {
+  font-size: 16px;
+}
+
+.pc-bio-hint-text {
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-style: italic;
+}
+
+/* Scrollbar for Biography Tab */
+.pc-biography-tab::-webkit-scrollbar,
+.pc-biography-scroll-container::-webkit-scrollbar,
+.pc-bio-textarea::-webkit-scrollbar {
+  width: 8px;
+}
+
+.pc-biography-tab::-webkit-scrollbar-track,
+.pc-biography-scroll-container::-webkit-scrollbar-track,
+.pc-bio-textarea::-webkit-scrollbar-track {
+  background: rgba(20, 20, 30, 0.4);
+  border-radius: 4px;
+}
+
+.pc-biography-tab::-webkit-scrollbar-thumb,
+.pc-biography-scroll-container::-webkit-scrollbar-thumb,
+.pc-bio-textarea::-webkit-scrollbar-thumb {
+  background: var(--gold-border);
+  border-radius: 4px;
+}
+
+.pc-biography-tab::-webkit-scrollbar-thumb:hover,
+.pc-biography-scroll-container::-webkit-scrollbar-thumb:hover,
+.pc-bio-textarea::-webkit-scrollbar-thumb:hover {
+  background: var(--gold-border-hover);
+}
+
+/* ============================================================================ */
+/* Biography Tab Responsive Design Improvements */
+/* ============================================================================ */
+
+/* Responsive Adjustments for Biography Tab */
+@media (max-width: 1200px) {
+  .pc-biography-tab {
+    padding: 16px;
+  }
+
+  .pc-biography-scroll-container {
+    padding: 16px;
+    gap: 20px;
+  }
+
+  .pc-bio-section-title {
+    font-size: 16px;
+    margin-bottom: 12px;
+  }
+
+  .pc-bio-background-grid,
+  .pc-bio-appearance-grid {
+    gap: 16px;
+  }
+
+  .pc-bio-appearance-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 992px) {
+  .pc-biography-tab {
+    padding: 12px;
+  }
+
+  .pc-biography-scroll-container {
+    padding: 12px;
+    gap: 16px;
+  }
+
+  .pc-bio-section-title {
+    font-size: 15px;
+    margin-bottom: 10px;
+  }
+
+  .pc-bio-background-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .pc-bio-appearance-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pc-bio-field-full {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 768px) {
+  .pc-biography-tab {
+    padding: 8px;
+  }
+
+  .pc-biography-scroll-container {
+    padding: 8px;
+    gap: 12px;
+  }
+
+  .pc-bio-section-title {
+    font-size: 14px;
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+  }
+
+  .pc-bio-personality-field {
+    gap: 6px;
+  }
+
+  .pc-bio-field-group {
+    gap: 6px;
+  }
+
+  .pc-bio-input,
+  .pc-bio-select {
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+
+  .pc-bio-textarea {
+    padding: 10px 14px;
+    font-size: 12px;
+    min-height: 100px;
+  }
+
+  .pc-bio-backstory {
+    min-height: 200px;
+    font-size: 13px;
+  }
+
+  .pc-bio-notes {
+    min-height: 180px;
+  }
+
+  .pc-bio-hint-text {
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 576px) {
+  .pc-biography-tab {
+    padding: 6px;
+  }
+
+  .pc-biography-scroll-container {
+    padding: 6px;
+    gap: 8px;
+  }
+
+  .pc-bio-section-title {
+    font-size: 13px;
+    margin-bottom: 6px;
+    padding-bottom: 4px;
+  }
+
+  .pc-bio-input,
+  .pc-bio-select {
+    padding: 6px 10px;
+    font-size: 11px;
+  }
+
+  .pc-bio-textarea {
+    padding: 8px 12px;
+    font-size: 11px;
+    min-height: 80px;
+    line-height: 1.5;
+  }
+
+  .pc-bio-backstory {
+    min-height: 150px;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  .pc-bio-notes {
+    min-height: 140px;
+  }
+
+  .pc-bio-field-label {
+    font-size: 10px;
+    letter-spacing: 0.3px;
+  }
+
+  .pc-bio-hint-text {
+    font-size: 10px;
+  }
+}
+
+/* Mobile-first improvements for touch devices */
+@media (max-width: 480px) {
+  .pc-biography-tab {
+    padding: 4px;
+  }
+
+  .pc-biography-scroll-container {
+    padding: 4px;
+    gap: 6px;
+  }
+
+  .pc-bio-input,
+  .pc-bio-select {
+    padding: 8px 12px;
+    font-size: 12px;
+    min-height: 40px;
+  }
+
+  .pc-bio-textarea {
+    padding: 12px 16px;
+    font-size: 12px;
+    min-height: 120px;
+  }
+
+  .pc-bio-backstory {
+    min-height: 180px;
+  }
+
+  .pc-bio-notes {
+    min-height: 160px;
+  }
+
+  /* Ensure adequate touch targets */
+  .pc-bio-input:focus,
+  .pc-bio-select:focus,
+  .pc-bio-textarea:focus {
+    transform: none;
+  }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+
+  .pc-bio-input,
+  .pc-bio-select,
+  .pc-bio-textarea {
+    border-width: 3px;
+  }
+
+  .pc-bio-section-title {
+    border-bottom-width: 3px;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+
+  .pc-bio-input,
+  .pc-bio-select,
+  .pc-bio-textarea,
+  .pc-bio-section-title {
+    transition: none;
+  }
+
+  .pc-bio-input:hover,
+  .pc-bio-select:hover,
+  .pc-bio-textarea:hover {
+    transform: none;
+  }
+
+  .pc-bio-input:focus,
+  .pc-bio-select:focus,
+  .pc-bio-textarea:focus {
+    transform: none;
+  }
+}
+
+/* Dark mode optimization (if system supports it) */
+@media (prefers-color-scheme: dark) {
+  .pc-biography-tab {
+    background: linear-gradient(135deg, var(--bg-primary), rgba(15, 15, 25, 0.95));
+  }
+
+  .pc-biography-scroll-container::-webkit-scrollbar-track,
+  .pc-biography-tab::-webkit-scrollbar-track {
+    background: rgba(15, 15, 25, 0.6);
+  }
+}
+
+/* ============================================================================
+   BIOGRAPHY TAB GLOBAL OVERRIDES - FORCE STYLES TO APPLY
+   ============================================================================ */
+
+/* Force white text and gold borders for all biography inputs */
+.pc-sheet-window .pc-biography-tab input,
+.pc-sheet-window .pc-biography-tab textarea,
+.pc-sheet-window .pc-biography-tab select {
+  color: #FFFFFF !important;
+  border-color: rgba(255, 215, 0, 0.3) !important;
+  background-color: rgba(0, 0, 0, 0.3) !important;
+}
+
+/* Force gold labels for all biography fields */
+.pc-sheet-window .pc-biography-tab label {
+  color: #FFD700 !important;
+}
+
+/* Force gold section titles */
+.pc-sheet-window .pc-biography-tab h3 {
+  color: rgba(218, 165, 32, 0.95) !important;
+  /* Same gold color as active tab */
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+  text-transform: uppercase !important;
+}
+
+/* Ensure hover and focus states work */
+.pc-sheet-window .pc-biography-tab input:hover,
+.pc-sheet-window .pc-biography-tab textarea:hover,
+.pc-sheet-window .pc-biography-tab select:hover {
+  border-color: rgba(255, 215, 0, 0.5) !important;
+  background-color: rgba(0, 0, 0, 0.4) !important;
+}
+
+.pc-sheet-window .pc-biography-tab input:focus,
+.pc-sheet-window .pc-biography-tab textarea:focus,
+.pc-sheet-window .pc-biography-tab select:focus {
+  border-color: rgba(255, 215, 0, 0.7) !important;
+  background-color: rgba(0, 0, 0, 0.5) !important;
+  box-shadow: 0 0 12px rgba(255, 215, 0, 0.2) !important;
+}

@@ -1,0 +1,579 @@
+/**
+ * RogueResourceDisplay.css
+ * Styles for the Rogue resource display component
+ * Color scheme: Dark purples and blacks for stealth/shadow theme
+ */
+
+.rogue-resource-display {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 8px;
+  background: linear-gradient(180deg, rgba(75, 0, 130, 0.15) 0%, rgba(30, 20, 40, 0.2) 100%);
+  border-radius: 8px;
+  border: 1px solid rgba(138, 43, 226, 0.3);
+}
+
+/* Resource Section */
+.rogue-resource {
+  background: rgba(75, 0, 130, 0.2);
+  border-radius: 6px;
+  padding: 8px;
+  border: 1px solid rgba(138, 43, 226, 0.2);
+}
+
+.rogue-resource.available {
+  border-color: rgba(138, 43, 226, 0.4);
+}
+
+.rogue-resource.unavailable {
+  opacity: 0.6;
+}
+
+.rogue-resource.used {
+  opacity: 0.5;
+  filter: grayscale(50%);
+}
+
+/* Resource Headers */
+.resource-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: bold;
+  color: #e6ccff;
+  margin-bottom: 4px;
+}
+
+.resource-icon {
+  font-size: 16px;
+}
+
+.resource-label {
+  flex: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.resource-dice {
+  background: rgba(138, 43, 226, 0.4);
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  color: #d8b4fe;
+  font-weight: bold;
+}
+
+.resource-cost {
+  background: rgba(100, 100, 100, 0.4);
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 10px;
+  color: #cccccc;
+}
+
+.resource-count {
+  background: rgba(138, 43, 226, 0.3);
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  color: #d8b4fe;
+}
+
+/* Sneak Attack Section */
+.sneak-attack-section {
+  background: rgba(75, 0, 130, 0.25);
+  border-color: rgba(138, 43, 226, 0.3);
+}
+
+.sneak-attack-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 8px 0;
+}
+
+.dice-display {
+  display: flex;
+  gap: 2px;
+  flex-wrap: wrap;
+}
+
+.die-pip {
+  font-size: 14px;
+  opacity: 0.9;
+  transition: opacity 0.2s ease;
+}
+
+.die-pip.used {
+  opacity: 0.3;
+  filter: grayscale(100%);
+}
+
+.status-text {
+  font-size: 10px;
+  color: #aaa;
+  font-style: italic;
+}
+
+.cunning-strike-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 4px;
+  margin-top: 4px;
+}
+
+.cs-label {
+  font-size: 10px;
+  color: #b8a8d8;
+}
+
+.cs-dc {
+  font-size: 12px;
+  font-weight: bold;
+  color: #d8b4fe;
+  background: rgba(138, 43, 226, 0.3);
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+/* Cunning Action Section */
+.cunning-action-section {
+  background: rgba(30, 30, 60, 0.3);
+  border-color: rgba(100, 100, 200, 0.3);
+}
+
+.cunning-action-buttons {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.cunning-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 6px;
+  background: linear-gradient(135deg, rgba(75, 0, 130, 0.4) 0%, rgba(138, 43, 226, 0.3) 100%);
+  border: 1px solid rgba(138, 43, 226, 0.4);
+  border-radius: 6px;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.cunning-btn:hover:not(:disabled) {
+  transform: scale(1.05);
+  box-shadow: 0 0 8px rgba(138, 43, 226, 0.5);
+  background: linear-gradient(135deg, rgba(100, 0, 160, 0.5) 0%, rgba(160, 60, 255, 0.4) 100%);
+}
+
+.cunning-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.cunning-btn .btn-icon {
+  font-size: 18px;
+}
+
+.cunning-btn .btn-text {
+  font-size: 9px;
+  text-transform: uppercase;
+}
+
+/* Steady Aim Section */
+.steady-aim-section {
+  background: rgba(40, 40, 80, 0.3);
+  border-color: rgba(100, 149, 237, 0.3);
+}
+
+.steady-aim-section.active {
+  background: linear-gradient(135deg, rgba(65, 105, 225, 0.3) 0%, rgba(100, 149, 237, 0.2) 100%);
+  border-color: rgba(100, 149, 237, 0.6);
+  box-shadow: 0 0 12px rgba(100, 149, 237, 0.3);
+}
+
+.steady-aim-active {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  background: linear-gradient(135deg, rgba(65, 105, 225, 0.4) 0%, rgba(100, 149, 237, 0.3) 100%);
+  border-radius: 6px;
+  animation: steady-glow 1s ease-in-out infinite alternate;
+}
+
+@keyframes steady-glow {
+  from {
+    box-shadow: 0 0 4px rgba(100, 149, 237, 0.3);
+  }
+  to {
+    box-shadow: 0 0 12px rgba(100, 149, 237, 0.6);
+  }
+}
+
+.steady-aim-active .active-icon {
+  font-size: 20px;
+  animation: sparkle 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes sparkle {
+  from { opacity: 0.7; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1.1); }
+}
+
+.steady-aim-active .active-text {
+  font-weight: bold;
+  color: #87cefa;
+  font-size: 12px;
+}
+
+.steady-aim-info {
+  padding: 4px 8px;
+  font-size: 10px;
+  color: #aabbcc;
+}
+
+.steady-aim-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 8px 12px;
+  background: linear-gradient(135deg, rgba(65, 105, 225, 0.4) 0%, rgba(100, 149, 237, 0.3) 100%);
+  border: 1px solid rgba(100, 149, 237, 0.5);
+  border-radius: 6px;
+  color: white;
+  font-weight: bold;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-top: 6px;
+}
+
+.steady-aim-btn:hover:not(:disabled) {
+  transform: scale(1.02);
+  box-shadow: 0 0 10px rgba(100, 149, 237, 0.5);
+}
+
+.steady-aim-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Stroke of Luck Section */
+.stroke-of-luck-section {
+  background: rgba(50, 120, 50, 0.2);
+  border-color: rgba(50, 205, 50, 0.3);
+}
+
+.stroke-of-luck-section.available {
+  border-color: rgba(50, 205, 50, 0.5);
+  box-shadow: 0 0 8px rgba(50, 205, 50, 0.2);
+}
+
+/* Resource Pips */
+.resource-pips {
+  display: flex;
+  gap: 6px;
+  margin: 8px 0;
+  flex-wrap: wrap;
+}
+
+.resource-pip {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  transition: all 0.3s ease;
+}
+
+.resource-pip.luck.filled {
+  background: linear-gradient(135deg, #32cd32 0%, #228b22 100%);
+  box-shadow: 0 0 6px rgba(50, 205, 50, 0.5);
+  border: 2px solid #3cb371;
+}
+
+.resource-pip.luck.empty {
+  background: rgba(50, 50, 50, 0.5);
+  border: 2px solid rgba(50, 205, 50, 0.3);
+  opacity: 0.4;
+}
+
+.resource-pip.psionic.filled {
+  background: linear-gradient(135deg, #9370db 0%, #8a2be2 100%);
+  box-shadow: 0 0 6px rgba(138, 43, 226, 0.5);
+  border: 2px solid #ba55d3;
+}
+
+.resource-pip.psionic.empty {
+  background: rgba(50, 30, 60, 0.5);
+  border: 2px solid rgba(138, 43, 226, 0.3);
+  opacity: 0.4;
+}
+
+.resource-info {
+  padding: 4px 0;
+}
+
+.info-text {
+  font-size: 10px;
+  color: #aaa;
+  font-style: italic;
+}
+
+/* Subclass Sections */
+.subclass-section {
+  border-radius: 6px;
+  padding: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.subclass-section.soulknife {
+  background: rgba(138, 43, 226, 0.15);
+  border-color: rgba(186, 85, 211, 0.3);
+}
+
+.subclass-section.assassin {
+  background: rgba(60, 0, 0, 0.2);
+  border-color: rgba(139, 0, 0, 0.3);
+}
+
+.subclass-section.thief {
+  background: rgba(70, 50, 30, 0.2);
+  border-color: rgba(139, 90, 43, 0.3);
+}
+
+.subclass-section.arcane-trickster {
+  background: rgba(30, 60, 100, 0.2);
+  border-color: rgba(65, 105, 225, 0.3);
+}
+
+/* Psionic Dice Info */
+.psionic-dice-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+}
+
+.dice-size {
+  font-size: 14px;
+  font-weight: bold;
+  color: #ba55d3;
+  background: rgba(138, 43, 226, 0.3);
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+
+.psychic-blades-info {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  background: rgba(138, 43, 226, 0.2);
+  border-radius: 4px;
+  margin-top: 6px;
+}
+
+.feature-icon {
+  font-size: 14px;
+}
+
+.feature-name {
+  flex: 1;
+  font-size: 11px;
+  color: #d8b4fe;
+}
+
+.feature-damage {
+  font-size: 11px;
+  font-weight: bold;
+  color: #ba55d3;
+  background: rgba(0, 0, 0, 0.3);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+/* Passive Features */
+.passive-feature {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 4px;
+  margin-top: 6px;
+}
+
+.feature-info {
+  font-size: 9px;
+  color: #aaa;
+  margin-left: auto;
+}
+
+/* ========================================
+   COMPACT MODE STYLES
+   ======================================== */
+
+.rogue-resources-compact {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.rogue-resources-compact .resource-compact-btn {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.85em;
+  padding: 4px 8px;
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(138, 43, 226, 0.3);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  color: inherit;
+}
+
+.rogue-resources-compact .resource-compact-btn:hover:not(:disabled) {
+  transform: scale(1.05);
+}
+
+/* Sneak Attack compact */
+.rogue-resources-compact .resource-compact-btn.sneak-attack.available {
+  background: rgba(138, 43, 226, 0.3);
+  border-color: rgba(186, 85, 211, 0.5);
+  box-shadow: 0 0 6px rgba(138, 43, 226, 0.3);
+}
+
+.rogue-resources-compact .resource-compact-btn.sneak-attack.used {
+  opacity: 0.5;
+  filter: grayscale(50%);
+}
+
+/* Cunning Action compact */
+.cunning-action-compact-group {
+  position: relative;
+}
+
+.rogue-resources-compact .resource-compact-btn.cunning-action.available {
+  background: rgba(75, 0, 130, 0.4);
+  border-color: rgba(138, 43, 226, 0.5);
+  box-shadow: 0 0 6px rgba(138, 43, 226, 0.3);
+}
+
+.rogue-resources-compact .resource-compact-btn.cunning-action.unavailable {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.cunning-action-menu {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(30, 20, 40, 0.95);
+  border: 1px solid rgba(138, 43, 226, 0.5);
+  border-radius: 8px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  z-index: 100;
+  min-width: 100px;
+  margin-bottom: 4px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+.cunning-menu-option {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background: rgba(75, 0, 130, 0.3);
+  border: 1px solid rgba(138, 43, 226, 0.3);
+  border-radius: 4px;
+  color: #e6ccff;
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.cunning-menu-option:hover {
+  background: rgba(138, 43, 226, 0.4);
+  border-color: rgba(186, 85, 211, 0.6);
+  transform: scale(1.02);
+}
+
+.cunning-menu-option .option-icon {
+  font-size: 14px;
+}
+
+.cunning-menu-option .option-name {
+  font-weight: bold;
+}
+
+/* Steady Aim compact */
+.rogue-resources-compact .resource-compact-btn.steady-aim.available {
+  background: rgba(65, 105, 225, 0.3);
+  border-color: rgba(100, 149, 237, 0.5);
+  box-shadow: 0 0 6px rgba(100, 149, 237, 0.3);
+}
+
+.rogue-resources-compact .resource-compact-btn.steady-aim.active {
+  background: linear-gradient(135deg, rgba(65, 105, 225, 0.5) 0%, rgba(100, 149, 237, 0.4) 100%);
+  border-color: rgba(100, 149, 237, 0.7);
+  box-shadow: 0 0 10px rgba(100, 149, 237, 0.5);
+  animation: steady-glow 1s ease-in-out infinite alternate;
+}
+
+.rogue-resources-compact .resource-compact-btn.steady-aim.unavailable {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Stroke of Luck compact */
+.rogue-resources-compact .resource-compact-btn.stroke-of-luck.available {
+  background: rgba(50, 205, 50, 0.3);
+  border-color: rgba(50, 205, 50, 0.5);
+  box-shadow: 0 0 6px rgba(50, 205, 50, 0.3);
+}
+
+.rogue-resources-compact .resource-compact-btn.stroke-of-luck.unavailable {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Psionic Dice compact */
+.rogue-resources-compact .resource-compact-btn.psionic-dice {
+  background: rgba(138, 43, 226, 0.3);
+  border-color: rgba(186, 85, 211, 0.5);
+  box-shadow: 0 0 6px rgba(138, 43, 226, 0.3);
+}
+
+.rogue-resources-compact .resource-icon {
+  font-size: 14px;
+}
+
+.rogue-resources-compact .resource-count {
+  font-size: 11px;
+  font-weight: bold;
+  color: #d8b4fe;
+  background: transparent;
+  padding: 0;
+}
+
+.rogue-resources-compact .resource-label {
+  font-size: 10px;
+  color: #ccaaff;
+}

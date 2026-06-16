@@ -1,0 +1,26 @@
+{
+  "id": "gray_ooze_xmm",
+  "name": "Gray Ooze",
+  "source": "XMM",
+  "type": "ooze",
+  "role": "brute",
+  "behavior_tree": "zombie_attack_bt",
+  "weights": {
+    "damage": 1.3,
+    "survivability": 0.6,
+    "tactical": 0.2,
+    "risk": 0.2,
+    "resource": 0.5,
+    "positioning": 0.3,
+    "cohesion": 0.2,
+    "crowding": 0.2,
+    "control": 0.3
+  },
+  "tactics": {
+    "target_priorities": ["closest"],
+    "retreat_threshold": 0.0,
+    "preferred_distance": 1,
+    "avoid_oas": false
+  },
+  "triggers": []
+}

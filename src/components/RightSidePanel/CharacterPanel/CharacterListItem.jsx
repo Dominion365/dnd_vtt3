@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useState, useRef, useEffect } from 'react';
+import ReactDOM from 'react-dom';
 import './CharacterListItem.css';
 
 /**
@@ -33,17 +34,17 @@ const CharacterListItem = ({
     portrait,
     abilityScores
   } = character;
-  
+
   // Calculate ability modifiers for preview
   const getModifier = (score) => {
     const total = (score?.base || 10) + (score?.bonus || 0);
     return Math.floor((total - 10) / 2);
   };
-  
+
   const formatModifier = (mod) => {
     return mod >= 0 ? `+${mod}` : `${mod}`;
   };
-  
+
   // Helper function to display hyphen for missing values
   const displayValue = (value) => {
     if (value === null || value === undefined) return '-';
@@ -60,7 +61,7 @@ const CharacterListItem = ({
     }
     return '';
   };
-  
+
   // Get color coding for different attributes
   const getLevelColor = (level) => {
     if (!level) return 'rgba(255, 255, 255, 0.6)';
@@ -69,7 +70,7 @@ const CharacterListItem = ({
     if (level <= 15) return '#FF9800'; // Orange for high levels
     return '#F44336'; // Red for max levels
   };
-  
+
   const getClassColor = (className) => {
     if (!className) return 'rgba(255, 255, 255, 0.6)';
     const classColors = {
@@ -88,7 +89,7 @@ const CharacterListItem = ({
     };
     return classColors[className] || 'rgba(255, 255, 255, 0.6)';
   };
-  
+
   const getRaceColor = (raceName) => {
     if (!raceName) return 'rgba(255, 255, 255, 0.6)';
     const raceColors = {
@@ -104,7 +105,7 @@ const CharacterListItem = ({
     };
     return raceColors[raceName] || 'rgba(255, 255, 255, 0.6)';
   };
-  
+
   const getBackgroundColor = (backgroundName) => {
     if (!backgroundName) return 'rgba(255, 255, 255, 0.6)';
     const backgroundColors = {
@@ -123,17 +124,17 @@ const CharacterListItem = ({
     };
     return backgroundColors[backgroundName] || 'rgba(255, 255, 255, 0.6)';
   };
-  
+
   const handleViewSheet = (e) => {
     e.stopPropagation();
     onViewSheet(id);
   };
-  
+
   const handleExport = (e) => {
     e.stopPropagation();
     onExport(id);
   };
-  
+
   const handleDelete = (e) => {
     e.stopPropagation();
     onDelete(id, name);
@@ -142,10 +143,10 @@ const CharacterListItem = ({
   // Helper function to get co-op hero image paths
   const getCoopHeroImage = (characterClassName, characterName) => {
     if (!characterClassName) return null;
-    
+
     // Special character name mappings
     const charName = characterName?.toLowerCase().trim();
-    
+
     // Specific character overrides
     if (charName === 'fizwick sparklefingers') {
       return {
@@ -153,14 +154,14 @@ const CharacterListItem = ({
         token: '/assets/characterportraits/character_portraits_hero_tokens/illusionist_male_gnome_token.webp'
       };
     }
-    
+
     if (charName === 'kaelen shadowwalker') {
       return {
         portrait: '/assets/characterportraits/character_portraits_hero/gloomstalker_male_human.webp',
         token: '/assets/characterportraits/character_portraits_hero_tokens/gloomstalker_male_human_token.webp'
       };
     }
-    
+
     // Map character class names to their co-op hero image paths
     const coopHeroMap = {
       'barbarian': {
@@ -211,12 +212,12 @@ const CharacterListItem = ({
 
     // Also handle multi-class combinations like "Ranger/Gloom Stalker"
     const className = characterClassName.toLowerCase().trim();
-    
+
     // Direct match
     if (coopHeroMap[className]) {
       return coopHeroMap[className];
     }
-    
+
     // Handle multi-class with slash or dash
     const classParts = className.split(/[\/\-]/).map(part => part.trim());
     for (const part of classParts) {
@@ -224,21 +225,21 @@ const CharacterListItem = ({
         return coopHeroMap[part];
       }
     }
-    
+
     // Handle partial matches for subclasses
     for (const [key, value] of Object.entries(coopHeroMap)) {
       if (className.includes(key)) {
         return value;
       }
     }
-    
+
     return null;
   };
 
   const handleDragStart = (e) => {
     // Check if this is a co-op hero that should use the special image paths
-    const coopHero = getCoopHeroImage(characterClass);
-    
+    const coopHero = getCoopHeroImage(characterClass, name);
+
     // Create drag data for the map
     // We need to match what useGameBoardInput.js expects for character drops:
     // data.character with tokenImage and portraitPath
@@ -247,10 +248,15 @@ const CharacterListItem = ({
       character: {
         id: id,
         name: name,
-        hp: hitPoints?.current,
-        maxHp: hitPoints?.max,
-        tokenImage: coopHero?.token || token || portrait, // Use co-op hero token if available, else token, else portrait
-        portraitPath: coopHero?.portrait || portrait || token, // Use co-op hero portrait if available, else portrait, else token
+        hp: parseInt(hitPoints?.current) || 10,
+        maxHp: parseInt(hitPoints?.max) || 10,
+        ac: armorClass,
+        level: level,
+        race: race,
+        class: characterClass,
+        stats: abilityScores, // Pass ability scores as stats
+        tokenImage: token || coopHero?.token || portrait, // Use token first, then co-op hero token, then portrait
+        portraitPath: portrait || coopHero?.portrait || token, // Use portrait first, then co-op hero portrait, then token
         framePath: '/assets/frame/token-frame-blue.png', // Default frame for PCs
         themeColor: getClassColor(characterClass) // Use class color for token theme
       }
@@ -270,24 +276,274 @@ const CharacterListItem = ({
   const handleDragEnd = (e) => {
     // Reset any styles if needed
   };
-  
+
+  // Touch and drag support for mobile devices - instantaneous version using refs
+  const [showTokenPreview, setShowTokenPreview] = useState(false);
+  const [tokenPreviewPos, setTokenPreviewPos] = useState({ x: 0, y: 0 });
+  const portraitRef = useRef(null);
+
+  // Use refs for all touch state to avoid stale closures
+  const touchStateRef = useRef({
+    startPos: null,
+    isDragging: false,
+    hasMoved: false
+  });
+
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      touchStateRef.current = { startPos: null, isDragging: false, hasMoved: false };
+    };
+  }, []);
+
+  // Attach touch event listeners with { passive: false } to allow preventDefault
+  useEffect(() => {
+    const portraitEl = portraitRef.current;
+    if (!portraitEl) return;
+
+    const onTouchStart = (e) => {
+      // Only handle single touch for drag
+      if (e.touches.length !== 1) return;
+
+      e.preventDefault();
+      e.stopPropagation();
+
+      const touch = e.touches[0];
+
+      // INSTANT: Set up drag state immediately
+      touchStateRef.current = {
+        startPos: { x: touch.clientX, y: touch.clientY },
+        isDragging: true,  // Start dragging immediately!
+        hasMoved: false
+      };
+
+      // Haptic feedback immediately
+      if (navigator.vibrate) {
+        navigator.vibrate(30);
+      }
+
+      // Show token preview immediately at touch position
+      setShowTokenPreview(true);
+      setTokenPreviewPos({ x: touch.clientX, y: touch.clientY });
+
+      // Visual feedback on the list item
+      const listItem = portraitEl.closest('.character-list-item');
+      if (listItem) {
+        listItem.style.opacity = '0.6';
+        listItem.style.transform = 'scale(0.98)';
+      }
+    };
+
+    const onTouchMove = (e) => {
+      const state = touchStateRef.current;
+      if (!state.startPos || !state.isDragging) return;
+
+      e.preventDefault();
+      e.stopPropagation();
+
+      const touch = e.touches[0];
+      state.hasMoved = true;
+
+      // Update token preview position (centered on touch)
+      setTokenPreviewPos({ x: touch.clientX, y: touch.clientY });
+    };
+
+    const onTouchEnd = (e) => {
+      const state = touchStateRef.current;
+
+      // Reset visual feedback on the list item
+      const listItem = portraitEl.closest('.character-list-item');
+      if (listItem) {
+        listItem.style.opacity = '';
+        listItem.style.transform = '';
+      }
+
+      // Hide token preview
+      setShowTokenPreview(false);
+
+      if (!state.startPos || !state.isDragging) {
+        touchStateRef.current = { startPos: null, isDragging: false, hasMoved: false };
+        return;
+      }
+
+      e.preventDefault();
+      e.stopPropagation();
+
+      const touch = e.changedTouches[0];
+
+      // Check if dropped on game board - try multiple selectors
+      const gameBoard = document.querySelector('.game-canvas') ||
+        document.querySelector('.game-board-canvas') ||
+        document.querySelector('#game-board') ||
+        document.querySelector('.game-board');
+
+      if (gameBoard) {
+        const boardRect = gameBoard.getBoundingClientRect();
+        const dropX = touch.clientX;
+        const dropY = touch.clientY;
+
+        // Check if drop is within the game board
+        if (dropX >= boardRect.left && dropX <= boardRect.right &&
+          dropY >= boardRect.top && dropY <= boardRect.bottom) {
+
+          // Create the drag data
+          const coopHero = getCoopHeroImage(characterClass, name);
+          const dragData = {
+            type: 'character',
+            character: {
+              id: id,
+              name: name,
+              hp: parseInt(hitPoints?.current) || 10,
+              maxHp: parseInt(hitPoints?.max) || 10,
+              ac: armorClass,
+              level: level,
+              race: race,
+              class: characterClass,
+              stats: abilityScores,
+              tokenImage: token || coopHero?.token || portrait,
+              portraitPath: portrait || coopHero?.portrait || token,
+              framePath: '/assets/frame/token-frame-blue.png',
+              themeColor: getClassColor(characterClass)
+            }
+          };
+
+          // Dispatch custom event for GameBoard to handle
+          const dropEvent = new CustomEvent('character-drop', {
+            detail: {
+              data: dragData,
+              clientX: dropX,
+              clientY: dropY
+            }
+          });
+
+          console.log('[CharacterListItem] Touch drop dispatching character-drop event', { dropX, dropY, name });
+          document.dispatchEvent(dropEvent);
+        }
+      }
+
+      // Reset state
+      touchStateRef.current = { startPos: null, isDragging: false, hasMoved: false };
+    };
+
+    const onTouchCancel = (e) => {
+      // Reset visual feedback
+      const listItem = portraitEl.closest('.character-list-item');
+      if (listItem) {
+        listItem.style.opacity = '';
+        listItem.style.transform = '';
+      }
+
+      // Hide token preview
+      setShowTokenPreview(false);
+
+      // Reset state
+      touchStateRef.current = { startPos: null, isDragging: false, hasMoved: false };
+    };
+
+    portraitEl.addEventListener('touchstart', onTouchStart, { passive: false });
+    portraitEl.addEventListener('touchmove', onTouchMove, { passive: false });
+    portraitEl.addEventListener('touchend', onTouchEnd, { passive: false });
+    portraitEl.addEventListener('touchcancel', onTouchCancel, { passive: false });
+
+    return () => {
+      portraitEl.removeEventListener('touchstart', onTouchStart);
+      portraitEl.removeEventListener('touchmove', onTouchMove);
+      portraitEl.removeEventListener('touchend', onTouchEnd);
+      portraitEl.removeEventListener('touchcancel', onTouchCancel);
+    };
+  }, [id, name, characterClass, hitPoints, armorClass, level, race, abilityScores, token, portrait, getCoopHeroImage, getClassColor]);
+
   return (
-    <div className={`character-list-item ${isExpanded ? 'expanded' : ''}`}>
-      {/* Compact Header Line (Always Visible) */}
-      <div className="character-item-header" onClick={onToggleExpand}>
-        {/* Token/Portrait Thumbnail */}
+    <div
+      className={`character-list-item ${isExpanded ? 'expanded' : ''}`}
+      style={{
+        touchAction: 'pan-y',
+        userSelect: 'none'
+      }}
+    >
+      {/* Token Preview - Rendered via portal to document.body to avoid parent transform issues */}
+      {showTokenPreview && tokenPreviewPos && ReactDOM.createPortal(
         <div
+          className="token-preview"
+          style={{
+            position: 'fixed',
+            left: tokenPreviewPos.x,
+            top: tokenPreviewPos.y,
+            transform: 'translate(-50%, -50%)',
+            zIndex: 99999,
+            pointerEvents: 'none',
+            opacity: 0.7
+          }}
+        >
+          {(() => {
+            const coopHero = getCoopHeroImage(characterClass, name);
+            const imageSrc = coopHero?.token || token || portrait;
+            const themeColor = getClassColor(characterClass);
+
+            return (
+              <div className="token-preview-inner" style={{
+                width: '70px',
+                height: '70px',
+                borderRadius: '50%',
+                border: `3px solid ${themeColor}`,
+                background: 'rgba(0, 0, 0, 0.6)',
+                overflow: 'hidden',
+                boxShadow: `0 0 25px ${themeColor}, 0 4px 15px rgba(0,0,0,0.5)`
+              }}>
+                {imageSrc ? (
+                  <img
+                    src={imageSrc}
+                    alt={name}
+                    style={{
+                      width: '100%',
+                      height: '100%',
+                      objectFit: 'cover',
+                      borderRadius: '50%'
+                    }}
+                  />
+                ) : (
+                  <div className="token-preview-placeholder" style={{
+                    width: '100%',
+                    height: '100%',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: '28px',
+                    fontWeight: 'bold',
+                    color: themeColor,
+                    background: `linear-gradient(135deg, ${themeColor}40, ${themeColor}20)`
+                  }}>
+                    {name.charAt(0).toUpperCase()}
+                  </div>
+                )}
+              </div>
+            );
+          })()}
+        </div>,
+        document.body
+      )}
+      {/* Header with Full Name and Touch-Friendly Layout */}
+      <div className="character-item-header" onClick={onToggleExpand}>
+        {/* Token/Portrait Thumbnail - 5px bigger */}
+        <div
+          ref={portraitRef}
           className="character-portrait"
           draggable="true"
           onDragStart={handleDragStart}
           onDragEnd={handleDragEnd}
-          style={{ cursor: 'grab' }}
+          style={{
+            cursor: 'grab',
+            touchAction: 'none',
+            userSelect: 'none',
+            WebkitTouchCallout: 'none',
+            WebkitUserSelect: 'none'
+          }}
         >
           {/* Check if this is a co-op hero with specific image paths */}
           {(() => {
             const coopHero = getCoopHeroImage(characterClass, name);
             const imageSrc = coopHero?.token || token || portrait;
-            
+
             return imageSrc ? (
               <img src={imageSrc} alt={name} />
             ) : (
@@ -297,26 +553,33 @@ const CharacterListItem = ({
             );
           })()}
         </div>
-        
-        {/* Character Info in single line */}
+
+        {/* Character Info - Full name visible, compact details */}
         <div className="character-info">
-          <div className="character-name">{name}</div>
-          <div className="character-details">
-            <span style={{ color: getLevelColor(level) }}>Lvl {displayValue(level)}</span>
-            <span style={{ color: getClassColor(characterClass) }}>{displayValue(characterClass)}</span>
-            <span style={{ color: getRaceColor(race) }}>{displayValue(race)}</span>
-            <span style={{ color: getBackgroundColor(getBackgroundName(background)) }}>
-              {displayValue(getBackgroundName(background))}
+          <div className="character-name">
+            {(typeof name === 'object') ? (name.name || name.role || 'Unknown') : name}
+          </div>
+          <div className="character-quick-info">
+            <span className="info-badge" style={{ backgroundColor: getLevelColor(level) }}>
+              L{displayValue(level)}
             </span>
-            {character.type && (
-              <span className="character-source-attribution" title={`Character Type: ${character.type}`}>
-                {' • '}{character.type}
+            <span className="info-badge" style={{ backgroundColor: getClassColor(characterClass) }}>
+              {displayValue(characterClass)}
+            </span>
+            {race && (
+              <span className="info-badge" style={{ backgroundColor: getRaceColor(race) }}>
+                {displayValue(race)}
+              </span>
+            )}
+            {background && (
+              <span className="info-badge" style={{ backgroundColor: getBackgroundColor(getBackgroundName(background)) }}>
+                {displayValue(getBackgroundName(background)).substring(0, 3)}
               </span>
             )}
           </div>
         </div>
-        
-        {/* View Sheet Button */}
+
+        {/* View Sheet Button - positioned for easy touch */}
         <button
           className="view-sheet-button"
           onClick={handleViewSheet}
@@ -325,7 +588,7 @@ const CharacterListItem = ({
           📋
         </button>
       </div>
-      
+
       {/* Expanded Content */}
       {isExpanded && (
         <div className="character-item-expanded">
@@ -337,16 +600,16 @@ const CharacterListItem = ({
                 {hitPoints?.current || 0}/{hitPoints?.max || 0}
               </div>
             </div>
-            
+
             <div className="stat-box">
               <div className="stat-label">AC</div>
               <div className="stat-value">
                 {(armorClass?.total) ||
-                 ((armorClass?.base || 10) + (armorClass?.bonus || 0) + (armorClass?.shield || 0))}
+                  ((armorClass?.base || 10) + (armorClass?.bonus || 0) + (armorClass?.shield || 0))}
               </div>
             </div>
           </div>
-          
+
           {/* Ability Scores Preview */}
           {abilityScores && (
             <div className="ability-preview">
@@ -388,7 +651,7 @@ const CharacterListItem = ({
               </div>
             </div>
           )}
-          
+
           {/* Action Buttons */}
           <div className="character-actions">
             <button
@@ -398,7 +661,7 @@ const CharacterListItem = ({
             >
               📄 View Sheet
             </button>
-            
+
             <button
               className="action-button"
               onClick={handleExport}
@@ -406,7 +669,7 @@ const CharacterListItem = ({
             >
               📥 Export
             </button>
-            
+
             <button
               className="action-button danger"
               onClick={handleDelete}

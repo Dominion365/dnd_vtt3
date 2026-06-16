@@ -16,12 +16,25 @@ import * as GroundEffects from './animations/GroundEffects';
 import * as DivineEffects from './animations/DivineEffects';
 import * as NatureEffects from './animations/NatureEffects';
 import * as ElementalEffects from './animations/ElementalEffects';
+import * as LightEffects from './animations/LightEffects';
+import * as ShapeChangeEffects from './animations/ShapeChangeEffects';
 
 export const ANIMATION_TYPES = {
   GUNFIRE: 'gunfire',
   MUZZLE_FLASH: 'muzzle_flash',
   PROJECTILE: 'projectile',
+  ARROW_PROJECTILE: 'arrow_projectile',
+  BOLT_PROJECTILE: 'bolt_projectile',
   SWORD_SLASH: 'sword_slash',
+  CLAW_SLASH: 'claw_slash',
+  BITE_ATTACK: 'bite_attack',
+  HEAVY_SLAM: 'heavy_slam',
+  SPEAR_THRUST: 'spear_thrust',
+  AXE_CHOP: 'axe_chop',
+  DAGGER_STAB: 'dagger_stab',
+  PUNCH_STRIKE: 'punch_strike',
+  TAIL_SWEEP: 'tail_sweep',
+  TENTACLE_SLAM: 'tentacle_slam',
   GRENADE_THROW: 'grenade_throw',
   EXPLOSION: 'explosion',
   DEBRIS: 'debris',
@@ -44,6 +57,8 @@ export const ANIMATION_TYPES = {
   TELEPORT_FLASH: 'teleport_flash',
   AURA_SPIN: 'aura_spin',
   GROUND_EFFECT: 'ground_effect',
+  POLYMORPH: 'polymorph',
+  WILD_SHAPE: 'wild_shape',
   CHAIN_BEAM: 'chain_beam',
   DRAIN_BEAM: 'drain_beam',
   ACID_SPLATTER: 'acid_splatter',
@@ -78,6 +93,13 @@ export const ANIMATION_TYPES = {
   SANCTUARY_SHIELD: 'sanctuary_shield',
   RESTORATIVE_GLOW: 'restorative_glow',
 
+  // New Light Effects
+  HOLY_BEAM: 'holy_beam',
+  NOVA_BLAST: 'nova_blast',
+  FAIRY_LIGHTS: 'fairy_lights',
+  ENERGY_BEAM: 'energy_beam',
+  HEALING_PARTICLES: 'healing_particles',
+
   // Spell Charging Effects
   SPELL_CHARGE_AURA: 'spell_charge_aura',
   SPELL_CHARGE_VORTEX: 'spell_charge_vortex',
@@ -97,78 +119,99 @@ export const HIT_EFFECT_TYPES = {
 
 // Map animation types to render functions
 const RENDER_MAP = {
-    [ANIMATION_TYPES.MUZZLE_FLASH]: WeaponEffects.renderMuzzleFlash,
-    [ANIMATION_TYPES.PROJECTILE]: WeaponEffects.renderProjectile,
+  [ANIMATION_TYPES.MUZZLE_FLASH]: WeaponEffects.renderMuzzleFlash,
+  [ANIMATION_TYPES.PROJECTILE]: WeaponEffects.renderProjectile,
+  [ANIMATION_TYPES.ARROW_PROJECTILE]: WeaponEffects.renderArrowProjectile,
+  [ANIMATION_TYPES.BOLT_PROJECTILE]: WeaponEffects.renderBoltProjectile,
 
-    [ANIMATION_TYPES.SWORD_SLASH]: MeleeEffects.renderSwordSlash,
+  [ANIMATION_TYPES.SWORD_SLASH]: MeleeEffects.renderSwordSlash,
+  [ANIMATION_TYPES.CLAW_SLASH]: MeleeEffects.renderClawSlash,
+  [ANIMATION_TYPES.BITE_ATTACK]: MeleeEffects.renderBiteAttack,
+  [ANIMATION_TYPES.HEAVY_SLAM]: MeleeEffects.renderHeavySlam,
+  [ANIMATION_TYPES.SPEAR_THRUST]: MeleeEffects.renderSpearThrust,
+  [ANIMATION_TYPES.AXE_CHOP]: MeleeEffects.renderAxeChop,
+  [ANIMATION_TYPES.DAGGER_STAB]: MeleeEffects.renderDaggerStab,
+  [ANIMATION_TYPES.PUNCH_STRIKE]: MeleeEffects.renderPunchStrike,
+  [ANIMATION_TYPES.TAIL_SWEEP]: MeleeEffects.renderTailSweep,
+  [ANIMATION_TYPES.TENTACLE_SLAM]: MeleeEffects.renderTentacleSlam,
 
-    [ANIMATION_TYPES.GRENADE_THROW]: ExplosionEffects.renderGrenadeThrow,
-    [ANIMATION_TYPES.EXPLOSION]: ExplosionEffects.renderExplosion,
-    [ANIMATION_TYPES.DEBRIS]: ExplosionEffects.renderDebris,
+  [ANIMATION_TYPES.GRENADE_THROW]: ExplosionEffects.renderGrenadeThrow,
+  [ANIMATION_TYPES.EXPLOSION]: ExplosionEffects.renderExplosion,
+  [ANIMATION_TYPES.DEBRIS]: ExplosionEffects.renderDebris,
 
-    [ANIMATION_TYPES.HIT_IMPACT]: TokenEffects.renderHitImpact,
-    [ANIMATION_TYPES.TOKEN_SHAKE]: TokenEffects.renderTokenShake,
-    [ANIMATION_TYPES.TOKEN_FLASH]: TokenEffects.renderTokenFlash,
-    [ANIMATION_TYPES.BLOOD_SPLATTER]: TokenEffects.renderBloodSplatter,
-    [ANIMATION_TYPES.TOKEN_PUSHBACK]: TokenEffects.renderTokenPushback,
+  [ANIMATION_TYPES.HIT_IMPACT]: TokenEffects.renderHitImpact,
+  [ANIMATION_TYPES.TOKEN_SHAKE]: TokenEffects.renderTokenShake,
+  [ANIMATION_TYPES.TOKEN_FLASH]: TokenEffects.renderTokenFlash,
+  [ANIMATION_TYPES.BLOOD_SPLATTER]: TokenEffects.renderBloodSplatter,
+  [ANIMATION_TYPES.TOKEN_PUSHBACK]: TokenEffects.renderTokenPushback,
 
-    [ANIMATION_TYPES.MAGIC_MISSILE]: MagicMissile.renderMagicMissile,
+  [ANIMATION_TYPES.MAGIC_MISSILE]: MagicMissile.renderMagicMissile,
 
-    [ANIMATION_TYPES.LASER_BEAM]: BeamEffects.renderLaserBeam,
-    [ANIMATION_TYPES.SPELL_BEAM]: BeamEffects.renderLaserBeam, // Reusing laser beam for generic spell beam
-    [ANIMATION_TYPES.DRAIN_BEAM]: BeamEffects.renderDrainBeam,
-    [ANIMATION_TYPES.CHAOS_BEAM]: BeamEffects.renderChaosBeam,
+  [ANIMATION_TYPES.LASER_BEAM]: BeamEffects.renderLaserBeam,
+  [ANIMATION_TYPES.SPELL_BEAM]: BeamEffects.renderLaserBeam, // Reusing laser beam for generic spell beam
+  [ANIMATION_TYPES.DRAIN_BEAM]: BeamEffects.renderDrainBeam,
+  [ANIMATION_TYPES.CHAOS_BEAM]: BeamEffects.renderChaosBeam,
 
-    [ANIMATION_TYPES.SPELL_CONE]: AreaEffects.renderSpellCone,
-    [ANIMATION_TYPES.SHOCKWAVE]: AreaEffects.renderShockwave,
-    [ANIMATION_TYPES.RADIANT_NOVA]: AreaEffects.renderRadiantNova,
-    [ANIMATION_TYPES.SUNBURST]: AreaEffects.renderSunburst,
-    [ANIMATION_TYPES.GLITTER_BURST]: AreaEffects.renderGlitterBurst,
+  [ANIMATION_TYPES.SPELL_CONE]: AreaEffects.renderSpellCone,
+  [ANIMATION_TYPES.SHOCKWAVE]: AreaEffects.renderShockwave,
+  [ANIMATION_TYPES.RADIANT_NOVA]: AreaEffects.renderRadiantNova,
+  [ANIMATION_TYPES.SUNBURST]: AreaEffects.renderSunburst,
+  [ANIMATION_TYPES.GLITTER_BURST]: AreaEffects.renderGlitterBurst,
 
-    [ANIMATION_TYPES.FLOATING_TEXT]: StatusEffects.renderFloatingText,
-    [ANIMATION_TYPES.SLEEP_ZZZ]: StatusEffects.renderSleepZzz,
+  [ANIMATION_TYPES.FLOATING_TEXT]: StatusEffects.renderFloatingText,
+  [ANIMATION_TYPES.SLEEP_ZZZ]: StatusEffects.renderSleepZzz,
 
-    [ANIMATION_TYPES.WALL_RISE]: BarrierEffects.renderWallRise,
-    [ANIMATION_TYPES.BLADE_BARRIER]: BarrierEffects.renderBladeBarrier,
+  [ANIMATION_TYPES.WALL_RISE]: BarrierEffects.renderWallRise,
+  [ANIMATION_TYPES.BLADE_BARRIER]: BarrierEffects.renderBladeBarrier,
 
-    [ANIMATION_TYPES.TELEPORT_FLASH]: TeleportEffects.renderTeleportFlash,
+  [ANIMATION_TYPES.TELEPORT_FLASH]: TeleportEffects.renderTeleportFlash,
 
-    [ANIMATION_TYPES.AURA_SPIN]: AuraEffects.renderAuraSpin,
-    [ANIMATION_TYPES.SPIRIT_GUARDIANS]: AuraEffects.renderSpiritGuardians,
-    [ANIMATION_TYPES.SPELL_CHARGE_AURA]: AuraEffects.renderSpellChargeAura,
-    [ANIMATION_TYPES.SPELL_CHARGE_VORTEX]: AuraEffects.renderSpellChargeVortex,
-    [ANIMATION_TYPES.SPELL_CHARGE_RUNES]: AuraEffects.renderSpellChargeRunes,
-    [ANIMATION_TYPES.SPELL_CHARGE_SURGE]: AuraEffects.renderSpellChargeSurge,
-    [ANIMATION_TYPES.SPELL_CHARGE_RADIANCE]: AuraEffects.renderSpellChargeRadiance,
+  [ANIMATION_TYPES.AURA_SPIN]: AuraEffects.renderAuraSpin,
+  [ANIMATION_TYPES.SPIRIT_GUARDIANS]: AuraEffects.renderSpiritGuardians,
+  [ANIMATION_TYPES.SPELL_CHARGE_AURA]: AuraEffects.renderSpellChargeAura,
+  [ANIMATION_TYPES.SPELL_CHARGE_VORTEX]: AuraEffects.renderSpellChargeVortex,
+  [ANIMATION_TYPES.SPELL_CHARGE_RUNES]: AuraEffects.renderSpellChargeRunes,
+  [ANIMATION_TYPES.SPELL_CHARGE_SURGE]: AuraEffects.renderSpellChargeSurge,
+  [ANIMATION_TYPES.SPELL_CHARGE_RADIANCE]: AuraEffects.renderSpellChargeRadiance,
 
-    [ANIMATION_TYPES.GROUND_EFFECT]: GroundEffects.renderGroundEffect,
-    [ANIMATION_TYPES.ACID_SPLATTER]: GroundEffects.renderAcidSplatter,
-    [ANIMATION_TYPES.ICE_FALL]: GroundEffects.renderIceFall,
-    [ANIMATION_TYPES.GREASE_SLICK]: GroundEffects.renderGreaseSlick,
+  [ANIMATION_TYPES.GROUND_EFFECT]: GroundEffects.renderGroundEffect,
+  [ANIMATION_TYPES.ACID_SPLATTER]: GroundEffects.renderAcidSplatter,
+  [ANIMATION_TYPES.ICE_FALL]: GroundEffects.renderIceFall,
+  [ANIMATION_TYPES.GREASE_SLICK]: GroundEffects.renderGreaseSlick,
 
-    [ANIMATION_TYPES.DIVINE_PILLAR]: DivineEffects.renderDivinePillar,
-    [ANIMATION_TYPES.MOONBEAM]: DivineEffects.renderMoonbeam,
-    [ANIMATION_TYPES.SACRED_FLAME]: DivineEffects.renderSacredFlame,
-    [ANIMATION_TYPES.HEALING_PULSE]: DivineEffects.renderHealingPulse,
-    [ANIMATION_TYPES.SPIRITUAL_WEAPON]: DivineEffects.renderSpiritualWeapon,
-    [ANIMATION_TYPES.SPECTRAL_HAND]: DivineEffects.renderSpectralHand,
-    [ANIMATION_TYPES.DARK_TENDRILS]: DivineEffects.renderDarkTendrils,
-    [ANIMATION_TYPES.SANCTUARY_SHIELD]: DivineEffects.renderSanctuaryShield,
-    [ANIMATION_TYPES.RESTORATIVE_GLOW]: DivineEffects.renderRestorativeGlow,
+  [ANIMATION_TYPES.DIVINE_PILLAR]: DivineEffects.renderDivinePillar,
+  [ANIMATION_TYPES.MOONBEAM]: DivineEffects.renderMoonbeam,
+  [ANIMATION_TYPES.SACRED_FLAME]: DivineEffects.renderSacredFlame,
+  [ANIMATION_TYPES.HEALING_PULSE]: DivineEffects.renderHealingPulse,
+  [ANIMATION_TYPES.SPIRITUAL_WEAPON]: DivineEffects.renderSpiritualWeapon,
+  [ANIMATION_TYPES.SPECTRAL_HAND]: DivineEffects.renderSpectralHand,
+  [ANIMATION_TYPES.DARK_TENDRILS]: DivineEffects.renderDarkTendrils,
+  [ANIMATION_TYPES.SANCTUARY_SHIELD]: DivineEffects.renderSanctuaryShield,
+  [ANIMATION_TYPES.RESTORATIVE_GLOW]: DivineEffects.renderRestorativeGlow,
 
-    [ANIMATION_TYPES.INSECT_SWARM]: NatureEffects.renderInsectSwarm,
-    [ANIMATION_TYPES.THORN_WHIP]: NatureEffects.renderThornWhip,
-    [ANIMATION_TYPES.FAERIE_FIRE]: NatureEffects.renderFaerieFire,
-    [ANIMATION_TYPES.VINE_GROWTH]: NatureEffects.renderVineGrowth,
-    [ANIMATION_TYPES.WEB_TRAP]: NatureEffects.renderWebTrap,
+  [ANIMATION_TYPES.INSECT_SWARM]: NatureEffects.renderInsectSwarm,
+  [ANIMATION_TYPES.THORN_WHIP]: NatureEffects.renderThornWhip,
+  [ANIMATION_TYPES.FAERIE_FIRE]: NatureEffects.renderFaerieFire,
+  [ANIMATION_TYPES.VINE_GROWTH]: NatureEffects.renderVineGrowth,
+  [ANIMATION_TYPES.WEB_TRAP]: NatureEffects.renderWebTrap,
 
-    [ANIMATION_TYPES.LIGHTNING_STORM]: ElementalEffects.renderLightningStorm,
-    [ANIMATION_TYPES.METEOR_FALL]: ElementalEffects.renderMeteorFall,
-    [ANIMATION_TYPES.DARKNESS_CLOUD]: ElementalEffects.renderDarknessCloud,
-    [ANIMATION_TYPES.BONE_SPIRIT]: ElementalEffects.renderBoneSpirit,
-    [ANIMATION_TYPES.SONIC_RIPPLE]: ElementalEffects.renderSonicRipple,
-    [ANIMATION_TYPES.ICE_SHARD]: ElementalEffects.renderIceShard,
-    [ANIMATION_TYPES.ARCANE_ORB]: ElementalEffects.renderArcaneOrb
+  [ANIMATION_TYPES.LIGHTNING_STORM]: ElementalEffects.renderLightningStorm,
+  [ANIMATION_TYPES.METEOR_FALL]: ElementalEffects.renderMeteorFall,
+  [ANIMATION_TYPES.DARKNESS_CLOUD]: ElementalEffects.renderDarknessCloud,
+  [ANIMATION_TYPES.BONE_SPIRIT]: ElementalEffects.renderBoneSpirit,
+  [ANIMATION_TYPES.SONIC_RIPPLE]: ElementalEffects.renderSonicRipple,
+  [ANIMATION_TYPES.ICE_SHARD]: ElementalEffects.renderIceShard,
+  [ANIMATION_TYPES.ICE_SHARD]: ElementalEffects.renderIceShard,
+  [ANIMATION_TYPES.ARCANE_ORB]: ElementalEffects.renderArcaneOrb,
+
+  [ANIMATION_TYPES.HOLY_BEAM]: LightEffects.renderHolyBeam,
+  [ANIMATION_TYPES.NOVA_BLAST]: LightEffects.renderNovaBlast,
+  [ANIMATION_TYPES.FAIRY_LIGHTS]: LightEffects.renderFairyLights,
+  [ANIMATION_TYPES.ENERGY_BEAM]: LightEffects.renderEnergyBeam,
+  [ANIMATION_TYPES.HEALING_PARTICLES]: LightEffects.renderHealingParticles,
+
+  [ANIMATION_TYPES.POLYMORPH]: ShapeChangeEffects.renderPolymorph,
+  [ANIMATION_TYPES.WILD_SHAPE]: ShapeChangeEffects.renderWildShape
 };
 
 export class AnimationManager {
@@ -201,11 +244,11 @@ export class AnimationManager {
    * @param {Object} params - Parameters required by the specific animation
    */
   playAnimation(type, params) {
-      // Default duration if not provided
-      if (!params.duration) {
-          params.duration = 1000;
-      }
-      this.createAnimation(type, params);
+    // Default duration if not provided
+    if (!params.duration) {
+      params.duration = 1000;
+    }
+    this.createAnimation(type, params);
   }
 
   // ==========================================
@@ -241,11 +284,11 @@ export class AnimationManager {
           duration: 500,
           color: colorConfig.primary,
           trailColor: colorConfig.secondary,
-          controlPointOffset: (index % 2 === 0 ? 1 : -1) * 2
+          controlPointOffset: (index % 2 === 0 ? 1 : -1) * (1.5 + Math.random()) // More offset variance
         });
 
         setTimeout(() => {
-            this.playHitImpact(target.gridX, target.gridY, HIT_EFFECT_TYPES.FLASH);
+          this.playHitImpact(target.gridX, target.gridY, HIT_EFFECT_TYPES.FLASH);
         }, 500);
 
       }, index * 150);
@@ -266,63 +309,63 @@ export class AnimationManager {
   }
 
   playChainBeam(fromX, fromY, targets, colorConfig) {
-      const firstTarget = targets[0];
-      if (!firstTarget) return;
+    const firstTarget = targets[0];
+    if (!firstTarget) return;
 
-      this.playSpellBeam(fromX, fromY, firstTarget.gridX, firstTarget.gridY, colorConfig);
+    this.playSpellBeam(fromX, fromY, firstTarget.gridX, firstTarget.gridY, colorConfig);
 
-      for (let i = 0; i < targets.length - 1; i++) {
-          setTimeout(() => {
-              this.playSpellBeam(
-                  targets[i].gridX, targets[i].gridY,
-                  targets[i+1].gridX, targets[i+1].gridY,
-                  colorConfig
-              );
-          }, 200 * (i + 1));
-      }
+    for (let i = 0; i < targets.length - 1; i++) {
+      setTimeout(() => {
+        this.playSpellBeam(
+          targets[i].gridX, targets[i].gridY,
+          targets[i + 1].gridX, targets[i + 1].gridY,
+          colorConfig
+        );
+      }, 200 * (i + 1));
+    }
   }
 
   playDrainBeam(fromX, fromY, toX, toY, colorConfig) {
-      this.playSpellBeam(fromX, fromY, toX, toY, colorConfig);
-      setTimeout(() => {
-          this.createAnimation(ANIMATION_TYPES.DRAIN_BEAM, {
-              fromX: toX, fromY: toY,
-              toX: fromX, toY: fromY,
-              duration: 800,
-              color: colorConfig.primary
-          });
-      }, 400);
+    this.playSpellBeam(fromX, fromY, toX, toY, colorConfig);
+    setTimeout(() => {
+      this.createAnimation(ANIMATION_TYPES.DRAIN_BEAM, {
+        fromX: toX, fromY: toY,
+        toX: fromX, toY: fromY,
+        duration: 800,
+        color: colorConfig.primary
+      });
+    }, 400);
   }
 
   playTeleport(x, y, colorConfig) {
-      this.createAnimation(ANIMATION_TYPES.TELEPORT_FLASH, {
-          x,
-          y,
-          duration: 600,
-          color: colorConfig.primary,
-          secondaryColor: colorConfig.secondary
-      });
+    this.createAnimation(ANIMATION_TYPES.TELEPORT_FLASH, {
+      x,
+      y,
+      duration: 600,
+      color: colorConfig.primary,
+      secondaryColor: colorConfig.secondary
+    });
   }
 
   playAura(x, y, colorConfig) {
-      this.createAnimation(ANIMATION_TYPES.AURA_SPIN, {
-          x,
-          y,
-          duration: 2000,
-          color: colorConfig.primary
-      });
+    this.createAnimation(ANIMATION_TYPES.AURA_SPIN, {
+      x,
+      y,
+      duration: 2000,
+      color: colorConfig.primary
+    });
   }
 
   playGroundEffect(x, y, width, height, colorConfig) {
-      this.createAnimation(ANIMATION_TYPES.GROUND_EFFECT, {
-          x,
-          y,
-          width: width || 3,
-          height: height || 3,
-          duration: 3000,
-          color: colorConfig.primary,
-          secondaryColor: colorConfig.secondary
-      });
+    this.createAnimation(ANIMATION_TYPES.GROUND_EFFECT, {
+      x,
+      y,
+      width: width || 3,
+      height: height || 3,
+      duration: 3000,
+      color: colorConfig.primary,
+      secondaryColor: colorConfig.secondary
+    });
   }
 
   playSpellExplosion(x, y, colorConfig) {
@@ -337,42 +380,60 @@ export class AnimationManager {
   }
 
   playSpellCone(fromX, fromY, toX, toY, colorConfig, length = 5) {
-      const angle = Math.atan2(toY - fromY, toX - fromX);
-      this.createAnimation(ANIMATION_TYPES.SPELL_CONE, {
-          x: fromX,
-          y: fromY,
-          angle,
-          length,
-          duration: 600,
-          color: colorConfig.primary
-      });
+    const angle = Math.atan2(toY - fromY, toX - fromX);
+    this.createAnimation(ANIMATION_TYPES.SPELL_CONE, {
+      x: fromX,
+      y: fromY,
+      angle,
+      length,
+      duration: 600,
+      color: colorConfig.primary
+    });
   }
 
   playDodge(x, y) {
-      this.createAnimation(ANIMATION_TYPES.TOKEN_PUSHBACK, {
-          x,
-          y,
-          angle: Math.random() * Math.PI * 2,
-          distance: 15,
-          duration: 300
-      });
-      this.playFloatingText(x, y, "DODGE", "#00ff00");
+    this.createAnimation(ANIMATION_TYPES.TOKEN_PUSHBACK, {
+      x,
+      y,
+      angle: Math.random() * Math.PI * 2,
+      distance: 15,
+      duration: 300
+    });
+    this.playFloatingText(x, y, "DODGE", "#00ff00");
   }
 
   playSleepEffect(x, y) {
-      this.createAnimation(ANIMATION_TYPES.SLEEP_ZZZ, {
-          x,
-          y,
-          duration: 2000
-      });
+    this.createAnimation(ANIMATION_TYPES.SLEEP_ZZZ, {
+      x,
+      y,
+      duration: 2000
+    });
   }
 
   playWallRise(fromX, fromY, toX, toY, colorConfig) {
-      this.createAnimation(ANIMATION_TYPES.WALL_RISE, {
-          fromX, fromY, toX, toY,
-          duration: 1000,
-          color: colorConfig.primary
-      });
+    this.createAnimation(ANIMATION_TYPES.WALL_RISE, {
+      fromX, fromY, toX, toY,
+      duration: 1000,
+      color: colorConfig.primary
+    });
+  }
+
+  playPolymorph(x, y, size, colorConfig) {
+    this.createAnimation(ANIMATION_TYPES.POLYMORPH, {
+      x, y,
+      size: size || 1,
+      duration: 1500,
+      color: colorConfig?.primary
+    });
+  }
+
+  playWildShape(x, y, size, colorConfig) {
+    this.createAnimation(ANIMATION_TYPES.WILD_SHAPE, {
+      x, y,
+      size: size || 1,
+      duration: 1800,
+      color: colorConfig?.primary
+    });
   }
 
   playAcidSplatter(x, y, colorConfig) {
@@ -654,6 +715,308 @@ export class AnimationManager {
     });
   }
 
+  // ==========================================
+  // Weapon Attack Animation Helpers
+  // ==========================================
+
+  /**
+   * Play a melee slash animation at target
+   * @param {number} x - Target grid X
+   * @param {number} y - Target grid Y
+   * @param {number} fromX - Attacker grid X (for direction)
+   * @param {number} fromY - Attacker grid Y (for direction)
+   */
+  playMeleeSlash(x, y, fromX = null, fromY = null) {
+    let direction = Math.random() * Math.PI * 2; // Random if no direction
+    if (fromX !== null && fromY !== null) {
+      direction = Math.atan2(y - fromY, x - fromX);
+    }
+
+    return this.createAnimation(ANIMATION_TYPES.SWORD_SLASH, {
+      x,
+      y,
+      direction,
+      radius: 30,
+      duration: 300
+    });
+  }
+
+  /**
+   * Play a claw slash animation (for creatures like rats, wolves)
+   */
+  playClawSlash(x, y, fromX = null, fromY = null) {
+    let direction = Math.PI * -0.25;
+    if (fromX !== null && fromY !== null) {
+      direction = Math.atan2(y - fromY, x - fromX);
+    }
+
+    return this.createAnimation(ANIMATION_TYPES.CLAW_SLASH, {
+      x,
+      y,
+      direction,
+      size: 25,
+      duration: 250
+    });
+  }
+
+  /**
+   * Play a bite attack animation
+   */
+  playBiteAttack(x, y, fromX = null, fromY = null) {
+    let direction = 0;
+    if (fromX !== null && fromY !== null) {
+      direction = Math.atan2(y - fromY, x - fromX);
+    }
+
+    return this.createAnimation(ANIMATION_TYPES.BITE_ATTACK, {
+      x,
+      y,
+      direction,
+      size: 20,
+      duration: 350
+    });
+  }
+
+  /**
+   * Play a heavy slam animation (hammers, mauls, greatclubs)
+   */
+  playHeavySlam(x, y, fromX = null, fromY = null) {
+    let direction = 0;
+    if (fromX !== null && fromY !== null) {
+      direction = Math.atan2(y - fromY, x - fromX);
+    }
+
+    return this.createAnimation(ANIMATION_TYPES.HEAVY_SLAM, {
+      x,
+      y,
+      direction,
+      size: 35,
+      duration: 500
+    });
+  }
+
+  /**
+   * Play a spear thrust animation
+   */
+  playSpearThrust(x, y, fromX = null, fromY = null) {
+    let direction = 0;
+    if (fromX !== null && fromY !== null) {
+      direction = Math.atan2(y - fromY, x - fromX);
+    }
+
+    return this.createAnimation(ANIMATION_TYPES.SPEAR_THRUST, {
+      x,
+      y,
+      direction,
+      length: 40,
+      duration: 350
+    });
+  }
+
+  /**
+   * Play an axe chop animation
+   */
+  playAxeChop(x, y, fromX = null, fromY = null) {
+    let direction = 0;
+    if (fromX !== null && fromY !== null) {
+      direction = Math.atan2(y - fromY, x - fromX);
+    }
+
+    return this.createAnimation(ANIMATION_TYPES.AXE_CHOP, {
+      x,
+      y,
+      direction,
+      size: 30,
+      duration: 400
+    });
+  }
+
+  /**
+   * Play a dagger stab animation
+   */
+  playDaggerStab(x, y, fromX = null, fromY = null) {
+    let direction = 0;
+    if (fromX !== null && fromY !== null) {
+      direction = Math.atan2(y - fromY, x - fromX);
+    }
+
+    return this.createAnimation(ANIMATION_TYPES.DAGGER_STAB, {
+      x,
+      y,
+      direction,
+      size: 20,
+      duration: 250
+    });
+  }
+
+  /**
+   * Play a punch/unarmed strike animation
+   */
+  playPunchStrike(x, y, fromX = null, fromY = null) {
+    let direction = 0;
+    if (fromX !== null && fromY !== null) {
+      direction = Math.atan2(y - fromY, x - fromX);
+    }
+
+    return this.createAnimation(ANIMATION_TYPES.PUNCH_STRIKE, {
+      x,
+      y,
+      direction,
+      size: 22,
+      duration: 280
+    });
+  }
+
+  /**
+   * Play a tail sweep animation (for monsters)
+   */
+  playTailSweep(x, y, fromX = null, fromY = null) {
+    let direction = 0;
+    if (fromX !== null && fromY !== null) {
+      direction = Math.atan2(y - fromY, x - fromX);
+    }
+
+    return this.createAnimation(ANIMATION_TYPES.TAIL_SWEEP, {
+      x,
+      y,
+      direction,
+      size: 40,
+      duration: 450
+    });
+  }
+
+  /**
+   * Play a tentacle slam animation (for aberrations)
+   */
+  playTentacleSlam(x, y, fromX = null, fromY = null) {
+    let direction = 0;
+    if (fromX !== null && fromY !== null) {
+      direction = Math.atan2(y - fromY, x - fromX);
+    }
+
+    return this.createAnimation(ANIMATION_TYPES.TENTACLE_SLAM, {
+      x,
+      y,
+      direction,
+      length: 35,
+      duration: 400
+    });
+  }
+
+  /**
+   * Play an arrow projectile animation
+   */
+  playArrowProjectile(fromX, fromY, toX, toY) {
+    return this.createAnimation(ANIMATION_TYPES.ARROW_PROJECTILE, {
+      fromX,
+      fromY,
+      toX,
+      toY,
+      duration: 400,
+      length: 20,
+      width: 3
+    });
+  }
+
+  /**
+   * Play a crossbow bolt projectile animation
+   */
+  playBoltProjectile(fromX, fromY, toX, toY) {
+    return this.createAnimation(ANIMATION_TYPES.BOLT_PROJECTILE, {
+      fromX,
+      fromY,
+      toX,
+      toY,
+      duration: 300,
+      length: 15,
+      width: 2
+    });
+  }
+
+  /**
+   * Determine and play the appropriate weapon attack animation
+   * @param {string} attackType - Type of attack ('melee', 'ranged', 'bite', 'claw', 'hammer', 'spear', 'axe', 'dagger', 'punch', 'tail', 'tentacle')
+   * @param {Object} attacker - Attacker entity with gridX/gridY
+   * @param {Object} target - Target entity with gridX/gridY
+   * @param {Object} options - Additional options (weaponName, ammoType)
+   */
+  playWeaponAttack(attackType, attacker, target, options = {}) {
+    const fromX = attacker.gridX;
+    const fromY = attacker.gridY;
+    const toX = target.gridX;
+    const toY = target.gridY;
+
+    switch (attackType) {
+      case 'bite':
+        return this.playBiteAttack(toX, toY, fromX, fromY);
+
+      case 'claw':
+      case 'talon':
+        return this.playClawSlash(toX, toY, fromX, fromY);
+
+      case 'ranged':
+      case 'arrow':
+        return this.playArrowProjectile(fromX, fromY, toX, toY);
+
+      case 'bolt':
+      case 'crossbow':
+        return this.playBoltProjectile(fromX, fromY, toX, toY);
+
+      case 'hammer':
+      case 'maul':
+      case 'club':
+      case 'slam':
+      case 'heavy':
+        return this.playHeavySlam(toX, toY, fromX, fromY);
+
+      case 'spear':
+      case 'pike':
+      case 'lance':
+      case 'javelin':
+      case 'trident':
+      case 'thrust':
+        return this.playSpearThrust(toX, toY, fromX, fromY);
+
+      case 'axe':
+      case 'hatchet':
+      case 'battleaxe':
+      case 'greataxe':
+      case 'chop':
+        return this.playAxeChop(toX, toY, fromX, fromY);
+
+      case 'dagger':
+      case 'knife':
+      case 'shortsword':
+      case 'stab':
+        return this.playDaggerStab(toX, toY, fromX, fromY);
+
+      case 'punch':
+      case 'unarmed':
+      case 'fist':
+      case 'kick':
+      case 'strike':
+        return this.playPunchStrike(toX, toY, fromX, fromY);
+
+      case 'tail':
+      case 'tailsweep':
+        return this.playTailSweep(toX, toY, fromX, fromY);
+
+      case 'tentacle':
+      case 'tendril':
+        return this.playTentacleSlam(toX, toY, fromX, fromY);
+
+      case 'melee':
+      case 'slash':
+      case 'sword':
+      case 'longsword':
+      case 'greatsword':
+      case 'rapier':
+      case 'scimitar':
+      default:
+        return this.playMeleeSlash(toX, toY, fromX, fromY);
+    }
+  }
+
   playFloatingText(x, y, text, color = '#ffffff') {
     return this.createAnimation(ANIMATION_TYPES.FLOATING_TEXT, {
       x,
@@ -672,8 +1035,8 @@ export class AnimationManager {
       duration: 300,
       size: 25
     });
-    
-    switch(hitEffectType) {
+
+    switch (hitEffectType) {
       case HIT_EFFECT_TYPES.SHAKE:
         this.playTokenShake(x, y);
         break;
@@ -693,7 +1056,7 @@ export class AnimationManager {
       default:
         break;
     }
-    
+
     return impactAnim;
   }
 
@@ -731,7 +1094,7 @@ export class AnimationManager {
     if (fromX !== null && fromY !== null) {
       angle = Math.atan2(y - fromY, x - fromX);
     }
-    
+
     return this.createAnimation(ANIMATION_TYPES.TOKEN_PUSHBACK, {
       x,
       y,
@@ -752,12 +1115,12 @@ export class AnimationManager {
   update(currentTime) {
     this.activeAnimations = this.activeAnimations.filter(anim => {
       const elapsed = currentTime - anim.startTime;
-      
+
       if (elapsed > anim.params.duration) {
         anim.completed = true;
         return false;
       }
-      
+
       return true;
     });
   }
@@ -768,11 +1131,11 @@ export class AnimationManager {
     this.activeAnimations.forEach(anim => {
       const progress = (currentTime - anim.startTime) / anim.params.duration;
       const renderer = RENDER_MAP[anim.type];
-      
+
       if (renderer) {
-          // Note: Some renderers might need access to activeAnimations list (like shake),
-          // but most just need params. We pass activeAnimations as 4th arg if needed (rare).
-          renderer(ctx, anim.params, progress, gridSize, offsetX, offsetY, this.activeAnimations);
+        // Note: Some renderers might need access to activeAnimations list (like shake),
+        // but most just need params. We pass activeAnimations as 4th arg if needed (rare).
+        renderer(ctx, anim.params, progress, gridSize, offsetX, offsetY, this.activeAnimations);
       }
     });
 

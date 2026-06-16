@@ -1,11 +1,11 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import FloatingFilterWindow from '../../shared/FloatingFilterWindow';
 import { FilterSection, FilterCheckboxGroup, FilterRadioGroup, FilterRangeInput } from '../../shared/filters';
-import { 
-  getDefaultItemFilters, 
-  applyItemFilters, 
+import {
+  getDefaultItemFilters,
+  applyItemFilters,
   getItemFilterOptions,
-  RARITY_NAMES 
+  RARITY_NAMES
 } from '../../../utils/itemFilterLogic';
 import { getActiveFilterCount } from '../../../utils/compendiumFilterUtils';
 import '../BestiaryFilterPanel.css';
@@ -30,18 +30,18 @@ const ItemFilterPanel = ({ filters, setFilters, items, onClose, isOpen }) => {
           'DMG': 'Dungeon Master\'s Guide',
           'XPHB': 'Eberron: Rising from the Last War',
           'MM': 'Monster Manual',
-          
+
           // Major Supplements
           'TCE': 'Tasha\'s Cauldron of Everything',
           'XGE': 'Xanathar\'s Guide to Everything',
           'SCAG': 'Sword Coast Adventurer\'s Guide',
-          
+
           // Critical Role & Acquisitions Incorporated
           'AI': 'Acquisitions Incorporated',
           'CRCotN': 'Critical Role: Call of the Netherdeep',
           'PaBTSO': 'Phandelver\'s Below: The Missing Appendix',
           'EGW': 'Explorer\'s Guide to Wildemount',
-          
+
           // Adventure Modules
           'CoS': 'Curse of Strahd',
           'SKT': 'Storm King\'s Thunder',
@@ -59,7 +59,7 @@ const ItemFilterPanel = ({ filters, setFilters, items, onClose, isOpen }) => {
           'DitLCoT': 'Dungeon of the Mad Mage',
           'VEoR': 'Vecna: Eve of Ruin',
           'IDRotF': 'Icewind Dale: Rime of the Frostmaiden',
-          
+
           // Setting Books
           'GGR': 'Guildmasters\' Guide to Ravnica',
           'ERLW': 'Explorer\'s Guide to Wildemount',
@@ -70,7 +70,7 @@ const ItemFilterPanel = ({ filters, setFilters, items, onClose, isOpen }) => {
           'FTD': 'Fizban\'s Treasury of Dragons',
           'BGG': 'Bigby Presents: Glory of the Giants',
           'EET': 'Eberron: Exploring Eberron',
-          
+
           // Recent Releases
           'BMT': 'Book of Many Things',
           'CM': 'Candlekeep Mysteries',
@@ -90,7 +90,7 @@ const ItemFilterPanel = ({ filters, setFilters, items, onClose, isOpen }) => {
           'AAG': 'Acquisitions Incorporated: Book of',
           'AitFR-AVT': 'Aurora\'s Whole Realms: Vanrakard',
           'AitFR-THP': 'Aurora\'s Whole Realms: The Pirate\'s',
-          
+
           // Special & UA
           'EEPC': 'Elemental Evil Player\'s Companion',
           'VGTM': 'Volo\'s Guide to Monsters',
@@ -100,21 +100,21 @@ const ItemFilterPanel = ({ filters, setFilters, items, onClose, isOpen }) => {
           'SCC': 'Strixhaven: Curriculum of Chaos',
           'MOT': 'Mordenkainen\'s Tome of Foes',
           'MPMM': 'Mordenkainen Presents: Monsters of the Multiverse',
-          
+
           // Legacy & Campaign Settings
           'IMR': 'Infernal Machine Rebuild',
           'BGDIA': 'Baldur\'s Gate: Descent into Avernus',
           'DC': 'Divine Contention',
           'GoS': 'Ghosts of Saltmarsh',
-          
+
           // Unearthed Arcana & Playtest
           'UATheMysticClass': 'Unearthed Arcana: The Mystic Class',
-          
+
           // Campaign Chains
           'ALCurseOfStrahd': 'Adventurers League: Curse of Strahd',
           'ALElementalEvil': 'Adventurers League: Elemental Evil',
           'ALRageOfDemons': 'Adventurers League: Rage of Demons',
-          
+
           // Misc & One-Shots
           'NRH-AT': 'Netheril: Apprentice\'s Tale',
           'NRH-TLT': 'Netheril: The Lost Tales',
@@ -132,10 +132,9 @@ const ItemFilterPanel = ({ filters, setFilters, items, onClose, isOpen }) => {
           'BAM': 'Bigby\'s Hand',
           'AZfyT': 'A-Z Fantasy Tales',
           'HAT-LMI': 'Hearth & Home: Little Magic Items',
-          'KftGV': 'Kingdoms from the Gray Vale',
-          'XMM': 'Extraordinary Magic Monsters'
+          'KftGV': 'Kingdoms from the Gray Vale'
         };
-        
+
         // Use the mapped names, fallback to code if not found
         setSourceNames(names);
       })
@@ -173,7 +172,7 @@ const ItemFilterPanel = ({ filters, setFilters, items, onClose, isOpen }) => {
     // Reset to default filters
     const defaultFilters = getDefaultItemFilters();
     setTempFilters(defaultFilters);
-    
+
     // Clear any persisted filter state in localStorage
     try {
       localStorage.removeItem('itemFilters');
@@ -288,7 +287,7 @@ const ItemFilterPanel = ({ filters, setFilters, items, onClose, isOpen }) => {
     >
       {/* Sourcebooks Filter */}
       <div className="filter-section">
-        <div 
+        <div
           className="filter-section-header"
           onClick={() => toggleSection('sources')}
         >
@@ -330,7 +329,7 @@ const ItemFilterPanel = ({ filters, setFilters, items, onClose, isOpen }) => {
 
       {/* Rarity Filter */}
       <div className="filter-section">
-        <div 
+        <div
           className="filter-section-header"
           onClick={() => toggleSection('rarities')}
         >
@@ -364,7 +363,7 @@ const ItemFilterPanel = ({ filters, setFilters, items, onClose, isOpen }) => {
 
       {/* Attunement Filter */}
       <div className="filter-section">
-        <div 
+        <div
           className="filter-section-header"
           onClick={() => toggleSection('attunement')}
         >
@@ -401,7 +400,7 @@ const ItemFilterPanel = ({ filters, setFilters, items, onClose, isOpen }) => {
 
       {/* Category/Type Filter */}
       <div className="filter-section">
-        <div 
+        <div
           className="filter-section-header"
           onClick={() => toggleSection('categories')}
         >
@@ -436,7 +435,7 @@ const ItemFilterPanel = ({ filters, setFilters, items, onClose, isOpen }) => {
       {/* Weapon Type Filter */}
       {filterOptions.weaponTypes.length > 0 && (
         <div className="filter-section">
-          <div 
+          <div
             className="filter-section-header"
             onClick={() => toggleSection('weaponTypes')}
           >
@@ -472,7 +471,7 @@ const ItemFilterPanel = ({ filters, setFilters, items, onClose, isOpen }) => {
       {/* Armor Type Filter */}
       {filterOptions.armorTypes.length > 0 && (
         <div className="filter-section">
-          <div 
+          <div
             className="filter-section-header"
             onClick={() => toggleSection('armorTypes')}
           >
@@ -507,7 +506,7 @@ const ItemFilterPanel = ({ filters, setFilters, items, onClose, isOpen }) => {
 
       {/* Weight Range Filter */}
       <div className="filter-section">
-        <div 
+        <div
           className="filter-section-header"
           onClick={() => toggleSection('weight')}
         >
@@ -565,7 +564,7 @@ const ItemFilterPanel = ({ filters, setFilters, items, onClose, isOpen }) => {
 
       {/* Value Range Filter */}
       <div className="filter-section">
-        <div 
+        <div
           className="filter-section-header"
           onClick={() => toggleSection('value')}
         >
@@ -623,7 +622,7 @@ const ItemFilterPanel = ({ filters, setFilters, items, onClose, isOpen }) => {
 
       {/* Properties Filter */}
       <div className="filter-section">
-        <div 
+        <div
           className="filter-section-header"
           onClick={() => toggleSection('properties')}
         >

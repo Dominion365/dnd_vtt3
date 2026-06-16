@@ -1,0 +1,393 @@
+/* MerchantConfigPanel.css */
+
+.merchant-config-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(4px);
+    z-index: 9000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.merchant-config-panel {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    border: 1px solid rgba(251, 191, 36, 0.3);
+    border-radius: 12px;
+    width: 520px;
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), 0 0 30px rgba(251, 191, 36, 0.1);
+    color: #e0e0e0;
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+}
+
+/* Header */
+.mcp-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 12px 12px 0 0;
+}
+
+.mcp-header-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+}
+
+.mcp-header-info h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: #fbbf24;
+}
+
+.mcp-icon {
+    font-size: 22px;
+}
+
+.mcp-entity-name {
+    font-size: 13px;
+    color: #94a3b8;
+    padding: 3px 10px;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 6px;
+}
+
+.mcp-close-btn {
+    background: none;
+    border: none;
+    color: #94a3b8;
+    font-size: 18px;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 4px;
+    transition: all 0.2s;
+}
+
+.mcp-close-btn:hover {
+    color: #ef4444;
+    background: rgba(239, 68, 68, 0.1);
+}
+
+/* Body */
+.mcp-body {
+    overflow-y: auto;
+    padding: 16px 20px;
+    flex: 1;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(251, 191, 36, 0.3) transparent;
+}
+
+.mcp-section {
+    margin-bottom: 18px;
+}
+
+.mcp-section-title {
+    margin: 0 0 8px 0;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #94a3b8;
+}
+
+/* Template Selector */
+.mcp-select {
+    width: 100%;
+    padding: 8px 12px;
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 6px;
+    color: #e0e0e0;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.mcp-select:focus {
+    outline: none;
+    border-color: #fbbf24;
+}
+
+.mcp-template-desc {
+    font-size: 11px;
+    color: #94a3b8;
+    font-style: italic;
+    margin: 6px 0 0 0;
+}
+
+/* Currency Grid */
+.mcp-currency-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+}
+
+.mcp-currency-row {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.mcp-currency-row label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.mcp-currency-input {
+    width: 70px;
+    padding: 5px 8px;
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 4px;
+    color: #e0e0e0;
+    font-size: 13px;
+    text-align: center;
+}
+
+.mcp-currency-input:focus {
+    outline: none;
+    border-color: #fbbf24;
+}
+
+/* Radio Group */
+.mcp-radio-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.mcp-radio-label {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.mcp-radio-label.active {
+    border-color: #fbbf24;
+    background: rgba(251, 191, 36, 0.1);
+    color: #fbbf24;
+}
+
+.mcp-radio-label input {
+    display: none;
+}
+
+/* Pricing */
+.mcp-pricing-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.mcp-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.mcp-field label {
+    font-size: 11px;
+    color: #94a3b8;
+}
+
+.mcp-field input[type="range"] {
+    accent-color: #fbbf24;
+}
+
+.mcp-number-input {
+    width: 70px;
+    padding: 5px 8px;
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 4px;
+    color: #e0e0e0;
+    font-size: 13px;
+}
+
+/* Random Controls */
+.mcp-random-controls {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+}
+
+.mcp-reroll-btn {
+    padding: 6px 14px;
+    background: linear-gradient(135deg, #4338ca, #6366f1);
+    border: none;
+    border-radius: 6px;
+    color: white;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+}
+
+.mcp-reroll-btn:hover:not(:disabled) {
+    transform: scale(1.02);
+    filter: brightness(1.1);
+}
+
+.mcp-reroll-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Inventory List */
+.mcp-inventory-section {
+    max-height: 200px;
+}
+
+.mcp-inventory-list {
+    max-height: 170px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(251, 191, 36, 0.3) transparent;
+}
+
+.mcp-item-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 8px;
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 4px;
+    border-left: 3px solid #64748b;
+}
+
+.mcp-item-row.common {
+    border-left-color: #64748b;
+}
+
+.mcp-item-row.uncommon {
+    border-left-color: #22c55e;
+}
+
+.mcp-item-row.rare {
+    border-left-color: #3b82f6;
+}
+
+.mcp-item-row.epic {
+    border-left-color: #a855f7;
+}
+
+.mcp-item-row.legendary {
+    border-left-color: #f59e0b;
+}
+
+.mcp-item-info {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.mcp-item-name {
+    font-size: 12px;
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.mcp-item-price {
+    font-size: 11px;
+    color: #fbbf24;
+    white-space: nowrap;
+}
+
+.mcp-base-badge {
+    font-size: 9px;
+    padding: 1px 5px;
+    background: rgba(59, 130, 246, 0.2);
+    color: #60a5fa;
+    border-radius: 3px;
+    text-transform: uppercase;
+    font-weight: 700;
+}
+
+.mcp-remove-btn {
+    background: none;
+    border: none;
+    color: #64748b;
+    font-size: 16px;
+    cursor: pointer;
+    padding: 0 4px;
+    line-height: 1;
+}
+
+.mcp-remove-btn:hover {
+    color: #ef4444;
+}
+
+.mcp-empty {
+    padding: 20px;
+    text-align: center;
+    color: #64748b;
+    font-size: 12px;
+    font-style: italic;
+}
+
+/* Footer */
+.mcp-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 12px 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 0 0 12px 12px;
+}
+
+.mcp-cancel-btn {
+    padding: 8px 18px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 6px;
+    color: #94a3b8;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.mcp-cancel-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+}
+
+.mcp-save-btn {
+    padding: 8px 22px;
+    background: linear-gradient(135deg, #b45309, #f59e0b);
+    border: none;
+    border-radius: 6px;
+    color: #1a1a2e;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.mcp-save-btn:hover {
+    transform: scale(1.02);
+    filter: brightness(1.1);
+}

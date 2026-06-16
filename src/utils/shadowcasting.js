@@ -4,14 +4,14 @@
  */
 
 const OCTANTS = [
-  { xx:  1, xy:  0, yx:  0, yy:  1 },
-  { xx:  0, xy:  1, yx:  1, yy:  0 },
-  { xx:  0, xy: -1, yx:  1, yy:  0 },
-  { xx: -1, xy:  0, yx:  0, yy:  1 },
-  { xx: -1, xy:  0, yx:  0, yy: -1 },
-  { xx:  0, xy: -1, yx: -1, yy:  0 },
-  { xx:  0, xy:  1, yx: -1, yy:  0 },
-  { xx:  1, xy:  0, yx:  0, yy: -1 },
+  { xx: 1, xy: 0, yx: 0, yy: 1 },
+  { xx: 0, xy: 1, yx: 1, yy: 0 },
+  { xx: 0, xy: -1, yx: 1, yy: 0 },
+  { xx: -1, xy: 0, yx: 0, yy: 1 },
+  { xx: -1, xy: 0, yx: 0, yy: -1 },
+  { xx: 0, xy: -1, yx: -1, yy: 0 },
+  { xx: 0, xy: 1, yx: -1, yy: 0 },
+  { xx: 1, xy: 0, yx: 0, yy: -1 },
 ];
 
 let _visibleCells;
@@ -53,69 +53,7 @@ export function calculateVisibility(visionSources, isBlockedFn = null, wallData 
   return _visibleCells;
 }
 
-/**
- * Check if a grid cell is blocked by walls
- * @param {number} gridX - Grid X coordinate
- * @param {number} gridY - Grid Y coordinate
- * @returns {boolean} True if blocked by walls
- */
-function _isCellBlockedByWalls(gridX, gridY) {
-  if (!_wallData || !Array.isArray(_wallData) || _wallData.length === 0) {
-    return false;
-  }
 
-  const sightBlockingWalls = _wallData.filter(wall => {
-    const isDoor = wall.door === 1 || wall.door === 2;
-    const isClosedOrLocked = wall.ds === 0 || wall.ds === 2;
-    const blocksSight = wall.sight === 20;
-
-    if (isDoor) {
-      return isClosedOrLocked;
-    } else {
-      return blocksSight;
-    }
-  });
-
-  // Check if any wall blocks this grid cell
-  for (const wall of sightBlockingWalls) {
-    if (!wall.c || wall.c.length !== 4) continue;
-
-    const [wx1, wy1, wx2, wy2] = wall.c;
-    
-    // Simple check: if wall is very close to this grid cell center, consider it blocking
-    // For more precision, we'd need proper line-polygon intersection, but this is a simplified approach
-    const cellCenterX = gridX + 0.5;
-    const cellCenterY = gridY + 0.5;
-    
-    // Check distance from cell center to wall line
-    const distance = _distanceToLineSegment(cellCenterX, cellCenterY, wx1, wy1, wx2, wy2);
-    
-    // If wall is very close to cell center, consider it blocking
-    if (distance < 0.3) {
-      return true;
-    }
-  }
-
-  return false;
-}
-
-/**
- * Calculate distance from point to line segment
- */
-function _distanceToLineSegment(px, py, x1, y1, x2, y2) {
-  const dx = x2 - x1;
-  const dy = y2 - y1;
-  if (dx === 0 && dy === 0) {
-    // Line is a point
-    return Math.sqrt((px - x1) ** 2 + (py - y1) ** 2);
-  }
-  
-  const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / (dx * dx + dy * dy)));
-  const projectionX = x1 + t * dx;
-  const projectionY = y1 + t * dy;
-  
-  return Math.sqrt((px - projectionX) ** 2 + (py - projectionY) ** 2);
-}
 
 function _scanOctant(depth, transform, startSlope, endSlope, originX, originY, rangeSq, mapDimensions = null, gridConfiguration = null) {
   const { xx, xy, yx, yy } = transform;
@@ -160,25 +98,23 @@ function _scanOctant(depth, transform, startSlope, endSlope, originX, originY, r
         gridWidth = null;
         gridHeight = null;
       }
-       
-      if (gridWidth !== null && gridHeight !== null) {
-        if (worldX < 0 || worldX >= gridWidth || worldY < 0 || worldY >= gridHeight) {
-          continue; // Skip if outside grid bounds
-        }
-      }
 
-      _setVisible(worldX, worldY);
+      const gridXInt = Math.floor(worldX);
+      const gridYInt = Math.floor(worldY);
 
-      // Check if cell is blocked by walls or by custom blocking function
-      const isBlockedByCustomFn = _isBlockedFn ? _isBlockedFn(worldX, worldY) : false;
-      const isBlockedByWalls = _isCellBlockedByWalls(worldX, worldY);
-      const isCurrentBlocked = isBlockedByCustomFn || isBlockedByWalls;
+      // Reveal all cells within vision range. The renderer will handle map-edge clipping.
+      // This removes the "hidden vision wall" that was preventing tokens from seeing margins.
+      _setVisible(gridXInt, gridYInt);
+
+      // Check if cell is blocked by custom blocking function
+      // If outside the formal grid bounds, assume it's NOT blocked unless it's in the sight grid
+      const isCurrentBlocked = _isBlockedFn ? _isBlockedFn(gridXInt, gridYInt) : false;
 
       if (isCurrentBlocked) {
         if (!prevRowBlocked) {
           const nextStartSlope = _getSlope(col - 0.5, row + 0.5);
           if (nextStartSlope < newStartSlope) {
-            _scanOctant(col + 1, transform, newStartSlope, nextStartSlope, originX, originY, rangeSq, mapDimensions);
+            _scanOctant(col + 1, transform, newStartSlope, nextStartSlope, originX, originY, rangeSq, mapDimensions, gridConfiguration);
           }
         }
         prevRowBlocked = true;

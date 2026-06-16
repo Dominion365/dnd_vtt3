@@ -16,15 +16,15 @@
 
 .slide-out-panel {
   position: absolute;
-  width: 340px;
-  min-height: 420px;
-  max-height: 500px;
+  width: 400px;
+  min-height: 500px;
+  max-height: 600px;
   background: var(--hud-tint-bg);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border: 1px solid var(--border-subtle);
   border-radius: 16px;
-  box-shadow: 
+  box-shadow:
     0 8px 32px rgba(0, 0, 0, 0.5),
     inset 0 1px 0 rgba(255, 255, 255, 0.1);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -59,19 +59,15 @@
   right: calc(8px + 340px * var(--hud-scale, 0.7) + 20px);
 }
 
-/* Rotation for top panels */
-.slide-out-panel.rotated {
-  transform: rotate(180deg) scale(var(--hud-scale, 0.7)) perspective(1px);
-  transform-style: preserve-3d;
-  backface-visibility: hidden;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  will-change: transform;
+/* When right sidebar is open, adjust right-side slide-out panels */
+/* The slide-out panels should move left to avoid overlapping the sidebar */
+.slide-out-panel.bottomRight.sidebar-open,
+.slide-out-panel.topRight.sidebar-open {
+  /* Add 400px (sidebar width) + 16px (gap) to the right position */
+  right: calc(8px + 340px * var(--hud-scale, 0.7) + 20px + 400px + 16px);
 }
 
-.slide-out-panel:not(.rotated) {
-  transform: scale(var(--hud-scale, 0.7));
-}
+
 
 .slide-out-header {
   padding: 12px 16px;
@@ -328,6 +324,126 @@
   box-shadow: 0 0 20px var(--accent-purple-glow);
 }
 
+/* Custom Dropdown for Character Selection */
+.hud-custom-dropdown {
+  position: relative;
+  width: 100%;
+}
+
+.hud-dropdown-toggle {
+  width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  background: rgba(40, 40, 60, 0.6);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-align: left;
+  transition: all 0.2s ease;
+}
+
+.hud-dropdown-toggle:hover {
+  background: rgba(60, 60, 80, 0.8);
+  border-color: var(--border-active);
+}
+
+.hud-dropdown-toggle::after {
+  content: '▼';
+  font-size: 0.6rem;
+  margin-left: 8px;
+  opacity: 0.7;
+  transition: transform 0.2s ease;
+}
+
+.hud-custom-dropdown.open .hud-dropdown-toggle::after {
+  transform: rotate(180deg);
+}
+
+.hud-dropdown-options {
+  position: absolute;
+  bottom: 100%;
+  /* Default opens upwards */
+  left: 0;
+  right: 0;
+  background: var(--hud-tint-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border-active);
+  border-radius: 8px;
+  margin-bottom: 4px;
+  max-height: 250px;
+  overflow-y: auto;
+  z-index: 10000;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.8);
+  animation: hud-dropdown-fade-in 0.2s ease;
+}
+
+.hud-dropdown-options::-webkit-scrollbar {
+  width: 6px;
+}
+
+.hud-dropdown-options::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 3px;
+}
+
+.hud-dropdown-options::-webkit-scrollbar-thumb {
+  background: rgba(155, 89, 182, 0.4);
+  border-radius: 3px;
+}
+
+.hud-dropdown-options::-webkit-scrollbar-thumb:hover {
+  background: rgba(155, 89, 182, 0.6);
+}
+
+/* For top HUDs, let's allow it to open downwards if preferred, 
+   but bottom:100% actually works visually correct (downward on screen) when parent is rotated 180deg */
+
+.hud-dropdown-option {
+  padding: 10px 12px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  transition: all 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hud-dropdown-option:hover {
+  background: rgba(155, 89, 182, 0.3);
+  color: var(--text-primary);
+}
+
+.hud-dropdown-option.selected {
+  background: rgba(155, 89, 182, 0.5);
+  border-left: 3px solid var(--accent-purple);
+}
+
+.hud-dropdown-option-name {
+  font-weight: 600;
+}
+
+.hud-dropdown-option-meta {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+@keyframes hud-dropdown-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 /* ============================================
    FACTION STANDINGS PANEL
    ============================================ */
@@ -439,7 +555,7 @@
   top: -2px;
   width: 4px;
   height: 10px;
-  background: white;
+  background: rgba(255, 255, 255, 0.8);
   border-radius: 2px;
   transform: translateX(-50%);
 }

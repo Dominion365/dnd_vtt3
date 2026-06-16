@@ -1,0 +1,372 @@
+/**
+ * ClericResourceDisplay.css
+ * Styles for Cleric resource display in the HUD
+ */
+
+/* Compact mode styles */
+.cleric-resources-compact {
+  display: flex;
+  gap: 8px;
+  padding: 4px 0;
+  flex-wrap: wrap;
+}
+
+.cleric-resources-compact .resource-compact {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  background: rgba(255, 215, 0, 0.15);
+  border-radius: 4px;
+  font-size: 0.85em;
+  border: 1px solid rgba(255, 215, 0, 0.3);
+}
+
+.cleric-resources-compact .resource-icon {
+  font-size: 1em;
+}
+
+.cleric-resources-compact .resource-count {
+  color: #ffd700;
+  font-weight: bold;
+}
+
+/* Full display styles */
+.cleric-resources-display {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  background: linear-gradient(135deg, rgba(255, 215, 0, 0.1) 0%, rgba(255, 215, 0, 0.05) 100%);
+  border-radius: 8px;
+  border: 1px solid rgba(255, 215, 0, 0.3);
+}
+
+/* Spell Save DC */
+.cleric-save-dc {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  background: rgba(255, 215, 0, 0.15);
+  border-radius: 6px;
+  border: 1px solid rgba(255, 215, 0, 0.3);
+}
+
+.cleric-save-dc .dc-icon {
+  font-size: 1em;
+}
+
+.cleric-save-dc .dc-label {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.85em;
+}
+
+.cleric-save-dc .dc-value {
+  margin-left: auto;
+  color: #ffd700;
+  font-weight: bold;
+  font-size: 1.1em;
+}
+
+/* Resource blocks */
+.cleric-resource {
+  padding: 8px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: all 0.2s ease;
+}
+
+.cleric-resource.available {
+  border-color: rgba(255, 215, 0, 0.5);
+  box-shadow: 0 0 8px rgba(255, 215, 0, 0.2);
+}
+
+.cleric-resource.unavailable {
+  opacity: 0.6;
+}
+
+.cleric-resource .resource-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.cleric-resource .resource-icon {
+  font-size: 1.1em;
+}
+
+.cleric-resource .resource-label {
+  flex: 1;
+  color: #ffd700;
+  font-weight: 600;
+  font-size: 0.9em;
+}
+
+.cleric-resource .resource-count {
+  color: rgba(255, 255, 255, 0.9);
+  font-weight: bold;
+  font-size: 0.95em;
+}
+
+/* Resource pips */
+.cleric-resource .resource-pips {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+.cleric-resource .resource-pip {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 215, 0, 0.5);
+  transition: all 0.2s ease;
+}
+
+.cleric-resource .resource-pip.filled {
+  background: linear-gradient(135deg, #ffd700 0%, #ffaa00 100%);
+  box-shadow: 0 0 6px rgba(255, 215, 0, 0.6);
+}
+
+.cleric-resource .resource-pip.empty {
+  background: rgba(0, 0, 0, 0.5);
+}
+
+/* Intervention pips */
+.cleric-resource .resource-pip.intervention.filled {
+  background: linear-gradient(135deg, #ffffff 0%, #ffd700 100%);
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.6);
+}
+
+/* Warding Flare pips */
+.cleric-resource .resource-pip.flare.filled {
+  background: linear-gradient(135deg, #ffff00 0%, #ffa500 100%);
+  box-shadow: 0 0 6px rgba(255, 255, 0, 0.6);
+}
+
+/* War Priest pips */
+.cleric-resource .resource-pip.war.filled {
+  background: linear-gradient(135deg, #ff4444 0%, #cc0000 100%);
+  box-shadow: 0 0 6px rgba(255, 68, 68, 0.6);
+}
+
+/* Resource info */
+.cleric-resource .resource-info {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cleric-resource .info-text {
+  font-size: 0.75em;
+  color: rgba(255, 255, 255, 0.6);
+  font-style: italic;
+}
+
+.cleric-resource .info-text.bonus {
+  color: #4caf50;
+}
+
+/* Channel Divinity buttons */
+.channel-divinity-buttons {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+/* Use buttons */
+.cleric-resource .use-button {
+  flex: 1;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 4px;
+  font-size: 0.8em;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  background: linear-gradient(135deg, #ffd700 0%, #cc9900 100%);
+  color: #000;
+}
+
+.cleric-resource .use-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(255, 215, 0, 0.4);
+}
+
+.cleric-resource .use-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.cleric-resource .use-button.divine-spark {
+  background: linear-gradient(135deg, #ffffcc 0%, #ffd700 100%);
+}
+
+.cleric-resource .use-button.turn-undead {
+  background: linear-gradient(135deg, #ffdd66 0%, #ffaa00 100%);
+}
+
+.cleric-resource .use-button.intervention {
+  background: linear-gradient(135deg, #ffffff 0%, #ffd700 100%);
+  width: 100%;
+  margin-top: 8px;
+}
+
+.cleric-resource .use-button.war {
+  background: linear-gradient(135deg, #ff6666 0%, #cc0000 100%);
+  color: #fff;
+  width: 100%;
+  margin-top: 8px;
+}
+
+/* Domain info blocks */
+.cleric-resource.life-domain-info,
+.cleric-resource.trickery-domain-info {
+  background: rgba(76, 175, 80, 0.15);
+  border-color: rgba(76, 175, 80, 0.3);
+}
+
+.cleric-resource.trickery-domain-info {
+  background: rgba(156, 39, 176, 0.15);
+  border-color: rgba(156, 39, 176, 0.3);
+}
+
+/* Blessed Strikes indicator */
+.blessed-strikes-indicator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background: rgba(255, 215, 0, 0.2);
+  border-radius: 6px;
+  border: 1px dashed rgba(255, 215, 0, 0.4);
+}
+
+.blessed-strikes-indicator .bs-icon {
+  font-size: 1em;
+}
+
+.blessed-strikes-indicator .bs-label {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 0.85em;
+  font-weight: 500;
+}
+
+.blessed-strikes-indicator .bs-info {
+  margin-left: auto;
+  color: #ffd700;
+  font-weight: bold;
+  font-size: 0.9em;
+}
+
+/* Channel Divinity specific styling */
+.cleric-resource.channel-divinity {
+  background: linear-gradient(135deg, rgba(255, 215, 0, 0.15) 0%, rgba(0, 0, 0, 0.3) 100%);
+}
+
+.cleric-resource.channel-divinity.available {
+  border-color: rgba(255, 215, 0, 0.6);
+}
+
+/* Divine Intervention specific styling */
+.cleric-resource.divine-intervention {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.15) 0%, rgba(0, 0, 0, 0.3) 100%);
+}
+
+.cleric-resource.divine-intervention.available {
+  border-color: rgba(255, 255, 255, 0.5);
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.2);
+}
+
+/* Warding Flare specific styling */
+.cleric-resource.warding-flare {
+  background: linear-gradient(135deg, rgba(255, 255, 0, 0.15) 0%, rgba(0, 0, 0, 0.3) 100%);
+}
+
+.cleric-resource.warding-flare.available {
+  border-color: rgba(255, 255, 0, 0.5);
+}
+
+/* War Priest specific styling */
+.cleric-resource.war-priest {
+  background: linear-gradient(135deg, rgba(255, 68, 68, 0.15) 0%, rgba(0, 0, 0, 0.3) 100%);
+}
+
+.cleric-resource.war-priest.available {
+  border-color: rgba(255, 68, 68, 0.5);
+}
+
+/* Animations */
+@keyframes divine-pulse {
+  0%, 100% {
+    box-shadow: 0 0 6px rgba(255, 215, 0, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 12px rgba(255, 215, 0, 0.8);
+  }
+}
+
+.cleric-resource.available .resource-pip.filled {
+  animation: divine-pulse 2s ease-in-out infinite;
+}
+
+/* Compact action buttons */
+.channel-divinity-compact-group {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.cleric-resources-compact .resource-compact-btn {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.85em;
+  padding: 4px 8px;
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(255, 215, 0, 0.3);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  color: inherit;
+}
+
+.cleric-resources-compact .resource-compact-btn:hover:not(:disabled) {
+  transform: scale(1.05);
+}
+
+.cleric-resources-compact .resource-compact-btn.available {
+  background: rgba(180, 150, 50, 0.3);
+  border-color: rgba(255, 215, 0, 0.5);
+  box-shadow: 0 0 6px rgba(255, 215, 0, 0.3);
+}
+
+.cleric-resources-compact .resource-compact-btn.available:hover {
+  background: rgba(200, 170, 50, 0.5);
+  box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+}
+
+.cleric-resources-compact .resource-compact-btn.unavailable {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.cleric-resources-compact .resource-compact-btn.divine-intervention.available {
+  background: rgba(200, 150, 255, 0.4);
+  border-color: rgba(220, 180, 255, 0.6);
+  box-shadow: 0 0 8px rgba(200, 150, 255, 0.4);
+}
+
+.cleric-resources-compact .resource-compact-btn.war-priest.available {
+  background: rgba(200, 50, 50, 0.4);
+  border-color: rgba(255, 100, 100, 0.6);
+}
+
+.cleric-resources-compact .resource-compact-btn.warding-flare.available {
+  background: rgba(255, 255, 100, 0.3);
+  border-color: rgba(255, 255, 150, 0.6);
+}

@@ -10,7 +10,7 @@ import '../PCSheet.css';
  * DetailsTab - Main Details tab container
  * Phase 5-6: Two-column layout (Skills | Saves, Senses, Tools & Languages)
  */
-const DetailsTab = ({ character }) => {
+const DetailsTab = ({ character, isEditMode = false }) => {
 return (
   <div className={`pc-details-tab pc-sheet-font-${character.settings?.display?.fontSize || 'medium'}`}>
     <div className="pc-details-column pc-details-skills-column">
@@ -21,7 +21,7 @@ return (
       <SavingThrows character={character} />
       <SensesDisplay character={character} />
       <ToolProficiencies character={character} />
-      <LanguagesList character={character} />
+      <LanguagesList character={character} isEditMode={isEditMode} />
     </div>
   </div>
 );

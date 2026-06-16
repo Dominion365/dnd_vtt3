@@ -65,6 +65,7 @@ const getDefaultPosition = (corner, width = 350) => {
  * @param {string} className - Additional CSS classes
  * @param {boolean} enableSounds - Whether to play sound effects (default: true)
  * @param {number} animationDuration - Duration of entrance/exit animations in ms (default: 250)
+ * @param {number} uiScale - UI scale multiplier for responsive sizing (default: 1)
  */
 const HudPopup = memo(({ 
   title,
@@ -76,15 +77,36 @@ const HudPopup = memo(({
   height = 'auto',
   zIndex = 1000,
   className = '',
-  enableSounds = true,
-  animationDuration = 250
+  enableSounds = false, // Disabled by default - sounds can be distracting during rest mode
+  animationDuration = 250,
+  uiScale = 1,
+  popupId // Unique identifier for position persistence
 }) => {
   const isRotated = corner === 'topLeft' || corner === 'topRight';
   const popupRef = useRef(null);
   
-  const [position, setPosition] = useState(
-    initialPosition || getDefaultPosition(corner, width)
-  );
+  // Load saved position from localStorage on mount
+  const getInitialPosition = useCallback(() => {
+    if (popupId) {
+      try {
+        const savedKey = `hud-popup-position-${popupId}`;
+        const savedPosition = localStorage.getItem(savedKey);
+        if (savedPosition) {
+          const parsed = JSON.parse(savedPosition);
+          // Check if saved position is still within viewport bounds
+          if (parsed.x >= 0 && parsed.x <= window.innerWidth - width &&
+              parsed.y >= 0 && parsed.y <= window.innerHeight - 100) {
+            return parsed;
+          }
+        }
+      } catch (e) {
+        console.warn('[HudPopup] Failed to load saved position:', e);
+      }
+    }
+    return initialPosition || getDefaultPosition(corner, width);
+  }, [popupId, initialPosition, corner, width]);
+  
+  const [position, setPosition] = useState(getInitialPosition);
   const [isDragging, setIsDragging] = useState(false);
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
   const [isClosing, setIsClosing] = useState(false);
@@ -105,6 +127,16 @@ const HudPopup = memo(({
   const handleClose = useCallback(() => {
     if (isClosing) return;
     
+    // Save position to localStorage before closing
+    if (popupId) {
+      try {
+        const saveKey = `hud-popup-position-${popupId}`;
+        localStorage.setItem(saveKey, JSON.stringify(position));
+      } catch (e) {
+        console.warn('[HudPopup] Failed to save position:', e);
+      }
+    }
+    
     setIsClosing(true);
     if (enableSounds) {
       restPhaseSFX.playClose();
@@ -114,7 +146,7 @@ const HudPopup = memo(({
     setTimeout(() => {
       onClose?.();
     }, animationDuration);
-  }, [onClose, isClosing, enableSounds, animationDuration]);
+  }, [onClose, isClosing, enableSounds, animationDuration, popupId, position]);
   
   // Mouse drag handlers
   const handleMouseDown = useCallback((e) => {
@@ -140,7 +172,17 @@ const HudPopup = memo(({
   
   const handleMouseUp = useCallback(() => {
     setIsDragging(false);
-  }, []);
+    
+    // Save position when drag ends
+    if (popupId) {
+      try {
+        const saveKey = `hud-popup-position-${popupId}`;
+        localStorage.setItem(saveKey, JSON.stringify(position));
+      } catch (e) {
+        console.warn('[HudPopup] Failed to save position:', e);
+      }
+    }
+  }, [popupId, position]);
   
   // Touch drag handlers
   const handleTouchStart = useCallback((e) => {
@@ -204,14 +246,31 @@ const HudPopup = memo(({
     className
   ].filter(Boolean).join(' ');
   
+  // Apply scale transform to the popup
+  // For rotated popups (top corners), scale is applied after rotation
+  // For non-rotated popups (bottom corners), scale is applied normally
+  const getTransform = () => {
+    if (isRotated) {
+      return `rotate(180deg) scale(${uiScale})`;
+    }
+    return `scale(${uiScale})`;
+  };
+
   const popupStyle = {
     left: position.x,
     top: position.y,
     width,
     height,
     zIndex,
-    transform: isRotated ? 'rotate(180deg)' : 'none',
-    '--animation-duration': `${animationDuration}ms`
+    transform: getTransform(),
+    '--animation-duration': `${animationDuration}ms`,
+    '--ui-scale': uiScale,
+    // Force hardware acceleration and improve rendering quality for rotated elements
+    willChange: 'transform',
+    backfaceVisibility: 'hidden',
+    WebkitFontSmoothing: 'antialiased',
+    MozOsxFontSmoothing: 'grayscale',
+    transformStyle: 'preserve-3d'
   };
   
   return createPortal(

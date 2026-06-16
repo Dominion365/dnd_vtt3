@@ -454,7 +454,7 @@ const InitiativeRollOverlay = ({
     }
   }, [phase, allAccepted, playerResults, enemyResults, players, onComplete]);
   
-  // Handle prompt tap/click
+  // Handle prompt tap/click - immediate response, no delay
   useEffect(() => {
     if (phase !== 'prompt') return;
     
@@ -465,15 +465,12 @@ const InitiativeRollOverlay = ({
       }
     };
     
-    // Add listeners after brief delay
-    const timer = setTimeout(() => {
-      document.addEventListener('click', handleClick);
-      document.addEventListener('touchstart', handleClick);
-      document.addEventListener('keydown', handleKeyDown);
-    }, 500);
+    // Add listeners immediately for instant response
+    document.addEventListener('click', handleClick);
+    document.addEventListener('touchstart', handleClick);
+    document.addEventListener('keydown', handleKeyDown);
     
     return () => {
-      clearTimeout(timer);
       document.removeEventListener('click', handleClick);
       document.removeEventListener('touchstart', handleClick);
       document.removeEventListener('keydown', handleKeyDown);

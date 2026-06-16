@@ -1,0 +1,739 @@
+/**
+ * WizardResourceDisplay.css
+ * Arcane-themed styling for Wizard HUD resources
+ * Base: Deep blue (#1a237e), arcane purple (#7b1fa2)
+ * Subclass colors:
+ *   - Abjurer: Shield blue (#0288d1), protective silver (#cfd8dc)
+ *   - Diviner: Eye gold (#ffc107), mystic purple (#9c27b0)
+ *   - Evoker: Fire orange (#ff5722), energy yellow (#ffeb3b)
+ *   - Illusionist: Shimmer silver (#90a4ae), ethereal cyan (#00bcd4)
+ */
+
+/* ========================================================================
+   COMPACT MODE STYLES
+   ======================================================================== */
+
+.wizard-resources-compact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  background: linear-gradient(135deg, rgba(26, 35, 126, 0.2), rgba(123, 31, 162, 0.15));
+  border-radius: 6px;
+  border: 1px solid rgba(123, 31, 162, 0.3);
+  position: relative;
+}
+
+.wizard-resources-compact .resource-compact-btn {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  border: 1px solid rgba(123, 31, 162, 0.4);
+  background: linear-gradient(180deg, rgba(26, 35, 126, 0.6), rgba(26, 35, 126, 0.8));
+  color: #e8eaf6;
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-width: 36px;
+  justify-content: center;
+}
+
+.wizard-resources-compact .resource-compact-btn:hover:not(:disabled) {
+  background: linear-gradient(180deg, rgba(123, 31, 162, 0.7), rgba(123, 31, 162, 0.9));
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(123, 31, 162, 0.4);
+}
+
+.wizard-resources-compact .resource-compact-btn.available {
+  border-color: rgba(123, 31, 162, 0.6);
+  box-shadow: 0 0 4px rgba(123, 31, 162, 0.3);
+}
+
+.wizard-resources-compact .resource-compact-btn.unavailable {
+  opacity: 0.5;
+  cursor: not-allowed;
+  filter: grayscale(0.5);
+}
+
+.wizard-resources-compact .resource-compact-btn .resource-icon {
+  font-size: 14px;
+}
+
+.wizard-resources-compact .resource-compact-btn .resource-count {
+  font-weight: bold;
+  font-size: 10px;
+}
+
+/* Spell DC Display */
+.wizard-resources-compact .spell-dc-display {
+  background: linear-gradient(180deg, rgba(26, 35, 126, 0.8), rgba(49, 27, 146, 0.9));
+  border-color: rgba(179, 136, 255, 0.5);
+  cursor: default;
+}
+
+/* Arcane Recovery */
+.wizard-resources-compact .arcane-recovery.available {
+  background: linear-gradient(180deg, rgba(123, 31, 162, 0.6), rgba(74, 20, 140, 0.8));
+  border-color: rgba(186, 104, 200, 0.6);
+  animation: arcane-pulse 2s ease-in-out infinite;
+}
+
+@keyframes arcane-pulse {
+  0%, 100% { box-shadow: 0 0 4px rgba(186, 104, 200, 0.4); }
+  50% { box-shadow: 0 0 10px rgba(186, 104, 200, 0.7); }
+}
+
+/* Memorize Spell */
+.wizard-resources-compact .memorize-spell.available {
+  background: linear-gradient(180deg, rgba(49, 27, 146, 0.6), rgba(26, 35, 126, 0.8));
+  border-color: rgba(149, 117, 205, 0.6);
+}
+
+/* ========================================================================
+   SUBCLASS-SPECIFIC COMPACT STYLES
+   ======================================================================== */
+
+/* Abjurer Compact */
+.wizard-resources-compact.subclass-abjurer {
+  background: linear-gradient(135deg, rgba(2, 136, 209, 0.15), rgba(26, 35, 126, 0.2));
+  border-color: rgba(2, 136, 209, 0.3);
+}
+
+.wizard-resources-compact .arcane-ward.available {
+  background: linear-gradient(180deg, rgba(2, 136, 209, 0.6), rgba(1, 87, 155, 0.8));
+  border-color: rgba(79, 195, 247, 0.6);
+  box-shadow: 0 0 6px rgba(79, 195, 247, 0.4);
+}
+
+.wizard-resources-compact .arcane-ward.depleted {
+  background: linear-gradient(180deg, rgba(55, 71, 79, 0.6), rgba(38, 50, 56, 0.8));
+  border-color: rgba(96, 125, 139, 0.4);
+}
+
+.wizard-resources-compact .projected-ward.available {
+  background: linear-gradient(180deg, rgba(0, 151, 167, 0.6), rgba(0, 96, 100, 0.8));
+  border-color: rgba(77, 208, 225, 0.6);
+}
+
+/* Diviner Compact */
+.wizard-resources-compact.subclass-diviner {
+  background: linear-gradient(135deg, rgba(255, 193, 7, 0.1), rgba(156, 39, 176, 0.15));
+  border-color: rgba(255, 193, 7, 0.3);
+}
+
+.wizard-resources-compact .portent.available {
+  background: linear-gradient(180deg, rgba(255, 193, 7, 0.5), rgba(255, 160, 0, 0.7));
+  border-color: rgba(255, 213, 79, 0.6);
+  color: #1a1a1a;
+}
+
+.wizard-resources-compact .third-eye.available {
+  background: linear-gradient(180deg, rgba(156, 39, 176, 0.6), rgba(123, 31, 162, 0.8));
+  border-color: rgba(186, 104, 200, 0.6);
+}
+
+.wizard-resources-compact .third-eye.active {
+  background: linear-gradient(180deg, rgba(255, 193, 7, 0.7), rgba(255, 160, 0, 0.9));
+  border-color: rgba(255, 213, 79, 0.8);
+  animation: eye-glow 1.5s ease-in-out infinite;
+}
+
+@keyframes eye-glow {
+  0%, 100% { box-shadow: 0 0 6px rgba(255, 193, 7, 0.5); }
+  50% { box-shadow: 0 0 14px rgba(255, 193, 7, 0.9); }
+}
+
+/* Evoker Compact */
+.wizard-resources-compact.subclass-evoker {
+  background: linear-gradient(135deg, rgba(255, 87, 34, 0.15), rgba(255, 235, 59, 0.1));
+  border-color: rgba(255, 87, 34, 0.3);
+}
+
+.wizard-resources-compact .overchannel.available {
+  background: linear-gradient(180deg, rgba(255, 87, 34, 0.6), rgba(230, 74, 25, 0.8));
+  border-color: rgba(255, 138, 101, 0.6);
+  animation: fire-flicker 0.8s ease-in-out infinite;
+}
+
+@keyframes fire-flicker {
+  0%, 100% { box-shadow: 0 0 4px rgba(255, 87, 34, 0.5); }
+  50% { box-shadow: 0 0 10px rgba(255, 235, 59, 0.7); }
+}
+
+/* Illusionist Compact */
+.wizard-resources-compact.subclass-illusionist {
+  background: linear-gradient(135deg, rgba(144, 164, 174, 0.15), rgba(0, 188, 212, 0.1));
+  border-color: rgba(144, 164, 174, 0.3);
+}
+
+.wizard-resources-compact .illusory-self.available {
+  background: linear-gradient(180deg, rgba(144, 164, 174, 0.6), rgba(96, 125, 139, 0.8));
+  border-color: rgba(176, 190, 197, 0.6);
+  animation: shimmer 2s linear infinite;
+}
+
+@keyframes shimmer {
+  0% { background-position: -100% 0; }
+  100% { background-position: 200% 0; }
+}
+
+/* ========================================================================
+   DROPDOWN PANELS
+   ======================================================================== */
+
+.portent-dropdown,
+.third-eye-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin-top: 4px;
+  padding: 8px;
+  background: linear-gradient(180deg, rgba(26, 35, 126, 0.95), rgba(49, 27, 146, 0.98));
+  border: 1px solid rgba(255, 193, 7, 0.4);
+  border-radius: 6px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  z-index: 100;
+}
+
+.portent-header,
+.third-eye-header {
+  font-size: 11px;
+  font-weight: bold;
+  color: #ffc107;
+  text-align: center;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.portent-dice-list {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.portent-die-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  border: 2px solid rgba(255, 193, 7, 0.5);
+  background: linear-gradient(180deg, rgba(255, 193, 7, 0.2), rgba(255, 160, 0, 0.3));
+  color: #fff;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.portent-die-btn:hover {
+  transform: scale(1.1);
+  box-shadow: 0 0 12px rgba(255, 193, 7, 0.6);
+}
+
+.portent-die-btn.low {
+  background: linear-gradient(180deg, rgba(244, 67, 54, 0.4), rgba(211, 47, 47, 0.5));
+  border-color: rgba(244, 67, 54, 0.6);
+}
+
+.portent-die-btn.mid {
+  background: linear-gradient(180deg, rgba(255, 193, 7, 0.3), rgba(255, 160, 0, 0.4));
+  border-color: rgba(255, 193, 7, 0.5);
+}
+
+.portent-die-btn.high {
+  background: linear-gradient(180deg, rgba(76, 175, 80, 0.4), rgba(56, 142, 60, 0.5));
+  border-color: rgba(76, 175, 80, 0.6);
+}
+
+.portent-info {
+  font-size: 9px;
+  color: rgba(255, 255, 255, 0.6);
+  text-align: center;
+}
+
+.third-eye-option-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 6px 8px;
+  margin-bottom: 4px;
+  border-radius: 4px;
+  border: 1px solid rgba(156, 39, 176, 0.4);
+  background: linear-gradient(180deg, rgba(156, 39, 176, 0.3), rgba(123, 31, 162, 0.4));
+  color: #e8eaf6;
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.third-eye-option-btn:hover {
+  background: linear-gradient(180deg, rgba(156, 39, 176, 0.5), rgba(123, 31, 162, 0.6));
+  border-color: rgba(186, 104, 200, 0.6);
+}
+
+.third-eye-option-btn .option-icon {
+  font-size: 14px;
+}
+
+.third-eye-option-btn .option-name {
+  flex: 1;
+}
+
+/* ========================================================================
+   FULL DISPLAY MODE
+   ======================================================================== */
+
+.wizard-resource-display {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  background: linear-gradient(180deg, rgba(26, 35, 126, 0.2), rgba(123, 31, 162, 0.15));
+  border-radius: 8px;
+  border: 1px solid rgba(123, 31, 162, 0.3);
+}
+
+.wizard-resource-display.subclass-abjurer {
+  border-color: rgba(2, 136, 209, 0.4);
+  background: linear-gradient(180deg, rgba(2, 136, 209, 0.1), rgba(26, 35, 126, 0.15));
+}
+
+.wizard-resource-display.subclass-diviner {
+  border-color: rgba(255, 193, 7, 0.4);
+  background: linear-gradient(180deg, rgba(255, 193, 7, 0.08), rgba(156, 39, 176, 0.12));
+}
+
+.wizard-resource-display.subclass-evoker {
+  border-color: rgba(255, 87, 34, 0.4);
+  background: linear-gradient(180deg, rgba(255, 87, 34, 0.1), rgba(255, 235, 59, 0.08));
+}
+
+.wizard-resource-display.subclass-illusionist {
+  border-color: rgba(144, 164, 174, 0.4);
+  background: linear-gradient(180deg, rgba(144, 164, 174, 0.1), rgba(0, 188, 212, 0.08));
+}
+
+.wizard-resource {
+  padding: 6px 8px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 6px;
+  border: 1px solid rgba(123, 31, 162, 0.2);
+}
+
+.wizard-resource .resource-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.wizard-resource .resource-icon {
+  font-size: 14px;
+}
+
+.wizard-resource .resource-label {
+  flex: 1;
+  font-size: 11px;
+  font-weight: 600;
+  color: #e8eaf6;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.wizard-resource .spell-dc-badge {
+  padding: 2px 6px;
+  background: linear-gradient(180deg, rgba(179, 136, 255, 0.4), rgba(149, 117, 205, 0.5));
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: bold;
+  color: #fff;
+}
+
+.wizard-resource .uses-badge,
+.wizard-resource .count-badge {
+  padding: 2px 6px;
+  background: rgba(123, 31, 162, 0.4);
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: bold;
+  color: #ce93d8;
+}
+
+.wizard-resource .action-badge {
+  padding: 2px 6px;
+  background: rgba(255, 152, 0, 0.3);
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: bold;
+  color: #ffcc80;
+}
+
+.wizard-resource .passive-badge {
+  padding: 2px 6px;
+  background: rgba(96, 125, 139, 0.4);
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: bold;
+  color: #b0bec5;
+}
+
+.wizard-resource .bonus-badge {
+  padding: 2px 6px;
+  background: rgba(76, 175, 80, 0.4);
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: bold;
+  color: #a5d6a7;
+}
+
+.wizard-resource .warning-badge {
+  padding: 2px 6px;
+  background: rgba(244, 67, 54, 0.4);
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: bold;
+  color: #ef9a9a;
+}
+
+.wizard-resource .active-badge {
+  padding: 2px 6px;
+  background: rgba(255, 193, 7, 0.5);
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: bold;
+  color: #1a1a1a;
+}
+
+/* Ability sections */
+.wizard-ability {
+  margin-top: 6px;
+  padding: 6px;
+  background: rgba(0, 0, 0, 0.15);
+  border-radius: 4px;
+  border: 1px solid rgba(123, 31, 162, 0.2);
+}
+
+.wizard-ability.unavailable {
+  opacity: 0.6;
+}
+
+.wizard-ability .ability-header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+.wizard-ability .ability-icon {
+  font-size: 12px;
+}
+
+.wizard-ability .ability-name {
+  flex: 1;
+  font-size: 10px;
+  font-weight: 600;
+  color: #e8eaf6;
+}
+
+.wizard-ability .ability-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 6px;
+}
+
+.wizard-ability .effect-info {
+  font-size: 9px;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.wizard-ability .timing {
+  font-size: 8px;
+  color: rgba(255, 255, 255, 0.5);
+  font-style: italic;
+}
+
+.wizard-ability .damage-warning {
+  font-size: 9px;
+  color: #ef9a9a;
+  font-weight: bold;
+}
+
+.wizard-ability .ability-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  padding: 6px 10px;
+  border-radius: 4px;
+  border: 1px solid rgba(123, 31, 162, 0.5);
+  background: linear-gradient(180deg, rgba(123, 31, 162, 0.5), rgba(74, 20, 140, 0.7));
+  color: #e8eaf6;
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.wizard-ability .ability-btn:hover:not(:disabled) {
+  background: linear-gradient(180deg, rgba(156, 39, 176, 0.6), rgba(123, 31, 162, 0.8));
+  box-shadow: 0 2px 8px rgba(123, 31, 162, 0.4);
+}
+
+.wizard-ability .ability-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.wizard-ability .ability-btn.dangerous {
+  background: linear-gradient(180deg, rgba(244, 67, 54, 0.5), rgba(211, 47, 47, 0.7));
+  border-color: rgba(244, 67, 54, 0.6);
+}
+
+.wizard-ability .ability-btn.dangerous:hover:not(:disabled) {
+  background: linear-gradient(180deg, rgba(244, 67, 54, 0.6), rgba(211, 47, 47, 0.8));
+  box-shadow: 0 2px 8px rgba(244, 67, 54, 0.4);
+}
+
+/* ========================================================================
+   ABJURER SPECIFIC STYLES
+   ======================================================================== */
+
+.wizard-resource.subclass-section.abjurer {
+  border-color: rgba(2, 136, 209, 0.3);
+}
+
+.ward-display {
+  margin-top: 4px;
+}
+
+.ward-bar-container {
+  position: relative;
+  height: 20px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid rgba(2, 136, 209, 0.4);
+}
+
+.ward-bar-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  background: linear-gradient(90deg, #0288d1, #4fc3f7);
+  transition: width 0.3s ease;
+  box-shadow: 0 0 8px rgba(79, 195, 247, 0.5);
+}
+
+.ward-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 11px;
+  font-weight: bold;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+.ward-info {
+  margin-top: 4px;
+}
+
+.ward-info .recharge-info {
+  font-size: 8px;
+  color: rgba(255, 255, 255, 0.5);
+  font-style: italic;
+}
+
+/* ========================================================================
+   DIVINER SPECIFIC STYLES
+   ======================================================================== */
+
+.wizard-resource.subclass-section.diviner {
+  border-color: rgba(255, 193, 7, 0.3);
+}
+
+.portent-display {
+  margin-top: 4px;
+}
+
+.portent-dice-row {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.portent-die {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  border: 2px solid rgba(255, 193, 7, 0.6);
+  background: linear-gradient(135deg, rgba(255, 193, 7, 0.2), rgba(255, 160, 0, 0.3));
+  color: #fff;
+  font-size: 20px;
+  font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+.portent-die:hover {
+  transform: scale(1.1) rotate(5deg);
+  box-shadow: 0 0 16px rgba(255, 193, 7, 0.7);
+}
+
+.portent-die.low {
+  background: linear-gradient(135deg, rgba(244, 67, 54, 0.4), rgba(211, 47, 47, 0.5));
+  border-color: rgba(244, 67, 54, 0.7);
+}
+
+.portent-die.mid {
+  background: linear-gradient(135deg, rgba(255, 193, 7, 0.3), rgba(255, 160, 0, 0.4));
+  border-color: rgba(255, 193, 7, 0.6);
+}
+
+.portent-die.high {
+  background: linear-gradient(135deg, rgba(76, 175, 80, 0.4), rgba(56, 142, 60, 0.5));
+  border-color: rgba(76, 175, 80, 0.7);
+}
+
+.portent-empty {
+  text-align: center;
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.5);
+  font-style: italic;
+  padding: 10px;
+}
+
+.portent-info .effect-info {
+  font-size: 9px;
+  color: rgba(255, 255, 255, 0.6);
+  text-align: center;
+}
+
+.third-eye-options {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.third-eye-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 4px;
+  border: 1px solid rgba(156, 39, 176, 0.4);
+  background: linear-gradient(180deg, rgba(156, 39, 176, 0.3), rgba(123, 31, 162, 0.4));
+  color: #e8eaf6;
+  font-size: 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.third-eye-btn:hover {
+  background: linear-gradient(180deg, rgba(156, 39, 176, 0.5), rgba(123, 31, 162, 0.6));
+  border-color: rgba(186, 104, 200, 0.6);
+  box-shadow: 0 2px 8px rgba(156, 39, 176, 0.3);
+}
+
+.third-eye-btn .option-icon {
+  font-size: 14px;
+}
+
+.third-eye-btn .option-name {
+  flex: 1;
+}
+
+/* ========================================================================
+   EVOKER SPECIFIC STYLES
+   ======================================================================== */
+
+.wizard-resource.subclass-section.evoker {
+  border-color: rgba(255, 87, 34, 0.3);
+}
+
+.wizard-resource.subclass-section.evoker .ability-btn {
+  background: linear-gradient(180deg, rgba(255, 87, 34, 0.5), rgba(230, 74, 25, 0.7));
+  border-color: rgba(255, 138, 101, 0.5);
+}
+
+.wizard-resource.subclass-section.evoker .ability-btn:hover:not(:disabled) {
+  background: linear-gradient(180deg, rgba(255, 87, 34, 0.6), rgba(230, 74, 25, 0.8));
+  box-shadow: 0 2px 8px rgba(255, 87, 34, 0.4);
+}
+
+/* ========================================================================
+   ILLUSIONIST SPECIFIC STYLES
+   ======================================================================== */
+
+.wizard-resource.subclass-section.illusionist {
+  border-color: rgba(144, 164, 174, 0.3);
+}
+
+.wizard-resource.subclass-section.illusionist .ability-btn {
+  background: linear-gradient(180deg, rgba(144, 164, 174, 0.5), rgba(96, 125, 139, 0.7));
+  border-color: rgba(176, 190, 197, 0.5);
+}
+
+.wizard-resource.subclass-section.illusionist .ability-btn:hover:not(:disabled) {
+  background: linear-gradient(180deg, rgba(0, 188, 212, 0.5), rgba(0, 151, 167, 0.7));
+  border-color: rgba(77, 208, 225, 0.6);
+  box-shadow: 0 2px 8px rgba(0, 188, 212, 0.4);
+}
+
+/* ========================================================================
+   HIGH LEVEL FEATURES
+   ======================================================================== */
+
+.wizard-resource.high-level-section {
+  border-color: rgba(179, 136, 255, 0.4);
+  background: linear-gradient(180deg, rgba(179, 136, 255, 0.1), rgba(149, 117, 205, 0.08));
+}
+
+.mastery-spells,
+.signature-spells {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.mastery-spell,
+.signature-spell {
+  padding: 3px 8px;
+  background: rgba(179, 136, 255, 0.2);
+  border-radius: 4px;
+  font-size: 9px;
+  color: #ce93d8;
+  border: 1px solid rgba(179, 136, 255, 0.3);
+}
+
+.signature-spell.available {
+  background: rgba(76, 175, 80, 0.2);
+  border-color: rgba(76, 175, 80, 0.4);
+  color: #a5d6a7;
+}
+
+.signature-spell.used {
+  background: rgba(96, 125, 139, 0.2);
+  border-color: rgba(96, 125, 139, 0.3);
+  color: #b0bec5;
+  opacity: 0.7;
+}

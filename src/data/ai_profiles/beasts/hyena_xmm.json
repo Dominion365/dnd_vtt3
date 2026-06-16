@@ -1,0 +1,30 @@
+{
+  "id": "hyena_xmm",
+  "name": "Hyena",
+  "source": "XMM",
+  "type": "beast",
+  "role": "leader",
+  "behavior_tree": "undead_leader_bt",
+  "weights": {
+    "damage": 1,
+    "survivability": 1,
+    "tactical": 1,
+    "risk": 1,
+    "resource": 1,
+    "positioning": 1,
+    "cohesion": 2,
+    "crowding": 1,
+    "control": 0
+  },
+  "tactics": {
+    "target_priorities": [
+      "healer",
+      "closest"
+    ],
+    "retreat_threshold": 0.1,
+    "preferred_distance": 1,
+    "avoid_oas": false,
+    "seek_flanking": true
+  },
+  "triggers": []
+}

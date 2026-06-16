@@ -1,0 +1,116 @@
+/**
+ * DiceSVG.css
+ * Styles for the d20 SVG component with gold styling and number overlay
+ */
+
+.dice-svg-container {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  animation: diceShake 0.3s ease-in-out;
+}
+
+.dice-svg {
+  /* Fill color is set inline via props - no glow effect */
+  transition: all 0.3s ease;
+}
+
+/* Number overlay - positioned in the center of the d20 */
+.dice-value-overlay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-weight: bold;
+  font-size: 0.85rem;
+  color: #000;
+  text-shadow: 0 0 2px rgba(255, 255, 255, 0.9), 0 0 4px rgba(255, 255, 255, 0.6);
+  pointer-events: none;
+  line-height: 1;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  text-align: center;
+}
+
+/* Animation for dice rolling */
+@keyframes diceShake {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-15deg); }
+  75% { transform: rotate(15deg); }
+}
+
+/* Critical hit effect */
+.dice-svg-container.crit .dice-svg {
+  animation: critPulse 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes critPulse {
+  0% { 
+    filter: drop-shadow(0 0 6px rgba(255, 215, 0, 0.9));
+    transform: scale(1);
+  }
+  100% { 
+    filter: drop-shadow(0 0 12px rgba(255, 215, 0, 1)) brightness(1.2);
+    transform: scale(1.1);
+  }
+}
+
+/* Fumble effect */
+.dice-svg-container.fumble {
+  animation: fumbleShake 0.3s ease-in-out infinite;
+}
+
+@keyframes fumbleShake {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  25% { transform: translateX(-2px) rotate(-5deg); }
+  75% { transform: translateX(2px) rotate(5deg); }
+}
+
+/* Fallback styling when SVG fails to load */
+.dice-svg-container.fallback .dice-svg {
+  display: none;
+}
+
+.dice-svg-container.fallback::before {
+  content: '🎲';
+  font-size: 1.2rem;
+  animation: diceShake 0.3s ease-in-out;
+}
+
+/* Size variations */
+.dice-svg-container.small {
+  width: 24px;
+  height: 24px;
+}
+
+.dice-svg-container.small .dice-value-overlay {
+  font-size: 0.7rem;
+}
+
+.dice-svg-container.large {
+  width: 48px;
+  height: 48px;
+}
+
+.dice-svg-container.large .dice-value-overlay {
+  font-size: 1.1rem;
+}
+
+/* Fumble styling */
+.dice-svg-container.fumble .dice-svg {
+  fill: #ff4444 !important;
+  filter: drop-shadow(0 0 4px rgba(255, 68, 68, 0.9));
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .dice-value-overlay {
+    color: #000;
+    text-shadow: 0 0 2px #fff, 0 0 4px #fff;
+    font-weight: 900;
+  }
+  
+  .dice-svg {
+    filter: drop-shadow(0 0 4px rgba(255, 215, 0, 1)) brightness(1.2);
+  }
+}

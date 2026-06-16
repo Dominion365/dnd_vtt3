@@ -5,14 +5,14 @@
  * for the Gauntlet faction system.
  */
 
-import { 
-    FACTIONS, 
-    getFaction, 
-    getFactionRival, 
-    STANDING_CHANGES, 
+import {
+    FACTIONS,
+    getFaction,
+    getFactionRival,
+    STANDING_CHANGES,
     DEFAULT_STANDING,
     BOONS,
-    FACTION_ITEMS 
+    FACTION_ITEMS
 } from './FactionData';
 
 /**
@@ -94,13 +94,13 @@ export const checkMissionTrigger = (trigger, combatStats, combatTracker) => {
         // ═══════════════════════════════════════════════════════════════
         case 'no_opportunity_attacks':
             return combatStats.opportunityAttacksTaken === 0;
-        
+
         case 'interrupt_spell':
             return combatStats.interruptedSpell;
-        
+
         case 'use_stealth':
             return combatStats.usedHide;
-        
+
         case 'kill_marked_target':
             // Check if player killed the strongest enemy
             return combatStats.killedStrongestEnemy || false;
@@ -110,15 +110,15 @@ export const checkMissionTrigger = (trigger, combatStats, combatTracker) => {
         // ═══════════════════════════════════════════════════════════════
         case 'destroy_equipment':
             return combatStats.destroyedEquipment || false;
-        
+
         case 'survive_heavy_damage':
             // Took 50%+ HP damage but survived
             const hpLostPercent = (combatStats.maxHp - combatStats.currentHp) / combatStats.maxHp * 100;
             return hpLostPercent >= 50 && combatStats.currentHp > 0;
-        
+
         case 'exploit_vulnerability':
             return combatStats.exploitedVulnerability || false;
-        
+
         case 'collect_item':
             return combatStats.lootedEnemy || false;
 
@@ -128,15 +128,15 @@ export const checkMissionTrigger = (trigger, combatStats, combatTracker) => {
         case 'unconventional_tactic':
             // This requires GM/system discretion - we'll track improvised weapons or environment use
             return combatStats.usedUnconventionalTactic || false;
-        
+
         case 'fungal_symbiosis':
             // This is checked before combat - player must accept the buff
             return combatStats.hasFungalBuff || false;
-        
+
         case 'win_while_afflicted':
             // Must win while poisoned, diseased, or exhausted
             return combatStats.wonWhileAfflicted || false;
-        
+
         case 'defeat_revived_enemy':
             return combatStats.killedRevivedEnemy;
 
@@ -145,14 +145,14 @@ export const checkMissionTrigger = (trigger, combatStats, combatTracker) => {
         // ═══════════════════════════════════════════════════════════════
         case 'hit_three_enemies_one_turn':
             return combatStats.maxEnemiesHitOneTurn >= 3;
-        
+
         case 'dodge_all_attacks_round':
             // Avoided all attacks in a round where at least 2 targeted you
             return combatStats.dodgedAllInRound || false;
-        
+
         case 'attack_strongest_first':
             return combatStats.attackedStrongestFirst;
-        
+
         case 'stylish_gambit':
             // GM discretion - tracked manually
             return combatStats.performedStylishGambit || false;
@@ -162,14 +162,14 @@ export const checkMissionTrigger = (trigger, combatStats, combatTracker) => {
         // ═══════════════════════════════════════════════════════════════
         case 'kill_on_round_three':
             return combatStats.killOnRoundThree || false;
-        
+
         case 'win_with_condition':
             return combatStats.tookCondition;
-        
+
         case 'kill_with_necrotic_thunder':
-            return combatStats.lastKillDamageType === 'necrotic' || 
-                   combatStats.lastKillDamageType === 'thunder';
-        
+            return combatStats.lastKillDamageType === 'necrotic' ||
+                combatStats.lastKillDamageType === 'thunder';
+
         case 'performance_check':
             return combatStats.usedShowboat;
 
@@ -178,13 +178,13 @@ export const checkMissionTrigger = (trigger, combatStats, combatTracker) => {
         // ═══════════════════════════════════════════════════════════════
         case 'kill_with_crit':
             return combatStats.critKills > 0;
-        
+
         case 'no_missed_attacks':
             return combatStats.attacks > 0 && combatStats.misses === 0;
-        
+
         case 'taunt_last_enemy':
             return combatStats.tauntedLastEnemy;
-        
+
         case 'end_adjacent_to_ally':
             return combatStats.endedAdjacentToAlly;
 
@@ -193,15 +193,15 @@ export const checkMissionTrigger = (trigger, combatStats, combatTracker) => {
         // ═══════════════════════════════════════════════════════════════
         case 'deal_fire_damage':
             return combatStats.dealtFireDamage;
-        
+
         case 'damage_every_round':
             // Must have dealt damage in every round
-            return combatTracker.totalRounds > 0 && 
-                   combatStats.roundsWithDamage.size >= combatTracker.totalRounds;
-        
+            return combatTracker.totalRounds > 0 &&
+                combatStats.roundsWithDamage.size >= combatTracker.totalRounds;
+
         case 'exploit_fire_vulnerability':
             return combatStats.exploitedFireVulnerability || false;
-        
+
         case 'start_wounded':
             return combatStats.startingHpPercent < 75;
 
@@ -211,13 +211,13 @@ export const checkMissionTrigger = (trigger, combatStats, combatTracker) => {
         case 'survive_focused_attacks':
             // Targeted for 3+ rounds and survived
             return combatStats.roundsTargeted.size >= 3 && combatStats.currentHp > 0;
-        
+
         case 'grapple_enemy':
             return combatStats.grappleSuccesses > 0;
-        
+
         case 'shove_into_hazard':
             return combatStats.shovedIntoHazard || false;
-        
+
         case 'battle_10_rounds':
             return combatTracker.totalRounds >= 10;
 
@@ -255,12 +255,12 @@ export const processCombatEvent = (eventType, eventData, playerStats, combatTrac
         case 'DAMAGE_DEALT':
             playerStats.damageDealt += eventData.amount;
             playerStats.roundsWithDamage.add(combatTracker.currentRound);
-            
+
             // Track damage types
             if (eventData.damageType === 'fire') playerStats.dealtFireDamage = true;
             if (eventData.damageType === 'necrotic') playerStats.dealtNecroticDamage = true;
             if (eventData.damageType === 'thunder') playerStats.dealtThunderDamage = true;
-            
+
             // Check for vulnerability exploitation
             if (eventData.targetVulnerable) {
                 playerStats.exploitedVulnerability = true;
@@ -283,22 +283,22 @@ export const processCombatEvent = (eventType, eventData, playerStats, combatTrac
         case 'KILL':
             playerStats.kills++;
             playerStats.lastKillDamageType = eventData.damageType;
-            
+
             // Check if killed on round 3
             if (combatTracker.currentRound === 3) {
                 playerStats.killOnRoundThree = true;
             }
-            
+
             // Check if killed with crit
             if (eventData.wasCrit) {
                 playerStats.critKills = (playerStats.critKills || 0) + 1;
             }
-            
+
             // Check if killed strongest enemy
             if (eventData.targetId === combatTracker.enemyData.strongestEnemyId) {
                 playerStats.killedStrongestEnemy = true;
             }
-            
+
             // Check if killed a revived enemy
             if (combatTracker.enemyData.revivedEnemies.has(eventData.targetId)) {
                 playerStats.killedRevivedEnemy = true;
@@ -343,7 +343,7 @@ export const processCombatEvent = (eventType, eventData, playerStats, combatTrac
             // Update max enemies hit this turn
             const enemiesHit = playerStats.enemiesHitThisTurn.size;
             playerStats.maxEnemiesHitOneTurn = Math.max(
-                playerStats.maxEnemiesHitOneTurn || 0, 
+                playerStats.maxEnemiesHitOneTurn || 0,
                 enemiesHit
             );
             playerStats.enemiesHitThisTurn.clear();
@@ -380,7 +380,7 @@ export const processCombatEvent = (eventType, eventData, playerStats, combatTrac
  */
 export const checkMissionCompletion = (playerMissionState, combatTracker) => {
     const { selectedFaction, selectedMission, combatStats } = playerMissionState;
-    
+
     if (!selectedFaction || !selectedMission) {
         return { completed: false, mission: null };
     }
@@ -392,7 +392,7 @@ export const checkMissionCompletion = (playerMissionState, combatTracker) => {
     if (!mission) return { completed: false, mission: null };
 
     const completed = checkMissionTrigger(mission.trigger, combatStats, combatTracker);
-    
+
     return { completed, mission };
 };
 
@@ -403,14 +403,14 @@ export const checkMissionCompletion = (playerMissionState, combatTracker) => {
  * @returns {object} { rewards, newStandings }
  */
 export const awardMissionRewards = (mission, factionStandings) => {
-    const faction = Object.values(FACTIONS).find(f => 
+    const faction = Object.values(FACTIONS).find(f =>
         f.missions.some(m => m.id === mission.id)
     );
-    
+
     if (!faction) return { rewards: null, newStandings: factionStandings };
 
     const rival = getFactionRival(faction.id);
-    
+
     // Calculate rewards
     const rewards = {
         gold: mission.rewards.gold || 0,
@@ -424,7 +424,7 @@ export const awardMissionRewards = (mission, factionStandings) => {
     // Update standings
     const newStandings = { ...factionStandings };
     newStandings[faction.id] = (newStandings[faction.id] || DEFAULT_STANDING) + STANDING_CHANGES.MISSION_COMPLETE;
-    
+
     if (rival) {
         newStandings[rival.id] = (newStandings[rival.id] || DEFAULT_STANDING) + STANDING_CHANGES.RIVAL_PENALTY;
     }
@@ -433,29 +433,37 @@ export const awardMissionRewards = (mission, factionStandings) => {
 };
 
 /**
- * Get standing level label
+ * Get standing level label (-10 to +10 scale)
  * @param {number} standing - Current standing value
  * @returns {string} Standing level label
  */
 export const getStandingLabel = (standing) => {
-    if (standing >= 50) return 'Favored';
-    if (standing >= 25) return 'Friendly';
-    if (standing >= 0) return 'Neutral';
-    if (standing >= -25) return 'Unfriendly';
+    if (standing >= 9) return 'Champion';
+    if (standing >= 7) return 'Favored';
+    if (standing >= 5) return 'Trusted';
+    if (standing >= 3) return 'Friendly';
+    if (standing >= 1) return 'Noticed';
+    if (standing >= 0) return 'Indifferent';
+    if (standing >= -3) return 'Dismissed';
+    if (standing >= -6) return 'Despised';
     return 'Hostile';
 };
 
 /**
- * Get standing color for UI
+ * Get standing color for UI (-10 to +10 scale)
  * @param {number} standing - Current standing value
  * @returns {string} CSS color value
  */
 export const getStandingColor = (standing) => {
-    if (standing >= 50) return '#4ade80';  // Green
-    if (standing >= 25) return '#a3e635';  // Lime
-    if (standing >= 0) return '#facc15';   // Yellow
-    if (standing >= -25) return '#fb923c'; // Orange
-    return '#ef4444';                       // Red
+    if (standing >= 9) return '#ffd700';   // Gold (Champion)
+    if (standing >= 7) return '#4ade80';   // Green (Favored)
+    if (standing >= 5) return '#a3e635';   // Lime (Trusted)
+    if (standing >= 3) return '#60a5fa';   // Blue (Friendly)
+    if (standing >= 1) return '#93c5fd';   // Light blue (Noticed)
+    if (standing >= 0) return '#808080';   // Gray (Indifferent)
+    if (standing >= -3) return '#fb923c';  // Orange (Dismissed)
+    if (standing >= -6) return '#f87171';  // Red (Despised)
+    return '#dc143c';                       // Crimson (Hostile)
 };
 
 /**
@@ -465,7 +473,18 @@ export const getStandingColor = (standing) => {
  */
 export const getHostileFactions = (factionStandings) => {
     return Object.entries(factionStandings)
-        .filter(([_, standing]) => standing <= -50)
+        .filter(([_, standing]) => standing <= -7)
+        .map(([factionId]) => factionId);
+};
+
+/**
+ * Check if any faction is dismissive (won't meet)
+ * @param {object} factionStandings - Current faction standings
+ * @returns {array} Array of dismissed faction IDs
+ */
+export const getDismissedFactions = (factionStandings) => {
+    return Object.entries(factionStandings)
+        .filter(([_, standing]) => standing <= 0)
         .map(([factionId]) => factionId);
 };
 
@@ -479,13 +498,21 @@ export const getAvailableMissions = (factionId, standing) => {
     const faction = getFaction(factionId);
     if (!faction) return [];
 
-    // All missions available if not hostile
-    if (standing > -50) {
-        return faction.missions;
+    // Must have positive standing to get missions
+    if (standing <= 0) {
+        return []; // Dismissed - no missions
     }
 
-    // Hostile factions don't offer missions
-    return [];
+    // Filter missions by standing requirements
+    let missions = faction.missions;
+
+    // Only hard missions available at low standing
+    if (standing < 3) {
+        missions = missions.filter(m => m.difficulty === 'easy');
+    }
+
+    // All missions available at friendly+ standing
+    return missions;
 };
 
 /**
@@ -495,12 +522,12 @@ export const getAvailableMissions = (factionId, standing) => {
  */
 export const formatMissionRewards = (rewards) => {
     const display = [];
-    
+
     if (rewards.gold) display.push(`${rewards.gold} GP`);
     if (rewards.tokens) display.push(`${rewards.tokens} Token${rewards.tokens > 1 ? 's' : ''}`);
     if (rewards.boon) display.push(`Boon: ${BOONS[rewards.boon]?.name || rewards.boon}`);
     if (rewards.item) display.push(`Item: ${FACTION_ITEMS[rewards.item]?.name || rewards.item}`);
-    
+
     return display;
 };
 

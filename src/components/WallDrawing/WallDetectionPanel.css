@@ -4,8 +4,8 @@
 
 .wall-detection-panel {
   position: fixed;
-  top: 20px;
-  right: 320px;
+  top: 120px;
+  left: 150px;
   width: 280px;
   background: rgba(25, 25, 35, 0.95);
   border: 1px solid rgba(100, 100, 150, 0.4);
@@ -24,6 +24,13 @@
   margin-bottom: 12px;
   padding-bottom: 8px;
   border-bottom: 1px solid rgba(100, 100, 150, 0.3);
+  cursor: grab;
+  cursor: -webkit-grab;
+}
+
+.detection-header:active {
+  cursor: grabbing;
+  cursor: -webkit-grabbing;
 }
 
 .detection-header h3 {
@@ -86,8 +93,13 @@
 }
 
 @keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* Control Groups */

@@ -54,7 +54,7 @@ const parseTime = (time) => {
 const parseRange = (range) => {
   if (!range) return 'Self';
   if (typeof range === 'string') return range;
-  
+
   if (range.type === 'point') {
     if (range.distance) {
       if (range.distance.type === 'self') return 'Self';
@@ -66,15 +66,15 @@ const parseRange = (range) => {
       }
     }
   }
-  
+
   if (range.type === 'radius' || range.type === 'sphere' || range.type === 'cone' || range.type === 'line' || range.type === 'cube') {
     if (range.distance && range.distance.amount) {
       return `Self (${range.distance.amount}-foot ${range.type})`;
     }
   }
-  
+
   if (range.type === 'special') return 'Special';
-  
+
   return 'Self';
 };
 
@@ -85,7 +85,7 @@ const parseRange = (range) => {
  */
 const parseComponents = (components) => {
   if (!components) return { v: false, s: false, m: '' };
-  
+
   return {
     v: !!components.v,
     s: !!components.s,
@@ -100,15 +100,15 @@ const parseComponents = (components) => {
  */
 const parseDuration = (duration) => {
   if (!duration) return 'Instantaneous';
-  
+
   const durationObj = Array.isArray(duration) ? duration[0] : duration;
-  
+
   if (typeof durationObj === 'string') return durationObj;
-  
+
   if (durationObj.type === 'instant') return 'Instantaneous';
   if (durationObj.type === 'permanent') return 'Until dispelled';
   if (durationObj.type === 'special') return 'Special';
-  
+
   if (durationObj.type === 'timed' && durationObj.duration) {
     const d = durationObj.duration;
     const concentration = durationObj.concentration ? 'Concentration, up to ' : '';
@@ -116,7 +116,7 @@ const parseDuration = (duration) => {
       return `${concentration}${d.amount} ${d.type}${d.amount > 1 ? 's' : ''}`;
     }
   }
-  
+
   return 'Instantaneous';
 };
 
@@ -129,10 +129,10 @@ const parseDamage = (spell) => {
   // Check damageInflict array
   if (spell.damageInflict && spell.damageInflict.length > 0) {
     const damageType = spell.damageInflict[0];
-    
+
     // Try to find damage dice from scalingLevelDice or entries
     let baseDice = null;
-    
+
     if (spell.scalingLevelDice) {
       // Get the base (cantrip) or level 1 damage
       const scaling = spell.scalingLevelDice;
@@ -146,14 +146,14 @@ const parseDamage = (spell) => {
         }
       }
     }
-    
+
     return {
       type: damageType,
       dice: baseDice || 'varies',
       scalingDice: spell.scalingLevelDice || null
     };
   }
-  
+
   return null;
 };
 
@@ -179,7 +179,7 @@ const parseHealing = (spell) => {
  */
 const parseEntries = (entries) => {
   if (!entries || !Array.isArray(entries)) return '';
-  
+
   return entries.map(entry => {
     if (typeof entry === 'string') return entry;
     if (typeof entry === 'object') {
@@ -204,66 +204,66 @@ const parseEntries = (entries) => {
  */
 export function createSpellReference(compendiumSpell) {
   if (!compendiumSpell) return null;
-  
+
   const cacheKey = `${compendiumSpell.name}|${compendiumSpell.source}`;
   if (spellReferenceCache.has(cacheKey)) {
-    return { ...spellReferenceCache.get(cacheKey), id: crypto.randomUUID() };
+    return { ...spellReferenceCache.get(cacheKey), id: (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : (Math.random().toString(36).substring(2) + Date.now().toString(36))) };
   }
-  
+
   const spellRef = {
-    id: crypto.randomUUID(),
+    id: (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : (Math.random().toString(36).substring(2) + Date.now().toString(36))),
     name: compendiumSpell.name,
     level: compendiumSpell.level || 0,
     school: SCHOOL_NAMES[compendiumSpell.school] || compendiumSpell.school || 'Unknown',
     schoolAbbr: compendiumSpell.school || 'U',
-    
+
     // Casting details
     castingTime: parseTime(compendiumSpell.time),
     range: parseRange(compendiumSpell.range),
     components: parseComponents(compendiumSpell.components),
     duration: parseDuration(compendiumSpell.duration),
-    
+
     // Spell properties
     concentration: compendiumSpell.duration?.[0]?.concentration || false,
     ritual: !!compendiumSpell.meta?.ritual,
-    
+
     // Mechanics
     attack: compendiumSpell.spellAttack ? compendiumSpell.spellAttack[0] : null,
     save: compendiumSpell.savingThrow ? compendiumSpell.savingThrow[0] : null,
     damage: parseDamage(compendiumSpell),
     healing: parseHealing(compendiumSpell),
-    
+
     // Area of effect
     areaOfEffect: compendiumSpell.areaTags ? {
       types: compendiumSpell.areaTags
     } : null,
-    
+
     // Description
     description: parseEntries(compendiumSpell.entries),
-    higherLevelDescription: compendiumSpell.entriesHigherLevel 
-      ? parseEntries(compendiumSpell.entriesHigherLevel) 
+    higherLevelDescription: compendiumSpell.entriesHigherLevel
+      ? parseEntries(compendiumSpell.entriesHigherLevel)
       : '',
-    
+
     // State (for character use)
     prepared: false,
     alwaysPrepared: false,
-    
+
     // Source info
     source: compendiumSpell.source || 'Unknown',
     page: compendiumSpell.page || null,
-    
+
     // Classes that can use this spell
     classes: compendiumSpell.classes?.fromClassList?.map(c => c.name) || [],
-    
+
     // Reference to original data
     _compendiumData: compendiumSpell
   };
-  
+
   // Cache without ID (ID is generated fresh each time)
   const cacheableSpell = { ...spellRef };
   delete cacheableSpell.id;
   spellReferenceCache.set(cacheKey, cacheableSpell);
-  
+
   return spellRef;
 }
 
@@ -305,7 +305,7 @@ export async function getClassSpells(className, maxSpellLevel = 9) {
   const allSpells = await loadAllSpells();
   const classSpells = await filterByClass(className, allSpells);
   const levelFiltered = classSpells.filter(s => s.level <= maxSpellLevel);
-  
+
   return levelFiltered.map(createSpellReference).filter(Boolean);
 }
 
@@ -318,7 +318,7 @@ export async function getClassCantrips(className) {
   const allSpells = await loadAllSpells();
   const classSpells = await filterByClass(className, allSpells);
   const cantrips = classSpells.filter(s => s.level === 0);
-  
+
   return cantrips.map(createSpellReference).filter(Boolean);
 }
 
@@ -332,7 +332,7 @@ export async function getClassSpellsByLevel(className, spellLevel) {
   const allSpells = await loadAllSpells();
   const classSpells = await filterByClass(className, allSpells);
   const levelSpells = classSpells.filter(s => s.level === spellLevel);
-  
+
   return levelSpells.map(createSpellReference).filter(Boolean);
 }
 
@@ -348,7 +348,7 @@ export function getMaxSpellLevel(className, characterLevel) {
   // Half casters (Paladin, Ranger)
   const halfCasters = ['Paladin', 'Ranger'];
   // Third casters (Arcane Trickster, Eldritch Knight) - handled by subclass
-  
+
   if (fullCasters.includes(className)) {
     if (characterLevel >= 17) return 9;
     if (characterLevel >= 15) return 8;
@@ -360,7 +360,7 @@ export function getMaxSpellLevel(className, characterLevel) {
     if (characterLevel >= 3) return 2;
     return 1;
   }
-  
+
   if (halfCasters.includes(className)) {
     if (characterLevel >= 17) return 5;
     if (characterLevel >= 13) return 4;
@@ -369,7 +369,7 @@ export function getMaxSpellLevel(className, characterLevel) {
     if (characterLevel >= 2) return 1;
     return 0;
   }
-  
+
   // Warlock - special progression
   if (className === 'Warlock') {
     if (characterLevel >= 9) return 5;
@@ -378,7 +378,7 @@ export function getMaxSpellLevel(className, characterLevel) {
     if (characterLevel >= 3) return 2;
     return 1;
   }
-  
+
   return 0;
 }
 
@@ -413,7 +413,7 @@ export function getSpellSlots(className, characterLevel) {
     [4, 3, 3, 3, 3, 2, 1, 1, 1], // Level 19
     [4, 3, 3, 3, 3, 2, 2, 1, 1]  // Level 20
   ];
-  
+
   // Half caster slots (Paladin, Ranger)
   const HALF_CASTER_SLOTS = [
     [0, 0, 0, 0, 0], // Level 0 (not used)
@@ -438,7 +438,7 @@ export function getSpellSlots(className, characterLevel) {
     [4, 3, 3, 3, 2], // Level 19
     [4, 3, 3, 3, 2]  // Level 20
   ];
-  
+
   // Warlock pact magic
   const WARLOCK_SLOTS = [
     { slots: 0, level: 0 }, // Level 0
@@ -463,13 +463,13 @@ export function getSpellSlots(className, characterLevel) {
     { slots: 4, level: 5 }, // Level 19
     { slots: 4, level: 5 }  // Level 20
   ];
-  
+
   const slots = {};
   const fullCasters = ['Wizard', 'Cleric', 'Druid', 'Sorcerer', 'Bard'];
   const halfCasters = ['Paladin', 'Ranger'];
-  
+
   const level = Math.min(20, Math.max(1, characterLevel));
-  
+
   if (className === 'Warlock') {
     const warlockData = WARLOCK_SLOTS[level];
     // Warlock uses pact magic - all slots at highest level
@@ -495,7 +495,7 @@ export function getSpellSlots(className, characterLevel) {
       }
     }
   }
-  
+
   return slots;
 }
 

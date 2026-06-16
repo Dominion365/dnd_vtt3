@@ -1,0 +1,488 @@
+/**
+ * PaladinResourceDisplay.css
+ * Styles for Paladin resource display in the HUD
+ * Theme: Gold/white for divine power, green for healing
+ */
+
+/* Compact mode styles */
+.paladin-resources-compact {
+  display: flex;
+  gap: 8px;
+  padding: 4px 0;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.paladin-resources-compact .resource-compact {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  background: rgba(255, 215, 0, 0.15);
+  border-radius: 4px;
+  font-size: 0.85em;
+  border: 1px solid rgba(255, 215, 0, 0.3);
+}
+
+.paladin-resources-compact .resource-icon {
+  font-size: 1em;
+}
+
+.paladin-resources-compact .resource-count {
+  color: #ffd700;
+  font-weight: bold;
+}
+
+/* Full display styles */
+.paladin-resources-display {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  background: linear-gradient(135deg, rgba(255, 215, 0, 0.1) 0%, rgba(100, 200, 100, 0.05) 100%);
+  border-radius: 8px;
+  border: 1px solid rgba(255, 215, 0, 0.3);
+}
+
+/* Spell Save DC */
+.paladin-save-dc {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  background: rgba(255, 215, 0, 0.15);
+  border-radius: 6px;
+  border: 1px solid rgba(255, 215, 0, 0.3);
+}
+
+.paladin-save-dc .dc-icon {
+  font-size: 1em;
+}
+
+.paladin-save-dc .dc-label {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.85em;
+}
+
+.paladin-save-dc .dc-value {
+  margin-left: auto;
+  color: #ffd700;
+  font-weight: bold;
+  font-size: 1.1em;
+}
+
+/* Resource blocks */
+.paladin-resource {
+  padding: 8px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: all 0.2s ease;
+}
+
+.paladin-resource.available {
+  border-color: rgba(255, 215, 0, 0.5);
+  box-shadow: 0 0 8px rgba(255, 215, 0, 0.2);
+}
+
+.paladin-resource.unavailable {
+  opacity: 0.6;
+}
+
+.paladin-resource .resource-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.paladin-resource .resource-icon {
+  font-size: 1.1em;
+}
+
+.paladin-resource .resource-label {
+  flex: 1;
+  color: #ffd700;
+  font-weight: 600;
+  font-size: 0.9em;
+}
+
+.paladin-resource .resource-count {
+  color: rgba(255, 255, 255, 0.9);
+  font-weight: bold;
+  font-size: 0.95em;
+}
+
+/* Resource bar (for Lay on Hands pool) */
+.paladin-resource .resource-bar {
+  height: 8px;
+  background: rgba(0, 0, 0, 0.5);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 6px;
+  border: 1px solid rgba(100, 200, 100, 0.3);
+}
+
+.paladin-resource .resource-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #4caf50 0%, #8bc34a 100%);
+  border-radius: 3px;
+  transition: width 0.3s ease;
+  box-shadow: 0 0 6px rgba(76, 175, 80, 0.6);
+}
+
+/* Resource pips */
+.paladin-resource .resource-pips {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+.paladin-resource .resource-pip {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 215, 0, 0.5);
+  transition: all 0.2s ease;
+}
+
+.paladin-resource .resource-pip.filled {
+  background: linear-gradient(135deg, #ffd700 0%, #ffaa00 100%);
+  box-shadow: 0 0 6px rgba(255, 215, 0, 0.6);
+}
+
+.paladin-resource .resource-pip.empty {
+  background: rgba(0, 0, 0, 0.5);
+}
+
+/* Resource info */
+.paladin-resource .resource-info {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.paladin-resource .info-text {
+  font-size: 0.75em;
+  color: rgba(255, 255, 255, 0.6);
+  font-style: italic;
+}
+
+.paladin-resource .info-text.bonus {
+  color: #4caf50;
+}
+
+/* Channel Divinity buttons */
+.channel-divinity-buttons {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+/* Subclass CD buttons */
+.subclass-cd-buttons {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+
+/* Use buttons */
+.paladin-resource .use-button {
+  flex: 1;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 4px;
+  font-size: 0.8em;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  background: linear-gradient(135deg, #ffd700 0%, #cc9900 100%);
+  color: #000;
+}
+
+.paladin-resource .use-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(255, 215, 0, 0.4);
+}
+
+.paladin-resource .use-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.paladin-resource .use-button.lay-on-hands {
+  background: linear-gradient(135deg, #66bb6a 0%, #4caf50 100%);
+  color: #fff;
+}
+
+.paladin-resource .use-button.divine-sense {
+  background: linear-gradient(135deg, #ffffcc 0%, #ffd700 100%);
+}
+
+.paladin-resource .use-button.abjure-foes {
+  background: linear-gradient(135deg, #ffaa00 0%, #ff8800 100%);
+}
+
+.paladin-resource .use-button.sacred-weapon {
+  background: linear-gradient(135deg, #ffffff 0%, #ffd700 100%);
+}
+
+.paladin-resource .use-button.turn-unholy {
+  background: linear-gradient(135deg, #ffdd66 0%, #ffaa00 100%);
+}
+
+.paladin-resource .use-button.vow-of-enmity {
+  background: linear-gradient(135deg, #ff6666 0%, #cc3333 100%);
+  color: #fff;
+}
+
+.paladin-resource .use-button.natures-wrath {
+  background: linear-gradient(135deg, #81c784 0%, #4caf50 100%);
+}
+
+.paladin-resource .use-button.peerless-athlete {
+  background: linear-gradient(135deg, #64b5f6 0%, #2196f3 100%);
+  color: #fff;
+}
+
+/* Lay on Hands specific styling */
+.paladin-resource.lay-on-hands {
+  background: linear-gradient(135deg, rgba(76, 175, 80, 0.15) 0%, rgba(0, 0, 0, 0.3) 100%);
+}
+
+.paladin-resource.lay-on-hands.available {
+  border-color: rgba(76, 175, 80, 0.6);
+  box-shadow: 0 0 8px rgba(76, 175, 80, 0.3);
+}
+
+.paladin-resource.lay-on-hands .resource-label {
+  color: #66bb6a;
+}
+
+/* Channel Divinity specific styling */
+.paladin-resource.channel-divinity {
+  background: linear-gradient(135deg, rgba(255, 215, 0, 0.15) 0%, rgba(0, 0, 0, 0.3) 100%);
+}
+
+.paladin-resource.channel-divinity.available {
+  border-color: rgba(255, 215, 0, 0.6);
+}
+
+/* Aura styling */
+.paladin-resource.aura-of-protection {
+  background: linear-gradient(135deg, rgba(255, 215, 0, 0.2) 0%, rgba(0, 0, 0, 0.3) 100%);
+  border-color: rgba(255, 215, 0, 0.4);
+}
+
+.paladin-resource.aura-of-protection .resource-count {
+  color: #ffd700;
+  font-size: 1.2em;
+}
+
+.paladin-resource.aura-of-courage {
+  background: linear-gradient(135deg, rgba(255, 193, 7, 0.15) 0%, rgba(0, 0, 0, 0.3) 100%);
+  border-color: rgba(255, 193, 7, 0.3);
+}
+
+.paladin-resource.aura-of-devotion {
+  background: linear-gradient(135deg, rgba(255, 235, 59, 0.15) 0%, rgba(0, 0, 0, 0.3) 100%);
+  border-color: rgba(255, 235, 59, 0.3);
+}
+
+.paladin-resource.aura-of-warding {
+  background: linear-gradient(135deg, rgba(139, 195, 74, 0.15) 0%, rgba(0, 0, 0, 0.3) 100%);
+  border-color: rgba(139, 195, 74, 0.3);
+}
+
+.paladin-resource.aura-of-alacrity {
+  background: linear-gradient(135deg, rgba(33, 150, 243, 0.15) 0%, rgba(0, 0, 0, 0.3) 100%);
+  border-color: rgba(33, 150, 243, 0.3);
+}
+
+.paladin-resource.relentless-avenger {
+  background: linear-gradient(135deg, rgba(244, 67, 54, 0.15) 0%, rgba(0, 0, 0, 0.3) 100%);
+  border-color: rgba(244, 67, 54, 0.3);
+}
+
+/* Radiant Strikes indicator */
+.radiant-strikes-indicator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background: rgba(255, 215, 0, 0.2);
+  border-radius: 6px;
+  border: 1px dashed rgba(255, 215, 0, 0.4);
+}
+
+.radiant-strikes-indicator .rs-icon {
+  font-size: 1em;
+}
+
+.radiant-strikes-indicator .rs-label {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 0.85em;
+  font-weight: 500;
+}
+
+.radiant-strikes-indicator .rs-info {
+  margin-left: auto;
+  color: #ffd700;
+  font-weight: bold;
+  font-size: 0.9em;
+}
+
+/* Compact action buttons */
+.channel-divinity-compact-group {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.paladin-resources-compact .resource-compact-btn {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.85em;
+  padding: 4px 8px;
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(255, 215, 0, 0.3);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  color: inherit;
+}
+
+.paladin-resources-compact .resource-compact-btn:hover:not(:disabled) {
+  transform: scale(1.05);
+}
+
+.paladin-resources-compact .resource-compact-btn.available {
+  background: rgba(180, 150, 50, 0.3);
+  border-color: rgba(255, 215, 0, 0.5);
+  box-shadow: 0 0 6px rgba(255, 215, 0, 0.3);
+}
+
+.paladin-resources-compact .resource-compact-btn.available:hover {
+  background: rgba(200, 170, 50, 0.5);
+  box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+}
+
+.paladin-resources-compact .resource-compact-btn.unavailable {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.paladin-resources-compact .resource-compact-btn.lay-on-hands.available {
+  background: rgba(76, 175, 80, 0.4);
+  border-color: rgba(100, 200, 100, 0.6);
+  box-shadow: 0 0 6px rgba(76, 175, 80, 0.4);
+}
+
+.paladin-resources-compact .resource-compact-btn.lay-on-hands.available:hover {
+  background: rgba(76, 175, 80, 0.6);
+  box-shadow: 0 0 10px rgba(76, 175, 80, 0.6);
+}
+
+.paladin-resources-compact .resource-compact-btn.vow-of-enmity.available {
+  background: rgba(200, 50, 50, 0.4);
+  border-color: rgba(255, 100, 100, 0.6);
+}
+
+.paladin-resources-compact .resource-compact-btn.natures-wrath.available {
+  background: rgba(100, 200, 100, 0.4);
+  border-color: rgba(139, 195, 74, 0.6);
+}
+
+.paladin-resources-compact .resource-compact-btn.sacred-weapon.available {
+  background: rgba(255, 255, 200, 0.4);
+  border-color: rgba(255, 255, 150, 0.6);
+}
+
+/* Aura indicator compact */
+.aura-indicator-compact {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  background: rgba(255, 215, 0, 0.2);
+  border-radius: 6px;
+  border: 1px solid rgba(255, 215, 0, 0.4);
+}
+
+.aura-indicator-compact .aura-info {
+  color: #ffd700;
+  font-weight: bold;
+  font-size: 0.9em;
+}
+
+/* Animations */
+@keyframes divine-pulse {
+  0%, 100% {
+    box-shadow: 0 0 6px rgba(255, 215, 0, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 12px rgba(255, 215, 0, 0.8);
+  }
+}
+
+@keyframes healing-pulse {
+  0%, 100% {
+    box-shadow: 0 0 6px rgba(76, 175, 80, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 12px rgba(76, 175, 80, 0.8);
+  }
+}
+
+.paladin-resource.channel-divinity.available .resource-pip.filled {
+  animation: divine-pulse 2s ease-in-out infinite;
+}
+
+.paladin-resource.lay-on-hands.available .resource-bar-fill {
+  animation: healing-pulse 2s ease-in-out infinite;
+}
+
+/* Vow of Enmity active indicator */
+.vow-active-indicator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background: rgba(244, 67, 54, 0.3);
+  border-radius: 6px;
+  border: 1px solid rgba(244, 67, 54, 0.5);
+  animation: vow-pulse 1s ease-in-out infinite;
+}
+
+@keyframes vow-pulse {
+  0%, 100% {
+    box-shadow: 0 0 8px rgba(244, 67, 54, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 16px rgba(244, 67, 54, 0.8);
+  }
+}
+
+/* Sacred Weapon active indicator */
+.sacred-weapon-active {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background: rgba(255, 255, 200, 0.3);
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 150, 0.5);
+  animation: sacred-glow 1.5s ease-in-out infinite;
+}
+
+@keyframes sacred-glow {
+  0%, 100% {
+    box-shadow: 0 0 8px rgba(255, 255, 200, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(255, 255, 200, 0.8);
+  }
+}

@@ -1,0 +1,283 @@
+/**
+ * FocusPointsDisplay.css
+ * Styles for Monk Focus Points resource display
+ */
+
+/* Compact display for header area */
+.focus-points-compact {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  background: linear-gradient(135deg, rgba(138, 43, 226, 0.3), rgba(75, 0, 130, 0.3));
+  border: 1px solid rgba(138, 43, 226, 0.5);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.focus-points-compact:hover {
+  background: linear-gradient(135deg, rgba(138, 43, 226, 0.4), rgba(75, 0, 130, 0.4));
+  border-color: rgba(138, 43, 226, 0.7);
+  transform: scale(1.05);
+}
+
+.focus-points-compact .fp-icon {
+  font-size: 14px;
+}
+
+.focus-points-compact .fp-count {
+  font-size: 12px;
+  font-weight: bold;
+  color: #e6d5ff;
+}
+
+/* Full display for character section */
+.focus-points-display {
+  background: linear-gradient(135deg, rgba(75, 0, 130, 0.4), rgba(48, 0, 82, 0.4));
+  border: 1px solid rgba(138, 43, 226, 0.4);
+  border-radius: 8px;
+  padding: 8px;
+  margin: 8px 0;
+}
+
+.focus-points-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.focus-points-header .fp-icon {
+  font-size: 16px;
+}
+
+.focus-points-header .fp-label {
+  flex: 1;
+  font-size: 12px;
+  font-weight: bold;
+  color: #e6d5ff;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.focus-points-header .fp-dc {
+  font-size: 11px;
+  color: #c9b3e6;
+  background: rgba(138, 43, 226, 0.3);
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid rgba(138, 43, 226, 0.5);
+}
+
+/* Focus Points bar */
+.focus-points-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.fp-pips {
+  display: flex;
+  gap: 3px;
+  flex: 1;
+  flex-wrap: wrap;
+}
+
+.fp-pip {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid rgba(138, 43, 226, 0.7);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.fp-pip.filled {
+  background: linear-gradient(135deg, #9b59b6, #8e44ad);
+  box-shadow: 0 0 8px rgba(155, 89, 182, 0.6);
+}
+
+.fp-pip.empty {
+  background: rgba(30, 30, 40, 0.6);
+}
+
+.fp-pip:hover {
+  transform: scale(1.2);
+  border-color: #9b59b6;
+}
+
+.fp-pip.filled:hover {
+  box-shadow: 0 0 12px rgba(155, 89, 182, 0.9);
+}
+
+.fp-count-display {
+  display: flex;
+  align-items: baseline;
+  font-family: 'Courier New', monospace;
+}
+
+.fp-current {
+  font-size: 18px;
+  font-weight: bold;
+  color: #9b59b6;
+}
+
+.fp-separator {
+  font-size: 14px;
+  color: #666;
+  margin: 0 2px;
+}
+
+.fp-max {
+  font-size: 12px;
+  color: #888;
+}
+
+/* Quick ability indicators */
+.fp-abilities {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  padding-top: 6px;
+  border-top: 1px solid rgba(138, 43, 226, 0.3);
+}
+
+.fp-ability {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: rgba(30, 30, 40, 0.4);
+  border: 1px solid rgba(138, 43, 226, 0.3);
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.fp-ability.available {
+  border-color: rgba(138, 43, 226, 0.6);
+}
+
+.fp-ability.unavailable {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.fp-ability:hover.available {
+  background: rgba(138, 43, 226, 0.2);
+  transform: scale(1.1);
+}
+
+.fp-ability .ability-icon {
+  font-size: 16px;
+}
+
+.fp-ability .ability-cost {
+  font-size: 9px;
+  color: #9b59b6;
+  font-weight: bold;
+}
+
+/* Theme color variations */
+[data-theme="purple"] .fp-pip.filled {
+  background: linear-gradient(135deg, #9b59b6, #8e44ad);
+  box-shadow: 0 0 8px rgba(155, 89, 182, 0.6);
+}
+
+[data-theme="blue"] .fp-pip.filled {
+  background: linear-gradient(135deg, #3498db, #2980b9);
+  box-shadow: 0 0 8px rgba(52, 152, 219, 0.6);
+}
+
+[data-theme="green"] .fp-pip.filled {
+  background: linear-gradient(135deg, #27ae60, #229954);
+  box-shadow: 0 0 8px rgba(39, 174, 96, 0.6);
+}
+
+[data-theme="red"] .fp-pip.filled {
+  background: linear-gradient(135deg, #e74c3c, #c0392b);
+  box-shadow: 0 0 8px rgba(231, 76, 60, 0.6);
+}
+
+[data-theme="gold"] .fp-pip.filled {
+  background: linear-gradient(135deg, #f39c12, #d68910);
+  box-shadow: 0 0 8px rgba(243, 156, 18, 0.6);
+}
+
+/* Animation for spending/gaining points */
+@keyframes focusPointSpend {
+  0% { transform: scale(1); }
+  50% { transform: scale(0.5); opacity: 0.5; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes focusPointGain {
+  0% { transform: scale(0.5); opacity: 0; }
+  50% { transform: scale(1.2); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.fp-pip.spending {
+  animation: focusPointSpend 0.3s ease-out;
+}
+
+.fp-pip.gaining {
+  animation: focusPointGain 0.3s ease-out;
+}
+
+/* Compact ability buttons */
+.fp-info {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.fp-abilities-compact {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.fp-ability-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  font-size: 1em;
+  padding: 0;
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(139, 92, 246, 0.3);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  color: inherit;
+}
+
+.fp-ability-btn:hover:not(:disabled) {
+  transform: scale(1.1);
+}
+
+.fp-ability-btn.available {
+  background: rgba(100, 50, 200, 0.3);
+  border-color: rgba(139, 92, 246, 0.5);
+  box-shadow: 0 0 6px rgba(139, 92, 246, 0.3);
+}
+
+.fp-ability-btn.available:hover {
+  background: rgba(120, 70, 220, 0.5);
+  box-shadow: 0 0 10px rgba(139, 92, 246, 0.5);
+}
+
+.fp-ability-btn.unavailable {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.fp-ability-btn.stunning.available {
+  background: rgba(200, 180, 50, 0.4);
+  border-color: rgba(255, 220, 100, 0.5);
+  box-shadow: 0 0 6px rgba(255, 220, 100, 0.4);
+}

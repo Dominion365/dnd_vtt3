@@ -1,0 +1,31 @@
+{
+  "id": "warhorse_skeleton_xmm",
+  "name": "Warhorse Skeleton",
+  "source": "XMM",
+  "type": "undead",
+  "role": "skirmisher",
+  "behavior_tree": "goblin_br_follow_attack_bt",
+  "weights": {
+    "damage": 1.2,
+    "survivability": 1,
+    "tactical": 1,
+    "risk": 1,
+    "resource": 1,
+    "positioning": 1.5,
+    "cohesion": 1,
+    "crowding": 1,
+    "control": 0
+  },
+  "tactics": {
+    "target_priorities": [
+      "low_hp",
+      "spellcaster",
+      "closest"
+    ],
+    "retreat_threshold": 0.25,
+    "preferred_distance": 12,
+    "avoid_oas": true,
+    "maintain_range": true
+  },
+  "triggers": []
+}

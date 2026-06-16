@@ -7,6 +7,7 @@
 
 import React, { useState, useCallback } from 'react';
 import { useGame } from '../../../../context/GameContext';
+import { useGauntletOptional } from '../../../../context/GauntletContext';
 import {
   GAMBLING_CONFIG,
   rollD20,
@@ -184,6 +185,7 @@ const GamblingMinigame = ({
   onCancel 
 }) => {
   const { dispatch } = useGame();
+  const gauntlet = useGauntletOptional();
   
   // State
   const [selectedGame, setSelectedGame] = useState(null);
@@ -224,11 +226,34 @@ const GamblingMinigame = ({
         result?.total || 10
       );
       
-      // Apply gold change
-      if (gamblingOutcome.goldChange !== 0) {
+      // Apply gold change to individual character's inventory
+      if (gamblingOutcome.goldChange !== 0 && character?.id) {
+        // Get current gold - check both token data and playerCharacters Map
+        const tokenGold = character?.inventory?.gold || character?.inventory?.gp || character?.gold || 0;
+        const pcFromMap = character?.id ? state.playerCharacters?.get?.(character.id) : null;
+        const pcMapGold = pcFromMap?.inventory?.gold || pcFromMap?.inventory?.gp || pcFromMap?.gold || 0;
+        const currentGold = Math.max(tokenGold, pcMapGold);
+        
+        const newGold = Math.max(0, currentGold + gamblingOutcome.goldChange);
+        
+        // Update character's inventory gold
         dispatch?.({
-          type: 'ADD_GOLD',
-          payload: { characterId: character?.id, amount: gamblingOutcome.goldChange }
+          type: 'UPDATE_PC_CURRENCY',
+          payload: { 
+            characterId: character.id, 
+            currencyType: 'gold',
+            value: newGold
+          }
+        });
+        
+        // Also update 'gp' for compatibility
+        dispatch?.({
+          type: 'UPDATE_PC_CURRENCY',
+          payload: { 
+            characterId: character.id, 
+            currencyType: 'gold',
+            value: newGold
+          }
         });
       }
       

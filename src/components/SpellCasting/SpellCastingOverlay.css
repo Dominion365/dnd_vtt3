@@ -1,341 +1,635 @@
 /* SpellCastingOverlay.css */
-/* Phase 7: Spell Casting Automation */
+/* Simplified spell targeting prompt - NO full modal overlay */
+/* Matches Gauntlet mode SpellCastingInfo style */
 
-.spell-casting-overlay {
+.spell-targeting-prompt {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 9999;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  
+  background: linear-gradient(135deg, rgba(26, 26, 46, 0.95) 0%, rgba(22, 33, 62, 0.95) 100%);
+  border: 2px solid rgba(74, 144, 226, 0.6);
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4),
+              0 0 20px rgba(74, 144, 226, 0.2);
+  backdrop-filter: blur(8px);
+  
+  min-width: 280px;
+  max-width: 400px;
+  padding: 0;
+  color: #e0e0e0;
+  
+  animation: slideUpFadeIn 0.3s ease-out;
+}
+
+@keyframes slideUpFadeIn {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+/* Header */
+.spell-targeting-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: rgba(74, 144, 226, 0.15);
+  border-bottom: 1px solid rgba(74, 144, 226, 0.3);
+  border-radius: 10px 10px 0 0;
+}
+
+.spell-school-icon {
+  font-size: 24px;
+  filter: drop-shadow(0 0 4px rgba(74, 144, 226, 0.5));
+}
+
+.spell-targeting-title {
+  flex: 1;
+}
+
+.spell-targeting-title .spell-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: #4a90e2;
+  text-shadow: 0 0 8px rgba(74, 144, 226, 0.4);
+  margin: 0;
+}
+
+.spell-targeting-title .spell-level {
+  font-size: 12px;
+  color: #a0a0a0;
+  margin-top: 2px;
+}
+
+.spell-cancel-btn {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  color: #e0e0e0;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.spell-casting-backdrop {
-  position: absolute;
+.spell-cancel-btn:hover {
+  background: rgba(208, 2, 27, 0.3);
+  color: #ff6b6b;
+}
+
+/* Content */
+.spell-targeting-content {
+  padding: 12px 16px;
+}
+
+.spell-info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 0;
+}
+
+.spell-info-row.targeting-rules {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.spell-info-label {
+  font-size: 12px;
+  color: #a0a0a0;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.spell-info-value {
+  font-size: 14px;
+  color: #e0e0e0;
+  font-weight: 500;
+}
+
+.targeting-rules .spell-info-value {
+  font-size: 12px;
+  color: #50e3c2;
+}
+
+.spell-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  margin-top: 8px;
+  background: rgba(245, 166, 35, 0.2);
+  border: 1px solid rgba(245, 166, 35, 0.4);
+  border-radius: 4px;
+  font-size: 11px;
+  color: #f5a623;
+}
+
+.spell-tag.concentration {
+  background: rgba(245, 166, 35, 0.2);
+  border-color: rgba(245, 166, 35, 0.4);
+  color: #f5a623;
+}
+
+/* Footer */
+.spell-targeting-footer {
+  padding: 10px 16px;
+  background: rgba(0, 0, 0, 0.2);
+  border-top: 1px solid rgba(74, 144, 226, 0.2);
+  border-radius: 0 0 10px 10px;
+}
+
+.spell-instruction {
+  font-size: 11px;
+  color: #888;
+  text-align: center;
+  font-style: italic;
+  flex: 1;
+}
+
+/* ========================================================================
+   TARGET SELECTION LIST
+   ======================================================================== */
+
+.target-selection-list {
+  margin-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding-top: 10px;
+}
+
+.target-list-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.target-list-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.spell-intent-badge {
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.spell-intent-badge[data-intent="healing"] {
+  background: rgba(46, 204, 113, 0.2);
+  color: #2ecc71;
+}
+
+.spell-intent-badge[data-intent="damage"] {
+  background: rgba(231, 76, 60, 0.2);
+  color: #e74c3c;
+}
+
+.spell-intent-badge[data-intent="buff"] {
+  background: rgba(241, 196, 15, 0.2);
+  color: #f1c40f;
+}
+
+.spell-intent-badge[data-intent="debuff"] {
+  background: rgba(155, 89, 182, 0.2);
+  color: #9b59b6;
+}
+
+.target-list-items {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+.target-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  border: 1px solid transparent;
+}
+
+.target-item:hover {
+  background: rgba(255, 255, 255, 0.1);
+  transform: translateX(2px);
+}
+
+.target-item.selected {
+  background: rgba(52, 152, 219, 0.3);
+  border-color: rgba(52, 152, 219, 0.6);
+}
+
+.target-item.suggested {
+  border-color: rgba(241, 196, 15, 0.4);
+}
+
+.target-item.enemy {
+  border-left: 3px solid rgba(231, 76, 60, 0.6);
+}
+
+.target-item.friendly {
+  border-left: 3px solid rgba(46, 204, 113, 0.6);
+}
+
+.target-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.target-type-icon {
+  font-size: 14px;
+}
+
+.target-type-icon.player {
+  filter: drop-shadow(0 0 2px rgba(46, 204, 113, 0.5));
+}
+
+.target-type-icon.enemy {
+  filter: drop-shadow(0 0 2px rgba(231, 76, 60, 0.5));
+}
+
+.target-name {
+  font-size: 12px;
+  font-weight: 500;
+  color: #ddd;
+}
+
+.suggested-badge {
+  color: #f1c40f;
+  font-size: 10px;
+  margin-left: 4px;
+}
+
+.target-stats {
+  display: flex;
+  gap: 10px;
+  font-size: 10px;
+  color: #888;
+}
+
+.target-hp {
+  color: #e74c3c;
+}
+
+.target-distance {
+  color: #3498db;
+}
+
+.no-targets-message {
+  padding: 15px;
+  text-align: center;
+  color: #e67e22;
+  font-size: 12px;
+  background: rgba(230, 126, 34, 0.1);
+  border-radius: 6px;
+  margin-top: 10px;
+}
+
+/* ========================================================================
+   SPELL INTENT BASED TARGET COLORING
+   ======================================================================== */
+
+/* Valid targets for damage/debuff spells (enemies) */
+.target-item.valid-target[data-spell-intent="damage"],
+.target-item.valid-target[data-spell-intent="debuff"] {
+  border-left: 3px solid rgba(255, 80, 80, 0.8);
+}
+
+.target-item.valid-target[data-spell-intent="damage"].selected,
+.target-item.valid-target[data-spell-intent="debuff"].selected {
+  background: rgba(255, 80, 80, 0.25);
+  border-color: rgba(255, 80, 80, 0.6);
+}
+
+.target-item.valid-target[data-spell-intent="damage"]:hover,
+.target-item.valid-target[data-spell-intent="debuff"]:hover {
+  background: rgba(255, 80, 80, 0.15);
+}
+
+/* Valid targets for healing/buff spells (allies) */
+.target-item.valid-target[data-spell-intent="healing"],
+.target-item.valid-target[data-spell-intent="buff"] {
+  border-left: 3px solid rgba(74, 144, 226, 0.8);
+}
+
+.target-item.valid-target[data-spell-intent="healing"].selected,
+.target-item.valid-target[data-spell-intent="buff"].selected {
+  background: rgba(74, 144, 226, 0.25);
+  border-color: rgba(74, 144, 226, 0.6);
+}
+
+.target-item.valid-target[data-spell-intent="healing"]:hover,
+.target-item.valid-target[data-spell-intent="buff"]:hover {
+  background: rgba(74, 144, 226, 0.15);
+}
+
+/* Wrong targets (warning) */
+.target-item.wrong-target {
+  border-left: 3px solid rgba(255, 200, 0, 0.8);
+}
+
+.target-item.wrong-target.selected {
+  background: rgba(255, 200, 0, 0.2);
+  border-color: rgba(255, 200, 0, 0.6);
+}
+
+.target-item.wrong-target:hover {
+  background: rgba(255, 200, 0, 0.15);
+}
+
+.target-item.warning {
+  animation: warningPulse 1s ease-in-out infinite;
+}
+
+@keyframes warningPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 200, 0, 0); }
+  50% { box-shadow: 0 0 8px 2px rgba(255, 200, 0, 0.3); }
+}
+
+.wrong-target-badge {
+  font-size: 12px;
+  margin-left: 4px;
+  animation: shake 0.5s ease-in-out infinite;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-2px); }
+  75% { transform: translateX(2px); }
+}
+
+/* ========================================================================
+   MULTI-TARGET SELECTION
+   ======================================================================== */
+
+.multi-target-counter {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  margin-top: 8px;
+  background: rgba(74, 144, 226, 0.15);
+  border-radius: 6px;
+  border: 1px solid rgba(74, 144, 226, 0.3);
+}
+
+.counter-label {
+  font-size: 12px;
+  color: #a0a0a0;
+}
+
+.counter-value {
+  font-size: 16px;
+  font-weight: 600;
+  color: #4a90e2;
+}
+
+.counter-value.full {
+  color: #50e3c2;
+  text-shadow: 0 0 8px rgba(80, 227, 194, 0.5);
+}
+
+/* Checkbox for multi-target selection */
+.target-checkbox {
+  font-size: 16px;
+  color: #666;
+  transition: color 0.15s ease;
+}
+
+.target-checkbox.checked {
+  color: #50e3c2;
+}
+
+/* ========================================================================
+   CAST BUTTON & FOOTER BUTTONS
+   ======================================================================== */
+
+.spell-footer-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.spell-cancel-btn-footer {
+  padding: 6px 16px;
+  background: rgba(231, 76, 60, 0.2);
+  border: 1px solid rgba(231, 76, 60, 0.4);
+  color: #e74c3c;
+  border-radius: 4px;
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.spell-cancel-btn-footer:hover {
+  background: rgba(231, 76, 60, 0.3);
+  border-color: rgba(231, 76, 60, 0.6);
+}
+
+.spell-cast-btn {
+  padding: 6px 16px;
+  background: linear-gradient(135deg, rgba(74, 144, 226, 0.4), rgba(80, 227, 194, 0.3));
+  border: 1px solid rgba(74, 144, 226, 0.6);
+  color: #50e3c2;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.spell-cast-btn:hover {
+  background: linear-gradient(135deg, rgba(74, 144, 226, 0.5), rgba(80, 227, 194, 0.4));
+  border-color: rgba(80, 227, 194, 0.8);
+  box-shadow: 0 0 12px rgba(80, 227, 194, 0.3);
+}
+
+.spell-cast-btn.has-warning {
+  background: linear-gradient(135deg, rgba(255, 200, 0, 0.3), rgba(245, 166, 35, 0.3));
+  border-color: rgba(255, 200, 0, 0.6);
+  color: #ffc800;
+}
+
+.spell-cast-btn.has-warning:hover {
+  background: linear-gradient(135deg, rgba(255, 200, 0, 0.4), rgba(245, 166, 35, 0.4));
+}
+
+/* ========================================================================
+   WRONG TARGET WARNING
+   ======================================================================== */
+
+.wrong-target-warning {
+  padding: 8px 12px;
+  margin-top: 8px;
+  background: rgba(255, 200, 0, 0.15);
+  border: 1px solid rgba(255, 200, 0, 0.4);
+  border-radius: 6px;
+  font-size: 11px;
+  color: #ffc800;
+  text-align: center;
+}
+
+/* ========================================================================
+   CONFIRMATION DIALOG
+   ======================================================================== */
+
+.confirm-dialog-overlay {
+  position: fixed;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: rgba(0, 0, 0, 0.7);
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1100;
   backdrop-filter: blur(4px);
 }
 
-.spell-casting-modal {
-  position: relative;
-  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-  border: 2px solid #4a90e2;
+.confirm-dialog {
+  background: linear-gradient(135deg, rgba(26, 26, 46, 0.98) 0%, rgba(22, 33, 62, 0.98) 100%);
+  border: 2px solid rgba(74, 144, 226, 0.6);
   border-radius: 12px;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5),
-              0 0 20px rgba(74, 144, 226, 0.3);
-  max-width: 600px;
-  max-height: 80vh;
-  width: 90%;
-  overflow-y: auto;
-  color: #e0e0e0;
-}
-
-.spell-casting-header {
   padding: 20px;
-  border-bottom: 1px solid rgba(74, 144, 226, 0.3);
-  background: rgba(74, 144, 226, 0.1);
+  min-width: 280px;
+  max-width: 360px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5),
+              0 0 30px rgba(74, 144, 226, 0.2);
+  animation: dialogFadeIn 0.2s ease-out;
 }
 
-.spell-info h2 {
-  margin: 0 0 8px 0;
-  color: #4a90e2;
-  font-size: 24px;
-  text-shadow: 0 0 10px rgba(74, 144, 226, 0.5);
+@keyframes dialogFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
-.spell-meta {
-  margin: 0;
-  color: #a0a0a0;
-  font-size: 14px;
+.confirm-dialog-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #f5a623;
+  margin-bottom: 12px;
+  text-align: center;
 }
 
-.caster-info {
-  margin-top: 12px;
+.confirm-dialog-message {
   font-size: 13px;
   color: #c0c0c0;
-}
-
-.caster-info p {
-  margin: 4px 0;
-}
-
-.spell-casting-content {
-  padding: 20px;
-}
-
-/* Target List */
-.spell-target-list h4 {
-  margin: 0 0 12px 0;
-  color: #4a90e2;
-  font-size: 18px;
-}
-
-.spell-target-count {
-  margin: 0 0 12px 0;
-  color: #a0a0a0;
-  font-size: 14px;
-}
-
-.spell-target-list ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
-.spell-target-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px;
-  margin-bottom: 8px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 2px solid transparent;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.spell-target-item:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(74, 144, 226, 0.5);
-}
-
-.spell-target-item.selected {
-  background: rgba(74, 144, 226, 0.2);
-  border-color: #4a90e2;
-  box-shadow: 0 0 10px rgba(74, 144, 226, 0.3);
-}
-
-.spell-target-item.ally {
-  border-left: 4px solid #50e3c2;
-}
-
-.spell-target-item.enemy {
-  border-left: 4px solid #d0021b;
-}
-
-.target-name {
-  flex: 1;
-  font-weight: 600;
-  color: #e0e0e0;
-}
-
-.target-distance {
-  color: #a0a0a0;
-  font-size: 13px;
-}
-
-.target-hp {
-  color: #50e3c2;
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.spell-no-targets {
-  padding: 40px 20px;
+  line-height: 1.5;
   text-align: center;
-  color: #a0a0a0;
+  margin-bottom: 20px;
 }
 
-/* Actions */
-.spell-casting-actions {
+.confirm-dialog-buttons {
   display: flex;
-  gap: 12px;
-  margin-top: 20px;
+  gap: 10px;
+  justify-content: center;
 }
 
-.spell-cast-button,
-.spell-cancel-button,
-.spell-complete-button {
-  flex: 1;
-  padding: 12px 24px;
-  border: none;
-  border-radius: 6px;
-  font-size: 16px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.spell-cast-button {
-  background: linear-gradient(135deg, #4a90e2 0%, #357abd 100%);
-  color: white;
-  box-shadow: 0 4px 15px rgba(74, 144, 226, 0.4);
-}
-
-.spell-cast-button:hover:not(:disabled) {
-  background: linear-gradient(135deg, #357abd 0%, #2868a8 100%);
-  box-shadow: 0 6px 20px rgba(74, 144, 226, 0.6);
-  transform: translateY(-2px);
-}
-
-.spell-cast-button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.spell-cancel-button {
+.confirm-dialog-cancel {
+  padding: 8px 20px;
   background: rgba(255, 255, 255, 0.1);
-  color: #e0e0e0;
   border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #a0a0a0;
+  border-radius: 6px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.15s ease;
 }
 
-.spell-cancel-button:hover {
+.confirm-dialog-cancel:hover {
   background: rgba(255, 255, 255, 0.15);
   border-color: rgba(255, 255, 255, 0.3);
+  color: #e0e0e0;
 }
 
-.spell-complete-button {
-  background: linear-gradient(135deg, #50e3c2 0%, #3cb89f 100%);
-  color: #1a1a2e;
-  box-shadow: 0 4px 15px rgba(80, 227, 194, 0.4);
-}
-
-.spell-complete-button:hover {
-  background: linear-gradient(135deg, #3cb89f 0%, #2e9882 100%);
-  transform: translateY(-2px);
-}
-
-/* Resolution */
-.spell-resolution h3 {
-  margin: 0 0 20px 0;
-  color: #4a90e2;
-  font-size: 20px;
-  text-align: center;
-}
-
-.spell-resolution-content {
-  max-height: 400px;
-  overflow-y: auto;
-}
-
-.spell-target-result {
-  padding: 16px;
-  margin-bottom: 16px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(74, 144, 226, 0.3);
-  border-radius: 8px;
-}
-
-.spell-target-result h4 {
-  margin: 0 0 12px 0;
+.confirm-dialog-confirm {
+  padding: 8px 20px;
+  background: linear-gradient(135deg, rgba(74, 144, 226, 0.4), rgba(80, 227, 194, 0.3));
+  border: 1px solid rgba(74, 144, 226, 0.6);
   color: #50e3c2;
-  font-size: 16px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
 }
 
-.spell-attack-roll,
-.spell-save-roll,
-.spell-damage,
-.spell-auto-hit {
+.confirm-dialog-confirm:hover {
+  background: linear-gradient(135deg, rgba(74, 144, 226, 0.5), rgba(80, 227, 194, 0.4));
+  border-color: rgba(80, 227, 194, 0.8);
+  box-shadow: 0 0 12px rgba(80, 227, 194, 0.3);
+}
+
+.spell-targeting-footer {
   display: flex;
-  align-items: center;
   justify-content: space-between;
-  padding: 8px 12px;
-  margin-bottom: 8px;
-  background: rgba(0, 0, 0, 0.3);
-  border-radius: 4px;
+  align-items: center;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-.spell-attack-roll .hit {
-  color: #50e3c2;
-  font-weight: 600;
-}
-
-.spell-attack-roll .miss {
-  color: #d0021b;
-  font-weight: 600;
-}
-
-.spell-save-roll .success {
-  color: #50e3c2;
-  font-weight: 600;
-}
-
-.spell-save-roll .fail {
-  color: #d0021b;
-  font-weight: 600;
-}
-
-.vs {
-  color: #a0a0a0;
-  font-size: 13px;
-}
-
-.damage-amount {
-  color: #f5a623;
-  font-weight: 600;
-  font-size: 16px;
-}
-
-.damage-rolls {
-  color: #a0a0a0;
-  font-size: 13px;
-}
-
-.spell-auto-hit span {
-  color: #50e3c2;
-  font-weight: 600;
-}
-
-.spell-resolution-actions {
-  margin-top: 20px;
-}
-
-/* Scrollbar styling */
-.spell-casting-modal::-webkit-scrollbar,
-.spell-resolution-content::-webkit-scrollbar {
-  width: 8px;
-}
-
-.spell-casting-modal::-webkit-scrollbar-track,
-.spell-resolution-content::-webkit-scrollbar-track {
-  background: rgba(0, 0, 0, 0.2);
-  border-radius: 4px;
-}
-
-.spell-casting-modal::-webkit-scrollbar-thumb,
-.spell-resolution-content::-webkit-scrollbar-thumb {
-  background: rgba(74, 144, 226, 0.5);
-  border-radius: 4px;
-}
-
-.spell-casting-modal::-webkit-scrollbar-thumb:hover,
-.spell-resolution-content::-webkit-scrollbar-thumb:hover {
-  background: rgba(74, 144, 226, 0.7);
-}
-
-/* Mobile responsiveness */
-@media (max-width: 768px) {
-  .spell-casting-modal {
-    max-width: 95%;
-    max-height: 90vh;
+/* Responsive - ensure it doesn't get too wide on mobile */
+@media (max-width: 480px) {
+  .spell-targeting-prompt {
+    min-width: 260px;
+    max-width: calc(100vw - 40px);
+    bottom: 10px;
   }
-
-  .spell-casting-header {
-    padding: 16px;
+  
+  .spell-targeting-header {
+    padding: 10px 12px;
   }
-
-  .spell-info h2 {
-    font-size: 20px;
+  
+  .spell-targeting-content {
+    padding: 10px 12px;
   }
-
-  .spell-casting-content {
-    padding: 16px;
+  
+  .spell-targeting-title .spell-name {
+    font-size: 14px;
   }
+}
 
-  .spell-target-item {
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .spell-casting-actions {
-    flex-direction: column;
-  }
+/* Legacy styles kept for backwards compatibility - unused with new component */
+.spell-casting-overlay,
+.spell-casting-backdrop,
+.spell-casting-modal,
+.spell-casting-header,
+.spell-casting-content,
+.spell-casting-actions,
+.spell-target-list,
+.spell-resolution {
+  display: none;
 }

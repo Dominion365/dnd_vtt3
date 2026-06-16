@@ -1,9 +1,5 @@
-/**
- * WallDetectionPanel - OpenCV.js based wall detection controls
- * Provides sliders for sensitivity, min line length, line gap
- * and buttons for detect, accept, reject, confirm
- */
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
+import Draggable from 'react-draggable';
 import { useGame } from '../../context/GameContext';
 import { loadOpenCV, isOpenCVReady, detectWalls, getEdgePreview } from '../../utils/wallDetection';
 import './WallDetectionPanel.css';
@@ -13,6 +9,12 @@ const WallDetectionPanel = ({ canvasRef, videoRef }) => {
   const { wallDetectionState, wallDrawingMode } = state;
   const [localError, setLocalError] = useState(null);
   const [loadingOpenCV, setLoadingOpenCV] = useState(false);
+  const panelRef = useRef(null);
+
+  if (!wallDetectionState) {
+    console.warn('[WallDetectionPanel] wallDetectionState missing from state');
+    return null;
+  }
 
   // Load OpenCV on mount
   useEffect(() => {
@@ -45,24 +47,24 @@ const WallDetectionPanel = ({ canvasRef, videoRef }) => {
       console.log('[WallDetection] Found video element, readyState:', videoElement.readyState);
       return videoElement;
     }
-    
+
     // Try props if provided
     if (videoRef?.current && !videoRef.current.paused) {
       return videoRef.current;
     }
-    
+
     // Fall back to canvas - GameBoard uses canvas.game-canvas
     const canvasElement = document.querySelector('.battlemap-container canvas.game-canvas');
     if (canvasElement) {
       console.log('[WallDetection] Found canvas element');
       return canvasElement;
     }
-    
+
     // Try props if provided
     if (canvasRef?.current) {
       return canvasRef.current;
     }
-    
+
     console.log('[WallDetection] No image source found');
     return null;
   }, [canvasRef, videoRef]);
@@ -165,166 +167,168 @@ const WallDetectionPanel = ({ canvasRef, videoRef }) => {
   if (!wallDetectionState.active) return null;
 
   return (
-    <div className="wall-detection-panel">
-      <div className="detection-header">
-        <h3>🔍 Auto-Detect Walls</h3>
-        <button className="close-button" onClick={handleClose}>×</button>
-      </div>
-
-      {/* OpenCV Status */}
-      {loadingOpenCV && (
-        <div className="opencv-loading">
-          <span className="spinner">⏳</span> Loading OpenCV.js...
-        </div>
-      )}
-
-      {!wallDetectionState.opencvReady && !loadingOpenCV && (
-        <div className="opencv-error">
-          ⚠️ OpenCV.js not loaded
-        </div>
-      )}
-
-      {/* Error Display */}
-      {localError && (
-        <div className="detection-error">
-          ❌ {localError}
-        </div>
-      )}
-
-      {/* Parameter Sliders */}
-      <div className="detection-controls">
-        <div className="control-group">
-          <label>
-            Sensitivity: <span className="value">{wallDetectionState.sensitivity}%</span>
-          </label>
-          <input
-            type="range"
-            min="20"
-            max="100"
-            value={wallDetectionState.sensitivity}
-            onChange={handleSensitivityChange}
-            disabled={wallDetectionState.isProcessing}
-          />
-          <div className="hint">Higher = more edges detected</div>
+    <Draggable nodeRef={panelRef} handle=".detection-header">
+      <div className="wall-detection-panel" ref={panelRef}>
+        <div className="detection-header">
+          <h3>🔍 Auto-Detect Walls</h3>
+          <button className="close-button" onClick={handleClose}>×</button>
         </div>
 
-        <div className="control-group">
-          <label>
-            Min Line Length: <span className="value">{wallDetectionState.minLineLength}px</span>
-          </label>
-          <input
-            type="range"
-            min="20"
-            max="200"
-            value={wallDetectionState.minLineLength}
-            onChange={handleMinLineLengthChange}
-            disabled={wallDetectionState.isProcessing}
-          />
+        {/* OpenCV Status */}
+        {loadingOpenCV && (
+          <div className="opencv-loading">
+            <span className="spinner">⏳</span> Loading OpenCV.js...
+          </div>
+        )}
+
+        {!wallDetectionState.opencvReady && !loadingOpenCV && (
+          <div className="opencv-error">
+            ⚠️ OpenCV.js not loaded
+          </div>
+        )}
+
+        {/* Error Display */}
+        {localError && (
+          <div className="detection-error">
+            ❌ {localError}
+          </div>
+        )}
+
+        {/* Parameter Sliders */}
+        <div className="detection-controls">
+          <div className="control-group">
+            <label>
+              Sensitivity: <span className="value">{wallDetectionState.sensitivity}%</span>
+            </label>
+            <input
+              type="range"
+              min="20"
+              max="100"
+              value={wallDetectionState.sensitivity}
+              onChange={handleSensitivityChange}
+              disabled={wallDetectionState.isProcessing}
+            />
+            <div className="hint">Higher = more edges detected</div>
+          </div>
+
+          <div className="control-group">
+            <label>
+              Min Line Length: <span className="value">{wallDetectionState.minLineLength}px</span>
+            </label>
+            <input
+              type="range"
+              min="20"
+              max="200"
+              value={wallDetectionState.minLineLength}
+              onChange={handleMinLineLengthChange}
+              disabled={wallDetectionState.isProcessing}
+            />
+          </div>
+
+          <div className="control-group">
+            <label>
+              Line Gap: <span className="value">{wallDetectionState.lineGap}px</span>
+            </label>
+            <input
+              type="range"
+              min="5"
+              max="50"
+              value={wallDetectionState.lineGap}
+              onChange={handleLineGapChange}
+              disabled={wallDetectionState.isProcessing}
+            />
+            <div className="hint">Max gap to merge segments</div>
+          </div>
+
+          <div className="control-group">
+            <label>Contrast Boost:</label>
+            <div className="contrast-buttons">
+              {['low', 'medium', 'high'].map(level => (
+                <button
+                  key={level}
+                  className={`contrast-btn ${wallDetectionState.contrastBoost === level ? 'active' : ''}`}
+                  onClick={() => handleContrastChange(level)}
+                  disabled={wallDetectionState.isProcessing}
+                >
+                  {level.charAt(0).toUpperCase() + level.slice(1)}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
 
-        <div className="control-group">
-          <label>
-            Line Gap: <span className="value">{wallDetectionState.lineGap}px</span>
-          </label>
-          <input
-            type="range"
-            min="5"
-            max="50"
-            value={wallDetectionState.lineGap}
-            onChange={handleLineGapChange}
-            disabled={wallDetectionState.isProcessing}
-          />
-          <div className="hint">Max gap to merge segments</div>
+        {/* Detection Actions */}
+        <div className="detection-actions">
+          <button
+            className="detect-btn primary"
+            onClick={handleDetect}
+            disabled={!wallDetectionState.opencvReady || wallDetectionState.isProcessing}
+          >
+            {wallDetectionState.isProcessing ? (
+              <>⏳ Detecting...</>
+            ) : (
+              <>▶ Detect Walls</>
+            )}
+          </button>
+
+          <button
+            className="preview-btn"
+            onClick={handleShowEdgePreview}
+            disabled={!wallDetectionState.opencvReady || wallDetectionState.isProcessing}
+          >
+            👁️ Preview Edges
+          </button>
         </div>
 
-        <div className="control-group">
-          <label>Contrast Boost:</label>
-          <div className="contrast-buttons">
-            {['low', 'medium', 'high'].map(level => (
-              <button
-                key={level}
-                className={`contrast-btn ${wallDetectionState.contrastBoost === level ? 'active' : ''}`}
-                onClick={() => handleContrastChange(level)}
-                disabled={wallDetectionState.isProcessing}
-              >
-                {level.charAt(0).toUpperCase() + level.slice(1)}
+        {/* Results */}
+        {wallCounts.total > 0 && (
+          <div className="detection-results">
+            <div className="results-header">
+              <h4>Detected: {wallCounts.total} walls</h4>
+            </div>
+
+            <div className="status-counts">
+              <span className="count pending">⏸ Pending: {wallCounts.pending}</span>
+              <span className="count accepted">✓ Accepted: {wallCounts.accepted}</span>
+              <span className="count rejected">✗ Rejected: {wallCounts.rejected}</span>
+            </div>
+
+            <div className="results-hint">
+              Click on walls in the map to toggle their status
+            </div>
+
+            <div className="bulk-actions">
+              <button className="action-btn accept" onClick={handleAcceptAll}>
+                ✓ Accept All
               </button>
-            ))}
+              <button className="action-btn reject" onClick={handleRejectAll}>
+                ✗ Reject All
+              </button>
+              <button className="action-btn clear" onClick={handleClear}>
+                🗑️ Clear
+              </button>
+            </div>
+
+            {wallCounts.accepted > 0 && (
+              <button className="confirm-btn" onClick={handleConfirm}>
+                ✔️ Confirm {wallCounts.accepted} Walls
+              </button>
+            )}
           </div>
-        </div>
+        )}
+
+        {/* Edge Preview Modal */}
+        {wallDetectionState.showEdgePreview && wallDetectionState.edgePreviewUrl && (
+          <div className="edge-preview-modal" onClick={() => dispatch({ type: 'TOGGLE_EDGE_PREVIEW' })}>
+            <div className="preview-content">
+              <h4>Edge Detection Preview</h4>
+              <img src={wallDetectionState.edgePreviewUrl} alt="Edge detection preview" />
+              <p>Click anywhere to close</p>
+            </div>
+          </div>
+        )}
       </div>
-
-      {/* Detection Actions */}
-      <div className="detection-actions">
-        <button
-          className="detect-btn primary"
-          onClick={handleDetect}
-          disabled={!wallDetectionState.opencvReady || wallDetectionState.isProcessing}
-        >
-          {wallDetectionState.isProcessing ? (
-            <>⏳ Detecting...</>
-          ) : (
-            <>▶ Detect Walls</>
-          )}
-        </button>
-
-        <button
-          className="preview-btn"
-          onClick={handleShowEdgePreview}
-          disabled={!wallDetectionState.opencvReady || wallDetectionState.isProcessing}
-        >
-          👁️ Preview Edges
-        </button>
-      </div>
-
-      {/* Results */}
-      {wallCounts.total > 0 && (
-        <div className="detection-results">
-          <div className="results-header">
-            <h4>Detected: {wallCounts.total} walls</h4>
-          </div>
-
-          <div className="status-counts">
-            <span className="count pending">⏸ Pending: {wallCounts.pending}</span>
-            <span className="count accepted">✓ Accepted: {wallCounts.accepted}</span>
-            <span className="count rejected">✗ Rejected: {wallCounts.rejected}</span>
-          </div>
-
-          <div className="results-hint">
-            Click on walls in the map to toggle their status
-          </div>
-
-          <div className="bulk-actions">
-            <button className="action-btn accept" onClick={handleAcceptAll}>
-              ✓ Accept All
-            </button>
-            <button className="action-btn reject" onClick={handleRejectAll}>
-              ✗ Reject All
-            </button>
-            <button className="action-btn clear" onClick={handleClear}>
-              🗑️ Clear
-            </button>
-          </div>
-
-          {wallCounts.accepted > 0 && (
-            <button className="confirm-btn" onClick={handleConfirm}>
-              ✔️ Confirm {wallCounts.accepted} Walls
-            </button>
-          )}
-        </div>
-      )}
-
-      {/* Edge Preview Modal */}
-      {wallDetectionState.showEdgePreview && wallDetectionState.edgePreviewUrl && (
-        <div className="edge-preview-modal" onClick={() => dispatch({ type: 'TOGGLE_EDGE_PREVIEW' })}>
-          <div className="preview-content">
-            <h4>Edge Detection Preview</h4>
-            <img src={wallDetectionState.edgePreviewUrl} alt="Edge detection preview" />
-            <p>Click anywhere to close</p>
-          </div>
-        </div>
-      )}
-    </div>
+    </Draggable>
   );
 };
 

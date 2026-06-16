@@ -1,0 +1,638 @@
+/**
+ * ActionResultPopup.css
+ * Styling for the dual-screen action result popup
+ */
+
+/* Base popup styles */
+.action-result-popup {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10000;
+  background: linear-gradient(135deg, rgba(30, 30, 40, 0.95), rgba(20, 20, 30, 0.98));
+  border-radius: 12px;
+  padding: 16px 24px;
+  min-width: 320px;
+  max-width: 450px;
+  box-shadow: 
+    0 8px 32px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(255, 255, 255, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  cursor: pointer;
+  user-select: none;
+  animation: popup-enter 0.3s ease-out;
+  backdrop-filter: blur(10px);
+}
+
+/* ===== Corner-specific positioning ===== */
+
+/* Bottom-Left HUD: Popup appears to the right of the HUD */
+.action-result-popup.corner-bottomLeft {
+  left: auto;
+  right: auto;
+  bottom: 80px;
+  left: 320px; /* Right of the HUD */
+  transform: none;
+}
+
+/* Bottom-Right HUD: Popup appears to the left of the HUD */
+.action-result-popup.corner-bottomRight {
+  left: auto;
+  right: 320px; /* Left of the HUD */
+  bottom: 80px;
+  transform: none;
+}
+
+/* Top-Left HUD: Popup appears to the right of the HUD, rotated 180° */
+.action-result-popup.corner-topLeft {
+  left: auto;
+  right: auto;
+  top: 80px;
+  left: 320px; /* Right of the HUD */
+  transform: rotate(180deg);
+}
+
+/* Top-Right HUD: Popup appears to the left of the HUD, rotated 180° */
+.action-result-popup.corner-topRight {
+  left: auto;
+  right: 320px; /* Left of the HUD */
+  top: 80px;
+  transform: rotate(180deg);
+}
+
+/* Fallback center positions (legacy dual-screen mode) */
+.action-result-popup.corner-bottomCenter {
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 80px;
+}
+
+.action-result-popup.corner-topCenter {
+  left: 50%;
+  transform: translateX(-50%) rotate(180deg);
+  top: 80px;
+}
+
+/* Legacy position variants - keep for backwards compatibility */
+.action-result-popup.bottom {
+  bottom: 80px;
+}
+
+.action-result-popup.top {
+  top: 80px;
+}
+
+/* Rotated (180°) for top popup */
+.action-result-popup.rotated {
+  transform: rotate(180deg);
+}
+
+/* Handle rotated with center positioning */
+.action-result-popup.corner-bottomCenter.rotated,
+.action-result-popup.corner-topCenter.rotated {
+  transform: translateX(-50%) rotate(180deg);
+}
+
+/* Outcome color variants */
+.action-result-popup.success {
+  border-left: 4px solid #4ade80;
+}
+
+.action-result-popup.failure {
+  border-left: 4px solid #f87171;
+}
+
+.action-result-popup.critical {
+  border-left: 4px solid #fbbf24;
+  animation: popup-enter 0.3s ease-out, critical-glow 1s ease-in-out infinite alternate;
+}
+
+.action-result-popup.neutral {
+  border-left: 4px solid #60a5fa;
+}
+
+/* Entry animations for corner positions */
+@keyframes popup-enter {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(20px) scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+}
+
+/* Bottom-left corner animation */
+.action-result-popup.corner-bottomLeft {
+  animation: popup-enter-bottom-left 0.3s ease-out;
+}
+
+@keyframes popup-enter-bottom-left {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Bottom-right corner animation */
+.action-result-popup.corner-bottomRight {
+  animation: popup-enter-bottom-right 0.3s ease-out;
+}
+
+@keyframes popup-enter-bottom-right {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Top-left corner animation (rotated) */
+.action-result-popup.corner-topLeft {
+  animation: popup-enter-top-left 0.3s ease-out;
+}
+
+@keyframes popup-enter-top-left {
+  0% {
+    opacity: 0;
+    transform: rotate(180deg) translateY(20px) scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(180deg) translateY(0) scale(1);
+  }
+}
+
+/* Top-right corner animation (rotated) */
+.action-result-popup.corner-topRight {
+  animation: popup-enter-top-right 0.3s ease-out;
+}
+
+@keyframes popup-enter-top-right {
+  0% {
+    opacity: 0;
+    transform: rotate(180deg) translateY(20px) scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(180deg) translateY(0) scale(1);
+  }
+}
+
+/* Center position animations (legacy) */
+.action-result-popup.corner-bottomCenter {
+  animation: popup-enter-center 0.3s ease-out;
+}
+
+@keyframes popup-enter-center {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(20px) scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+}
+
+.action-result-popup.corner-topCenter {
+  animation: popup-enter-center-rotated 0.3s ease-out;
+}
+
+@keyframes popup-enter-center-rotated {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) rotate(180deg) translateY(20px) scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(-50%) rotate(180deg) translateY(0) scale(1);
+  }
+}
+
+/* Legacy rotated animation - keep for backwards compatibility */
+.action-result-popup.rotated {
+  animation: popup-enter-rotated 0.3s ease-out;
+}
+
+@keyframes popup-enter-rotated {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) rotate(180deg) translateY(20px) scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(-50%) rotate(180deg) translateY(0) scale(1);
+  }
+}
+
+/* Critical hit glow */
+@keyframes critical-glow {
+  0% {
+    box-shadow: 
+      0 8px 32px rgba(0, 0, 0, 0.5),
+      0 0 0 1px rgba(255, 255, 255, 0.1),
+      0 0 20px rgba(251, 191, 36, 0.3);
+  }
+  100% {
+    box-shadow: 
+      0 8px 32px rgba(0, 0, 0, 0.5),
+      0 0 0 1px rgba(255, 255, 255, 0.1),
+      0 0 40px rgba(251, 191, 36, 0.5);
+  }
+}
+
+/* Content container */
+.action-result-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Header with actor/target info */
+.action-result-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.action-actor,
+.action-target {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+}
+
+.action-actor-token,
+.action-target-token {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.action-actor-name,
+.action-target-name {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.8);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  text-align: center;
+  max-width: 100px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Action icon in center */
+.action-icon-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.action-icon {
+  font-size: 32px;
+}
+
+/* Action name */
+.action-name-display {
+  text-align: center;
+  font-size: 18px;
+  font-weight: 600;
+  color: #fff;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* Rolls display */
+.action-rolls {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 8px;
+  padding: 10px;
+}
+
+.action-roll {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Courier New', monospace;
+  font-size: 14px;
+}
+
+.roll-type {
+  color: rgba(255, 255, 255, 0.6);
+  min-width: 60px;
+}
+
+.roll-dice {
+  color: #60a5fa;
+  font-weight: 500;
+}
+
+.roll-modifier {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.roll-equals {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.roll-total {
+  font-weight: 700;
+  font-size: 16px;
+  color: #fff;
+  min-width: 30px;
+  text-align: right;
+}
+
+.roll-total.crit {
+  color: #fbbf24;
+  text-shadow: 0 0 8px rgba(251, 191, 36, 0.6);
+}
+
+.roll-total.fumble {
+  color: #f87171;
+}
+
+.action-roll.crit {
+  background: rgba(251, 191, 36, 0.1);
+  border-radius: 4px;
+  padding: 2px 6px;
+  margin: -2px -6px;
+}
+
+.action-roll.fumble {
+  background: rgba(248, 113, 113, 0.1);
+  border-radius: 4px;
+  padding: 2px 6px;
+  margin: -2px -6px;
+}
+
+/* Result text */
+.action-result-text {
+  text-align: center;
+  font-size: 20px;
+  font-weight: 700;
+  padding: 8px 16px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.action-result-text.success {
+  color: #4ade80;
+  background: rgba(74, 222, 128, 0.1);
+}
+
+.action-result-text.failure {
+  color: #f87171;
+  background: rgba(248, 113, 113, 0.1);
+}
+
+.action-result-text.critical {
+  color: #fbbf24;
+  background: rgba(251, 191, 36, 0.15);
+  animation: result-pulse 0.5s ease-out;
+}
+
+.action-result-text.neutral {
+  color: #60a5fa;
+  background: rgba(96, 165, 250, 0.1);
+}
+
+.crit-indicator {
+  animation: crit-bounce 0.5s ease-out;
+}
+
+@keyframes result-pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+@keyframes crit-bounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+/* Damage display */
+.action-damage {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.damage-value {
+  font-size: 28px;
+  font-weight: 700;
+  color: #f87171;
+  text-shadow: 0 2px 8px rgba(248, 113, 113, 0.4);
+}
+
+.damage-type {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.6);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Timer bar */
+.action-result-timer {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 0 0 12px 12px;
+  overflow: hidden;
+}
+
+.action-result-timer-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #60a5fa, #a78bfa);
+  animation: timer-shrink linear forwards;
+  transform-origin: left;
+}
+
+@keyframes timer-shrink {
+  0% {
+    transform: scaleX(1);
+  }
+  100% {
+    transform: scaleX(0);
+  }
+}
+
+/* Success outcome timer */
+.action-result-popup.success .action-result-timer-fill {
+  background: linear-gradient(90deg, #4ade80, #22c55e);
+}
+
+/* Failure outcome timer */
+.action-result-popup.failure .action-result-timer-fill {
+  background: linear-gradient(90deg, #f87171, #ef4444);
+}
+
+/* Critical outcome timer */
+.action-result-popup.critical .action-result-timer-fill {
+  background: linear-gradient(90deg, #fbbf24, #f59e0b);
+}
+
+/* Hover effects for corner positions */
+.action-result-popup.corner-bottomLeft:hover,
+.action-result-popup.corner-bottomRight:hover {
+  transform: scale(1.02);
+}
+
+.action-result-popup.corner-topLeft:hover,
+.action-result-popup.corner-topRight:hover {
+  transform: rotate(180deg) scale(1.02);
+}
+
+.action-result-popup.corner-bottomCenter:hover {
+  transform: translateX(-50%) scale(1.02);
+}
+
+.action-result-popup.corner-topCenter:hover {
+  transform: translateX(-50%) rotate(180deg) scale(1.02);
+}
+
+/* Legacy hover effects */
+.action-result-popup:hover {
+  transform: translateX(-50%) scale(1.02);
+}
+
+.action-result-popup.rotated:hover {
+  transform: translateX(-50%) rotate(180deg) scale(1.02);
+}
+
+/* Mobile responsive */
+@media (max-width: 768px) {
+  .action-result-popup {
+    min-width: 280px;
+    max-width: 90vw;
+    padding: 12px 16px;
+  }
+
+  /* Adjust corner positions for mobile */
+  .action-result-popup.corner-bottomLeft,
+  .action-result-popup.corner-bottomRight {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    bottom: 60px;
+  }
+
+  .action-result-popup.corner-topLeft,
+  .action-result-popup.corner-topRight {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%) rotate(180deg);
+    top: 60px;
+  }
+
+  .action-result-popup.corner-bottomCenter {
+    bottom: 60px;
+  }
+
+  .action-result-popup.corner-topCenter {
+    top: 60px;
+  }
+
+  .action-result-popup.bottom {
+    bottom: 60px;
+  }
+
+  .action-result-popup.top {
+    top: 60px;
+  }
+
+  .action-actor-token,
+  .action-target-token {
+    width: 40px;
+    height: 40px;
+  }
+
+  .action-icon-container {
+    width: 48px;
+    height: 48px;
+  }
+
+  .action-icon {
+    font-size: 28px;
+  }
+
+  .action-name-display {
+    font-size: 16px;
+  }
+
+  .action-result-text {
+    font-size: 18px;
+  }
+
+  .damage-value {
+    font-size: 24px;
+  }
+}
+
+/* Landscape tablet orientation */
+@media (max-width: 1024px) and (orientation: landscape) {
+  .action-result-popup.corner-bottomLeft,
+  .action-result-popup.corner-bottomRight,
+  .action-result-popup.corner-bottomCenter,
+  .action-result-popup.bottom {
+    bottom: 40px;
+  }
+
+  .action-result-popup.corner-topLeft,
+  .action-result-popup.corner-topRight,
+  .action-result-popup.corner-topCenter,
+  .action-result-popup.top {
+    top: 40px;
+  }
+
+  /* Adjust corner offsets for smaller screens */
+  .action-result-popup.corner-bottomLeft,
+  .action-result-popup.corner-topLeft {
+    left: 280px;
+  }
+
+  .action-result-popup.corner-bottomRight,
+  .action-result-popup.corner-topRight {
+    right: 280px;
+  }
+}

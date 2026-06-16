@@ -1,0 +1,454 @@
+/**
+ * QuestResolution.css - Styling for quest end screen
+ */
+
+.quest-resolution {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px;
+  background: linear-gradient(180deg, #1a1a2e 0%, #0d0d1a 100%);
+  border: 2px solid var(--faction-color, #9b59b6);
+  border-radius: 12px;
+  color: #e8e8e8;
+  box-shadow: 0 0 30px var(--faction-glow, rgba(155, 89, 182, 0.4));
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.quest-resolution.rotated {
+  transform: rotate(180deg);
+}
+
+/* ============================================
+   HEADER
+   ============================================ */
+
+.qr-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.qr-quest-icon {
+  font-size: 2rem;
+  filter: drop-shadow(0 0 10px var(--faction-glow, rgba(155, 89, 182, 0.6)));
+}
+
+.qr-quest-title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #fff;
+  text-shadow: 0 0 15px var(--faction-glow, rgba(155, 89, 182, 0.6));
+}
+
+/* ============================================
+   SUCCESS BANNER
+   ============================================ */
+
+.qr-success-banner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 24px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.4);
+  border: 2px solid var(--success-color, #ffd700);
+  animation: bannerGlow 2s infinite;
+}
+
+@keyframes bannerGlow {
+  0%, 100% { box-shadow: 0 0 10px var(--success-color); }
+  50% { box-shadow: 0 0 25px var(--success-color); }
+}
+
+.qr-success-banner.great {
+  background: linear-gradient(135deg, rgba(255, 215, 0, 0.15), rgba(255, 165, 0, 0.1));
+}
+
+.qr-success-banner.good {
+  background: linear-gradient(135deg, rgba(40, 167, 69, 0.15), rgba(32, 134, 55, 0.1));
+}
+
+.qr-success-banner.poor {
+  background: linear-gradient(135deg, rgba(136, 136, 136, 0.15), rgba(100, 100, 100, 0.1));
+}
+
+.qr-success-icon {
+  font-size: 3rem;
+  animation: iconPop 0.5s ease;
+}
+
+@keyframes iconPop {
+  0% { transform: scale(0); }
+  50% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+.qr-success-label {
+  margin: 0;
+  font-size: 1.8rem;
+  font-weight: bold;
+  color: var(--success-color, #ffd700);
+  text-shadow: 0 0 10px var(--success-color);
+}
+
+.qr-success-stars {
+  display: flex;
+  gap: 6px;
+}
+
+.qr-star {
+  font-size: 1.3rem;
+  transition: all 0.3s ease;
+}
+
+.qr-star.filled {
+  color: var(--success-color, #ffd700);
+  animation: starPop 0.3s ease;
+}
+
+.qr-star.empty {
+  color: #333;
+}
+
+@keyframes starPop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.4); }
+  100% { transform: scale(1); }
+}
+
+.qr-success-count {
+  font-size: 0.95rem;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* ============================================
+   NARRATIVE
+   ============================================ */
+
+.qr-narrative {
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 8px;
+  padding: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.qr-narrative-text {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.7;
+  color: #b0b0b0;
+  font-style: italic;
+  text-align: center;
+}
+
+/* ============================================
+   SECTION HEADERS
+   ============================================ */
+
+.qr-section-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.qr-section-icon {
+  font-size: 1.2rem;
+}
+
+.qr-section-title {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+/* ============================================
+   REWARDS SECTION
+   ============================================ */
+
+.qr-rewards-section {
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 8px;
+  padding: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.qr-rewards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.qr-reward-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  animation: rewardSlide 0.3s ease;
+}
+
+@keyframes rewardSlide {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.qr-reward-icon {
+  font-size: 1.3rem;
+}
+
+.qr-reward-text {
+  font-size: 0.9rem;
+  color: #e8e8e8;
+  font-weight: 500;
+}
+
+/* ============================================
+   PERFORMANCE SECTION
+   ============================================ */
+
+.qr-performance-section {
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 8px;
+  padding: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.qr-performance-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.qr-member-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.qr-member-portrait-container {
+  position: relative;
+}
+
+.qr-member-portrait {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+.qr-member-class-icon {
+  position: absolute;
+  bottom: -4px;
+  right: -4px;
+  font-size: 0.9rem;
+  background: rgba(0, 0, 0, 0.9);
+  padding: 2px;
+  border-radius: 4px;
+}
+
+.qr-member-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.qr-member-name {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+.qr-member-class {
+  font-size: 0.75rem;
+  color: #888;
+}
+
+.qr-member-stats {
+  display: flex;
+  gap: 8px;
+}
+
+.qr-stat {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.qr-stat.success {
+  background: rgba(40, 167, 69, 0.2);
+  color: #28a745;
+}
+
+.qr-stat.failure {
+  background: rgba(220, 53, 69, 0.2);
+  color: #dc3545;
+}
+
+.qr-stat.critical {
+  background: rgba(255, 215, 0, 0.2);
+  color: #ffd700;
+}
+
+.qr-stat-icon {
+  font-size: 0.8rem;
+}
+
+.qr-stat-value {
+  font-size: 0.85rem;
+}
+
+/* ============================================
+   CONSEQUENCES SECTION
+   ============================================ */
+
+.qr-consequences-section {
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 8px;
+  padding: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.qr-consequences-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.qr-consequence {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 6px;
+  border-left: 3px solid #888;
+}
+
+.qr-consequence.positive {
+  border-left-color: #28a745;
+}
+
+.qr-consequence.negative {
+  border-left-color: #dc3545;
+}
+
+.qr-consequence-icon {
+  font-size: 1rem;
+}
+
+.qr-consequence.positive .qr-consequence-icon {
+  color: #28a745;
+}
+
+.qr-consequence.negative .qr-consequence-icon {
+  color: #dc3545;
+}
+
+.qr-consequence-text {
+  font-size: 0.9rem;
+  color: #b0b0b0;
+}
+
+/* ============================================
+   ACTIONS
+   ============================================ */
+
+.qr-actions {
+  display: flex;
+  justify-content: center;
+  padding-top: 12px;
+}
+
+.qr-complete-button {
+  padding: 16px 48px;
+  font-size: 1.2rem;
+  font-weight: bold;
+  color: #fff;
+  background: linear-gradient(135deg, var(--faction-color, #9b59b6), rgba(155, 89, 182, 0.6));
+  border: 2px solid var(--faction-color, #9b59b6);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.qr-complete-button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 25px var(--faction-glow, rgba(155, 89, 182, 0.5));
+}
+
+.qr-complete-button:active {
+  transform: translateY(0);
+}
+
+/* ============================================
+   SCROLLBAR
+   ============================================ */
+
+.quest-resolution::-webkit-scrollbar {
+  width: 6px;
+}
+
+.quest-resolution::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.quest-resolution::-webkit-scrollbar-thumb {
+  background: var(--faction-color, #9b59b6);
+  border-radius: 3px;
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+
+@media (max-width: 768px) {
+  .quest-resolution {
+    padding: 16px;
+  }
+  
+  .qr-quest-title {
+    font-size: 1.2rem;
+  }
+  
+  .qr-success-label {
+    font-size: 1.4rem;
+  }
+  
+  .qr-performance-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .qr-complete-button {
+    width: 100%;
+    padding: 14px 24px;
+  }
+}

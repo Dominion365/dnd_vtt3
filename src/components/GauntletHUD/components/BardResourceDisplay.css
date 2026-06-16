@@ -1,0 +1,695 @@
+/**
+ * BardResourceDisplay.css
+ * Musical/performance theme with subclass-specific colors:
+ * - Dance: Purple/graceful gradient
+ * - Glamour: Gold/pink/glamorous
+ * - Lore: Blue/scholarly
+ * - Valor: Red/bronze/martial
+ */
+
+/* ========================================================================
+   COMPACT MODE
+   ======================================================================== */
+
+.bard-resources-compact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  padding: 4px;
+  background: linear-gradient(135deg, rgba(155, 89, 182, 0.15), rgba(142, 68, 173, 0.1));
+  border-radius: 6px;
+  border: 1px solid rgba(155, 89, 182, 0.3);
+  position: relative;
+}
+
+/* Subclass color variants */
+.bard-resources-compact.subclass-dance {
+  background: linear-gradient(135deg, rgba(155, 89, 182, 0.15), rgba(142, 68, 173, 0.1));
+  border-color: rgba(155, 89, 182, 0.3);
+}
+
+.bard-resources-compact.subclass-glamour {
+  background: linear-gradient(135deg, rgba(243, 156, 18, 0.15), rgba(241, 196, 15, 0.1));
+  border-color: rgba(243, 156, 18, 0.3);
+}
+
+.bard-resources-compact.subclass-lore {
+  background: linear-gradient(135deg, rgba(52, 152, 219, 0.15), rgba(41, 128, 185, 0.1));
+  border-color: rgba(52, 152, 219, 0.3);
+}
+
+.bard-resources-compact.subclass-valor {
+  background: linear-gradient(135deg, rgba(192, 57, 43, 0.15), rgba(231, 76, 60, 0.1));
+  border-color: rgba(192, 57, 43, 0.3);
+}
+
+.bard-resources-compact .resource-compact-btn {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 6px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 1px solid rgba(155, 89, 182, 0.4);
+  background: rgba(155, 89, 182, 0.2);
+  color: #fff;
+}
+
+.bard-resources-compact .resource-compact-btn:hover {
+  transform: scale(1.05);
+  box-shadow: 0 2px 8px rgba(155, 89, 182, 0.4);
+}
+
+.bard-resources-compact .resource-compact-btn.available {
+  background: rgba(155, 89, 182, 0.3);
+  border-color: rgba(155, 89, 182, 0.6);
+}
+
+.bard-resources-compact .resource-compact-btn.unavailable {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.bard-resources-compact .resource-compact-btn.active {
+  background: linear-gradient(135deg, rgba(243, 156, 18, 0.5), rgba(241, 196, 15, 0.4));
+  border-color: #f39c12;
+  box-shadow: 0 0 10px rgba(243, 156, 18, 0.5);
+  animation: bard-active-pulse 2s ease-in-out infinite;
+}
+
+.bard-resources-compact .resource-compact-btn.empty {
+  opacity: 0.6;
+  background: rgba(100, 100, 100, 0.3);
+}
+
+.bard-resources-compact .resource-compact-btn.passive {
+  cursor: default;
+  background: rgba(100, 100, 100, 0.3);
+  border-color: rgba(150, 150, 150, 0.4);
+}
+
+.bard-resources-compact .resource-icon {
+  font-size: 1rem;
+}
+
+.bard-resources-compact .resource-count {
+  font-weight: 600;
+  font-size: 0.7rem;
+}
+
+.bard-resources-compact .die-size {
+  font-size: 0.65rem;
+  opacity: 0.8;
+  margin-left: 2px;
+  background: rgba(0, 0, 0, 0.3);
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+
+/* Bardic Inspiration specific */
+.bard-resources-compact .bardic-inspiration {
+  background: linear-gradient(135deg, rgba(155, 89, 182, 0.4), rgba(142, 68, 173, 0.3));
+  border-color: rgba(155, 89, 182, 0.6);
+}
+
+.bard-resources-compact .bardic-inspiration.available {
+  animation: inspiration-shimmer 3s ease-in-out infinite;
+}
+
+/* Give Inspiration button */
+.bard-resources-compact .give-inspiration {
+  background: linear-gradient(135deg, rgba(46, 204, 113, 0.4), rgba(39, 174, 96, 0.3));
+  border-color: rgba(46, 204, 113, 0.6);
+}
+
+.bard-resources-compact .give-inspiration.available:hover {
+  background: linear-gradient(135deg, rgba(46, 204, 113, 0.6), rgba(39, 174, 96, 0.5));
+}
+
+/* Subclass ability colors */
+.bard-resources-compact .dancing-steps,
+.bard-resources-compact .leading-evasion {
+  background: linear-gradient(135deg, rgba(155, 89, 182, 0.3), rgba(142, 68, 173, 0.2));
+  border-color: rgba(155, 89, 182, 0.5);
+}
+
+.bard-resources-compact .mantle-inspiration,
+.bard-resources-compact .mantle-majesty,
+.bard-resources-compact .unbreakable-majesty {
+  background: linear-gradient(135deg, rgba(243, 156, 18, 0.3), rgba(241, 196, 15, 0.2));
+  border-color: rgba(243, 156, 18, 0.5);
+}
+
+.bard-resources-compact .cutting-words,
+.bard-resources-compact .peerless-skill {
+  background: linear-gradient(135deg, rgba(52, 152, 219, 0.3), rgba(41, 128, 185, 0.2));
+  border-color: rgba(52, 152, 219, 0.5);
+}
+
+.bard-resources-compact .extra-attack,
+.bard-resources-compact .battle-magic {
+  background: linear-gradient(135deg, rgba(192, 57, 43, 0.3), rgba(231, 76, 60, 0.2));
+  border-color: rgba(192, 57, 43, 0.5);
+}
+
+/* Dropdowns */
+.bard-resources-compact .inspired-allies-dropdown,
+.bard-resources-compact .font-conversion-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: rgba(30, 30, 40, 0.95);
+  border: 1px solid rgba(155, 89, 182, 0.5);
+  border-radius: 6px;
+  padding: 6px;
+  z-index: 100;
+  margin-top: 4px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+.bard-resources-compact .dropdown-header {
+  font-size: 0.7rem;
+  color: #bbb;
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(155, 89, 182, 0.3);
+  margin-bottom: 4px;
+}
+
+.bard-resources-compact .inspired-ally-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 3px 6px;
+  font-size: 0.7rem;
+  background: rgba(155, 89, 182, 0.1);
+  border-radius: 3px;
+  margin-bottom: 2px;
+}
+
+.bard-resources-compact .ally-name {
+  color: #ddd;
+}
+
+.bard-resources-compact .ally-die {
+  color: #9b59b6;
+  font-weight: 600;
+}
+
+.bard-resources-compact .conversion-btn {
+  display: inline-block;
+  padding: 3px 8px;
+  margin: 2px;
+  font-size: 0.65rem;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 1px solid rgba(155, 89, 182, 0.4);
+  background: rgba(155, 89, 182, 0.2);
+  color: #fff;
+}
+
+.bard-resources-compact .conversion-btn.available:hover {
+  background: rgba(155, 89, 182, 0.4);
+}
+
+.bard-resources-compact .conversion-btn.unavailable {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ========================================================================
+   FULL DISPLAY MODE
+   ======================================================================== */
+
+.bard-resource-display {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  background: linear-gradient(135deg, rgba(155, 89, 182, 0.1), rgba(142, 68, 173, 0.05));
+  border-radius: 8px;
+  border: 1px solid rgba(155, 89, 182, 0.3);
+}
+
+/* Subclass variants */
+.bard-resource-display.subclass-dance {
+  background: linear-gradient(135deg, rgba(155, 89, 182, 0.12), rgba(142, 68, 173, 0.06));
+  border-color: rgba(155, 89, 182, 0.35);
+}
+
+.bard-resource-display.subclass-glamour {
+  background: linear-gradient(135deg, rgba(243, 156, 18, 0.12), rgba(241, 196, 15, 0.06));
+  border-color: rgba(243, 156, 18, 0.35);
+}
+
+.bard-resource-display.subclass-lore {
+  background: linear-gradient(135deg, rgba(52, 152, 219, 0.12), rgba(41, 128, 185, 0.06));
+  border-color: rgba(52, 152, 219, 0.35);
+}
+
+.bard-resource-display.subclass-valor {
+  background: linear-gradient(135deg, rgba(192, 57, 43, 0.12), rgba(231, 76, 60, 0.06));
+  border-color: rgba(192, 57, 43, 0.35);
+}
+
+.bard-resource {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 6px;
+  padding: 8px;
+  border: 1px solid rgba(155, 89, 182, 0.2);
+}
+
+.bard-resource.unavailable {
+  opacity: 0.6;
+}
+
+.bard-resource.active {
+  border-color: rgba(243, 156, 18, 0.6);
+  box-shadow: 0 0 10px rgba(243, 156, 18, 0.3);
+}
+
+.bard-resource .resource-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  margin-bottom: 6px;
+}
+
+.bard-resource .resource-header.clickable {
+  cursor: pointer;
+}
+
+.bard-resource .resource-header.clickable:hover {
+  color: #fff;
+}
+
+.bard-resource .resource-icon {
+  font-size: 1rem;
+}
+
+.bard-resource .resource-label {
+  flex: 1;
+  font-weight: 500;
+  color: #ddd;
+}
+
+.bard-resource .die-badge {
+  background: linear-gradient(135deg, #9b59b6, #8e44ad);
+  color: #fff;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.bard-resource .uses-count {
+  font-size: 0.75rem;
+  color: #aaa;
+}
+
+.bard-resource .uses-badge,
+.bard-resource .count-badge {
+  background: rgba(155, 89, 182, 0.3);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.65rem;
+  color: #ddd;
+}
+
+.bard-resource .action-badge {
+  background: rgba(46, 204, 113, 0.3);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.6rem;
+  color: #2ecc71;
+}
+
+.bard-resource .passive-badge {
+  background: rgba(149, 165, 166, 0.3);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.6rem;
+  color: #95a5a6;
+}
+
+.bard-resource .expand-icon {
+  font-size: 0.7rem;
+  color: #888;
+}
+
+/* Bardic Inspiration Section */
+.bardic-inspiration-section {
+  background: linear-gradient(135deg, rgba(155, 89, 182, 0.2), rgba(142, 68, 173, 0.1));
+  border-color: rgba(155, 89, 182, 0.4);
+}
+
+.inspiration-bar-container {
+  display: flex;
+  gap: 4px;
+  height: 12px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 6px;
+  overflow: hidden;
+  padding: 2px;
+  position: relative;
+}
+
+.inspiration-bar-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  background: linear-gradient(90deg, #9b59b6, #8e44ad);
+  border-radius: 6px;
+  transition: width 0.3s ease;
+}
+
+.inspiration-pip {
+  width: 10px;
+  height: 100%;
+  border-radius: 2px;
+  background: rgba(100, 100, 100, 0.3);
+  z-index: 1;
+  transition: all 0.2s ease;
+}
+
+.inspiration-pip.filled {
+  background: linear-gradient(135deg, #9b59b6, #8e44ad);
+  box-shadow: 0 0 4px rgba(155, 89, 182, 0.5);
+}
+
+.inspiration-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.65rem;
+  color: #888;
+  margin-top: 4px;
+}
+
+.spell-dc {
+  color: #9b59b6;
+  font-weight: 600;
+}
+
+.give-inspiration-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 6px 10px;
+  margin-top: 6px;
+  background: linear-gradient(135deg, rgba(46, 204, 113, 0.4), rgba(39, 174, 96, 0.3));
+  border: 1px solid rgba(46, 204, 113, 0.5);
+  border-radius: 4px;
+  color: #fff;
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.give-inspiration-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, rgba(46, 204, 113, 0.6), rgba(39, 174, 96, 0.5));
+  transform: scale(1.02);
+}
+
+.give-inspiration-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Inspired Allies Section */
+.inspired-allies-section {
+  border-color: rgba(155, 89, 182, 0.3);
+}
+
+.inspired-allies-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.inspired-ally {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  background: rgba(155, 89, 182, 0.15);
+  border-radius: 4px;
+  font-size: 0.7rem;
+}
+
+.inspired-ally .ally-name {
+  flex: 1;
+  color: #ddd;
+}
+
+.inspired-ally .ally-die {
+  color: #9b59b6;
+  font-weight: 600;
+}
+
+.inspired-ally .expire-timer {
+  font-size: 0.6rem;
+  color: #e74c3c;
+  background: rgba(231, 76, 60, 0.2);
+  padding: 2px 4px;
+  border-radius: 3px;
+}
+
+/* Font of Inspiration Section */
+.font-of-inspiration-section {
+  border-color: rgba(155, 89, 182, 0.3);
+}
+
+.font-info {
+  font-size: 0.65rem;
+  color: #888;
+  margin-bottom: 4px;
+}
+
+.font-conversion-panel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.convert-btn {
+  padding: 4px 8px;
+  background: rgba(155, 89, 182, 0.2);
+  border: 1px solid rgba(155, 89, 182, 0.4);
+  border-radius: 4px;
+  color: #fff;
+  font-size: 0.7rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.convert-btn:hover:not(:disabled) {
+  background: rgba(155, 89, 182, 0.4);
+}
+
+.convert-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.convert-btn .slot-level {
+  font-weight: 600;
+}
+
+.convert-btn .slot-count {
+  opacity: 0.7;
+  margin-left: 4px;
+}
+
+/* Countercharm Section */
+.countercharm-section {
+  border-color: rgba(155, 89, 182, 0.3);
+}
+
+.countercharm-info {
+  font-size: 0.65rem;
+  color: #888;
+}
+
+/* Subclass Sections */
+.subclass-section {
+  margin-top: 4px;
+}
+
+.subclass-section.dance {
+  border-color: rgba(155, 89, 182, 0.4);
+  background: rgba(155, 89, 182, 0.1);
+}
+
+.subclass-section.glamour {
+  border-color: rgba(243, 156, 18, 0.4);
+  background: rgba(243, 156, 18, 0.1);
+}
+
+.subclass-section.lore {
+  border-color: rgba(52, 152, 219, 0.4);
+  background: rgba(52, 152, 219, 0.1);
+}
+
+.subclass-section.valor {
+  border-color: rgba(192, 57, 43, 0.4);
+  background: rgba(192, 57, 43, 0.1);
+}
+
+.subclass-section.passive {
+  opacity: 0.8;
+}
+
+.dance-info,
+.glamour-info,
+.lore-info,
+.valor-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.65rem;
+  color: #888;
+}
+
+.effect-info {
+  color: #bbb;
+}
+
+.cost-info {
+  color: #e74c3c;
+}
+
+.reset-info {
+  color: #3498db;
+}
+
+.active-effect {
+  color: #2ecc71;
+  font-weight: 500;
+  animation: active-glow 2s ease-in-out infinite;
+}
+
+.subclass-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 6px 10px;
+  margin-top: 6px;
+  background: rgba(155, 89, 182, 0.3);
+  border: 1px solid rgba(155, 89, 182, 0.5);
+  border-radius: 4px;
+  color: #fff;
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.subclass-section.dance .subclass-btn {
+  background: rgba(155, 89, 182, 0.3);
+  border-color: rgba(155, 89, 182, 0.5);
+}
+
+.subclass-section.glamour .subclass-btn {
+  background: rgba(243, 156, 18, 0.3);
+  border-color: rgba(243, 156, 18, 0.5);
+}
+
+.subclass-section.lore .subclass-btn {
+  background: rgba(52, 152, 219, 0.3);
+  border-color: rgba(52, 152, 219, 0.5);
+}
+
+.subclass-section.valor .subclass-btn {
+  background: rgba(192, 57, 43, 0.3);
+  border-color: rgba(192, 57, 43, 0.5);
+}
+
+.subclass-btn:hover:not(:disabled) {
+  transform: scale(1.02);
+  filter: brightness(1.2);
+}
+
+.subclass-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.subclass-btn .btn-icon {
+  font-size: 1rem;
+}
+
+.subclass-btn .btn-text {
+  font-weight: 500;
+}
+
+/* ========================================================================
+   ANIMATIONS
+   ======================================================================== */
+
+@keyframes inspiration-shimmer {
+  0%, 100% {
+    box-shadow: 0 0 5px rgba(155, 89, 182, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 15px rgba(155, 89, 182, 0.6);
+  }
+}
+
+@keyframes bard-active-pulse {
+  0%, 100% {
+    box-shadow: 0 0 5px rgba(243, 156, 18, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 15px rgba(243, 156, 18, 0.7);
+  }
+}
+
+@keyframes active-glow {
+  0%, 100% {
+    text-shadow: 0 0 5px rgba(46, 204, 113, 0.5);
+  }
+  50% {
+    text-shadow: 0 0 10px rgba(46, 204, 113, 0.8);
+  }
+}
+
+/* ========================================================================
+   RESPONSIVE ADJUSTMENTS
+   ======================================================================== */
+
+@media (max-width: 400px) {
+  .bard-resources-compact {
+    gap: 2px;
+  }
+  
+  .bard-resources-compact .resource-compact-btn {
+    padding: 2px 4px;
+    font-size: 0.7rem;
+  }
+  
+  .bard-resources-compact .resource-icon {
+    font-size: 0.9rem;
+  }
+  
+  .bard-resource-display {
+    padding: 6px;
+    gap: 6px;
+  }
+  
+  .bard-resource {
+    padding: 6px;
+  }
+  
+  .bard-resource .resource-header {
+    font-size: 0.75rem;
+  }
+}

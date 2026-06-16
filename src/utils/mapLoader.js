@@ -4,6 +4,34 @@
  */
 
 /**
+ * Load JSON data via IPC (Electron main process)
+ * Used for files outside the web-served directories
+ * @param {string} filePath - Path to the JSON file (can be local:// URL or filesystem path)
+ * @returns {Promise<Object|null>} Parsed JSON data or null if failed
+ */
+async function loadJsonViaIPC(filePath) {
+  if (typeof window !== 'undefined' && window.electronAPI?.loadJsonFile) {
+    try {
+      const data = await window.electronAPI.loadJsonFile(filePath);
+      return data;
+    } catch (error) {
+      console.warn('[mapLoader] IPC JSON load failed:', error);
+      return null;
+    }
+  }
+  return null;
+}
+
+/**
+ * Check if a path is a local:// URL
+ * @param {string} path - Path to check
+ * @returns {boolean} True if path is a local:// URL
+ */
+function isLocalUrl(path) {
+  return path && path.startsWith('local://');
+}
+
+/**
  * Loads map data from JSON file based on map name
  * @param {string} mapName - Base name of the map (e.g., 'fvtt-christmas-club-party')
  * @returns {Promise<Object>} Map data including walls, dimensions, doors
@@ -14,35 +42,170 @@ export async function loadMapData(mapName) {
     return null;
   }
 
+  // Handle imported maps from the "Import Map" feature
+  if (mapName.startsWith('/assets/maps/imported/')) {
+    try {
+      // The mapName here is the full path to the image/video, e.g. /assets/maps/imported/my-map.png
+      // We need to look for my-map.png.json in the same directory
+      // Note: We need to use fetch because this is running in the browser context
+      const jsonPath = `${mapName}.json`;
+      console.log(`[mapLoader] Attempting to load imported map metadata: ${jsonPath}`);
+
+      const response = await fetch(jsonPath);
+      if (response.ok) {
+        const contentType = response.headers.get('content-type');
+        if (contentType && contentType.includes('application/json')) {
+          const gridConfig = await response.json();
+          console.log(`[mapLoader] Loaded metadata for imported map`);
+
+          // Convert simple grid config to full map structure
+          return {
+            walls: [], // Imported maps start with no walls
+            doors: [],
+            lighting: [],
+            dimensions: {
+              width: gridConfig.mapPixelWidth,
+              height: gridConfig.mapPixelHeight,
+              sceneWidth: gridConfig.mapPixelWidth,
+              sceneHeight: gridConfig.mapPixelHeight
+            },
+            grid: {
+              size: gridConfig.gridSize,
+              offsetX: gridConfig.gridOffsetX,
+              offsetY: gridConfig.gridOffsetY,
+              columns: gridConfig.gridColumns,
+              rows: gridConfig.gridRows,
+              color: gridConfig.gridColor
+            }
+          };
+        } else {
+          console.log(`[mapLoader] Metadata file at ${jsonPath} is not JSON (received ${contentType})`);
+        }
+      } else {
+        console.log(`[mapLoader] No metadata found for imported map, using defaults`);
+        return null; // Fallback to auto-scaling logic in GameBoard
+      }
+    } catch (error) {
+      console.error(`[mapLoader] Error loading imported map metadata:`, error);
+      return null;
+    }
+  }
+
+  // Handle server-side local source paths (from ServerFilePicker)
+  if (mapName.startsWith('/local-source/')) {
+    console.log(`[mapLoader] Loading map data for server-side path: ${mapName}`);
+    try {
+      // Look for my-map.png.json
+      const jsonPath = `${mapName}.json`;
+      const response = await fetch(jsonPath);
+      if (response.ok) {
+        const contentType = response.headers.get('content-type');
+        if (contentType && contentType.includes('application/json')) {
+          const data = await response.json();
+          console.log(`[mapLoader] Loaded metadata via /local-source/`);
+
+          // If it's a grid config (from ImportMapDialog)
+          if (data.mapPixelWidth && data.gridSize) {
+            return {
+              walls: [],
+              doors: [],
+              dimensions: {
+                width: data.mapPixelWidth,
+                height: data.mapPixelHeight,
+                sceneWidth: data.mapPixelWidth,
+                sceneHeight: data.mapPixelHeight
+              },
+              grid: {
+                size: data.gridSize,
+                offsetX: data.gridOffsetX,
+                offsetY: data.gridOffsetY,
+                columns: data.gridColumns,
+                rows: data.gridRows,
+                color: data.gridColor
+              }
+            };
+          }
+
+          // If it's a full Foundry VTT JSON
+          return parseFoundryVTTMap(data);
+        } else {
+          console.log(`[mapLoader] Metadata file at ${jsonPath} is not JSON (received ${contentType})`);
+        }
+      }
+    } catch (error) {
+      console.log(`[mapLoader] No JSON metadata found for server path: ${mapName}`);
+    }
+    return null;
+  }
+
+  // Handle local:// URLs (files from custom folders outside project)
+  if (isLocalUrl(mapName)) {
+    console.log(`[mapLoader] Loading map data for local:// URL: ${mapName}`);
+
+    // Try to find corresponding JSON file
+    // For local://C:/path/to/map.webp, look for local://C:/path/to/map.json
+    const jsonPath = mapName.replace(/\.(webm|mp4|webp|jpg|png)$/i, '.json');
+
+    // First try via IPC (most reliable for filesystem paths)
+    const ipcData = await loadJsonViaIPC(jsonPath);
+    if (ipcData) {
+      console.log(`[mapLoader] Loaded JSON via IPC for local:// map`);
+      return parseFoundryVTTMap(ipcData);
+    }
+
+    // Fallback: try fetch with local:// URL
+    try {
+      const response = await fetch(jsonPath);
+      if (response.ok) {
+        const contentType = response.headers.get('content-type');
+        if (contentType && contentType.includes('application/json')) {
+          const mapData = await response.json();
+          console.log(`[mapLoader] Loaded JSON via fetch for local:// map`);
+          return parseFoundryVTTMap(mapData);
+        }
+      }
+    } catch (error) {
+      console.log(`[mapLoader] No JSON data for local:// map, loading without walls`);
+    }
+
+    return null;
+  }
+
   // Extract filename from full paths (e.g., '/assets/maps/WEBM/VIDEO/map.webm' -> 'map')
   let baseFileName = mapName;
   if (mapName.startsWith('/') ||
-      mapName.includes('.webm') ||
-      mapName.includes('.mp4') ||
-      mapName.includes('.webp') ||
-      mapName.includes('.jpg') ||
-      mapName.includes('.png')) {
+    mapName.includes('.webm') ||
+    mapName.includes('.mp4') ||
+    mapName.includes('.webp') ||
+    mapName.includes('.jpg') ||
+    mapName.includes('.png')) {
     // Extract just the filename without path and extension
     const pathParts = mapName.split('/');
     const filename = pathParts[pathParts.length - 1];
     baseFileName = filename.replace(/\.(webm|mp4|webp|jpg|png)$/, '');
-    
+
     // Try to load corresponding JSON file
     try {
       const jsonPath = `/assets/maps/WEBM/JSON/${baseFileName}.json`;
-      console.log(`[mapLoader] Attempting to load JSON for media file: ${jsonPath}`);
+      // console.log(`[mapLoader] Attempting to load JSON for media file: ${jsonPath}`);
       const response = await fetch(jsonPath);
-      
+
       if (response.ok) {
-        const mapData = await response.json();
-        console.log(`[mapLoader] Successfully loaded JSON for ${baseFileName}`);
-        return parseFoundryVTTMap(mapData);
+        const contentType = response.headers.get('content-type');
+        if (contentType && contentType.includes('application/json')) {
+          const mapData = await response.json();
+          // console.log(`[mapLoader] Successfully loaded JSON for ${baseFileName}`);
+          return parseFoundryVTTMap(mapData);
+        } else {
+          // console.log(`[mapLoader] Metadata file at ${jsonPath} is not JSON (received ${contentType})`);
+          return null;
+        }
       } else {
-        console.log(`[mapLoader] No JSON file found for ${baseFileName}, map will load without walls`);
+        // console.log(`[mapLoader] No JSON file found for ${baseFileName}, map will load without walls`);
         return null;
       }
     } catch (error) {
-      console.log(`[mapLoader] No JSON data for media file: ${baseFileName}`, error);
+      // console.log(`[mapLoader] No JSON data for media file: ${baseFileName}`, error);
       return null;
     }
   }
@@ -73,15 +236,18 @@ export async function loadMapData(mapName) {
     'tows-19-24': 'fvtt-Scene-tows-19-24',
     'tows-25-27': 'fvtt-Scene-tows-25_27'
   };
-  
+
   if (dndMaps[mapName]) {
     try {
       // Try loading from public folder with Foundry VTT filename
       const publicJsonPath = `/assets/maps/WEBM/JSON/${dndMaps[mapName]}.json`;
       const response = await fetch(publicJsonPath);
       if (response.ok) {
-        const mapData = await response.json();
-        return parseFoundryVTTMap(mapData);
+        const contentType = response.headers.get('content-type');
+        if (contentType && contentType.includes('application/json')) {
+          const mapData = await response.json();
+          return parseFoundryVTTMap(mapData);
+        }
       }
     } catch (error) {
       console.log(`No JSON file found for ${mapName}, using embedded data`);
@@ -93,16 +259,28 @@ export async function loadMapData(mapName) {
   try {
     const jsonPath = `/assets/maps/WEBM/JSON/${mapName}.json`;
     const response = await fetch(jsonPath);
-    
+
     if (!response.ok) {
       console.warn(`Map JSON not found for ${mapName}, using map without walls`);
       return null;
     }
 
-    const mapData = await response.json();
-    return parseFoundryVTTMap(mapData);
+    const contentType = response.headers.get('content-type');
+    if (contentType && contentType.includes('application/json')) {
+      const mapData = await response.json();
+      return parseFoundryVTTMap(mapData);
+    } else {
+      console.log(`[mapLoader] Metadata file at ${jsonPath} is not JSON (received ${contentType})`);
+      return null;
+    }
   } catch (error) {
-    console.error(`Failed to load map data for ${mapName}:`, error);
+    // If it's a 404 or network error for JSON file, return null silently
+    // Maps without JSON data are perfectly valid (they just won't have walls/doors)
+    if (error.message?.includes('404') || error.message?.includes('Failed to fetch')) {
+      return null;
+    }
+    // Only log unexpected errors
+    console.warn(`Failed to load map data for ${mapName}:`, error);
     return null;
   }
 }
@@ -239,65 +417,30 @@ export function calculateWallExtents(walls, dimensions) {
  * Transform map coordinates to canvas coordinates using wall extents
  */
 export function transformMapCoordsToCanvas(mapX, mapY, mapDimensions, canvasGridSize, gridOffsetX, gridOffsetY, gridConfig = null) {
-  if (!mapDimensions) {
-    // No mapDimensions - return coordinates with grid offsets
-    return {
-      x: gridOffsetX + mapX,
-      y: gridOffsetY + mapY
-    };
-  }
+  // Use gridConfig for map pixel dimensions if mapDimensions is missing
+  const mapWidth = mapDimensions?.width || gridConfig?.mapPixelWidth || 1920;
+  const mapHeight = mapDimensions?.height || gridConfig?.mapPixelHeight || 1080;
 
-  if (!mapDimensions.wallExtents) {
-    // No wallExtents - create default fallback based on map dimensions
-    const defaultWallExtents = {
-      minX: 0,
-      maxX: mapDimensions.width || 1920,
-      minY: 0,
-      maxY: mapDimensions.height || 1080
-    };
-    mapDimensions.wallExtents = defaultWallExtents;
-  }
-
-  // Calculate padding offset in original map pixels (same as free grid mode)
-  const padding = mapDimensions.padding || 0;
-  const paddingOffsetX = mapDimensions.width * padding;
-  const paddingOffsetY = mapDimensions.height * padding;
+  // Calculate padding offset in original map pixels
+  const padding = mapDimensions?.padding || 0;
+  const paddingOffsetX = mapWidth * padding;
+  const paddingOffsetY = mapHeight * padding;
 
   // Adjust original coordinates by subtracting the padding offset
+  // Map coordinates (mapX) are file-relative (0,0 is top-left of image).
+  // The grid (playable area) starts at (paddingOffsetX, paddingOffsetY) in the file.
   const adjustedX = mapX - paddingOffsetX;
   const adjustedY = mapY - paddingOffsetY;
 
-  // Use the full grid area for transformations, not just wall extents
-  // Grid configuration is now required for proper wall transformation
-  if (!gridConfig || !gridConfig.gridColumns || !gridConfig.gridRows) {
-    console.warn('transformMapCoordsToCanvas: Missing gridConfig, using canvas-based fallback');
-    // Use canvas dimensions as fallback for dynamic grid sizing
-    const gridCols = Math.floor(window.innerWidth / canvasGridSize);
-    const gridRows = Math.floor(window.innerHeight / canvasGridSize);
-    gridConfig = {
-      gridColumns: gridCols,
-      gridRows: gridRows,
-      mapPixelWidth: mapDimensions?.width || window.innerWidth,
-      mapPixelHeight: mapDimensions?.height || window.innerHeight
-    };
-  }
-  
-  const gridCols = gridConfig.gridColumns;
-  const gridRows = gridConfig.gridRows;
-  const canvasGridAreaWidth = gridCols * canvasGridSize;
-  const canvasGridAreaHeight = gridRows * canvasGridSize;
-
-  // Calculate scaling based on the full map dimensions, not wall extents
-  const mapPixelWidth = gridConfig.mapPixelWidth || mapDimensions?.width || window.innerWidth;
-  const mapPixelHeight = gridConfig.mapPixelHeight || mapDimensions?.height || window.innerHeight;
-
-  const scaleX = mapPixelWidth > 0 ? canvasGridAreaWidth / mapPixelWidth : 1;
-  const scaleY = mapPixelHeight > 0 ? canvasGridAreaHeight / mapPixelHeight : 1;
+  // Use the stored scale factors from the resize handler (renderedMapWidth / mapPixelWidth)
+  // These match the CSS object-fit:contain scale exactly, unlike gridCols*gridSize which has rounding error
+  const scaleX = gridConfig?.scaleFactorX || (mapWidth > 0 ? (window.innerWidth / mapWidth) : 1);
+  const scaleY = gridConfig?.scaleFactorY || (mapHeight > 0 ? (window.innerHeight / mapHeight) : 1);
 
   // Apply background offsets to align with the video background
   // These come from the FVTT JSON background.offsetX and background.offsetY
-  const bgOffsetX = (mapDimensions.background?.offsetX || 0) * scaleX;
-  const bgOffsetY = (mapDimensions.background?.offsetY || 0) * scaleY;
+  const bgOffsetX = (mapDimensions?.background?.offsetX || 0) * scaleX;
+  const bgOffsetY = (mapDimensions?.background?.offsetY || 0) * scaleY;
 
   // Align walls correctly to the video (centered within grid area)
   // The grid area (canvasGridAreaWidth) might not perfectly match the canvas width
@@ -320,7 +463,6 @@ export function transformMapCoordsToCanvas(mapX, mapY, mapDimensions, canvasGrid
  */
 export function transformMapCoordsToCanvasFreeGrid(mapX, mapY, mapDimensions, canvasWidth, canvasHeight, videoElement, gridConfig = null) {
   if (!mapDimensions) {
-    console.warn('[transformMapCoordsToCanvasFreeGrid] Missing mapDimensions');
     return { x: mapX, y: mapY };
   }
 
@@ -329,7 +471,7 @@ export function transformMapCoordsToCanvasFreeGrid(mapX, mapY, mapDimensions, ca
   const padding = mapDimensions.padding || 0;
   const paddingOffsetX = mapDimensions.width * padding;
   const paddingOffsetY = mapDimensions.height * padding;
-  
+
   // Adjust coordinates by subtracting padding offset (same as standard mode)
   const adjustedX = mapX - paddingOffsetX;
   const adjustedY = mapY - paddingOffsetY;
@@ -341,7 +483,7 @@ export function transformMapCoordsToCanvasFreeGrid(mapX, mapY, mapDimensions, ca
     const videoHeight = videoElement.videoHeight;
     const videoAspect = videoWidth / videoHeight;
     const canvasAspect = canvasWidth / canvasHeight;
-    
+
     // Calculate video's rendered dimensions (object-fit: contain)
     let renderedWidth, renderedHeight;
     if (canvasAspect > videoAspect) {
@@ -353,11 +495,11 @@ export function transformMapCoordsToCanvasFreeGrid(mapX, mapY, mapDimensions, ca
       renderedWidth = canvasWidth;
       renderedHeight = canvasWidth / videoAspect;
     }
-    
+
     // Video is centered in canvas
     offsetX = (canvasWidth - renderedWidth) / 2;
     offsetY = (canvasHeight - renderedHeight) / 2;
-    
+
     // Use dynamic map dimensions if gridConfig is provided, otherwise use mapDimensions
     const effectiveWidth = gridConfig?.mapPixelWidth || gridConfig?.mapWidth || mapDimensions.width || 1920;
     const effectiveHeight = gridConfig?.mapPixelHeight || gridConfig?.mapHeight || mapDimensions.height || 1080;
@@ -371,7 +513,7 @@ export function transformMapCoordsToCanvasFreeGrid(mapX, mapY, mapDimensions, ca
     const scaleX = canvasWidth / effectiveWidth;
     const scaleY = canvasHeight / effectiveHeight;
     scale = Math.min(scaleX, scaleY);
-    
+
     const scaledWidth = effectiveWidth * scale;
     const scaledHeight = effectiveHeight * scale;
     offsetX = (canvasWidth - scaledWidth) / 2;
@@ -382,14 +524,14 @@ export function transformMapCoordsToCanvasFreeGrid(mapX, mapY, mapDimensions, ca
   // The outer rectangle (wall boundary) should fit just inside the screen
   const fineOffsetX = -12; // Move further left to fit boundary rectangle inside screen
   const fineOffsetY = -10; // Move up (negative Y)
-  
+
   // Apply the background offset plus fine-tuning
   const bgOffsetX = 2; // From FVTT JSON: background.offsetX
   const bgOffsetY = 55; // From FVTT JSON: background.offsetY
-  
+
   const finalAdjustedX = adjustedX + bgOffsetX + fineOffsetX;
   const finalAdjustedY = adjustedY + bgOffsetY + fineOffsetY;
-  
+
   // Transform to canvas pixels
   const targetX = offsetX + finalAdjustedX * scale;
   const targetY = offsetY + finalAdjustedY * scale;
@@ -413,7 +555,7 @@ export function wallBlocksSight(wall) {
 
 // Export for use in main process
 if (typeof module !== 'undefined' && module.exports) {
- module.exports = {
+  module.exports = {
     loadMapData,
     calculateWallExtents,
     transformMapCoordsToCanvas,

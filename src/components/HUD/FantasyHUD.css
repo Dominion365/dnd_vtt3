@@ -499,3 +499,240 @@
   height: 100%;
   background: var(--hud-accent-red);
 }
+
+/* Spells Tab */
+.spells-tab-container {
+  padding: 0;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.spell-level-section {
+  margin-bottom: 8px;
+}
+
+.spell-level-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  background: rgba(138, 100, 200, 0.15);
+  border-bottom: 1px solid rgba(138, 100, 200, 0.3);
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+
+.spell-level-title {
+  font-weight: 600;
+  font-size: 13px;
+  color: #d4c4f0;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.spell-slots-display {
+  display: flex;
+  gap: 4px;
+}
+
+.slot-pip {
+  font-size: 10px;
+  line-height: 1;
+}
+
+.slot-pip.available {
+  color: #90ee90;
+}
+
+.slot-pip.used {
+  color: #555;
+}
+
+.spell-list {
+  padding: 4px 8px;
+}
+
+.spell-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  margin-bottom: 4px;
+  background: rgba(60, 50, 80, 0.3);
+  border: 1px solid rgba(138, 100, 200, 0.2);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.spell-item.castable:hover {
+  background: rgba(138, 100, 200, 0.3);
+  border-color: rgba(180, 140, 255, 0.5);
+  box-shadow: 0 0 8px rgba(138, 100, 200, 0.3);
+}
+
+.spell-item.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.spell-item .spell-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 4px;
+  background: rgba(100, 80, 140, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.spell-item .spell-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.spell-item .spell-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.spell-item .spell-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #e0e0f0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.spell-item .spell-meta {
+  font-size: 10px;
+  color: #a090c0;
+  display: flex;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.spell-item .spell-school {
+  text-transform: capitalize;
+}
+
+.spell-item .spell-conc,
+.spell-item .spell-ritual {
+  background: rgba(255, 180, 100, 0.2);
+  padding: 1px 4px;
+  border-radius: 3px;
+  font-weight: 600;
+}
+
+.spell-item .spell-ritual {
+  background: rgba(100, 180, 255, 0.2);
+}
+
+.spell-cast-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid rgba(138, 100, 200, 0.5);
+  background: rgba(138, 100, 200, 0.2);
+  color: #d4c4f0;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.spell-cast-btn.active {
+  background: rgba(138, 100, 200, 0.4);
+  border-color: rgba(180, 140, 255, 0.6);
+  color: #fff;
+  box-shadow: 0 0 6px rgba(138, 100, 200, 0.4);
+}
+
+.spell-cast-btn:hover,
+.spell-cast-btn.active:hover {
+  background: rgba(138, 100, 200, 0.6);
+  border-color: rgba(180, 140, 255, 0.9);
+  box-shadow: 0 0 12px rgba(138, 100, 200, 0.6);
+  transform: scale(1.1);
+}
+
+.out-of-combat-notice {
+  padding: 10px 12px;
+  margin: 8px;
+  background: rgba(100, 200, 100, 0.1);
+  border: 1px solid rgba(100, 200, 100, 0.3);
+  border-radius: 8px;
+  text-align: center;
+  font-size: 12px;
+  color: #90ee90;
+}
+
+/* Actions Tab - Wrapper */
+.actions-container-wrapper {
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* Secret Goal Widget for Gauntlet Mode */
+.secret-goal-widget {
+  padding: 10px 12px;
+  margin: 8px;
+  background: rgba(255, 215, 0, 0.1);
+  border: 1px solid rgba(255, 215, 0, 0.3);
+  border-radius: 8px;
+  text-align: center;
+}
+
+.secret-goal-widget .goal-title {
+  display: block;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--hud-gold);
+  margin-bottom: 4px;
+}
+
+.secret-goal-widget .goal-complete {
+  color: #90ee90;
+}
+
+/* Action type colors */
+.action-card.type-attack {
+  border-color: rgba(255, 74, 74, 0.3);
+}
+.action-card.type-attack:hover {
+  border-color: var(--hud-accent-red);
+  background: rgba(255, 74, 74, 0.1);
+}
+
+.action-card.type-spell {
+  border-color: rgba(138, 100, 200, 0.3);
+}
+.action-card.type-spell:hover {
+  border-color: rgba(180, 140, 255, 0.7);
+  background: rgba(138, 100, 200, 0.15);
+}
+
+.action-card.type-movement {
+  border-color: rgba(74, 163, 255, 0.3);
+}
+.action-card.type-movement:hover {
+  border-color: var(--hud-accent-blue);
+  background: rgba(74, 163, 255, 0.1);
+}
+
+.action-card.type-defense {
+  border-color: rgba(100, 200, 100, 0.3);
+}
+.action-card.type-defense:hover {
+  border-color: #90ee90;
+  background: rgba(100, 200, 100, 0.1);
+}

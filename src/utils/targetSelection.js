@@ -16,6 +16,59 @@ export function getEntitiesInRange(caster, range, gameState) {
   const rangeInSquares = Math.ceil(range / 5); // 5 feet per square
   const entities = [];
 
+  // Get caster's grid position - check multiple sources
+  // The caster object might not have gridX/gridY directly, so check tokens/board state
+  let casterGridX = caster.gridX;
+  let casterGridY = caster.gridY;
+  
+  // If caster doesn't have grid position, try to find it from playerCharacters Map
+  // (The caster object may be a stripped version without grid position)
+  if (casterGridX === undefined || casterGridY === undefined) {
+    const pcFromMap = gameState.playerCharacters?.get(caster.id);
+    if (pcFromMap) {
+      casterGridX = pcFromMap.gridX;
+      casterGridY = pcFromMap.gridY;
+    }
+  }
+  
+  // Also check entityInstances Map
+  if (casterGridX === undefined || casterGridY === undefined) {
+    const entityFromMap = gameState.entityInstances?.get(caster.id);
+    if (entityFromMap) {
+      casterGridX = entityFromMap.gridX;
+      casterGridY = entityFromMap.gridY;
+    }
+  }
+  
+  // Try to find from tokens on board
+  if (casterGridX === undefined || casterGridY === undefined) {
+    const boardTokens = gameState.tokens || [];
+    const casterToken = boardTokens.find(t => t.characterId === caster.id || t.id === caster.id);
+    if (casterToken) {
+      casterGridX = casterToken.gridX;
+      casterGridY = casterToken.gridY;
+    }
+  }
+  
+  // Also check selectedChar which might have current position
+  if ((casterGridX === undefined || casterGridY === undefined) && gameState.selectedChar?.id === caster.id) {
+    casterGridX = gameState.selectedChar.gridX;
+    casterGridY = gameState.selectedChar.gridY;
+  }
+  
+  // If we still don't have caster position, we can't calculate distances
+  if (casterGridX === undefined || casterGridY === undefined) {
+    // Return all valid entities without distance filtering as fallback
+    // This allows the user to at least see potential targets
+  }
+  
+  // Create a caster object with normalized position for distance calculations
+  const casterWithPosition = {
+    ...caster,
+    gridX: casterGridX,
+    gridY: casterGridY
+  };
+
   // Collect all entities from both new Map-based storage and legacy array storage
   const allEntities = [
     // New Map-based storage (used in main game)
@@ -30,18 +83,50 @@ export function getEntitiesInRange(caster, range, gameState) {
     // Skip caster (usually)
     if (entity.id === caster.id) return;
 
-    // Skip dead entities
-    if (entity.hp <= 0) return;
+    // Skip dead entities - handle multiple HP formats
+    const currentHp = entity.hp ?? entity.hitPoints?.current ?? entity.currentHp ?? 1;
+    if (currentHp <= 0) {
+      return;
+    }
     
     // Skip entities without valid grid positions
-    if (entity.gridX === undefined || entity.gridY === undefined) return;
+    if (entity.gridX === undefined || entity.gridY === undefined) {
+      return;
+    }
 
-    const distance = calculateDistance(caster, entity);
-    if (distance <= rangeInSquares) {
+    // Get entity's grid position - also check tokens if needed
+    let entityGridX = entity.gridX;
+    let entityGridY = entity.gridY;
+    
+    // If entity doesn't have grid position, try to find from tokens
+    if (entityGridX === undefined || entityGridY === undefined) {
+      const boardTokens = gameState.tokens || [];
+      const entityToken = boardTokens.find(t => t.characterId === entity.id || t.id === entity.id);
+      if (entityToken) {
+        entityGridX = entityToken.gridX;
+        entityGridY = entityToken.gridY;
+      }
+    }
+    
+    // Skip if entity still has no position
+    if (entityGridX === undefined || entityGridY === undefined) {
+      return;
+    }
+    
+    const entityWithPosition = { ...entity, gridX: entityGridX, gridY: entityGridY };
+    
+    const distance = calculateDistance(casterWithPosition, entityWithPosition);
+    
+    // If caster has no position, include all entities (fallback mode)
+    const inRange = (casterGridX === undefined || casterGridY === undefined) || distance <= rangeInSquares;
+    
+    if (inRange) {
       entities.push({ 
-        ...entity, 
-        distance,
-        distanceInFeet: distance * 5 
+        ...entityWithPosition,
+        hp: currentHp, // Normalize HP for display
+        maxHp: entity.maxHp ?? entity.hitPoints?.max ?? entity.hpMax ?? currentHp,
+        distance: isNaN(distance) ? 0 : distance,
+        distanceInFeet: isNaN(distance) ? 0 : distance * 5 
       });
     }
   });
@@ -64,7 +149,6 @@ export function filterByLineOfSight(caster, entities, gameState) {
   
   // In Gauntlet Arena mode, dim visibility allows seeing all entities
   if (gameState.settings?.gauntletArenaMode) {
-    console.log('[filterByLineOfSight] Gauntlet Arena mode - all entities visible');
     return entities;
   }
 
@@ -87,15 +171,28 @@ export function filterByLineOfSight(caster, entities, gameState) {
 export function filterBySpellType(spell, entities, caster) {
   const spellIntent = determineSpellIntent(spell);
 
+  // Determine if caster is a player character
+  // Check multiple properties to be robust
+  const casterIsPlayer = caster.isPlayer === true || 
+                         caster.type === 'PC' || 
+                         caster.characterClass !== undefined ||
+                         caster.class !== undefined;
+
   return entities.filter(entity => {
+    // Determine if entity is a player character
+    const entityIsPlayer = entity.isPlayer === true || 
+                           entity.type === 'PC' || 
+                           entity.characterClass !== undefined ||
+                           entity.class !== undefined;
+    
     // Healing/buff spells target allies
     if (spellIntent === 'healing' || spellIntent === 'buff') {
-      return entity.isPlayer === caster.isPlayer;
+      return entityIsPlayer === casterIsPlayer;
     }
     
     // Damage/debuff spells target enemies
     if (spellIntent === 'damage' || spellIntent === 'debuff') {
-      return entity.isPlayer !== caster.isPlayer;
+      return entityIsPlayer !== casterIsPlayer;
     }
     
     // Utility spells can target anyone
@@ -204,22 +301,16 @@ export function determineSpellIntent(spell) {
  */
 export function getSuggestedTargets(spell, caster, gameState) {
   const range = parseRange(spell.range);
-  console.log('[getSuggestedTargets] Spell:', spell.name, 'Range:', range, 'feet');
-  console.log('[getSuggestedTargets] Caster:', caster.name || caster.role, 'isPlayer:', caster.isPlayer);
   
   // Get entities in range
   let targets = getEntitiesInRange(caster, range, gameState);
-  console.log('[getSuggestedTargets] Entities in range:', targets.length, targets.map(t => ({ name: t.name || t.role, isPlayer: t.isPlayer, distance: t.distanceInFeet })));
   
   // Filter by line of sight
   targets = filterByLineOfSight(caster, targets, gameState);
-  console.log('[getSuggestedTargets] After LoS filter:', targets.length, targets.map(t => t.name || t.role));
   
   // Filter by spell type
   const spellIntent = determineSpellIntent(spell);
-  console.log('[getSuggestedTargets] Spell intent:', spellIntent);
   targets = filterBySpellType(spell, targets, caster);
-  console.log('[getSuggestedTargets] After spell type filter:', targets.length, targets.map(t => t.name || t.role));
   
   // Sort by distance
   targets.sort((a, b) => a.distance - b.distance);

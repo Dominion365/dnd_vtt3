@@ -97,21 +97,34 @@ export function isMultiSquareCreature(size) {
  * @param {string|Array|Object} size - Size value in various formats
  * @returns {string} Normalized size code (T, S, M, L, H, G)
  */
-function normalizeSizeToCode(size) {
+export function normalizeSizeToCode(size) {
   if (!size) return 'M';
+
+  // Helper to map full names to codes
+  const fullNameMap = {
+    'TINY': 'T',
+    'SMALL': 'S',
+    'MEDIUM': 'M',
+    'LARGE': 'L',
+    'HUGE': 'H',
+    'GARGANTUAN': 'G'
+  };
 
   // Handle string format
   if (typeof size === 'string') {
-    return size.toUpperCase();
+    const upper = size.toUpperCase();
+    return fullNameMap[upper] || upper;
   }
 
   // Handle array format - use first valid size
   if (Array.isArray(size)) {
     for (const s of size) {
       if (typeof s === 'string') {
-        return s.toUpperCase();
+        const upper = s.toUpperCase();
+        return fullNameMap[upper] || upper;
       } else if (s && typeof s === 'object' && s.value) {
-        return String(s.value).toUpperCase();
+        const upper = String(s.value).toUpperCase();
+        return fullNameMap[upper] || upper;
       }
     }
     return 'M';
@@ -120,14 +133,17 @@ function normalizeSizeToCode(size) {
   // Handle object format
   if (typeof size === 'object') {
     if (size.value) {
-      return String(size.value).toUpperCase();
+      const upper = String(size.value).toUpperCase();
+      return fullNameMap[upper] || upper;
     }
     if (size.size) {
-      return String(size.size).toUpperCase();
+      const upper = String(size.size).toUpperCase();
+      return fullNameMap[upper] || upper;
     }
     return 'M';
   }
 
   // Fallback for any other type
-  return String(size).toUpperCase();
+  const upper = String(size).toUpperCase();
+  return fullNameMap[upper] || upper;
 }

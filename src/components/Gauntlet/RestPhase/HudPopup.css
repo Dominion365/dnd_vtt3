@@ -81,17 +81,45 @@
   pointer-events: none;
 }
 
-/* Rotated popup for top HUDs */
+/* Rotated popup for top HUDs - Enhanced for sharpness */
 .hud-popup.rotated {
   transform: scale(0.95) translateY(10px) rotate(180deg);
+  /* Force hardware acceleration and improve rendering quality */
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transform-style: preserve-3d;
 }
 
 .hud-popup.rotated.visible {
   transform: scale(1) translateY(0) rotate(180deg);
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transform-style: preserve-3d;
 }
 
 .hud-popup.rotated.closing {
   transform: scale(0.95) translateY(10px) rotate(180deg);
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transform-style: preserve-3d;
+}
+
+/* Ensure rotated content inside popups is also sharp */
+.hud-popup.rotated .hud-popup-content,
+.hud-popup.rotated .hud-popup-header,
+.hud-popup.rotated .rest-activities-panel,
+.hud-popup.rotated .activity-card {
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transform-style: preserve-3d;
 }
 
 /* Dragging state */

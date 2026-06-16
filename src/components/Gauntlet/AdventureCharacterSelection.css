@@ -1,0 +1,92 @@
+/* Adventure Mode Character Selection Overrides */
+
+.adventure-hero-card {
+    font-family: 'Inter', sans-serif !important;
+}
+
+/* Hover effect that works with the scaled-down cards */
+.adventure-hero-card:hover {
+    transform: scale(0.95) translateY(-8px) !important;
+    z-index: 100;
+    box-shadow:
+        0 12px 30px rgba(255, 215, 0, 0.4),
+        0 4px 15px rgba(0, 0, 0, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+    border-color: #ffd700 !important;
+}
+
+.adventure-hero-card:hover::after {
+    opacity: 1;
+}
+
+/* Apply Inter font to character info modal */
+.hero-info-modal {
+    font-family: 'Inter', sans-serif !important;
+}
+
+
+.hero-info-modal h3,
+.hero-info-modal h4,
+.hero-info-modal .stat-label,
+.hero-info-modal .stat-value,
+.hero-info-modal .hero-tag {
+    font-family: 'Inter', sans-serif !important;
+}
+
+
+/* Button hover refinements */
+.demo-selection-screen button {
+    transition: all 0.3s ease !important;
+}
+
+/* General button hover - exclude flip-screen-button */
+.demo-selection-screen button:hover:not(:disabled):not(.flip-screen-button) {
+    box-shadow: 0 0 20px #ffd700, 0 4px 10px rgba(0, 0, 0, 0.5) !important;
+    transform: translateY(-2px) !important;
+    filter: brightness(1.2) !important;
+}
+
+/* Specific hover for flip-screen-button - preserve its rotation and centering */
+.demo-selection-screen .flip-screen-button:hover:not(:disabled) {
+    box-shadow: 0 0 20px #ffd700, 0 4px 10px rgba(0, 0, 0, 0.5) !important;
+    /* Keep the required translateX(-50%) rotate(180deg) and just add scale */
+    transform: translateX(-50%) rotate(180deg) scale(1.05) !important;
+    filter: brightness(1.2) !important;
+}
+
+.demo-selection-screen button:active:not(:disabled) {
+    transform: translateY(0) scale(0.98) !important;
+}
+
+.remove-hero-btn:hover {
+    background: #ff0000 !important;
+    box-shadow: 0 0 10px #ff0000 !important;
+    border-color: #fff !important;
+}
+
+/* Tooltip Styles */
+.tooltip-trigger {
+    position: relative;
+    transition: all 0.2s ease;
+}
+
+.tooltip-trigger:hover {
+    filter: brightness(1.3);
+    transform: translateY(-1px);
+}
+
+.adventure-tooltip {
+    animation: tooltipFadeIn 0.2s ease-out;
+}
+
+@keyframes tooltipFadeIn {
+    from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
+}

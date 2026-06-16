@@ -9,86 +9,143 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import './ActionResultPopup.css';
+import DiceSVG from './DiceSVG';
+import { useGame } from '../../../context/GameContext';
 
-const ActionResultPopup = ({ 
-  result, 
+const ActionResultPopup = ({
+  result,
   onDismiss,
-  duration = 8000, // Auto-dismiss after 8 seconds if not manually closed
-  requireConfirmation = true, // Require manual confirmation to close
-  uiScale = 1
+  duration: durationProp = 5000, // Auto-dismiss after 5 seconds if not manually closed
+  requireConfirmation: requireConfirmationProp = true, // Require manual confirmation to close
+  uiScale = 1,
+  popupTransparency = 0 // 0 = fully opaque, 1 = fully transparent
 }) => {
+  const { dispatch } = useGame();
+
+  // For turn announcements (monster action preview), use 3 second timer with confirmation button
+  const isTurnAnnouncement = result?.isTurnAnnouncement === true;
+  // For AI actions (monster moves, attacks), use longer timer for readability
+  const isAIAction = result?.isAIAction === true;
+  // Pre-attack announcements are brief (1.5s), attack results need more time (4s)
+  const isPreAttackAnnouncement = result?.isPreAttackAnnouncement === true;
+  const duration = result?.duration || (isTurnAnnouncement ? 3000 : (isPreAttackAnnouncement ? 1500 : (isAIAction ? 4000 : durationProp)));
+
+  // Support both singular and plural spelling for robustness
+  const requireConfirmation = result?.requireConfirmation !== undefined
+    ? result.requireConfirmation
+    : (result?.requiresConfirmation !== undefined
+      ? result.requiresConfirmation
+      : (isAIAction ? false : requireConfirmationProp));
+
   const [isVisible, setIsVisible] = useState(true);
   const [isExiting, setIsExiting] = useState(false);
+  const [dispatchTriggered, setDispatchTriggered] = useState(false); // Safety flag
   const [timeRemaining, setTimeRemaining] = useState(duration);
   const lastTimestampRef = React.useRef(null);
   const startTimeRef = React.useRef(null);
-  
+  // Use ref for onDismiss to avoid dependency issues causing timer restarts
+  const onDismissRef = React.useRef(onDismiss);
+  onDismissRef.current = onDismiss;
+
   // Use timestamp to detect truly new results (not just re-renders)
   const resultTimestamp = result?.timestamp;
-  
+
+  // Use ref for result to avoid dependency issues causing timer restarts
+  const resultRef = React.useRef(result);
+  resultRef.current = result;
+
+  // Store intervalId in ref so cleanup doesn't kill it when we bail out early
+  const intervalIdRef = React.useRef(null);
+
+  // Track if timer was started for this timestamp
+  const timerStartedForTimestampRef = React.useRef(null);
+
   useEffect(() => {
-    if (!result) return;
-    
-    // Only reset timer if this is a new result (different timestamp)
-    if (resultTimestamp === lastTimestampRef.current) {
-      return; // Same result, don't restart timer
+    if (!resultRef.current) return;
+
+    // Check if we need to start a timer
+    const needsNewTimer = resultTimestamp !== lastTimestampRef.current;
+    const needsRestartAfterUnmount = resultTimestamp === lastTimestampRef.current &&
+      resultTimestamp === timerStartedForTimestampRef.current &&
+      intervalIdRef.current === null;
+
+    if (!needsNewTimer && !needsRestartAfterUnmount) return;
+
+    // Clear any existing interval before starting a new one
+    if (intervalIdRef.current) {
+      clearInterval(intervalIdRef.current);
+      intervalIdRef.current = null;
     }
-    
+
     lastTimestampRef.current = resultTimestamp;
+    timerStartedForTimestampRef.current = resultTimestamp;
     startTimeRef.current = Date.now();
-    
+
     // Reset state for new result
     setTimeRemaining(duration);
     setIsExiting(false);
     setIsVisible(true);
-    
-    // If not requiring confirmation, auto-dismiss
-    if (!requireConfirmation) {
-      const exitTimer = setTimeout(() => {
-        setIsExiting(true);
-      }, duration - 500);
-      
-      const dismissTimer = setTimeout(() => {
-        setIsVisible(false);
-        if (onDismiss) onDismiss();
-      }, duration);
-      
-      return () => {
-        clearTimeout(exitTimer);
-        clearTimeout(dismissTimer);
-      };
-    }
-    
-    // If requiring confirmation, still have a timeout but longer
-    const intervalId = setInterval(() => {
+    setDispatchTriggered(false);
+
+    // Countdown interval for visual feedback
+    intervalIdRef.current = setInterval(() => {
       const elapsed = Date.now() - startTimeRef.current;
       const remaining = Math.max(0, duration - elapsed);
       setTimeRemaining(remaining);
-      
+
       if (remaining <= 0) {
         setIsExiting(true);
+        if (intervalIdRef.current) {
+          clearInterval(intervalIdRef.current);
+          intervalIdRef.current = null;
+        }
+
         setTimeout(() => {
+          const currentResult = resultRef.current;
+
+          // Dispatch action before setting visibility to false
+          if (currentResult?.onTimeout) {
+            dispatch({ type: currentResult.onTimeout });
+          } else {
+            if (onDismissRef.current) onDismissRef.current();
+          }
           setIsVisible(false);
-          if (onDismiss) onDismiss();
         }, 500);
-        clearInterval(intervalId);
       }
     }, 100);
-    
-    return () => clearInterval(intervalId);
-  }, [resultTimestamp, duration, onDismiss, requireConfirmation]);
-  
+
+    // Cleanup on unmount
+    return () => {
+      if (intervalIdRef.current) {
+        clearInterval(intervalIdRef.current);
+        intervalIdRef.current = null;
+      }
+    };
+  }, [resultTimestamp, duration, dispatch]);
+
   // Handle manual dismiss
   const handleConfirm = () => {
+    if (dispatchTriggered) return;
+    setDispatchTriggered(true);
+
+    console.log('[ActionResultPopup] Manual confirmation triggered');
     setIsExiting(true);
+
     setTimeout(() => {
       setIsVisible(false);
-      if (onDismiss) onDismiss();
+      // Dispatch onConfirm action if specified
+      if (result?.onConfirm) {
+        console.log('[ActionResultPopup] Dispatching onConfirm:', result.onConfirm);
+        dispatch({ type: result.onConfirm });
+      } else {
+        // No onConfirm action, use standard onDismiss callback
+        if (onDismissRef.current) onDismissRef.current();
+      }
     }, 300);
   };
-  
+
   if (!result || !isVisible) return null;
-  
+
   const {
     actorName,
     actorToken,
@@ -106,6 +163,11 @@ const ActionResultPopup = ({
     isFumble,
     effectDescription,
     isFriendlyFire,
+    // Support either name in destructuring as well
+    requireConfirmation: requireConfirmationVal,
+    requiresConfirmation: requiresConfirmationVal,
+    // Actor HUD position for positioning the popup
+    actorHudCorner, // 'topLeft', 'topRight', 'bottomLeft', 'bottomRight', or null for both
     // Saving throw data
     isSavingThrowSpell,
     saveType,
@@ -113,9 +175,22 @@ const ActionResultPopup = ({
     saveMod,
     saveTotal,
     savePassed,
-    saveDC
+    saveDC,
+    // Advantage/Disadvantage display
+    hasAdvantage,
+    hasDisadvantage,
+    advantageCancelled,
+    roll1,
+    roll2
   } = result;
-  
+
+  // Determine which popup(s) to show based on actor's HUD corner
+  const isTopHud = actorHudCorner === 'topLeft' || actorHudCorner === 'topRight';
+  const isBottomHud = actorHudCorner === 'bottomLeft' || actorHudCorner === 'bottomRight';
+  const isLeftSide = actorHudCorner === 'topLeft' || actorHudCorner === 'bottomLeft';
+  const isRightSide = actorHudCorner === 'topRight' || actorHudCorner === 'bottomRight';
+  const showBothSides = !actorHudCorner; // No corner specified = show both (legacy/monster behavior)
+
   // Format save type for display (e.g., "dexterity" -> "DEX")
   const formatSaveType = (type) => {
     if (!type) return '';
@@ -129,15 +204,15 @@ const ActionResultPopup = ({
     };
     return abbrevMap[type.toLowerCase()] || type.toUpperCase().slice(0, 3);
   };
-  
+
   // Build the result display
   const renderContent = (isTop) => (
     <div className={`action-result-content ${isTop ? 'rotated' : ''}`}>
       {/* Actor Info */}
       <div className="action-result-actor">
         {actorToken && (
-          <img 
-            src={actorToken} 
+          <img
+            src={actorToken}
             alt={actorName}
             className="action-result-token"
             onError={(e) => { e.target.style.display = 'none'; }}
@@ -145,20 +220,20 @@ const ActionResultPopup = ({
         )}
         <span className="action-result-actor-name">{actorName}</span>
       </div>
-      
+
       {/* Action Info */}
       <div className="action-result-action">
         <span className="action-result-action-icon">{actionIcon || '⚔️'}</span>
         <span className="action-result-action-name">{actionName}</span>
       </div>
-      
+
       {/* Target Info (if applicable) */}
       {targetName && (
         <div className={`action-result-target ${isFriendlyFire ? 'friendly-fire' : ''}`}>
           <span className="action-result-arrow">→</span>
           {targetToken && (
-            <img 
-              src={targetToken} 
+            <img
+              src={targetToken}
               alt={targetName}
               className="action-result-token"
               onError={(e) => { e.target.style.display = 'none'; }}
@@ -168,12 +243,37 @@ const ActionResultPopup = ({
           {isFriendlyFire && <span className="friendly-fire-warning">⚠️ ALLY</span>}
         </div>
       )}
-      
+
       {/* Roll Result (Attack Rolls) */}
       {roll !== undefined && (
         <div className={`action-result-roll ${isCrit ? 'crit' : ''} ${isFumble ? 'fumble' : ''}`}>
-          <span className="roll-dice">🎲</span>
-          <span className="roll-value">{roll}</span>
+          {/* Advantage/Disadvantage indicator - only show if we have actual content */}
+          {hasAdvantage === true && (
+            <span className="roll-adv-indicator advantage">▲ ADV</span>
+          )}
+          {hasDisadvantage === true && (
+            <span className="roll-adv-indicator disadvantage">▼ DIS</span>
+          )}
+          {advantageCancelled === true && (
+            <span className="roll-adv-indicator cancelled">◆ CANCELLED</span>
+          )}
+
+          {/* D20 SVG with gold styling and number overlay */}
+          <DiceSVG
+            value={roll}
+            size={33}
+            className={isCrit ? 'crit' : isFumble ? 'fumble' : ''}
+          />
+
+          {/* Show both dice when advantage/disadvantage - check for actual numbers */}
+          {typeof roll1 === 'number' && typeof roll2 === 'number' && (
+            <span className="roll-dual-dice">
+              <span className={`roll-die ${roll === roll1 ? 'chosen' : 'discarded'}`}>{roll1}</span>
+              <span className="roll-separator">/</span>
+              <span className={`roll-die ${roll === roll2 ? 'chosen' : 'discarded'}`}>{roll2}</span>
+            </span>
+          )}
+
           {modifier !== undefined && modifier !== 0 && (
             <span className="roll-modifier">
               {modifier >= 0 ? '+' : ''}{modifier}
@@ -185,7 +285,7 @@ const ActionResultPopup = ({
           {isFumble && <span className="roll-fumble-badge">FUMBLE!</span>}
         </div>
       )}
-      
+
       {/* Saving Throw Result */}
       {isSavingThrowSpell && saveType && (
         <div className={`action-result-save ${savePassed ? 'passed' : 'failed'}`}>
@@ -194,8 +294,12 @@ const ActionResultPopup = ({
             <span className="save-dc">DC {saveDC}</span>
           </div>
           <div className="save-roll-section">
-            <span className="roll-dice">🎲</span>
-            <span className="roll-value">{saveRoll}</span>
+            {/* D20 SVG with gold styling and number overlay for saving throws */}
+            <DiceSVG
+              value={saveRoll}
+              size={29}
+              className={savePassed ? 'save-passed' : 'save-failed'}
+            />
             {saveMod !== 0 && (
               <span className="roll-modifier">
                 {saveMod >= 0 ? '+' : ''}{saveMod}
@@ -211,7 +315,7 @@ const ActionResultPopup = ({
           </div>
         </div>
       )}
-      
+
       {/* Damage Result */}
       {damage !== undefined && (
         <div className={`action-result-damage ${success ? 'hit' : 'miss'}`}>
@@ -225,51 +329,67 @@ const ActionResultPopup = ({
           )}
         </div>
       )}
-      
+
       {/* Effect Description */}
       {effectDescription && (
         <div className="action-result-effect">
           {effectDescription}
         </div>
       )}
-      
-      {/* Confirmation Button */}
-      {requireConfirmation && (
-        <div className="action-result-confirm-section">
-          <div className="action-result-timer">
-            <div 
-              className="action-result-timer-bar"
-              style={{ width: `${(timeRemaining / duration) * 100}%` }}
-            />
-          </div>
-          <button 
+
+      {/* Timer and Confirmation Section - show for all popups */}
+      <div className="action-result-confirm-section">
+        <div className="action-result-timer">
+          <div
+            className="action-result-timer-bar"
+            style={{ '--timer-duration': `${duration / 1000}s` }}
+          />
+        </div>
+        {requireConfirmation ? (
+          <button
             className="action-result-confirm-btn"
             onClick={handleConfirm}
           >
             ✓ OK ({Math.ceil(timeRemaining / 1000)}s)
           </button>
-        </div>
-      )}
+        ) : (
+          <div className="action-result-countdown">
+            {Math.ceil(timeRemaining / 1000)}s
+          </div>
+        )}
+      </div>
     </div>
   );
-  
-  // Apply UI scale via CSS custom property
+
+  // Apply UI scale and transparency via CSS custom properties
   const popupStyle = {
-    '--popup-scale': uiScale
+    '--popup-scale': uiScale,
+    opacity: 1 - popupTransparency
   };
-  
-  // Render popups on both top and bottom
+
+  // Determine CSS classes for horizontal positioning
+  const getHorizontalClass = () => {
+    if (isLeftSide) return 'left-side';
+    if (isRightSide) return 'right-side';
+    return 'centered';
+  };
+
+  // Render popups based on actor's HUD position
   return createPortal(
     <>
-      {/* Bottom Popup (normal orientation) */}
-      <div className={`action-result-popup bottom ${isExiting ? 'exiting' : 'entering'}`} style={popupStyle}>
-        {renderContent(false)}
-      </div>
-      
-      {/* Top Popup (rotated 180°) */}
-      <div className={`action-result-popup top ${isExiting ? 'exiting' : 'entering'}`} style={popupStyle}>
-        {renderContent(true)}
-      </div>
+      {/* Bottom Popup (normal orientation) - show if bottom HUD or both */}
+      {(showBothSides || isBottomHud) && (
+        <div className={`action-result-popup bottom ${getHorizontalClass()} ${isExiting ? 'exiting' : 'entering'}`} style={popupStyle}>
+          {renderContent(false)}
+        </div>
+      )}
+
+      {/* Top Popup (rotated 180°) - show if top HUD or both */}
+      {(showBothSides || isTopHud) && (
+        <div className={`action-result-popup top ${getHorizontalClass()} ${isExiting ? 'exiting' : 'entering'}`} style={popupStyle}>
+          {renderContent(true)}
+        </div>
+      )}
     </>,
     document.body
   );

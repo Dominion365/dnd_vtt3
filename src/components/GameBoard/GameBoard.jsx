@@ -1,12 +1,22 @@
 
 import React, { useRef, useEffect, useState } from 'react';
 import TokenContextMenu from './TokenContextMenu';
+import ItemCacheContextMenu from './ItemCacheContextMenu';
 import { useGame } from '../../context/GameContext';
+import { getGridPosition } from './GameBoardInputHelpers';
 import { FogOfWarManager } from '../../systems/FogOfWarManager';
 import { RealTimeVisionManager } from '../../systems/RealTimeVisionManager';
 import { DummyTokenManager } from '../../systems/DummyTokenManager';
 import { getMonsterImageVariations } from '../../utils/monsterImageLoader';
-import { getReachableCells } from '../../utils/pathfinding';
+import { createEntityInstance, parse5eToolsMonster } from '../../utils/monsterDataParser';
+import { normalizePathForRenderer } from '../../utils/pathUtils';
+import {
+  getReachableCells,
+  getReachableCellsForLargeToken,
+  isStraightLineBlocked
+} from '../../utils/pathfinding';
+import { getSizeSpaceOccupation, normalizeSizeToCode } from '../../config/sizeModifiers';
+import { canPerformAction, getEntityHPDisplay, canSeeThroughFog, ROLES } from '../../utils/networkPrivileges';
 import DiceResult from '../Dice/DiceResult';
 import './GameBoard.css';
 
@@ -29,11 +39,19 @@ import {
   drawHoveredCell,
   drawFogOfWar,
   drawDummyTokens,
+  drawPendingAIMoves,
   drawSpellTemplate,
-  drawZones
+  drawSpellTargetHighlighting,
+  drawZones,
+  drawLevelsPanelZones,
+  drawFloorItems,
+  drawFloorItemTooltip,
+  drawMonsterSuggestionPreview
 } from './GameBoardRenderer';
+import { drawMorphedMapRegions } from './GameBoardRendererMorphing';
 import { useAutoConfirmMovement, useKeyboardControls, useCanvasResize, useFogOfWarLogic } from './GameBoardHooks';
 import { useGameBoardInput } from './useGameBoardInput';
+import { useLevelsZoneMonitoring } from '../../hooks/useLevelsZoneMonitoring';
 // import Anime4KCanvas from '../Anime4K/Anime4KCanvas';
 
 const GameBoard = () => {
@@ -43,8 +61,30 @@ const GameBoard = () => {
   const fowManagerRef = useRef(new FogOfWarManager());
   const realTimeVisionManagerRef = useRef(new RealTimeVisionManager());
   const dummyTokenManagerRef = useRef(new DummyTokenManager());
-  const { state, dispatch, selectCharacter, moveCharacter, setMousePosition, setDragging, updateFogOfWar, updateSettings, toggleDoor, toggleBattlemapRotation, updateZoom, updatePan, updateDummyTokens, animationManager, updateExploredCells, addEnemy, removeCharacter, addCharacterToken, registerScreenshotCallback, allWalls, allDoors } = useGame();
+  // Offscreen cache for fog of war: drawFogOfWar paints into this canvas only
+  // when the underlying inputs change, otherwise the live frame just blits it.
+  const fogCacheRef = useRef({ canvas: null, sig: null });
+  const { state, dispatch, selectCharacter, moveCharacter, setMousePosition, setDragging, updateFogOfWar, updateSettings, toggleDoor, toggleBattlemapRotation, updateZoom, updatePan, updateDummyTokens, animationManager, weatherManager, timeOfDayManager, updateExploredCells, addEnemy, removeCharacter, addCharacterToken, registerScreenshotCallback, allWalls, allDoors } = useGame();
+
+  // Check if we're in Gauntlet rest phase - skip rendering to save resources
+  const isGauntletRestPhase = state.gauntletModeActive && (
+    state.gauntletState?.phase === 'rest' ||
+    state.gauntletState?.isRestPhase ||
+    state.gauntletState?.step === 'hub'
+  );
+
+  // Skip heavy rendering during rest phase - the RestPhaseScreen overlay covers everything anyway
+  if (isGauntletRestPhase) {
+    return (
+      <div className="game-board game-board-rest-phase">
+        <div className="rest-phase-placeholder">
+          {/* Empty placeholder - RestPhaseScreen handles all UI during rest */}
+        </div>
+      </div>
+    );
+  }
   const [hoveredCell, setHoveredCell] = useState(null);
+  const [hoveredFloorItem, setHoveredFloorItem] = useState(null);
   const [isDragging, setIsDragging] = useState(false);
   const [dragStartPos, setDragStartPos] = useState(null);
   const [draggedCharacter, setDraggedCharacter] = useState(null);
@@ -59,17 +99,39 @@ const GameBoard = () => {
   const frameRotationRef = useRef(0);
   const [isPanning, setIsPanning] = useState(false);
   const [panStartPos, setPanStartPos] = useState(null);
-  const [panStartOffset, setPanStartOffset] = useState(null);
-  const lastTouchDistanceRef = useRef(null);
+  const [panStartOffset, setPanStartOffset] = useState({ x: 0, y: 0 });
   const panDragThresholdPassed = useRef(false);
   const lastMouseTokenId = useRef(null);
+  const lastTouchDistanceRef = useRef(null);
   const moveConfirmTimerRef = useRef(null);
+  const [loadedMorphMaps, setLoadedMorphMaps] = useState({});
+  const morphTransitionsRef = useRef({}); // { zoneId: { opacity, direction, startTime } }
+  const springPosRef = useRef(null);
+  const ghostTrailRef = useRef([]);
+
+  // Ref to always hold the latest state for animation rendering
+  // This prevents stale closure issues when tokens cause frequent re-renders
+  const stateRef = useRef(state);
+  stateRef.current = state;
 
   // Custom Hooks
   useAutoConfirmMovement(state, dispatch, moveConfirmTimerRef);
-  useKeyboardControls(state, dispatch, moveCharacter, removeCharacter, toggleBattlemapRotation, toggleDoor, canvasRef, videoRef);
+  useKeyboardControls(state, dispatch, moveCharacter, removeCharacter, toggleBattlemapRotation, toggleDoor, canvasRef, videoRef, hoveredFloorItem);
   useCanvasResize(state, dispatch, updateSettings, updateFogOfWar, canvasRef, fowManagerRef, realTimeVisionManagerRef);
   useFogOfWarLogic(state, updateFogOfWar, updateExploredCells, canvasRef, explorationCanvasRef, fowManagerRef, realTimeVisionManagerRef);
+
+  // Levels Zone Monitoring - detects when friendly tokens enter building zones
+  useLevelsZoneMonitoring(state, dispatch);
+
+  // Clear hoveredFloorItem if the cache no longer exists (was picked up or removed)
+  useEffect(() => {
+    if (hoveredFloorItem && state.floorItemCaches) {
+      const stillExists = state.floorItemCaches.some(cache => cache.id === hoveredFloorItem.id);
+      if (!stillExists) {
+        setHoveredFloorItem(null);
+      }
+    }
+  }, [state.floorItemCaches, hoveredFloorItem]);
 
   // Process hit effects when pendingHitEffect changes
   useEffect(() => {
@@ -77,7 +139,6 @@ const GameBoard = () => {
 
     const { targetX, targetY, attackerX, attackerY, hitEffect } = state.pendingHitEffect;
 
-    console.log('[GameBoard] Processing hit effect:', hitEffect, 'at', targetX, targetY);
 
     // Play the hit effect using AnimationManager
     animationManager.playHitImpact(targetX, targetY, hitEffect, attackerX, attackerY);
@@ -86,151 +147,225 @@ const GameBoard = () => {
     dispatch({ type: 'CLEAR_HIT_EFFECT' });
   }, [state.pendingHitEffect, animationManager, dispatch]);
 
+  // Process attack animations when activeAttackAnimation changes
+  useEffect(() => {
+    if (!state.activeAttackAnimation?.active || !animationManager) return;
+
+    const { attackType, attacker, target } = state.activeAttackAnimation;
+
+
+    // Play the appropriate attack animation based on type
+    if (attacker && target) {
+      animationManager.playWeaponAttack(attackType, attacker, target);
+    }
+
+    // Clear the attack animation after a short delay to allow it to play
+    setTimeout(() => {
+      dispatch({ type: 'CLEAR_ATTACK_ANIMATION' });
+    }, 100);
+  }, [state.activeAttackAnimation, animationManager, dispatch]);
+
+  // Process hit animations when activeHitAnimation changes
+  useEffect(() => {
+    if (!state.activeHitAnimation?.active || !animationManager) return;
+
+    const { targetId, targetPosition, hitType, damage, damageType } = state.activeHitAnimation;
+
+    // Find target position from targetId if not provided
+    let targetX = targetPosition?.gridX;
+    let targetY = targetPosition?.gridY;
+
+    if (targetX === undefined || targetY === undefined) {
+      // Find the target entity to get position
+      const targetEntity = state.characters.find(c => c.id === targetId) ||
+        state.enemies.find(e => e.id === targetId);
+      if (targetEntity) {
+        targetX = targetEntity.gridX;
+        targetY = targetEntity.gridY;
+      }
+    }
+
+    if (targetX !== undefined && targetY !== undefined) {
+
+      // Play the appropriate hit effect based on type
+      if (hitType === 'crit') {
+        // Critical hit - flash and shake
+        animationManager.playHitImpact(targetX, targetY, 'flash');
+        animationManager.playTokenFlash(targetX, targetY);
+      } else if (hitType === 'heal') {
+        // Healing - green glow
+        animationManager.playFloatingText(targetX, targetY, `+${damage}`, '#00ff00');
+      } else {
+        // Normal damage - pushback/flash effect
+        animationManager.playHitImpact(targetX, targetY, 'flash');
+      }
+
+      // Show floating damage number
+      if (damage && hitType !== 'heal') {
+        animationManager.playFloatingText(targetX, targetY, `-${damage}`, '#ff4444');
+      }
+    }
+
+    // Clear the hit animation after a short delay
+    setTimeout(() => {
+      dispatch({ type: 'CLEAR_HIT_ANIMATION' });
+    }, 100);
+  }, [state.activeHitAnimation, animationManager, dispatch, state.characters, state.enemies]);
+
   // Handle spell charge animations
   useEffect(() => {
     if (!state.spellCharge || !animationManager) return;
 
-    const { casterPosition, chargeEffectType, colorConfig } = state.spellCharge;
+    const { casterPosition, chargeEffectType, colorConfig, duration } = state.spellCharge;
+    const chargeDuration = duration || 2000; // Default 2 seconds
 
-    console.log('[GameBoard] Processing spell charge animation:', chargeEffectType);
 
     // Play the appropriate charge animation based on type
     switch (chargeEffectType) {
       case ANIMATION_TYPES.SPELL_CHARGE_AURA:
-        animationManager.playSpellChargeAura(casterPosition.gridX, casterPosition.gridY, colorConfig);
+        animationManager.playSpellChargeAura(casterPosition.gridX, casterPosition.gridY, colorConfig, chargeDuration);
         break;
       case ANIMATION_TYPES.SPELL_CHARGE_VORTEX:
-        animationManager.playSpellChargeVortex(casterPosition.gridX, casterPosition.gridY, colorConfig);
+        animationManager.playSpellChargeVortex(casterPosition.gridX, casterPosition.gridY, colorConfig, chargeDuration);
         break;
       case ANIMATION_TYPES.SPELL_CHARGE_RUNES:
-        animationManager.playSpellChargeRunes(casterPosition.gridX, casterPosition.gridY, colorConfig);
+        animationManager.playSpellChargeRunes(casterPosition.gridX, casterPosition.gridY, colorConfig, chargeDuration);
         break;
       case ANIMATION_TYPES.SPELL_CHARGE_SURGE:
-        animationManager.playSpellChargeSurge(casterPosition.gridX, casterPosition.gridY, colorConfig);
+        animationManager.playSpellChargeSurge(casterPosition.gridX, casterPosition.gridY, colorConfig, chargeDuration);
         break;
       case ANIMATION_TYPES.SPELL_CHARGE_RADIANCE:
-        animationManager.playSpellChargeRadiance(casterPosition.gridX, casterPosition.gridY, colorConfig);
+        animationManager.playSpellChargeRadiance(casterPosition.gridX, casterPosition.gridY, colorConfig, chargeDuration);
+        break;
+      case 'SPELL_CHARGE_AURA': // Also accept string version
+        animationManager.playSpellChargeAura(casterPosition.gridX, casterPosition.gridY, colorConfig, chargeDuration);
         break;
       default:
         console.warn('[GameBoard] Unknown spell charge effect type:', chargeEffectType);
         // Fallback to aura charge
-        animationManager.playSpellChargeAura(casterPosition.gridX, casterPosition.gridY, colorConfig);
+        animationManager.playSpellChargeAura(casterPosition.gridX, casterPosition.gridY, colorConfig, chargeDuration);
     }
 
     // Clear the spell charge effect after it's triggered
     dispatch({ type: 'CLEAR_SPELL_CHARGE' });
   }, [state.spellCharge, animationManager, dispatch]);
-  
+
   // Handle Spell Animations
   useEffect(() => {
-    if (!state.lastSpellCast || !animationManager) return;
+    if (!state.lastSpellCast || !animationManager) {
+      if (state.lastSpellCast && !animationManager) {
+        console.warn('[GameBoard] Spell animation: animationManager not available');
+      }
+      return;
+    }
 
     const { animationConfig, caster, targets } = state.lastSpellCast;
+
 
     // Determine targets that were hit vs missed for dodge effect
     const hitTargets = targets.filter(t => t.hit);
     const missedTargets = targets.filter(t => t.missed || t.evaded);
 
     switch (animationConfig.type) {
-        case ANIMATION_TYPES.MAGIC_MISSILE:
-            // Pass all targets to magic missile, let it handle multiple
-            animationManager.playMagicMissile(caster.gridX, caster.gridY, targets, animationConfig.color);
-            break;
+      case ANIMATION_TYPES.MAGIC_MISSILE:
+        // Pass all targets to magic missile, let it handle multiple
+        animationManager.playMagicMissile(caster.gridX, caster.gridY, targets, animationConfig.color);
+        break;
 
-        case ANIMATION_TYPES.SPELL_CONE:
-            // Calculate generic direction based on first target or center
-            let targetX = caster.gridX; // Fallback
-            let targetY = caster.gridY;
-            if (targets.length > 0) {
-               targetX = targets[0].gridX;
-               targetY = targets[0].gridY;
-            }
-            // Use dynamic size if available, otherwise default to 5
-            const coneSize = animationConfig.size || 5;
-            animationManager.playSpellCone(caster.gridX, caster.gridY, targetX, targetY, animationConfig.color, coneSize);
-            // Impact effects on hit targets
-            hitTargets.forEach(t => {
-                setTimeout(() => {
-                    animationManager.playHitImpact(t.gridX, t.gridY, 'flash');
-                }, 300);
+      case ANIMATION_TYPES.SPELL_CONE:
+        // Calculate generic direction based on first target or center
+        let targetX = caster.gridX; // Fallback
+        let targetY = caster.gridY;
+        if (targets.length > 0) {
+          targetX = targets[0].gridX;
+          targetY = targets[0].gridY;
+        }
+        // Use dynamic size if available, otherwise default to 5
+        const coneSize = animationConfig.size || 5;
+        animationManager.playSpellCone(caster.gridX, caster.gridY, targetX, targetY, animationConfig.color, coneSize);
+        // Impact effects on hit targets
+        hitTargets.forEach(t => {
+          setTimeout(() => {
+            animationManager.playHitImpact(t.gridX, t.gridY, 'flash');
+          }, 300);
+        });
+        break;
+
+      case ANIMATION_TYPES.EXPLOSION:
+      case ANIMATION_TYPES.AREA_SPHERE:
+        // Usually centered on a target or point. Assuming point is first target loc for now if AOE
+        if (targets.length > 0) {
+          // For fireball, projectile first
+          if (animationConfig.projectile) {
+            const centerTarget = targets[0];
+            animationManager.playSpellProjectile(caster.gridX, caster.gridY, centerTarget.gridX, centerTarget.gridY, animationConfig.color);
+            // Explosion delay
+            setTimeout(() => {
+              animationManager.playSpellExplosion(centerTarget.gridX, centerTarget.gridY, animationConfig.color);
+              hitTargets.forEach(t => animationManager.playHitImpact(t.gridX, t.gridY, 'flash'));
+            }, 400);
+          } else {
+            targets.forEach(t => {
+              animationManager.playSpellExplosion(t.gridX, t.gridY, animationConfig.color);
             });
-            break;
+          }
+        }
+        break;
 
-        case ANIMATION_TYPES.EXPLOSION:
-        case ANIMATION_TYPES.AREA_SPHERE:
-            // Usually centered on a target or point. Assuming point is first target loc for now if AOE
-            if (targets.length > 0) {
-                // For fireball, projectile first
-                if (animationConfig.projectile) {
-                     const centerTarget = targets[0];
-                     animationManager.playSpellProjectile(caster.gridX, caster.gridY, centerTarget.gridX, centerTarget.gridY, animationConfig.color);
-                     // Explosion delay
-                     setTimeout(() => {
-                         animationManager.playSpellExplosion(centerTarget.gridX, centerTarget.gridY, animationConfig.color);
-                         hitTargets.forEach(t => animationManager.playHitImpact(t.gridX, t.gridY, 'flash'));
-                     }, 400);
-                } else {
-                     targets.forEach(t => {
-                         animationManager.playSpellExplosion(t.gridX, t.gridY, animationConfig.color);
-                     });
-                }
-            }
-            break;
+      case ANIMATION_TYPES.BEAM:
+      case ANIMATION_TYPES.SPELL_BEAM:
+        targets.forEach(t => {
+          animationManager.playSpellBeam(caster.gridX, caster.gridY, t.gridX, t.gridY, animationConfig.color);
+          if (t.hit) {
+            setTimeout(() => animationManager.playHitImpact(t.gridX, t.gridY, 'flash'), 600);
+          }
+        });
+        break;
 
-        case ANIMATION_TYPES.BEAM:
-        case ANIMATION_TYPES.SPELL_BEAM:
-             targets.forEach(t => {
-                 animationManager.playSpellBeam(caster.gridX, caster.gridY, t.gridX, t.gridY, animationConfig.color);
-                 if (t.hit) {
-                     setTimeout(() => animationManager.playHitImpact(t.gridX, t.gridY, 'flash'), 600);
-                 }
-             });
-             break;
+      case ANIMATION_TYPES.HEAL:
+        targets.forEach(t => {
+          animationManager.playFloatingText(t.gridX, t.gridY, "+HP", animationConfig.color.primary);
+          animationManager.playTokenFlash(t.gridX, t.gridY);
+        });
+        break;
 
-        case ANIMATION_TYPES.HEAL:
-             targets.forEach(t => {
-                 animationManager.playFloatingText(t.gridX, t.gridY, "+HP", animationConfig.color.primary);
-                 animationManager.playTokenFlash(t.gridX, t.gridY);
-             });
-             break;
+      case ANIMATION_TYPES.SLEEP_ZZZ:
+        targets.forEach(t => {
+          animationManager.playSleepEffect(t.gridX, t.gridY);
+        });
+        break;
 
-        case ANIMATION_TYPES.SLEEP_ZZZ:
-             targets.forEach(t => {
-                 animationManager.playSleepEffect(t.gridX, t.gridY);
-             });
-             break;
+      case ANIMATION_TYPES.WALL_RISE:
+        // Assuming wall is between caster and target or at target?
+        // For Wall of Fire, usually a line or ring.
+        // Simplified: draw wall at target location
+        if (targets.length > 0) {
+          // Wall logic
+          // If AoE, we probably passed targetLocation
+        }
+        // Fallback: just play effect at target pos
+        targets.forEach(t => {
+          animationManager.playWallRise(t.gridX - 1, t.gridY, t.gridX + 1, t.gridY, animationConfig.color);
+        });
+        break;
 
-        case ANIMATION_TYPES.WALL_RISE:
-             // Assuming wall is between caster and target or at target?
-             // For Wall of Fire, usually a line or ring.
-             // Simplified: draw wall at target location
-             if (targets.length > 0) {
-                 // Wall logic
-                 // If AoE, we probably passed targetLocation
-             }
-             // Fallback: just play effect at target pos
-             targets.forEach(t => {
-                 animationManager.playWallRise(t.gridX - 1, t.gridY, t.gridX + 1, t.gridY, animationConfig.color);
-             });
-             break;
-
-        default:
-             // Generic projectile for others
-             targets.forEach(t => {
-                 animationManager.playSpellProjectile(caster.gridX, caster.gridY, t.gridX, t.gridY, animationConfig.color);
-                 if (t.hit) {
-                     setTimeout(() => animationManager.playHitImpact(t.gridX, t.gridY, 'flash'), 400);
-                 }
-             });
-             break;
+      default:
+        // Generic projectile for others
+        targets.forEach(t => {
+          animationManager.playSpellProjectile(caster.gridX, caster.gridY, t.gridX, t.gridY, animationConfig.color);
+          if (t.hit) {
+            setTimeout(() => animationManager.playHitImpact(t.gridX, t.gridY, 'flash'), 400);
+          }
+        });
+        break;
     }
 
     // Handle Misses (Dodge)
     missedTargets.forEach(t => {
-        // Delay slightly to sync with arrival
-        setTimeout(() => {
-            animationManager.playDodge(t.gridX, t.gridY);
-        }, 400);
+      // Delay slightly to sync with arrival
+      setTimeout(() => {
+        animationManager.playDodge(t.gridX, t.gridY);
+      }, 400);
     });
 
   }, [state.lastSpellCast, animationManager]);
@@ -240,11 +375,15 @@ const GameBoard = () => {
     handleCanvasMouseDown,
     handleCanvasMouseMove,
     handleCanvasMouseUp,
+    handleContextMenu,
+    handleDragEnter,
     handleDragOver,
+    handleDragLeave,
     handleDrop,
     handleWheel,
     handleTouchStart,
     handleTouchMove,
+    isDragOver,
     handleTouchEnd,
     contextMenu,
     setContextMenu
@@ -291,22 +430,99 @@ const GameBoard = () => {
     addEnemy,
     addCharacterToken,
     allWalls,
-    allDoors
+    allDoors,
+    setHoveredFloorItem
   });
 
   // Handle context menu actions
-  const handleContextMenuAction = (action, entity) => {
+  const handleContextMenuAction = (action, entity, data) => {
+    // Get current network role from state
+    const currentRole = state.network?.currentRole || ROLES.GAMEMASTER; // Default to GM if not connected
+
     switch (action) {
+      case 'open-character-sheet':
+        // Check if it's a player character or monster
+        const isPlayer = state.playerCharacters?.has(entity.id) || state.characters?.some(c => c.id === entity.id && c.isPlayer);
+
+        if (isPlayer) {
+          dispatch({
+            type: 'OPEN_PC_SHEET',
+            payload: { characterId: entity.id, initialTab: 'details' }
+          });
+        } else {
+          // Find full enemy data
+          const fullEnemy = state.enemies?.find(e => e.id === entity.id);
+
+          if (fullEnemy) {
+            let template, instance;
+
+            if (fullEnemy.template) {
+              template = fullEnemy.template;
+              instance = fullEnemy.instance || createEntityInstance(template.id, template);
+            } else {
+              const monsterData = {
+                name: fullEnemy.name,
+                source: fullEnemy.source || 'Unknown',
+                hp: { average: fullEnemy.maxHp || fullEnemy.hp },
+                ac: fullEnemy.ac,
+                speed: { walk: fullEnemy.speed || 30 },
+                str: fullEnemy.abilities?.str || fullEnemy.abilityScores?.str?.score || 10,
+                dex: fullEnemy.abilities?.dex || fullEnemy.abilityScores?.dex?.score || 10,
+                con: fullEnemy.abilities?.con || fullEnemy.abilityScores?.con?.score || 10,
+                int: fullEnemy.abilities?.int || fullEnemy.abilityScores?.int?.score || 10,
+                wis: fullEnemy.abilities?.wis || fullEnemy.abilityScores?.wis?.score || 10,
+                cha: fullEnemy.abilities?.cha || fullEnemy.abilityScores?.cha?.score || 10,
+                action: fullEnemy.action || fullEnemy.actions || [],
+                trait: fullEnemy.trait || fullEnemy.traits || [],
+                type: fullEnemy.type || 'Unknown',
+                size: fullEnemy.size || 'M',
+                cr: fullEnemy.cr
+              };
+
+              template = parse5eToolsMonster(monsterData);
+              instance = createEntityInstance(template.id, template);
+            }
+
+            // Add template and instance to state
+            dispatch({ type: 'ADD_ENTITY_TEMPLATE', payload: { id: template.id, template } });
+            dispatch({ type: 'ADD_ENTITY_INSTANCE', payload: { id: instance.id, instance } });
+
+            dispatch({
+              type: 'OPEN_CHARACTER_SHEET',
+              payload: {
+                instanceId: instance.id,
+                templateId: template.id,
+                position: { x: window.innerWidth / 2 - 400, y: 100 }
+              }
+            });
+          }
+        }
+        setContextMenu(null);
+        break;
+
       case 'remove':
+        // Only Gamemasters can remove tokens
+        if (!canPerformAction(currentRole, 'move_token')) {
+          console.log('[Context Menu] Permission denied for remove. Role:', currentRole);
+          setContextMenu(null);
+          return;
+        }
         removeCharacter(entity.id);
         setContextMenu(null);
         break;
 
       case 'bigger':
+        // Only Gamemasters OR owners can change token sizes
+        if (!canPerformAction(currentRole, 'move_token', entity)) {
+          console.log('[Context Menu] Permission denied for bigger. Role:', currentRole);
+          setContextMenu(null);
+          return;
+        }
         // Get current size and find next bigger size
         const sizeOrder = ['T', 'S', 'M', 'L', 'H', 'G'];
-        const currentIndex = sizeOrder.indexOf(entity.size);
-        if (currentIndex < sizeOrder.length - 1) {
+        const normalizedSize = normalizeSizeToCode(entity.size);
+        const currentIndex = sizeOrder.indexOf(normalizedSize);
+        if (currentIndex >= 0 && currentIndex < sizeOrder.length - 1) {
           const newSize = sizeOrder[currentIndex + 1];
           dispatch({ type: 'CHANGE_TOKEN_SIZE', payload: { entityId: entity.id, newSize } });
         }
@@ -314,9 +530,16 @@ const GameBoard = () => {
         break;
 
       case 'smaller':
+        // Only Gamemasters OR owners can change token sizes
+        if (!canPerformAction(currentRole, 'move_token', entity)) {
+          console.log('[Context Menu] Permission denied for smaller. Role:', currentRole);
+          setContextMenu(null);
+          return;
+        }
         // Get current size and find next smaller size
         const sizeOrderSmaller = ['T', 'S', 'M', 'L', 'H', 'G'];
-        const currentIndexSmaller = sizeOrderSmaller.indexOf(entity.size);
+        const normalizedSizeSmaller = normalizeSizeToCode(entity.size);
+        const currentIndexSmaller = sizeOrderSmaller.indexOf(normalizedSizeSmaller);
         if (currentIndexSmaller > 0) {
           const newSize = sizeOrderSmaller[currentIndexSmaller - 1];
           dispatch({ type: 'CHANGE_TOKEN_SIZE', payload: { entityId: entity.id, newSize } });
@@ -325,12 +548,83 @@ const GameBoard = () => {
         break;
 
       case 'add-to-combat':
+        // Only Gamemasters can control combat
+        if (!canPerformAction(currentRole, 'control_combat')) {
+          console.log('[Context Menu] Permission denied for add-to-combat. Role:', currentRole);
+          setContextMenu(null);
+          return;
+        }
         dispatch({ type: 'ADD_TO_COMBAT', payload: { entityId: entity.id } });
         setContextMenu(null);
         break;
 
       case 'remove-from-combat':
+        // Only Gamemasters can control combat
+        if (!canPerformAction(currentRole, 'control_combat')) {
+          console.log('[Context Menu] Permission denied for remove-from-combat. Role:', currentRole);
+          setContextMenu(null);
+          return;
+        }
         dispatch({ type: 'REMOVE_FROM_COMBAT', payload: { entityId: entity.id } });
+        setContextMenu(null);
+        break;
+
+      case 'rotate':
+        // Anyone who can move the token can rotate it
+        if (!canPerformAction(currentRole, 'move_token', entity)) {
+          console.log('[Context Menu] Permission denied for rotate. Role:', currentRole);
+          return;
+        }
+        dispatch({ type: 'SET_TOKEN_ROTATION', payload: { entityId: entity.id, rotation: data } });
+        break;
+
+      // ── Merchant Barter System ──────────────────────────────────
+      case 'mark-as-merchant':
+        dispatch({ type: 'OPEN_MERCHANT_CONFIG', payload: { entityId: entity.id } });
+        setContextMenu(null);
+        break;
+
+      case 'edit-merchant':
+        dispatch({ type: 'OPEN_MERCHANT_CONFIG', payload: { entityId: entity.id } });
+        setContextMenu(null);
+        break;
+
+      case 'open-barter': {
+        // Pick the bartering PC. PC tokens carry the PC sheet's id as their
+        // entity id (useGameBoardInput.js: characterTokenId = charData.id || …),
+        // so a token's id is a direct key into state.playerCharacters.
+        //
+        // Critically, the merchant token itself may also be a PC (e.g. a player
+        // marked their own token as a merchant), so its id can match a PC entry.
+        // We must exclude entity.id from candidates or the popup ends up
+        // bartering the merchant with itself.
+        const merchantId = entity.id;
+        const selectedId = state.selectedChar?.id;
+        const activeId = state.activeCharacterId;
+        const allPcIds = state.playerCharacters ? Array.from(state.playerCharacters.keys()) : [];
+        const firstNonMerchantId = allPcIds.find(id => id !== merchantId);
+
+        const candidates = [selectedId, activeId, firstNonMerchantId].filter(Boolean);
+        const playerCharacterId = candidates.find(id =>
+          id !== merchantId && state.playerCharacters?.has?.(id)
+        );
+
+        if (playerCharacterId) {
+          dispatch({
+            type: 'OPEN_BARTER_SESSION',
+            payload: { merchantEntityId: merchantId, playerCharacterId }
+          });
+        } else {
+          console.warn('[open-barter] No player character available to barter with', {
+            merchantId, selectedId, activeId, allPcIds
+          });
+        }
+        setContextMenu(null);
+        break;
+      }
+
+      case 'remove-merchant':
+        dispatch({ type: 'REMOVE_TOKEN_MERCHANT', payload: { entityId: entity.id } });
         setContextMenu(null);
         break;
 
@@ -338,6 +632,114 @@ const GameBoard = () => {
         setContextMenu(null);
         break;
     }
+  };
+
+  const handleFloorItemAction = (action, cache, actionData) => {
+    switch (action) {
+      case 'pickup':
+        // Pick up a single item from a cache
+        if (state.selectedChar && actionData?.itemId) {
+          dispatch({
+            type: 'PICKUP_FLOOR_ITEM',
+            payload: {
+              cacheId: cache.id,
+              itemId: actionData.itemId,
+              characterId: state.selectedChar.id
+            }
+          });
+        } else if (state.selectedChar && cache.items?.length === 1) {
+          // Single item cache — auto-pick the only item
+          dispatch({
+            type: 'PICKUP_FLOOR_ITEM',
+            payload: {
+              cacheId: cache.id,
+              itemId: cache.items[0].id,
+              characterId: state.selectedChar.id
+            }
+          });
+        } else {
+          dispatch({
+            type: 'ADD_CHAT_MESSAGE',
+            payload: {
+              sender: 'System',
+              content: 'Select a character to pick up this item.',
+              type: 'system',
+              timestamp: Date.now()
+            }
+          });
+        }
+        break;
+      case 'lootAll':
+        if (state.selectedChar) {
+          dispatch({
+            type: 'PICKUP_ALL_FLOOR_ITEMS',
+            payload: {
+              cacheId: cache.id,
+              characterId: state.selectedChar.id
+            }
+          });
+        } else {
+          dispatch({
+            type: 'ADD_CHAT_MESSAGE',
+            payload: {
+              sender: 'System',
+              content: 'Select a character to loot all items.',
+              type: 'system',
+              timestamp: Date.now()
+            }
+          });
+        }
+        break;
+      case 'removeItem':
+        dispatch({
+          type: 'REMOVE_FLOOR_ITEM',
+          payload: { cacheId: cache.id, itemId: actionData?.itemId }
+        });
+        break;
+      case 'removeCache':
+        dispatch({
+          type: 'REMOVE_FLOOR_CACHE',
+          payload: { cacheId: cache.id }
+        });
+        break;
+      case 'rename':
+        if (actionData?.name) {
+          dispatch({
+            type: 'RENAME_FLOOR_CACHE',
+            payload: { cacheId: cache.id, name: actionData.name }
+          });
+        }
+        break;
+      case 'toggleVisibility':
+        dispatch({
+          type: 'TOGGLE_CACHE_VISIBILITY',
+          payload: { cacheId: cache.id }
+        });
+        break;
+      case 'toggleItemVisibility':
+        dispatch({
+          type: 'TOGGLE_ITEM_VISIBILITY',
+          payload: { cacheId: cache.id, itemId: actionData?.itemId }
+        });
+        break;
+      case 'setSkillCheck':
+        dispatch({
+          type: 'SET_CACHE_SKILL_CHECK',
+          payload: { cacheId: cache.id, skillCheck: actionData?.skillCheck || null }
+        });
+        break;
+      case 'reorder':
+        dispatch({
+          type: 'REORDER_CACHE_ITEMS',
+          payload: { cacheId: cache.id, fromIndex: actionData?.fromIndex, toIndex: actionData?.toIndex }
+        });
+        break;
+      default:
+        break;
+    }
+    // Clear the hovered floor item tooltip immediately
+    setHoveredFloorItem(null);
+    setContextMenu(null);
   };
 
   // Register screenshot callback
@@ -378,16 +780,16 @@ const GameBoard = () => {
         // Draw Game Canvas (tokens, grid, etc)
         // The game canvas is transparent and 1:1 with viewport, containing rendered content
         try {
-            ctx.drawImage(canvas, 0, 0);
+          ctx.drawImage(canvas, 0, 0);
         } catch (e) {
-            console.warn("Could not draw canvas to screenshot", e);
+          console.warn("Could not draw canvas to screenshot", e);
         }
 
         try {
-            return offscreen.toDataURL('image/jpeg', 0.8);
+          return offscreen.toDataURL('image/jpeg', 0.8);
         } catch (e) {
-            console.warn("Could not export screenshot to Data URL (likely tainted canvas)", e);
-            return null;
+          console.warn("Could not export screenshot to Data URL (likely tainted canvas)", e);
+          return null;
         }
       });
     }
@@ -429,11 +831,64 @@ const GameBoard = () => {
 
         // Restore exploration data (scaled to new size)
         const expCtx = expCanvas.getContext('2d');
+        expCtx.save();
+        expCtx.setTransform(1, 0, 0, 1, 0, 0);
         expCtx.drawImage(tempCanvas, 0, 0, tempCanvas.width, tempCanvas.height,
-                         0, 0, expCanvas.width, expCanvas.height);
+          0, 0, expCanvas.width, expCanvas.height);
+        expCtx.restore();
+
+        const dpr = window.devicePixelRatio || 1;
+        expCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
     }
   }, [state.gridConfiguration]);
+
+  // Preload morphed maps when zones become active
+  useEffect(() => {
+    const activeMorphZones = state.levelsPanel?.activeMorphZones || {};
+    const buildingEntryZones = state.mapZones?.buildingEntryZones || [];
+
+    const activeZoneCount = Object.keys(activeMorphZones).length;
+    if (activeZoneCount > 0) {
+      console.log(`[Building Entry] ${activeZoneCount} active morph zone(s), checking for maps to load...`);
+    }
+
+    // Preload maps for all active zones
+    Object.keys(activeMorphZones).forEach(zoneId => {
+      const zone = buildingEntryZones.find(z => z._id === zoneId);
+      if (!zone) {
+        console.warn(`[Building Entry] Zone ${zoneId} not found in buildingEntryZones`);
+        return;
+      }
+      if (!zone.targetMap) {
+        console.warn(`[Building Entry] Zone ${zone.name || zoneId} has no targetMap`);
+        return;
+      }
+
+      // Skip if already loaded
+      if (loadedMorphMaps[zone.targetMap]) {
+        console.log(`[Building Entry] Map already loaded: ${zone.targetMap}`);
+        return;
+      }
+
+      console.log(`[Building Entry] Loading roof-off map: ${zone.targetMap}`);
+
+      // Load the roof-off map using normalized path
+      const img = new Image();
+      const normalizedPath = normalizePathForRenderer(zone.targetMap);
+      img.src = normalizedPath;
+
+      img.onload = () => {
+        setLoadedMorphMaps(prev => ({ ...prev, [zone.targetMap]: img }));
+        console.log(`[Building Entry] Successfully loaded roof-off map: ${zone.targetMap}`);
+      };
+
+      img.onerror = (e) => {
+        console.error(`[Building Entry] Failed to load roof-off map: ${zone.targetMap}`, e);
+        console.log(`[Building Entry] Normalized path used: ${normalizedPath}`);
+      };
+    });
+  }, [state.levelsPanel?.activeMorphZones, state.mapZones?.buildingEntryZones, loadedMorphMaps]);
 
   useEffect(() => {
     const imagesToLoad = [...state.characters, ...state.enemies].reduce((acc, entity) => {
@@ -479,7 +934,7 @@ const GameBoard = () => {
    */
   const getMovementSquares = (entity) => {
     if (!entity) return 6; // Default 30ft = 6 squares
-    
+
     // Check for speed object (D&D 5e format)
     if (entity.speed?.walk) {
       return Math.floor(entity.speed.walk / 5);
@@ -505,29 +960,19 @@ const GameBoard = () => {
         // Get movement speed in squares from character data
         const movementSquares = getMovementSquares(movingChar);
 
-        const reachable = getReachableCells(
-          originX,
-          originY,
-          movementSquares,
-          allWalls,
-          state.gridConfiguration.gridColumns,
-          state.gridConfiguration.gridRows,
-          state.gridSize,
-          state.gridConfiguration?.gridOffsetX || state.gridOffsetX,
-          state.gridConfiguration?.gridOffsetY || state.gridOffsetY,
-          state.mapDataDimensions,
-          state.settings.physicalGridSize === 'freegrid',
-          canvasRef.current,
-          state.gridConfiguration
-        );
-        setReachableCells(reachable);
-        
-        // Calculate dash range (double movement) for orange overlay
-        if (isDashing) {
-          const dashReachable = getReachableCells(
+        // Get token dimensions using imported function
+        const sizeOccupation = getSizeSpaceOccupation(movingChar.size);
+        const tokenWidth = sizeOccupation.width || 1;
+        const tokenHeight = sizeOccupation.height || 1;
+
+        // Use the appropriate reachable cells function based on token size
+        let reachable;
+        if (tokenWidth === 1 && tokenHeight === 1) {
+          // Standard function for single-square tokens
+          reachable = getReachableCells(
             originX,
             originY,
-            movementSquares * 2,
+            movementSquares,
             allWalls,
             state.gridConfiguration.gridColumns,
             state.gridConfiguration.gridRows,
@@ -537,8 +982,74 @@ const GameBoard = () => {
             state.mapDataDimensions,
             state.settings.physicalGridSize === 'freegrid',
             canvasRef.current,
-            state.gridConfiguration
+            state.gridConfiguration,
+            tokenWidth,
+            tokenHeight
           );
+        } else {
+          // Large token function for multi-square tokens
+          reachable = getReachableCellsForLargeToken(
+            originX,
+            originY,
+            movementSquares,
+            allWalls,
+            state.gridConfiguration.gridColumns,
+            state.gridConfiguration.gridRows,
+            state.gridSize,
+            state.gridConfiguration?.gridOffsetX || state.gridOffsetX,
+            state.gridConfiguration?.gridOffsetY || state.gridOffsetY,
+            state.mapDataDimensions,
+            state.settings.physicalGridSize === 'freegrid',
+            canvasRef.current,
+            state.gridConfiguration,
+            tokenWidth,
+            tokenHeight
+          );
+        }
+
+        setReachableCells(reachable);
+
+        // Calculate dash range (double movement) for orange overlay
+        if (isDashing) {
+          let dashReachable;
+          if (tokenWidth === 1 && tokenHeight === 1) {
+            dashReachable = getReachableCells(
+              originX,
+              originY,
+              movementSquares * 2,
+              allWalls,
+              state.gridConfiguration.gridColumns,
+              state.gridConfiguration.gridRows,
+              state.gridSize,
+              state.gridConfiguration?.gridOffsetX || state.gridOffsetX,
+              state.gridConfiguration?.gridOffsetY || state.gridOffsetY,
+              state.mapDataDimensions,
+              state.settings.physicalGridSize === 'freegrid',
+              canvasRef.current,
+              state.gridConfiguration,
+              tokenWidth,
+              tokenHeight
+            );
+          } else {
+            dashReachable = getReachableCellsForLargeToken(
+              originX,
+              originY,
+              movementSquares * 2,
+              allWalls,
+              state.gridConfiguration.gridColumns,
+              state.gridConfiguration.gridRows,
+              state.gridSize,
+              state.gridConfiguration?.gridOffsetX || state.gridOffsetX,
+              state.gridConfiguration?.gridOffsetY || state.gridOffsetY,
+              state.mapDataDimensions,
+              state.settings.physicalGridSize === 'freegrid',
+              canvasRef.current,
+              state.gridConfiguration,
+              tokenWidth,
+              tokenHeight
+            );
+          }
+
           // Only include cells that are NOT in normal range
           const dashOnlyCells = new Set();
           dashReachable.forEach(cell => {
@@ -557,29 +1068,19 @@ const GameBoard = () => {
       // Get movement speed in squares from character data
       const movementSquares = getMovementSquares(state.selectedChar);
 
-      const reachable = getReachableCells(
-        state.selectedChar.gridX,
-        state.selectedChar.gridY,
-        movementSquares,
-        allWalls,
-        state.gridConfiguration.gridColumns,
-        state.gridConfiguration.gridRows,
-        state.gridSize,
-        state.gridConfiguration?.gridOffsetX || state.gridOffsetX,
-        state.gridConfiguration?.gridOffsetY || state.gridOffsetY,
-        state.mapDataDimensions,
-        state.settings.physicalGridSize === 'freegrid',
-        canvasRef.current,
-        state.gridConfiguration
-      );
-      setReachableCells(reachable);
-      
-      // Calculate dash range (double movement) for orange overlay
-      if (isDashing) {
-        const dashReachable = getReachableCells(
+      // Get token dimensions using imported function
+      const sizeOccupation = getSizeSpaceOccupation(state.selectedChar.size);
+      const tokenWidth = sizeOccupation.width || 1;
+      const tokenHeight = sizeOccupation.height || 1;
+
+      // Use the appropriate reachable cells function based on token size
+      let reachable;
+      if (tokenWidth === 1 && tokenHeight === 1) {
+        // Standard function for single-square tokens
+        reachable = getReachableCells(
           state.selectedChar.gridX,
           state.selectedChar.gridY,
-          movementSquares * 2,
+          movementSquares,
           allWalls,
           state.gridConfiguration.gridColumns,
           state.gridConfiguration.gridRows,
@@ -589,8 +1090,74 @@ const GameBoard = () => {
           state.mapDataDimensions,
           state.settings.physicalGridSize === 'freegrid',
           canvasRef.current,
-          state.gridConfiguration
+          state.gridConfiguration,
+          tokenWidth,
+          tokenHeight
         );
+      } else {
+        // Large token function for multi-square tokens
+        reachable = getReachableCellsForLargeToken(
+          state.selectedChar.gridX,
+          state.selectedChar.gridY,
+          movementSquares,
+          allWalls,
+          state.gridConfiguration.gridColumns,
+          state.gridConfiguration.gridRows,
+          state.gridSize,
+          state.gridConfiguration?.gridOffsetX || state.gridOffsetX,
+          state.gridConfiguration?.gridOffsetY || state.gridOffsetY,
+          state.mapDataDimensions,
+          state.settings.physicalGridSize === 'freegrid',
+          canvasRef.current,
+          state.gridConfiguration,
+          tokenWidth,
+          tokenHeight
+        );
+      }
+
+      setReachableCells(reachable);
+
+      // Calculate dash range (double movement) for orange overlay
+      if (isDashing) {
+        let dashReachable;
+        if (tokenWidth === 1 && tokenHeight === 1) {
+          dashReachable = getReachableCells(
+            state.selectedChar.gridX,
+            state.selectedChar.gridY,
+            movementSquares * 2,
+            allWalls,
+            state.gridConfiguration.gridColumns,
+            state.gridConfiguration.gridRows,
+            state.gridSize,
+            state.gridConfiguration?.gridOffsetX || state.gridOffsetX,
+            state.gridConfiguration?.gridOffsetY || state.gridOffsetY,
+            state.mapDataDimensions,
+            state.settings.physicalGridSize === 'freegrid',
+            canvasRef.current,
+            state.gridConfiguration,
+            tokenWidth,
+            tokenHeight
+          );
+        } else {
+          dashReachable = getReachableCellsForLargeToken(
+            state.selectedChar.gridX,
+            state.selectedChar.gridY,
+            movementSquares * 2,
+            allWalls,
+            state.gridConfiguration.gridColumns,
+            state.gridConfiguration.gridRows,
+            state.gridSize,
+            state.gridConfiguration?.gridOffsetX || state.gridOffsetX,
+            state.gridConfiguration?.gridOffsetY || state.gridOffsetY,
+            state.mapDataDimensions,
+            state.settings.physicalGridSize === 'freegrid',
+            canvasRef.current,
+            state.gridConfiguration,
+            tokenWidth,
+            tokenHeight
+          );
+        }
+
         // Only include cells that are NOT in normal range
         const dashOnlyCells = new Set();
         dashReachable.forEach(cell => {
@@ -608,6 +1175,54 @@ const GameBoard = () => {
     }
   }, [state.selectedChar, state.movementMode, state.characters, allWalls, state.gridConfiguration, state.gridSize, state.gridOffsetX, state.gridOffsetY, state.mapDataDimensions, state.settings.physicalGridSize, isDashing]);
 
+  // Sync weather effects with WeatherEffectsManager (multi-effect mode)
+  useEffect(() => {
+    if (!weatherManager) return;
+
+    // Sync multi-effect state
+    if (state.weatherEffects) {
+      Object.entries(state.weatherEffects).forEach(([effectType, settings]) => {
+        if (settings.enabled) {
+          weatherManager.enableEffect(effectType, {
+            intensity: settings.intensity,
+            scale: settings.scale,
+            perspective: settings.perspective
+          });
+        } else {
+          weatherManager.disableEffect(effectType);
+        }
+      });
+    }
+  }, [state.weatherEffects, weatherManager]);
+
+  // Sync walls with weather manager for animal collision
+  useEffect(() => {
+    if (!weatherManager) return;
+    weatherManager.setWalls(state.mapWalls);
+  }, [state.mapWalls, weatherManager]);
+
+  // Sync time of day with TimeOfDayManager
+  useEffect(() => {
+    if (!timeOfDayManager) return;
+
+    if (state.timeOfDay) {
+      timeOfDayManager.setPreset(state.timeOfDay.preset, false);
+      timeOfDayManager.setCustomDarkness(state.timeOfDay.customDarkness || 0);
+      timeOfDayManager.setEnabled(state.timeOfDay.enabled !== false);
+    }
+  }, [state.timeOfDay, timeOfDayManager]);
+
+  // Update weather manager viewport on resize
+  useEffect(() => {
+    if (!weatherManager || !canvasRef.current) return;
+
+    const canvas = canvasRef.current;
+    weatherManager.setViewport(canvas.width, canvas.height);
+    if (timeOfDayManager) {
+      timeOfDayManager.setViewport(canvas.width, canvas.height);
+    }
+  }, [state.gridSize, state.mapDataDimensions, weatherManager, timeOfDayManager]);
+
   // Listen for dash action from the HUD
   useEffect(() => {
     const handleDashAction = (event) => {
@@ -615,7 +1230,7 @@ const GameBoard = () => {
         setIsDashing(true);
       }
     };
-    
+
     window.addEventListener('gameAction', handleDashAction);
     return () => window.removeEventListener('gameAction', handleDashAction);
   }, []);
@@ -721,14 +1336,44 @@ const GameBoard = () => {
   const getEffectiveGridOffsets = () => {
     // Check gridConfiguration first (should be the source of truth now)
     if (state.gridConfiguration && typeof state.gridConfiguration.gridOffsetX === 'number') {
-        return {
-            offsetX: state.gridConfiguration.gridOffsetX,
-            offsetY: state.gridConfiguration.gridOffsetY
-        };
+      return {
+        offsetX: state.gridConfiguration.gridOffsetX,
+        offsetY: state.gridConfiguration.gridOffsetY
+      };
     }
     // Fallback to root state properties
     return { offsetX: state.gridOffsetX, offsetY: state.gridOffsetY };
   };
+
+  // Fog of war recalculation when remote tokens move (triggered by fogRecalcTrigger)
+  useEffect(() => {
+    if (!state.settings.fogOfWarEnabled) return;
+    if (!state.fogRecalcTrigger) return;
+
+    // Build a temporary state that includes remote drag positions for accurate vision
+    let tempState = state;
+    if (state.remoteDragState && Object.keys(state.remoteDragState).length > 0) {
+      tempState = {
+        ...state,
+        characters: state.characters.map(char => {
+          const dragInfo = state.remoteDragState[char.id];
+          return dragInfo ? { ...char, gridX: dragInfo.gridX, gridY: dragInfo.gridY } : char;
+        }),
+        enemies: state.enemies.map(enemy => {
+          const dragInfo = state.remoteDragState[enemy.id];
+          return dragInfo ? { ...enemy, gridX: dragInfo.gridX, gridY: dragInfo.gridY } : enemy;
+        })
+      };
+    }
+
+    if (state.visionSystem === 'realtime_vision') {
+      const visionData = realTimeVisionManagerRef.current.calculateRealTimeVision(tempState, true);
+      updateFogOfWar(visionData);
+    } else {
+      const fowData = fowManagerRef.current.calculateFogOfWar(tempState, state.visionSystem, true);
+      updateFogOfWar(fowData);
+    }
+  }, [state.fogRecalcTrigger]);
 
   // Vision update during drag - per_square mode (updates when entering new grid square)
   useEffect(() => {
@@ -740,6 +1385,27 @@ const GameBoard = () => {
     const gridSize = state.gridConfiguration?.gridCellSize || state.gridSize;
     const gridX = Math.floor((dragCurrentPos.worldX - offsetX) / gridSize);
     const gridY = Math.floor((dragCurrentPos.worldY - offsetY) / gridSize);
+
+    // LAYER 3 OPTIMIZATION: Skip vision updates when drag position is blocked by a wall
+    // This prevents expensive vision calculations when dragging through walls
+    const isPathBlocked = isStraightLineBlocked(
+      draggedCharacter.gridX,
+      draggedCharacter.gridY,
+      gridX,
+      gridY,
+      allWalls,
+      gridSize,
+      offsetX,
+      offsetY,
+      state.mapDataDimensions,
+      state.settings.physicalGridSize === 'freegrid',
+      canvasRef.current,
+      state.gridConfiguration
+    );
+
+    if (isPathBlocked) {
+      return; // Skip vision update - token can't actually be at this position
+    }
 
     const tempState = {
       ...state,
@@ -765,7 +1431,7 @@ const GameBoard = () => {
   // Vision update during drag - realtime mode (updates on every pixel movement)
   // Throttle ref to limit updates to 30fps for better performance
   const lastVisionUpdateRef = useRef(0);
-  
+
   useEffect(() => {
     if (!state.settings.fogOfWarEnabled) return;
     if (state.settings.visionUpdateMode !== 'realtime') return;
@@ -782,6 +1448,31 @@ const GameBoard = () => {
 
     const { offsetX, offsetY } = getEffectiveGridOffsets();
     const gridSize = state.gridConfiguration?.gridCellSize || state.gridSize;
+
+    // Calculate grid position for wall check (rounded for this check)
+    const checkGridX = Math.round((dragCurrentPos.worldX - offsetX) / gridSize);
+    const checkGridY = Math.round((dragCurrentPos.worldY - offsetY) / gridSize);
+
+    // LAYER 3 OPTIMIZATION: Skip vision updates when drag position is blocked by a wall
+    // This prevents expensive vision calculations when dragging through walls
+    const isPathBlocked = isStraightLineBlocked(
+      draggedCharacter.gridX,
+      draggedCharacter.gridY,
+      checkGridX,
+      checkGridY,
+      allWalls,
+      gridSize,
+      offsetX,
+      offsetY,
+      state.mapDataDimensions,
+      state.settings.physicalGridSize === 'freegrid',
+      canvasRef.current,
+      state.gridConfiguration
+    );
+
+    if (isPathBlocked) {
+      return; // Skip vision update - token can't actually be at this position
+    }
 
     let gridX, gridY;
     if (state.visionSystem === 'realtime_vision') {
@@ -823,91 +1514,312 @@ const GameBoard = () => {
 
     const animate = () => {
       frameRotationRef.current = (frameRotationRef.current + 2) % 360;
+      const currentTime = Date.now();
+
+      // CRITICAL: Read state from ref to get the LATEST values
+      // This prevents stale closure issues when tokens cause frequent state updates
+      const currentState = stateRef.current;
 
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      if (state.settings.fogOfWarEnabled) {
-        drawFogOfWar(ctx, state, canvasRef, explorationCanvasRef);
+      // CRITICAL FIX: Reset transform matrix to identity before each frame
+      // This prevents lingering transforms from previous frames when save/restore gets unbalanced
+      const dpr = window.devicePixelRatio || 1;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      if (currentState.settings.fogOfWarEnabled) {
+        drawFogOfWar(ctx, currentState, canvasRef, explorationCanvasRef, fogCacheRef);
       }
 
-      drawGrid(ctx, state, canvasRef);
-      if (state.settings.showMapWalls) {
-        drawWalls(ctx, state, canvasRef, videoRef);
+      // --- Morph fade transitions ---
+      const activeMorphZones = currentState.levelsPanel?.activeMorphZones || {};
+      const MORPH_FADE_MS = 500;
+      const now = performance.now();
+      const transitions = morphTransitionsRef.current;
+
+      // Start fade-in for newly active zones
+      Object.keys(activeMorphZones).forEach(id => {
+        if (!transitions[id] || transitions[id].direction !== 'in') {
+          transitions[id] = { opacity: transitions[id]?.opacity || 0, direction: 'in', startTime: now, startOpacity: transitions[id]?.opacity || 0 };
+        }
+      });
+      // Start fade-out for zones no longer active
+      Object.keys(transitions).forEach(id => {
+        if (!activeMorphZones[id] && transitions[id].direction !== 'out') {
+          transitions[id] = { opacity: transitions[id].opacity, direction: 'out', startTime: now, startOpacity: transitions[id].opacity };
+        }
+      });
+      // Update opacity values
+      Object.keys(transitions).forEach(id => {
+        const t = transitions[id];
+        const elapsed = now - t.startTime;
+        const progress = Math.min(elapsed / MORPH_FADE_MS, 1);
+        if (t.direction === 'in') {
+          t.opacity = t.startOpacity + (1 - t.startOpacity) * progress;
+        } else {
+          t.opacity = t.startOpacity * (1 - progress);
+        }
+        // Clean up completed fade-outs
+        if (t.direction === 'out' && t.opacity <= 0) {
+          delete transitions[id];
+        }
+      });
+
+      // Draw morphed map regions FIRST (before grid/walls so they render on top)
+      if (Object.keys(transitions).length > 0) {
+        drawMorphedMapRegions(ctx, currentState, loadedMorphMaps, transitions);
       }
-      drawDoors(ctx, state, canvasRef, videoRef, doorIcons);
-      
+
+      drawGrid(ctx, currentState, canvasRef);
+      if (currentState.settings.showMapWalls) {
+        drawWalls(ctx, currentState, canvasRef, videoRef);
+      }
+      drawDoors(ctx, currentState, canvasRef, videoRef, doorIcons);
+
       // Draw custom walls (from wall drawing tool)
-      if (state.customWalls && state.customWalls.length > 0) {
-        drawCustomWalls(ctx, state, canvasRef);
+      if (currentState.customWalls && currentState.customWalls.length > 0) {
+        drawCustomWalls(ctx, currentState, canvasRef);
       }
-      
+
       // Draw zones (spawn zones, no-touch zones) when in debug mode
-      drawZones(ctx, state);
+      drawZones(ctx, currentState);
+
+      // Draw Levels Panel zones (building entry trigger zones and previews)
+      // This works independently of debug mode
+      drawLevelsPanelZones(ctx, currentState);
 
       // Show movement range when movement mode is active
-      if (state.movementMode?.active && state.movementMode.characterId) {
-        const movingChar = state.characters.find(c => c.id === state.movementMode.characterId);
+      if (currentState.movementMode?.active && currentState.movementMode.characterId) {
+        const movingChar = currentState.characters.find(c => c.id === currentState.movementMode.characterId);
         if (movingChar) {
-          drawMovementRange(ctx, state, movingChar, reachableCells);
+          drawMovementRange(ctx, currentState, movingChar, reachableCells);
         }
       }
 
       // Show targeting range when targeting mode is active
-      if (state.targetingMode?.active && state.targetingMode.characterId) {
-        const attacker = state.characters.find(c => c.id === state.targetingMode.characterId);
+      if (currentState.targetingMode?.active && currentState.targetingMode.characterId) {
+        const attacker = currentState.characters.find(c => c.id === currentState.targetingMode.characterId);
         if (attacker) {
-          drawTargetingRange(ctx, state, attacker, state.targetingMode.range, state.targetingMode.attackType);
+          drawTargetingRange(ctx, currentState, attacker, currentState.targetingMode.range, currentState.targetingMode.attackType);
           // Draw target highlighting (valid targets with colored rings, friendly-fire warnings)
-          drawTargetHighlighting(ctx, state, attacker);
+          drawTargetHighlighting(ctx, currentState, attacker);
         }
       }
 
-      if (state.showMovementGrid && state.selectedChar) {
-        drawMovementRange(ctx, state, state.selectedChar, reachableCells);
+      if (currentState.showMovementGrid && currentState.selectedChar) {
+        drawMovementRange(ctx, currentState, currentState.selectedChar, reachableCells);
       }
 
-      if (state.settings.showLegalMoves && state.selectedChar) {
-        drawLegalMovesOverlay(ctx, state, reachableCells);
-        // Draw dash movement overlay (orange) on top of normal movement (green)
-        if (dashReachableCells.size > 0) {
-          drawDashMovesOverlay(ctx, state, dashReachableCells);
+      if (currentState.settings.showLegalMoves && currentState.selectedChar) {
+        // In Gauntlet mode, hide legal moves overlay if movement has been used (unless Dash is active)
+        let shouldShowLegalMoves = true;
+        if (currentState.gauntletModeActive) {
+          const charSpeed = typeof currentState.selectedChar.speed === 'object'
+            ? (currentState.selectedChar.speed?.walk || 30)
+            : (currentState.selectedChar.speed || 30);
+          const hasDashed = currentState.turnState?.movementMax > charSpeed;
+          const hasAlreadyMoved = (currentState.turnState?.movementUsed || 0) > 0;
+
+          if (hasAlreadyMoved && !hasDashed) {
+            shouldShowLegalMoves = false;
+          }
+        }
+
+        if (shouldShowLegalMoves) {
+          drawLegalMovesOverlay(ctx, currentState, reachableCells);
+          // Draw dash movement overlay (orange) on top of normal movement (green)
+          if (dashReachableCells.size > 0) {
+            drawDashMovesOverlay(ctx, currentState, dashReachableCells);
+          }
         }
       }
 
-      if (currentPath && !state.settings.dragRulerEnabled) {
-        drawPath(ctx, state, currentPath);
+      if (currentPath && !currentState.settings.dragRulerEnabled) {
+        drawPath(ctx, currentState, currentPath);
       }
 
       // Always draw regular characters
-      drawCharacters(ctx, state, canvasRef, loadedImages, isDragging, draggedCharacter, frameRotationRef.current, animationManager);
-      
-      // Draw dummy tokens on top when mode is enabled
-      if (state.dummyTokenMode) {
-        drawDummyTokens(ctx, state, state.panOffsetX, state.panOffsetY, state.zoomScale);
+      drawCharacters(ctx, currentState, canvasRef, loadedImages, isDragging, draggedCharacter, frameRotationRef.current, animationManager);
+
+      // Draw remote drag ghost tokens (tokens being dragged by other network players)
+      if (currentState.remoteDragState && Object.keys(currentState.remoteDragState).length > 0) {
+        const gridSize = currentState.gridConfiguration?.gridCellSize || currentState.gridSize;
+        const gridOffsetX = currentState.gridConfiguration?.gridOffsetX || currentState.gridOffsetX;
+        const gridOffsetY = currentState.gridConfiguration?.gridOffsetY || currentState.gridOffsetY;
+
+        ctx.save();
+        ctx.translate(currentState.panOffsetX, currentState.panOffsetY);
+        ctx.scale(currentState.zoomScale, currentState.zoomScale);
+
+        Object.entries(currentState.remoteDragState).forEach(([tokenId, dragInfo]) => {
+          // Find the entity being dragged
+          const entity = currentState.characters.find(c => c.id === tokenId) ||
+                         currentState.enemies.find(e => e.id === tokenId);
+          if (!entity) return;
+
+          const centerX = gridOffsetX + dragInfo.gridX * gridSize + gridSize / 2;
+          const centerY = gridOffsetY + dragInfo.gridY * gridSize + gridSize / 2;
+          const radius = gridSize * 0.4;
+
+          // Draw semi-transparent ghost at drag position
+          ctx.globalAlpha = 0.5;
+
+          // Draw the token image if available
+          const portrait = loadedImages[entity.portraitPath];
+          if (portrait) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+            ctx.clip();
+            ctx.drawImage(portrait, centerX - radius, centerY - radius, radius * 2, radius * 2);
+            ctx.restore();
+          } else {
+            // Fallback: colored circle
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+            ctx.fillStyle = entity.themeColor || (entity.isPlayer ? '#4A90E2' : '#FF0000');
+            ctx.fill();
+          }
+
+          // Draw a dashed ring around the ghost
+          ctx.beginPath();
+          ctx.arc(centerX, centerY, radius + 2, 0, Math.PI * 2);
+          ctx.strokeStyle = entity.isPlayer ? '#4A90E2' : '#FF4444';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([4, 4]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.globalAlpha = 1.0;
+        });
+
+        ctx.restore();
       }
 
-      if (hoveredCell && state.selectedChar) {
-        drawHoveredCell(ctx, state, canvasRef, hoveredCell);
+      // Draw spell target highlighting when spell targeting is active
+      if (currentState.spellCastingState?.active && currentState.spellCastingState?.caster) {
+        const spellIntent = currentState.spellCastingState.spellIntent || 'damage';
+        const selectedTargetIds = (currentState.spellCastingState.selectedTargets || []).map(t => typeof t === 'string' ? t : t.id);
+        drawSpellTargetHighlighting(
+          ctx,
+          currentState,
+          currentState.spellCastingState.caster,
+          spellIntent,
+          selectedTargetIds
+        );
+      }
+
+      // Draw dummy tokens on top when mode is enabled
+      if (currentState.dummyTokenMode) {
+        drawDummyTokens(ctx, currentState, currentState.panOffsetX, currentState.panOffsetY, currentState.zoomScale, loadedImages);
+      }
+
+      // Draw pending AI movement paths for dummy tokens
+      if (currentState.pendingAIMoves && Object.keys(currentState.pendingAIMoves).length > 0) {
+        drawPendingAIMoves(ctx, currentState, currentState.panOffsetX, currentState.panOffsetY, currentState.zoomScale);
+      }
+
+      if (hoveredCell && currentState.selectedChar) {
+        drawHoveredCell(ctx, currentState, canvasRef, hoveredCell);
       }
 
       if (isDragging && draggedCharacter && dragCurrentPos) {
-        if (state.settings.dragRulerEnabled && dragStartPos) {
-          drawDragRuler(ctx, state, canvasRef, dragStartPos, dragCurrentPos, draggedCharacter);
+        let drawPos = dragCurrentPos;
+        const dragStyle = currentState.settings.playerDragStyle || 'classic';
+
+        // Apply string/physics interpolation for these styles
+        if (['spring', 'inertia', 'heavy'].includes(dragStyle)) {
+          if (!springPosRef.current) {
+            springPosRef.current = { ...dragCurrentPos };
+          } else {
+            let stiffness = 0.35; // Default spring
+            if (dragStyle === 'inertia') stiffness = 0.10; // Slippery slow catchup
+            if (dragStyle === 'heavy') stiffness = 0.08; // Very slow catchup
+
+            // Interpolate towards target
+            const dx = dragCurrentPos.worldX - springPosRef.current.worldX;
+            const dy = dragCurrentPos.worldY - springPosRef.current.worldY;
+            springPosRef.current.worldX += dx * stiffness;
+            springPosRef.current.worldY += dy * stiffness;
+
+            // Keep gridX/Y updated
+            springPosRef.current.gridX = dragCurrentPos.gridX;
+            springPosRef.current.gridY = dragCurrentPos.gridY;
+          }
+          drawPos = springPosRef.current;
+        } else {
+          springPosRef.current = null;
         }
-        drawDraggingCharacter(ctx, state, draggedCharacter, dragCurrentPos, loadedImages, frameRotationRef.current, animationManager, isDragOutsideRange);
+
+        // Handle Ghost Trail
+        if (dragStyle === 'ghost') {
+          ghostTrailRef.current.push({ ...drawPos, timestamp: Date.now() });
+          // Keep only recent trail points (e.g. last 15) and clean up old ones
+          const now = Date.now();
+          ghostTrailRef.current = ghostTrailRef.current.filter(p => now - p.timestamp < 600);
+        } else {
+          ghostTrailRef.current = [];
+        }
+
+        if (currentState.settings.dragRulerEnabled && dragStartPos) {
+          drawDragRuler(ctx, currentState, canvasRef, dragStartPos, drawPos, draggedCharacter);
+        }
+        drawDraggingCharacter(ctx, currentState, draggedCharacter, drawPos, loadedImages, frameRotationRef.current, animationManager, isDragOutsideRange, ghostTrailRef.current);
+      } else {
+        springPosRef.current = null;
+        ghostTrailRef.current = [];
       }
 
       // Draw Spell Templates (Targeting Mode)
-      drawSpellTemplate(ctx, state, canvasRef);
+      drawSpellTemplate(ctx, currentState, canvasRef);
+
+      // Draw floor items on the ground (skip in Gauntlet mode - TutorialFightManager uses React-based GroundItemsLayer)
+      if (!currentState.gauntletModeActive) {
+        drawFloorItems(ctx, currentState);
+      }
+
+      // Draw floor item tooltip if one is being long-pressed
+      if (hoveredFloorItem) {
+        drawFloorItemTooltip(ctx, currentState, hoveredFloorItem);
+      }
+
+      // Draw Monster AI Suggestion Previews
+      if (currentState.monsterSuggestionState?.active) {
+        drawMonsterSuggestionPreview(ctx, currentState);
+      }
 
       // Render animations (apply zoom and pan transformations)
-      if (animationManager) {
-        ctx.save();
-        ctx.translate(state.panOffsetX, state.panOffsetY);
-        ctx.scale(state.zoomScale, state.zoomScale);
-        animationManager.render(ctx, state.gridConfiguration?.gridCellSize || state.gridSize, state.gridConfiguration?.gridOffsetX || state.gridOffsetX, state.gridConfiguration?.gridOffsetY || state.gridOffsetY);
-        ctx.restore();
+      const effectiveGridSize = currentState.gridConfiguration?.gridCellSize || currentState.gridSize;
+      const effectiveGridOffsetX = currentState.gridConfiguration?.gridOffsetX || currentState.gridOffsetX;
+      const effectiveGridOffsetY = currentState.gridConfiguration?.gridOffsetY || currentState.gridOffsetY;
+
+      ctx.save();
+      ctx.translate(currentState.panOffsetX, currentState.panOffsetY);
+      ctx.scale(currentState.zoomScale, currentState.zoomScale);
+
+      // Draw animations on top
+      animationManager.update(currentTime);
+      animationManager.render(ctx, effectiveGridSize, effectiveGridOffsetX, effectiveGridOffsetY);
+
+      // Draw time of day lighting overlay
+      if (timeOfDayManager) {
+        timeOfDayManager.update(currentTime);
+        timeOfDayManager.render(ctx);
       }
+
+      // Draw weather effects on top (before UI elements like HUDs)
+      if (weatherManager) {
+        // Use multi-effect update/render if available
+        if (weatherManager.activeEffects && weatherManager.activeEffects.size > 0) {
+          weatherManager.updateAllEffects(currentTime);
+          weatherManager.renderAllEffects(ctx, effectiveGridSize, effectiveGridOffsetX, effectiveGridOffsetY);
+        } else {
+          // Fall back to legacy single-effect mode
+          weatherManager.update(currentTime);
+          weatherManager.render(ctx, effectiveGridSize, effectiveGridOffsetX, effectiveGridOffsetY);
+        }
+      }
+      ctx.restore();
 
       animationFrameId = requestAnimationFrame(animate);
     };
@@ -919,11 +1831,17 @@ const GameBoard = () => {
         cancelAnimationFrame(animationFrameId);
       }
     };
-  }, [state, hoveredCell, isDragging, draggedCharacter, dragCurrentPos, reachableCells, currentPath, loadedImages, doorIcons]);
+  }, [state, hoveredCell, hoveredFloorItem, isDragging, draggedCharacter, dragCurrentPos, reachableCells, currentPath, loadedImages, doorIcons]);
 
 
   return (
-    <div className="game-board">
+    <div
+      className="game-board"
+      onDragEnter={handleDragEnter}
+      onDragOver={handleDragOver}
+      onDragLeave={handleDragLeave}
+      onDrop={handleDrop}
+    >
       <div
         className="battlemap-container"
         style={{
@@ -931,25 +1849,72 @@ const GameBoard = () => {
           transition: 'transform 0.5s ease'
         }}
       >
-        <video
-          ref={videoRef}
-          className="map-video"
-          autoPlay
-          loop
-          muted
-          playsInline
-          key={state.selectedMap}
-          style={{
-            transform: `translate(${state.panOffsetX}px, ${state.panOffsetY}px) scale(${state.zoomScale})`,
+        {/* Conditional rendering: static image or video based on file extension */}
+        {(() => {
+          const mapPath = getMapVideoPath(state.selectedMap);
+          const lowerPath = mapPath ? mapPath.toLowerCase() : '';
+          const isDataImage = lowerPath.startsWith('data:image/');
+          const isStaticImage = isDataImage
+            || lowerPath.match(/\.(webp|jpg|jpeg|png|gif)(?:\?.*)?$/) !== null;
+
+          // Calculate explicit map dimensions from grid configuration
+          // This ensures the map image uses the EXACT same positioning as the canvas overlay
+          const gc = state.gridConfiguration;
+          const sf = gc?.scaleFactorX || 1;
+          const mpw = gc?.mapPixelWidth || 1920;
+          const mph = gc?.mapPixelHeight || 1080;
+          const renderedW = sf * mpw;
+          const renderedH = sf * mph;
+          const offsetX = gc?.gridOffsetX ?? 0;
+          const offsetY = gc?.gridOffsetY ?? 0;
+
+          // Ensure image and video scaling matches Canvas scaling exactly.
+          // Canvas does: ctx.translate(pan); ctx.scale(zoom); ctx.moveTo(offsetX + x * gridSize);
+          // Therefore, screen X = panX + (offsetX + x * gridSize) * zoomScale
+          // To match this precisely with CSS, the element must be positioned at 0,0 and
+          // translated by (pan + offset * zoom) before being scaled from its 0,0 origin.
+          const mapStyle = {
+            transform: `translate(${state.panOffsetX + offsetX * state.zoomScale}px, ${state.panOffsetY + offsetY * state.zoomScale}px) scale(${state.zoomScale})`,
             transformOrigin: '0 0',
-            opacity: state.settings.anime4KMode ? 0 : 1
-          }}
-        >
-          <source
-            src={getMapVideoPath(state.selectedMap)}
-            type="video/webm"
-          />
-        </video>
+            opacity: state.settings.anime4KMode ? 0 : 1,
+            width: `${renderedW}px`,
+            height: `${renderedH}px`,
+            left: '0px',
+            top: '0px',
+            objectFit: 'fill',
+            position: 'absolute'
+          };
+
+          if (isStaticImage) {
+            return (
+              <img
+                className="map-video"
+                src={mapPath}
+                alt="Battle Map"
+                key={state.selectedMap}
+                style={mapStyle}
+              />
+            );
+          } else {
+            return (
+              <video
+                ref={videoRef}
+                className="map-video"
+                autoPlay
+                loop
+                muted
+                playsInline
+                key={state.selectedMap}
+                style={mapStyle}
+              >
+                <source
+                  src={mapPath}
+                  type="video/webm"
+                />
+              </video>
+            );
+          }
+        })()}
         {/* {state.settings.anime4KMode && (
             <Anime4KCanvas
                 videoRef={videoRef}
@@ -971,8 +1936,7 @@ const GameBoard = () => {
           onMouseDown={handleCanvasMouseDown}
           onMouseMove={handleCanvasMouseMove}
           onMouseUp={handleCanvasMouseUp}
-          onDragOver={handleDragOver}
-          onDrop={handleDrop}
+          onContextMenu={handleContextMenu}
         />
         <canvas
           ref={explorationCanvasRef}
@@ -1005,12 +1969,24 @@ const GameBoard = () => {
 
       {/* Token Context Menu */}
       {contextMenu && (
-        <TokenContextMenu
-          position={contextMenu.position}
-          entity={contextMenu.entity}
-          onClose={() => setContextMenu(null)}
-          onAction={(action) => handleContextMenuAction(action, contextMenu.entity)}
-        />
+        contextMenu.type === 'floorItem' ? (
+          <ItemCacheContextMenu
+            position={contextMenu.position}
+            item={contextMenu.item}
+            onClose={() => setContextMenu(null)}
+            onAction={(action, cache, actionData) => handleFloorItemAction(action, cache || contextMenu.item, actionData)}
+            isFlipped={state.battlemapRotation === 180}
+            isGM={!state.networkState?.connected || state.networkState?.role === 'gamemaster'}
+          />
+        ) : (
+          <TokenContextMenu
+            position={contextMenu.position}
+            entity={contextMenu.entity}
+            onClose={() => setContextMenu(null)}
+            onAction={(action, data) => handleContextMenuAction(action, contextMenu.entity, data)}
+            isFlipped={state.battlemapRotation === 180}
+          />
+        )
       )}
     </div>
   );

@@ -24,16 +24,16 @@ const initialState = {
   currentStep: 1,
   completedSteps: [],
   validationWarning: null, // { message: string, step: number } or null
-  
+
   // Sourcebook filters (all enabled by default)
   sourcebookFilters: null, // Will be initialized on first load
-  
+
   // Step 1: Welcome & Method Selection
   step1_method: {
     creationMethod: 'guided', // 'guided' | 'quick' | 'manual'
     selectedTemplate: null
   },
-  
+
   // Step 2: Ability Scores
   step2_abilityScores: {
     generationMethod: null, // 'standard' | 'pointBuy' | 'roll' | 'manual'
@@ -49,20 +49,20 @@ const initialState = {
       charisma: { base: 0, bonus: 0 }
     }
   },
-  
+
   // Step 3: Species/Race Selection
   step3_species: {
     species: null,
     subrace: null,
     choices: {} // For optional choices like languages, cantrips, etc.
   },
-  
+
   // Step 4: Background Selection
   step4_background: {
     background: null,
     choices: {} // For language/tool choices
   },
-  
+
   // Step 5: Class Selection
   step5_class: {
     characterClass: null,
@@ -71,14 +71,14 @@ const initialState = {
     choices: {}, // Fighting style, expertise, etc.
     spellcasting: null // { cantrips: [], spells: [] }
   },
-  
+
   // Step 6: Equipment Selection
   step6_equipment: {
     method: 'standard', // 'standard' | 'gold'
     classChoices: {}, // Selected equipment from class options
     startingGold: 0
   },
-  
+
   // Step 7: Personalization
   step7_personalization: {
     identity: {
@@ -104,13 +104,13 @@ const initialState = {
       token: null
     }
   },
-  
+
   // Step 8: Review & Finalize
   step8_review: {
     saveAsTemplate: false,
     templateName: ''
   },
-  
+
   // Metadata
   sessionId: null,
   startedAt: null,
@@ -140,22 +140,22 @@ function charactermancerReducer(state, action) {
       return {
         ...initialState,
         isActive: true,
-        sessionId: crypto.randomUUID(),
+        sessionId: (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : (Math.random().toString(36).substring(2) + Date.now().toString(36))),
         startedAt: Date.now()
       };
-    
+
     case ACTIONS.CLOSE_CHARACTERMANCER:
       return {
         ...state,
         isActive: false
       };
-    
+
     case ACTIONS.SET_STEP:
       return {
         ...state,
         currentStep: action.payload
       };
-    
+
     case ACTIONS.COMPLETE_STEP:
       const stepNumber = action.payload;
       if (!state.completedSteps.includes(stepNumber)) {
@@ -165,7 +165,7 @@ function charactermancerReducer(state, action) {
         };
       }
       return state;
-    
+
     case ACTIONS.UPDATE_STEP_DATA:
       const { step, data } = action.payload;
       return {
@@ -176,14 +176,14 @@ function charactermancerReducer(state, action) {
         },
         lastSavedAt: Date.now()
       };
-    
+
     case ACTIONS.LOAD_SAVED_STATE:
       return {
         ...action.payload,
         // Preserve the isActive state from the loaded state
         isActive: action.payload.isActive
       };
-    
+
     case ACTIONS.SAVE_STATE:
       // Save to localStorage
       localStorage.setItem('charactermancer_draft', JSON.stringify({
@@ -194,22 +194,22 @@ function charactermancerReducer(state, action) {
         ...state,
         lastSavedAt: Date.now()
       };
-    
+
     case ACTIONS.RESET_STATE:
       return initialState;
-    
+
     case ACTIONS.SET_VALIDATION_WARNING:
       return {
         ...state,
         validationWarning: action.payload
       };
-    
+
     case ACTIONS.CLEAR_VALIDATION_WARNING:
       return {
         ...state,
         validationWarning: null
       };
-    
+
     case ACTIONS.UPDATE_SOURCEBOOK_FILTERS:
       // Save filters to localStorage
       const updatedState = {
@@ -218,13 +218,13 @@ function charactermancerReducer(state, action) {
       };
       localStorage.setItem('charactermancer_sourcebook_filters', JSON.stringify(action.payload));
       return updatedState;
-    
+
     case ACTIONS.INITIALIZE_SOURCEBOOK_FILTERS:
       return {
         ...state,
         sourcebookFilters: action.payload
       };
-    
+
     default:
       return state;
   }
@@ -233,13 +233,13 @@ function charactermancerReducer(state, action) {
 // Provider component
 export function CharactermancerProvider({ children }) {
   const [state, dispatch] = useReducer(charactermancerReducer, initialState);
-  
+
   // Initialize sourcebook filters from localStorage or default to all enabled
   useEffect(() => {
     const loadSourcebookFilters = async () => {
       // Check localStorage first
       const savedFilters = localStorage.getItem('charactermancer_sourcebook_filters');
-      
+
       if (savedFilters) {
         try {
           const parsed = JSON.parse(savedFilters);
@@ -249,19 +249,19 @@ export function CharactermancerProvider({ children }) {
           console.error('Failed to parse saved filters:', error);
         }
       }
-      
+
       // If no saved filters, initialize with all sources enabled
       try {
         const response = await fetch('/assets/compendium/sources.json');
         const sourcesData = await response.json();
-        
+
         const allSources = {
           races: [],
           backgrounds: [],
           classes: [],
           subclasses: []
         };
-        
+
         Object.keys(sourcesData).forEach(code => {
           const source = sourcesData[code];
           if (source.categories?.races?.races > 0) {
@@ -275,7 +275,7 @@ export function CharactermancerProvider({ children }) {
             allSources.subclasses.push(code);
           }
         });
-        
+
         dispatch({ type: ACTIONS.INITIALIZE_SOURCEBOOK_FILTERS, payload: allSources });
         localStorage.setItem('charactermancer_sourcebook_filters', JSON.stringify(allSources));
       } catch (error) {
@@ -287,21 +287,21 @@ export function CharactermancerProvider({ children }) {
         });
       }
     };
-    
+
     loadSourcebookFilters();
   }, []);
-  
+
   // Auto-save to localStorage periodically
   useEffect(() => {
     if (!state.isActive) return;
-    
+
     const saveInterval = setInterval(() => {
       localStorage.setItem('charactermancer_draft', JSON.stringify(state));
     }, 30000); // Auto-save every 30 seconds
-    
+
     return () => clearInterval(saveInterval);
   }, [state]);
-  
+
   // Load saved state on mount
   useEffect(() => {
     const savedState = localStorage.getItem('charactermancer_draft');
@@ -315,33 +315,33 @@ export function CharactermancerProvider({ children }) {
       }
     }
   }, []);
-  
+
   // Action creators
   const actions = {
     startCharactermancer: () => {
       dispatch({ type: ACTIONS.START_CHARACTERMANCER });
     },
-    
+
     closeCharactermancer: () => {
       dispatch({ type: ACTIONS.CLOSE_CHARACTERMANCER });
     },
-    
+
     setStep: (stepNumber) => {
       dispatch({ type: ACTIONS.SET_STEP, payload: stepNumber });
     },
-    
+
     completeStep: (stepNumber) => {
       dispatch({ type: ACTIONS.COMPLETE_STEP, payload: stepNumber });
     },
-    
+
     updateStepData: (step, data) => {
       dispatch({ type: ACTIONS.UPDATE_STEP_DATA, payload: { step, data } });
     },
-    
+
     saveState: () => {
       dispatch({ type: ACTIONS.SAVE_STATE });
     },
-    
+
     loadSavedState: () => {
       const savedState = localStorage.getItem('charactermancer_draft');
       if (savedState) {
@@ -353,24 +353,24 @@ export function CharactermancerProvider({ children }) {
         }
       }
     },
-    
+
     resetState: () => {
       localStorage.removeItem('charactermancer_draft');
       dispatch({ type: ACTIONS.RESET_STATE });
     },
-    
+
     // Navigate to next step
     nextStep: () => {
       const nextStep = Math.min(state.currentStep + 1, 8);
       dispatch({ type: ACTIONS.SET_STEP, payload: nextStep });
     },
-    
+
     // Navigate to previous step
     previousStep: () => {
       const prevStep = Math.max(state.currentStep - 1, 1);
       dispatch({ type: ACTIONS.SET_STEP, payload: prevStep });
     },
-    
+
     // Set validation warning
     setValidationWarning: (message, step) => {
       dispatch({
@@ -378,23 +378,23 @@ export function CharactermancerProvider({ children }) {
         payload: { message, step }
       });
     },
-    
+
     // Clear validation warning
     clearValidationWarning: () => {
       dispatch({ type: ACTIONS.CLEAR_VALIDATION_WARNING });
     },
-    
+
     // Update sourcebook filters
     updateSourcebookFilters: (filters) => {
       dispatch({ type: ACTIONS.UPDATE_SOURCEBOOK_FILTERS, payload: filters });
     }
   };
-  
+
   const value = {
     state,
     actions
   };
-  
+
   return (
     <CharactermancerContext.Provider value={value}>
       {children}

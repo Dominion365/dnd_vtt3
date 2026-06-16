@@ -22,17 +22,35 @@ body {
 }
 
 /* Font hierarchy for modern D&D VTT styling */
-h1, h2, h3, h4, h5, h6, .heading {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.heading {
   font-family: 'Poppins', 'Inter', sans-serif;
   font-weight: 700;
   letter-spacing: 0.5px;
 }
 
-h1 { font-size: 20px; font-weight: 800; }
-h2 { font-size: 18px; font-weight: 700; }
-h3 { font-size: 16px; font-weight: 600; }
+h1 {
+  font-size: 20px;
+  font-weight: 800;
+}
 
-.subtext, .caption {
+h2 {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+h3 {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.subtext,
+.caption {
   font-family: 'Inter', sans-serif;
   font-weight: 300;
   font-size: 12px;
@@ -40,7 +58,8 @@ h3 { font-size: 16px; font-weight: 600; }
   text-transform: uppercase;
 }
 
-button, .button {
+button,
+.button {
   font-family: 'Inter', sans-serif;
   font-weight: 600;
   letter-spacing: 0.3px;
@@ -197,6 +216,22 @@ code {
   color: rgba(255, 255, 255, 0.4);
 }
 
+/* Global <select> option readability — browsers default to system colors
+   for the open dropdown, which renders as white-on-grey when the parent
+   <select> uses light-on-dark styling. Force a dark background + light text
+   so options stay legible regardless of OS theme. */
+select option,
+select optgroup {
+  background-color: #1a1a2e;
+  color: #e0e0e0;
+}
+
+select option:checked,
+select option:hover {
+  background-color: #2a2a4e;
+  color: #ffffff;
+}
+
 /* D&D Fantasy Styling */
 .dnd-fantasy-header {
   font-family: 'Cinzel', serif;
@@ -217,13 +252,11 @@ code {
 
 .dnd-divider {
   height: 2px;
-  background: linear-gradient(
-    to right,
-    transparent,
-    rgba(139, 69, 19, 0.6) 20%,
-    rgba(139, 69, 19, 0.6) 80%,
-    transparent
-  );
+  background: linear-gradient(to right,
+      transparent,
+      rgba(139, 69, 19, 0.6) 20%,
+      rgba(139, 69, 19, 0.6) 80%,
+      transparent);
   margin: 0.75rem 0;
 }
 
@@ -236,6 +269,7 @@ code {
   from {
     opacity: 0;
   }
+
   to {
     opacity: 1;
   }
@@ -250,6 +284,7 @@ code {
     transform: translateX(100%);
     opacity: 0;
   }
+
   to {
     transform: translateX(0);
     opacity: 1;

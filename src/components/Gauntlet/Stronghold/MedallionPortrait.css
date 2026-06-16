@@ -1,0 +1,192 @@
+/**
+ * MedallionPortrait.css - Styling for medallion portrait component
+ * 
+ * Positions character portraits inside gold/silver/bronze medallion frames
+ */
+
+.medallion-portrait {
+    position: relative;
+    display: inline-block;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+
+.medallion-portrait:hover {
+    transform: scale(1.05);
+}
+
+/* Medallion frame image */
+.medallion-frame {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2;
+    pointer-events: none;
+}
+
+/* Portrait container - positioned inside the medallion circle */
+.portrait-container {
+    position: absolute;
+    border-radius: 50%;
+    overflow: hidden;
+    z-index: 1;
+}
+
+.character-portrait {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.portrait-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #3a3a5a, #2a2a4a);
+    color: #c0b0d0;
+    font-size: 1.5rem;
+    font-weight: bold;
+    border-radius: 50%;
+}
+
+/* Rank badge */
+.rank-badge {
+    position: absolute;
+    bottom: -5px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.65rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    z-index: 3;
+    white-space: nowrap;
+}
+
+.rank-badge.gold {
+    background: linear-gradient(135deg, #ffd700, #b8860b);
+    color: #1a1a1a;
+    border: 1px solid #ffd700;
+    box-shadow: 0 0 8px rgba(255, 215, 0, 0.5);
+}
+
+.rank-badge.silver {
+    background: linear-gradient(135deg, #c0c0c0, #808080);
+    color: #1a1a1a;
+    border: 1px solid #c0c0c0;
+    box-shadow: 0 0 8px rgba(192, 192, 192, 0.5);
+}
+
+.rank-badge.bronze {
+    background: linear-gradient(135deg, #cd7f32, #8b4513);
+    color: #fff;
+    border: 1px solid #cd7f32;
+    box-shadow: 0 0 8px rgba(205, 127, 50, 0.5);
+}
+
+/* Contribution badge */
+.contribution-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    padding: 2px 6px;
+    background: rgba(30, 30, 50, 0.95);
+    border: 1px solid rgba(255, 215, 0, 0.5);
+    border-radius: 8px;
+    font-size: 0.6rem;
+    font-weight: bold;
+    color: #ffd080;
+    z-index: 4;
+}
+
+/* Character name below medallion */
+.medallion-name {
+    position: absolute;
+    bottom: -22px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.7rem;
+    color: #c0b0d0;
+    white-space: nowrap;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+    max-width: 100px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Rank-specific glow effects */
+.medallion-portrait.gold {
+    filter: drop-shadow(0 0 6px rgba(255, 215, 0, 0.4));
+}
+
+.medallion-portrait.silver {
+    filter: drop-shadow(0 0 6px rgba(192, 192, 192, 0.4));
+}
+
+.medallion-portrait.bronze {
+    filter: drop-shadow(0 0 6px rgba(205, 127, 50, 0.4));
+}
+
+/* MedallionRow container */
+.medallion-row {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    align-items: flex-end;
+    padding: 10px 0 30px 0;
+}
+
+/* Podium effect - gold in middle, silver and bronze on sides */
+.medallion-row > .medallion-portrait:nth-child(1) {
+    order: 2;
+    transform: translateY(-10px);
+}
+
+.medallion-row > .medallion-portrait:nth-child(2) {
+    order: 1;
+}
+
+.medallion-row > .medallion-portrait:nth-child(3) {
+    order: 3;
+}
+
+.medallion-row > .medallion-portrait:nth-child(1):hover {
+    transform: translateY(-10px) scale(1.05);
+}
+
+/* Animation for new medallion awarded */
+@keyframes medallion-awarded {
+    0% {
+        transform: scale(0) rotate(-180deg);
+        opacity: 0;
+    }
+    50% {
+        transform: scale(1.2) rotate(10deg);
+    }
+    100% {
+        transform: scale(1) rotate(0deg);
+        opacity: 1;
+    }
+}
+
+.medallion-portrait.animate-in {
+    animation: medallion-awarded 0.6s ease-out;
+}
+
+/* Shimmer effect for gold medallion */
+@keyframes gold-shimmer {
+    0%, 100% {
+        filter: drop-shadow(0 0 6px rgba(255, 215, 0, 0.4));
+    }
+    50% {
+        filter: drop-shadow(0 0 12px rgba(255, 215, 0, 0.8));
+    }
+}
+
+.medallion-portrait.gold.shimmer {
+    animation: gold-shimmer 2s ease-in-out infinite;
+}

@@ -4,11 +4,18 @@
  * @returns {string} The path to the video file
  */
 export const getMapVideoPath = (mapName) => {
-  // If mapName is already a full path (starts with /), return it as-is
-  if (mapName && mapName.startsWith('/')) {
+  // If mapName is already a full path (starts with /), a local electron URL,
+  // a data URL, or an absolute http(s) URL, return it as-is.
+  if (mapName && (
+    mapName.startsWith('/') ||
+    mapName.startsWith('local://') ||
+    mapName.startsWith('data:') ||
+    mapName.startsWith('http://') ||
+    mapName.startsWith('https://')
+  )) {
     return mapName;
   }
-  
+
   if (mapName === 'map1_vid') {
     return '/assets/maps/WEBM/VIDEO/map1_vid.webm';
   }
@@ -42,7 +49,9 @@ export const getMapVideoPath = (mapName) => {
     'tows-19-24': '/assets/maps/WEBM/VIDEO/TOWS_19-24_gridless_muted.webm',
     'tows-25-27': '/assets/maps/WEBM/VIDEO/TOWS_25-27_gridless_muted.webm',
     // Other Maps
-    'sigil-sanctum-ruined-first-floor': '/assets/maps/WEBM/VIDEO/The_Sigil_Sanctum_Ruined_First_Floor_gridless_muted.webm'
+    'sigil-sanctum-ruined-first-floor': '/assets/maps/WEBM/VIDEO/The_Sigil_Sanctum_Ruined_First_Floor_gridless_muted.webm',
+    // Campaign Maps
+    'campaign/demo_village/village/city1-fortress': '/assets/campaign/demo_village/village/city1-fortress.webp'
   };
 
   if (dndMaps[mapName]) {
@@ -91,7 +100,7 @@ export const isPointInPolygon = (x, y, polygon) => {
     const xj = polygon[j].x, yj = polygon[j].y;
 
     const intersect = ((yi > y) !== (yj > y))
-        && (x < (xj - xi) * (y - yi) / (yj - yi) + xi);
+      && (x < (xj - xi) * (y - yi) / (yj - yi) + xi);
     if (intersect) inside = !inside;
   }
   return inside;

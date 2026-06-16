@@ -1,0 +1,497 @@
+/**
+ * PersonalMissionSelectionPanel.css
+ * Styles for the personal mission selection UI in the rest phase
+ */
+
+.personal-mission-selection-panel {
+  position: relative;
+  background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
+  border-radius: 12px;
+  border: 2px solid #3a3a5c;
+  padding: 20px;
+  max-width: 900px;
+  max-height: 90vh;
+  overflow-y: auto;
+  color: #e0e0e0;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+}
+
+.personal-mission-selection-panel.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 300px;
+}
+
+.loading-spinner {
+  font-size: 48px;
+  animation: spin 2s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Panel Header */
+.panel-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #3a3a5c;
+}
+
+.panel-header h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  color: #ffd700;
+  flex: 1;
+}
+
+.character-name {
+  font-size: 0.9rem;
+  color: #8b8ba3;
+  font-style: italic;
+}
+
+.close-btn {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid #555;
+  color: #aaa;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.close-btn:hover {
+  background: rgba(255, 100, 100, 0.2);
+  color: #ff6b6b;
+  border-color: #ff6b6b;
+}
+
+/* Instructions */
+.panel-instructions {
+  text-align: center;
+  color: #9999bb;
+  margin-bottom: 20px;
+  font-size: 0.95rem;
+}
+
+/* Mission Grid */
+.mission-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+/* Mission Card */
+.mission-card {
+  background: rgba(30, 30, 50, 0.8);
+  border: 2px solid #3a3a5c;
+  border-radius: 10px;
+  padding: 14px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.mission-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--difficulty-color, #666);
+}
+
+.mission-card:hover {
+  transform: translateY(-2px);
+  border-color: #5a5a8c;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.mission-card.expanded {
+  grid-column: span 2;
+  border-color: #6a6aac;
+  background: rgba(40, 40, 70, 0.9);
+}
+
+.mission-card.selected {
+  border-color: #4caf50;
+  box-shadow: 0 0 15px rgba(76, 175, 80, 0.4);
+}
+
+.mission-card.dirty {
+  border-color: #7c4dff;
+}
+
+.mission-card.dirty::after {
+  content: '🗡️';
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  font-size: 14px;
+  opacity: 0.6;
+}
+
+/* Mission Card Header */
+.mission-card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.mission-icon {
+  font-size: 24px;
+}
+
+.mission-name {
+  flex: 1;
+  font-weight: 600;
+  color: #ffffff;
+  font-size: 1rem;
+}
+
+.mission-difficulty {
+  font-size: 0.9rem;
+}
+
+/* Mission Brief */
+.mission-card-brief {
+  margin-bottom: 8px;
+}
+
+.mission-short-desc {
+  color: #b0b0cc;
+  font-size: 0.85rem;
+}
+
+/* Mission Details (Expanded) */
+.mission-card-details {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #3a3a5c;
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.mission-full-desc {
+  color: #ccccdd;
+  font-size: 0.9rem;
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+
+/* Mission Rewards */
+.mission-rewards {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 8px;
+  padding: 10px;
+  margin-bottom: 12px;
+}
+
+.reward-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 0;
+}
+
+.reward-row:not(:last-child) {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.reward-label {
+  color: #9999bb;
+  font-size: 0.85rem;
+}
+
+.reward-value {
+  color: #4caf50;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+/* Token Reward */
+.token-reward {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 16px;
+  border: 1px solid;
+  font-size: 0.85rem;
+}
+
+.token-die {
+  font-weight: 600;
+}
+
+.token-color-indicator {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+/* Faction Rewards */
+.faction-rewards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.faction-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 16px;
+  color: white;
+  font-size: 0.8rem;
+}
+
+.faction-icon {
+  font-size: 14px;
+}
+
+.faction-amount {
+  font-weight: 600;
+}
+
+/* Dirty Warning */
+.dirty-warning {
+  background: rgba(124, 77, 255, 0.15);
+  border: 1px solid rgba(124, 77, 255, 0.3);
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin-bottom: 12px;
+  font-size: 0.85rem;
+  color: #b39ddb;
+}
+
+/* Mission Penalties */
+.mission-penalties {
+  font-size: 0.8rem;
+  color: #888;
+  display: flex;
+  gap: 8px;
+}
+
+.penalty-label {
+  color: #666;
+}
+
+.penalty-value {
+  color: #ef5350;
+}
+
+/* Selected Indicator */
+.selected-indicator {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  background: #4caf50;
+  color: white;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* Panel Footer */
+.panel-footer {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid #3a3a5c;
+}
+
+.confirm-btn {
+  background: linear-gradient(180deg, #4caf50 0%, #388e3c 100%);
+  color: white;
+  border: none;
+  padding: 12px 32px;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.confirm-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(76, 175, 80, 0.4);
+}
+
+.confirm-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.cancel-btn {
+  background: rgba(255, 255, 255, 0.1);
+  color: #aaa;
+  border: 1px solid #555;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.cancel-btn:hover {
+  background: rgba(255, 100, 100, 0.1);
+  border-color: #ff6b6b;
+  color: #ff6b6b;
+}
+
+.regenerate-btn {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid #444;
+  color: #888;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 18px;
+  transition: all 0.2s;
+}
+
+.regenerate-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: #666;
+}
+
+/* Has Mission State */
+.personal-mission-selection-panel.has-mission {
+  text-align: center;
+}
+
+.active-mission-display {
+  padding: 24px;
+  background: rgba(30, 30, 50, 0.8);
+  border-radius: 12px;
+  margin-bottom: 20px;
+}
+
+.mission-icon-large {
+  font-size: 64px;
+  margin-bottom: 16px;
+}
+
+.active-mission-display h3 {
+  color: #ffd700;
+  margin: 0 0 12px 0;
+  font-size: 1.4rem;
+}
+
+.active-mission-display p {
+  color: #b0b0cc;
+  margin: 0 0 20px 0;
+}
+
+.cancel-mission-btn {
+  background: rgba(255, 100, 100, 0.2);
+  color: #ff6b6b;
+  border: 1px solid #ff6b6b;
+  padding: 10px 24px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.95rem;
+  transition: all 0.2s;
+}
+
+.cancel-mission-btn:hover {
+  background: rgba(255, 100, 100, 0.3);
+}
+
+.locked-notice {
+  background: rgba(255, 193, 7, 0.2);
+  color: #ffc107;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 0.95rem;
+}
+
+.close-panel-btn {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ccc;
+  border: 1px solid #555;
+  padding: 12px 32px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: all 0.2s;
+}
+
+.close-panel-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .mission-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .mission-card.expanded {
+    grid-column: span 1;
+  }
+  
+  .personal-mission-selection-panel {
+    padding: 16px;
+    max-height: 95vh;
+  }
+  
+  .panel-header h2 {
+    font-size: 1.2rem;
+  }
+  
+  .panel-footer {
+    flex-direction: column;
+  }
+  
+  .confirm-btn,
+  .cancel-btn,
+  .close-panel-btn {
+    width: 100%;
+  }
+}
+
+/* Scrollbar Styling */
+.personal-mission-selection-panel::-webkit-scrollbar {
+  width: 8px;
+}
+
+.personal-mission-selection-panel::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 4px;
+}
+
+.personal-mission-selection-panel::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+}
+
+.personal-mission-selection-panel::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.3);
+}

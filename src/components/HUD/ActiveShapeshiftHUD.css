@@ -1,0 +1,225 @@
+/**
+ * ActiveShapeshiftHUD.css
+ * Styles for the active shapeshift status HUD panel
+ */
+
+.shapeshift-hud {
+  position: fixed;
+  width: 220px;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  border-radius: 10px;
+  border: 2px solid #4a90e2;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), 0 0 15px rgba(74, 144, 226, 0.2);
+  z-index: 9000;
+  overflow: hidden;
+  user-select: none;
+}
+
+.shapeshift-hud.flipped {
+  transform: rotate(180deg);
+}
+
+/* Header */
+.shapeshift-hud-header {
+  background: linear-gradient(90deg, #2d3a5c 0%, #1e2a45 100%);
+  padding: 8px 12px;
+  cursor: grab;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(74, 144, 226, 0.3);
+}
+
+.shapeshift-hud-header:active {
+  cursor: grabbing;
+}
+
+.shapeshift-hud-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.form-type-label {
+  font-size: 0.7rem;
+  color: rgba(255, 255, 255, 0.6);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.form-name {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+.concentration-badge {
+  background: rgba(255, 140, 0, 0.3);
+  color: #ff8c00;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  animation: pulse-concentration 2s infinite;
+}
+
+@keyframes pulse-concentration {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+/* HP Section */
+.shapeshift-hp-section {
+  padding: 10px 12px;
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.shapeshift-hp-bar-container {
+  position: relative;
+  height: 20px;
+  background: rgba(0, 0, 0, 0.4);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.shapeshift-hp-bar {
+  height: 100%;
+  transition: width 0.3s ease, background-color 0.3s ease;
+  border-radius: 4px;
+}
+
+.shapeshift-hp-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+/* Stats Row */
+.shapeshift-stats-row {
+  display: flex;
+  justify-content: space-around;
+  padding: 8px 12px;
+  background: rgba(0, 0, 0, 0.1);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.shapeshift-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.shapeshift-stat .stat-icon {
+  font-size: 0.9rem;
+}
+
+.shapeshift-stat .stat-value {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+.shapeshift-stat .stat-label {
+  font-size: 0.65rem;
+  color: rgba(255, 255, 255, 0.5);
+  text-transform: uppercase;
+}
+
+.shapeshift-stat.speed-stat {
+  flex: 1;
+  align-items: flex-start;
+  padding-left: 8px;
+}
+
+.shapeshift-stat.speed-stat .stat-value {
+  font-size: 0.75rem;
+}
+
+/* Duration */
+.shapeshift-duration {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: rgba(255, 140, 0, 0.1);
+  border-bottom: 1px solid rgba(255, 140, 0, 0.2);
+}
+
+.duration-icon {
+  font-size: 0.9rem;
+}
+
+.duration-text {
+  font-size: 0.8rem;
+  color: #ff8c00;
+  font-weight: 500;
+}
+
+/* Original Form Info */
+.shapeshift-original {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: rgba(0, 0, 0, 0.2);
+  flex-wrap: wrap;
+}
+
+.original-label {
+  font-size: 0.7rem;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.original-name {
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.8);
+  font-weight: 500;
+}
+
+.original-hp {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+/* Actions */
+.shapeshift-hud-actions {
+  padding: 8px 12px;
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.revert-btn {
+  width: 100%;
+  padding: 8px 12px;
+  background: linear-gradient(135deg, #e67e22 0%, #d35400 100%);
+  border: none;
+  border-radius: 6px;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.revert-btn:hover {
+  background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+  box-shadow: 0 0 12px rgba(230, 126, 34, 0.4);
+}
+
+.revert-btn:active {
+  transform: scale(0.98);
+}
+
+/* Info Note */
+.shapeshift-info-note {
+  padding: 6px 12px;
+  background: rgba(74, 144, 226, 0.1);
+  font-size: 0.65rem;
+  color: rgba(255, 255, 255, 0.5);
+  text-align: center;
+  border-top: 1px solid rgba(74, 144, 226, 0.2);
+}

@@ -53,6 +53,69 @@
   box-shadow: none;
 }
 
+/* Action used state - action economy exhausted */
+.quick-action-slot.action-used {
+  opacity: 0.4;
+  cursor: not-allowed;
+  position: relative;
+  filter: grayscale(60%);
+}
+
+.quick-action-slot.action-used::after {
+  content: '✓';
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  font-size: 12px;
+  color: #4ade80;
+  background: rgba(0, 0, 0, 0.6);
+  border-radius: 50%;
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.quick-action-slot.action-used:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+/* Action already used this turn */
+.quick-action-slot.action-used {
+  opacity: 0.4;
+  cursor: not-allowed;
+  background: linear-gradient(135deg, rgba(60, 60, 60, 0.8), rgba(40, 40, 40, 0.8));
+  border-color: rgba(100, 100, 100, 0.5);
+  position: relative;
+}
+
+.quick-action-slot.action-used::after {
+  content: '✓';
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  font-size: 10px;
+  color: rgba(100, 200, 100, 0.8);
+  background: rgba(0, 0, 0, 0.6);
+  border-radius: 50%;
+  width: 14px;
+  height: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.quick-action-slot.action-used:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+.quick-action-slot.action-used .quick-action-icon {
+  filter: grayscale(60%);
+}
+
 /* Hover tooltip improvements */
 .quick-action-slot[title] {
   position: relative;

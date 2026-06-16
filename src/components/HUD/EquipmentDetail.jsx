@@ -1,10 +1,16 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { formatSpecialProperty, getSpecialPropertyDescription } from '../../config/specialProperties';
+import { renderEntry } from '../../utils/5etoolsRenderer';
+import { getItemType } from '../../utils/itemUtils';
 import './CharacterHUD.css';
 
 const EquipmentDetail = ({ item, onClose, corner, character }) => {
   if (!item) return null;
+
+  const type = getItemType(item);
+
+  // ... (keep refs and effect)
 
   const contentRef = useRef(null);
   const [isDraggingScroll, setIsDraggingScroll] = useState(false);
@@ -14,7 +20,7 @@ const EquipmentDetail = ({ item, onClose, corner, character }) => {
   const tooltipRef = useRef(null);
 
   const themeColor = character?.themeColor || '#00FFFF';
-  
+
   const hexToRgb = (hex) => {
     const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
     return result ? `${parseInt(result[1], 16)}, ${parseInt(result[2], 16)}, ${parseInt(result[3], 16)}` : '0, 255, 255';
@@ -31,143 +37,146 @@ const EquipmentDetail = ({ item, onClose, corner, character }) => {
     return colors[rarity] || colors.common;
   };
 
-  const renderWeaponStats = (weapon) => (
-    <>
-      <div className="equipment-stat">
-        <span className="stat-label">Type:</span>
-        <span className="stat-value">{weapon.weaponType.toUpperCase()}</span>
-      </div>
-      <div className="equipment-stat">
-        <span className="stat-label">Hands:</span>
-        <span className="stat-value">
-          {weapon.hands === 2 ? '✋✋ 2H' : '✋ 1H'}
-        </span>
-      </div>
-      <div className="equipment-stat">
-        <span className="stat-label">Damage:</span>
-        <span className="stat-value">{weapon.damage}</span>
-      </div>
-      <div className="equipment-stat">
-        <span className="stat-label">Range:</span>
-        <span className="stat-value">{weapon.range} tiles</span>
-      </div>
-      {weapon.attackBonus !== 0 && (
-        <div className="equipment-stat">
-          <span className="stat-label">Attack Bonus:</span>
-          <span className="stat-value">+{weapon.attackBonus}</span>
-        </div>
-      )}
-      {weapon.magazineSize && (
-        <div className="equipment-stat">
-          <span className="stat-label">Magazine:</span>
-          <span className="stat-value">{weapon.currentAmmo}/{weapon.magazineSize}</span>
-        </div>
-      )}
-      {weapon.specialProperties && weapon.specialProperties.length > 0 && (
-        <div className="equipment-stat special-properties">
-          <span className="stat-label">Special:</span>
-          <div className="stat-value">
-            {weapon.specialProperties.map((prop, i) => (
-              <div
-                key={i}
-                className="property-tag"
-                onMouseEnter={(e) => {
-                  const rect = e.currentTarget.getBoundingClientRect();
-                  const viewportWidth = window.innerWidth;
-                  const viewportHeight = window.innerHeight;
-                  const isTopHUD = corner.includes('top');
-                  
-                  let top, left;
-                  
-                  if (isTopHUD) {
-                    top = rect.top - 10;
-                    left = rect.left + rect.width / 2;
-                  } else {
-                    top = rect.bottom + 10;
-                    left = rect.left + rect.width / 2;
-                    
-                    if (top + 100 > viewportHeight) {
-                      top = rect.top - 10;
-                    }
-                  }
-                  
-                  setTooltipPosition({ top, left });
-                  setHoveredProperty(prop);
-                }}
-                onMouseLeave={() => setHoveredProperty(null)}
-              >
-                {formatSpecialProperty(prop)}
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-    </>
-  );
+  const renderWeaponStats = (weapon) => {
+    const weaponData = weapon.weaponData || {};
+    const damage = weaponData.damage || weapon.damage;
+    const attackBonus = weaponData.attackBonus !== undefined ? weaponData.attackBonus : (weapon.attackBonus || 0);
+    const weaponType = (weaponData.weaponType || weapon.weaponType || 'weapon').toUpperCase();
 
-  const renderArmorStats = (armor) => (
-    <>
-      <div className="equipment-stat">
-        <span className="stat-label">Type:</span>
-        <span className="stat-value">{armor.armorType.toUpperCase()}</span>
-      </div>
-      <div className="equipment-stat">
-        <span className="stat-label">Armor Value:</span>
-        <span className="stat-value">+{armor.armorValue}</span>
-      </div>
-      {armor.specialProperties && armor.specialProperties.length > 0 && (
-        <div className="equipment-stat special-properties">
-          <span className="stat-label">Special:</span>
-          <div className="stat-value">
-            {armor.specialProperties.map((prop, i) => (
-              <div
-                key={i}
-                className="property-tag"
-                onMouseEnter={(e) => {
-                  const rect = e.currentTarget.getBoundingClientRect();
-                  const viewportWidth = window.innerWidth;
-                  const viewportHeight = window.innerHeight;
-                  const isTopHUD = corner.includes('top');
-                  
-                  let top, left;
-                  
-                  if (isTopHUD) {
-                    top = rect.top - 10;
-                    left = rect.left + rect.width / 2;
-                  } else {
-                    top = rect.bottom + 10;
-                    left = rect.left + rect.width / 2;
-                    
-                    if (top + 100 > viewportHeight) {
+    return (
+      <>
+        <div className="equipment-stat">
+          <span className="stat-label">Type:</span>
+          <span className="stat-value">{weaponType}</span>
+        </div>
+        <div className="equipment-stat">
+          <span className="stat-label">Hands:</span>
+          <span className="stat-value">
+            {weapon.hands === 2 ? '✋✋ 2H' : '✋ 1H'}
+          </span>
+        </div>
+        <div className="equipment-stat">
+          <span className="stat-label">Damage:</span>
+          <span className="stat-value">{damage}</span>
+        </div>
+        <div className="equipment-stat">
+          <span className="stat-label">Range:</span>
+          <span className="stat-value">{weaponData.range || weapon.range || 1} tiles</span>
+        </div>
+        {attackBonus !== 0 && (
+          <div className="equipment-stat">
+            <span className="stat-label">Attack Bonus:</span>
+            <span className="stat-value">+{attackBonus}</span>
+          </div>
+        )}
+        {weapon.magazineSize && (
+          <div className="equipment-stat">
+            <span className="stat-label">Magazine:</span>
+            <span className="stat-value">{weapon.currentAmmo || 0}/{weapon.magazineSize}</span>
+          </div>
+        )}
+        {weapon.specialProperties && weapon.specialProperties.length > 0 && (
+          <div className="equipment-stat special-properties">
+            <span className="stat-label">Special:</span>
+            <div className="stat-value">
+              {weapon.specialProperties.map((prop, i) => (
+                <div
+                  key={i}
+                  className="property-tag"
+                  onMouseEnter={(e) => {
+                    const rect = e.currentTarget.getBoundingClientRect();
+                    const isTopHUD = corner.includes('top');
+                    let top, left;
+                    if (isTopHUD) {
                       top = rect.top - 10;
+                      left = rect.left + rect.width / 2;
+                    } else {
+                      top = rect.bottom + 10;
+                      left = rect.left + rect.width / 2;
+                      const viewportHeight = window.innerHeight;
+                      if (top + 100 > viewportHeight) {
+                        top = rect.top - 10;
+                      }
                     }
-                  }
-                  
-                  setTooltipPosition({ top, left });
-                  setHoveredProperty(prop);
-                }}
-                onMouseLeave={() => setHoveredProperty(null)}
-              >
-                {formatSpecialProperty(prop)}
-              </div>
-            ))}
+                    setTooltipPosition({ top, left });
+                    setHoveredProperty(prop);
+                  }}
+                  onMouseLeave={() => setHoveredProperty(null)}
+                >
+                  {formatSpecialProperty(prop)}
+                </div>
+              ))}
+            </div>
           </div>
+        )}
+      </>
+    );
+  };
+
+  const renderArmorStats = (armor) => {
+    const armorData = armor.armorData || {};
+    const ac = armorData.ac !== undefined ? armorData.ac : (armor.ac || armor.armorValue || 0);
+    const armorType = (armorData.armorType || armor.armorType || 'armor').toUpperCase();
+
+    return (
+      <>
+        <div className="equipment-stat">
+          <span className="stat-label">Type:</span>
+          <span className="stat-value">{armorType}</span>
         </div>
-      )}
-      {armor.bonuses && Object.keys(armor.bonuses).length > 0 && (
-        <div className="equipment-stat bonuses">
-          <span className="stat-label">Bonuses:</span>
-          <div className="stat-value">
-            {Object.entries(armor.bonuses).map(([key, value], i) => (
-              <div key={i} className="bonus-tag">
-                {key}: {value > 0 ? '+' : ''}{value}
-              </div>
-            ))}
+        <div className="equipment-stat">
+          <span className="stat-label">Armor Value:</span>
+          <span className="stat-value">+{ac}</span>
+        </div>
+        {armorData.strength && (
+          <div className="equipment-stat">
+            <span className="stat-label">Strength:</span>
+            <span className="stat-value">{armorData.strength}</span>
           </div>
-        </div>
-      )}
-    </>
-  );
+        )}
+        {armorData.stealthDisadvantage && (
+          <div className="equipment-stat">
+            <span className="stat-label">Stealth:</span>
+            <span className="stat-value">Disadvantage</span>
+          </div>
+        )}
+        {armor.specialProperties && armor.specialProperties.length > 0 && (
+          <div className="equipment-stat special-properties">
+            <span className="stat-label">Special:</span>
+            <div className="stat-value">
+              {armor.specialProperties.map((prop, i) => (
+                <div
+                  key={i}
+                  className="property-tag"
+                  onMouseEnter={(e) => {
+                    const rect = e.currentTarget.getBoundingClientRect();
+                    const isTopHUD = corner.includes('top');
+                    let top, left;
+                    if (isTopHUD) {
+                      top = rect.top - 10;
+                      left = rect.left + rect.width / 2;
+                    } else {
+                      top = rect.bottom + 10;
+                      left = rect.left + rect.width / 2;
+                      const viewportHeight = window.innerHeight;
+                      if (top + 100 > viewportHeight) {
+                        top = rect.top - 10;
+                      }
+                    }
+                    setTooltipPosition({ top, left });
+                    setHoveredProperty(prop);
+                  }}
+                  onMouseLeave={() => setHoveredProperty(null)}
+                >
+                  {formatSpecialProperty(prop)}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </>
+    );
+  };
 
   const renderUtilityStats = (utility) => (
     <>
@@ -179,57 +188,6 @@ const EquipmentDetail = ({ item, onClose, corner, character }) => {
         <span className="stat-label">Effect:</span>
         <span className="stat-value">{utility.effect}</span>
       </div>
-      {utility.specialProperties && utility.specialProperties.length > 0 && (
-        <div className="equipment-stat special-properties">
-          <span className="stat-label">Special:</span>
-          <div className="stat-value">
-            {utility.specialProperties.map((prop, i) => (
-              <div
-                key={i}
-                className="property-tag"
-                onMouseEnter={(e) => {
-                  const rect = e.currentTarget.getBoundingClientRect();
-                  const viewportWidth = window.innerWidth;
-                  const viewportHeight = window.innerHeight;
-                  const isTopHUD = corner.includes('top');
-                  
-                  let top, left;
-                  
-                  if (isTopHUD) {
-                    top = rect.top - 10;
-                    left = rect.left + rect.width / 2;
-                  } else {
-                    top = rect.bottom + 10;
-                    left = rect.left + rect.width / 2;
-                    
-                    if (top + 100 > viewportHeight) {
-                      top = rect.top - 10;
-                    }
-                  }
-                  
-                  setTooltipPosition({ top, left });
-                  setHoveredProperty(prop);
-                }}
-                onMouseLeave={() => setHoveredProperty(null)}
-              >
-                {formatSpecialProperty(prop)}
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-      {utility.bonuses && Object.keys(utility.bonuses).length > 0 && (
-        <div className="equipment-stat bonuses">
-          <span className="stat-label">Bonuses:</span>
-          <div className="stat-value">
-            {Object.entries(utility.bonuses).map(([key, value], i) => (
-              <div key={i} className="bonus-tag">
-                {key}: {value > 0 ? '+' : ''}{value}
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
     </>
   );
 
@@ -247,49 +205,6 @@ const EquipmentDetail = ({ item, onClose, corner, character }) => {
         <span className="stat-label">Radius:</span>
         <span className="stat-value">{grenade.radius} tiles</span>
       </div>
-      <div className="equipment-stat">
-        <span className="stat-label">Effect:</span>
-        <span className="stat-value">{grenade.effect}</span>
-      </div>
-      {grenade.specialProperties && grenade.specialProperties.length > 0 && (
-        <div className="equipment-stat special-properties">
-          <span className="stat-label">Special:</span>
-          <div className="stat-value">
-            {grenade.specialProperties.map((prop, i) => (
-              <div
-                key={i}
-                className="property-tag"
-                onMouseEnter={(e) => {
-                  const rect = e.currentTarget.getBoundingClientRect();
-                  const viewportWidth = window.innerWidth;
-                  const viewportHeight = window.innerHeight;
-                  const isTopHUD = corner.includes('top');
-                  
-                  let top, left;
-                  
-                  if (isTopHUD) {
-                    top = rect.top - 10;
-                    left = rect.left + rect.width / 2;
-                  } else {
-                    top = rect.bottom + 10;
-                    left = rect.left + rect.width / 2;
-                    
-                    if (top + 100 > viewportHeight) {
-                      top = rect.top - 10;
-                    }
-                  }
-                  
-                  setTooltipPosition({ top, left });
-                  setHoveredProperty(prop);
-                }}
-                onMouseLeave={() => setHoveredProperty(null)}
-              >
-                {formatSpecialProperty(prop)}
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
     </>
   );
 
@@ -309,56 +224,16 @@ const EquipmentDetail = ({ item, onClose, corner, character }) => {
           <span className="stat-value">{consumable.healAmount} HP</span>
         </div>
       )}
-      {consumable.specialProperties && consumable.specialProperties.length > 0 && (
-        <div className="equipment-stat special-properties">
-          <span className="stat-label">Special:</span>
-          <div className="stat-value">
-            {consumable.specialProperties.map((prop, i) => (
-              <div
-                key={i}
-                className="property-tag"
-                onMouseEnter={(e) => {
-                  const rect = e.currentTarget.getBoundingClientRect();
-                  const viewportWidth = window.innerWidth;
-                  const viewportHeight = window.innerHeight;
-                  const isTopHUD = corner.includes('top');
-                  
-                  let top, left;
-                  
-                  if (isTopHUD) {
-                    top = rect.top - 10;
-                    left = rect.left + rect.width / 2;
-                  } else {
-                    top = rect.bottom + 10;
-                    left = rect.left + rect.width / 2;
-                    
-                    if (top + 100 > viewportHeight) {
-                      top = rect.top - 10;
-                    }
-                  }
-                  
-                  setTooltipPosition({ top, left });
-                  setHoveredProperty(prop);
-                }}
-                onMouseLeave={() => setHoveredProperty(null)}
-              >
-                {formatSpecialProperty(prop)}
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
     </>
   );
 
   const renderTooltip = () => {
     if (!hoveredProperty) return null;
-    
     const isTopHUD = corner.includes('top');
     const transform = isTopHUD
       ? 'translate(-50%, 100%) rotate(180deg)'
       : 'translate(-50%, -100%)';
-    
+
     return createPortal(
       <div
         ref={tooltipRef}
@@ -389,75 +264,75 @@ const EquipmentDetail = ({ item, onClose, corner, character }) => {
           '--theme-color-rgb': hexToRgb(themeColor)
         }}
       >
-      <button
-        className="equipment-detail-x-button"
-        onClick={onClose}
-        title="Close"
-      >
-        ✕
-      </button>
-
-      <div
-        ref={contentRef}
-        className="equipment-detail-content"
-        onMouseDown={(e) => {
-          if (!contentRef.current) return;
-          const target = e.target;
-          if (target.closest('.equipment-detail-x-button')) return;
-          e.stopPropagation();
-          setIsDraggingScroll(true);
-          setScrollStart({
-            y: e.clientY,
-            scrollTop: contentRef.current.scrollTop
-          });
-        }}
-        onMouseMove={(e) => {
-          if (!isDraggingScroll || !contentRef.current) return;
-          e.preventDefault();
-          e.stopPropagation();
-          const deltaY = e.clientY - scrollStart.y;
-          contentRef.current.scrollTop = scrollStart.scrollTop - deltaY;
-        }}
-        onMouseUp={(e) => {
-          e.stopPropagation();
-          setIsDraggingScroll(false);
-        }}
-        onMouseLeave={(e) => {
-          e.stopPropagation();
-          setIsDraggingScroll(false);
-        }}
-        onWheel={(e) => {
-          e.stopPropagation();
-        }}
-        onClick={(e) => {
-          e.stopPropagation();
-        }}
-      >
-        <div className="equipment-detail-header">
-        <div 
-          className="equipment-name"
-          style={{ color: getRarityColor(item.rarity) }}
+        <button
+          className="equipment-detail-x-button"
+          onClick={onClose}
+          title="Close"
         >
-          {item.name}
-        </div>
-        <div className="equipment-rarity">
-          {item.rarity?.toUpperCase() || 'COMMON'}
-        </div>
-      </div>
+          ✕
+        </button>
 
-      <div className="equipment-description">
-        {item.description}
-      </div>
+        <div
+          ref={contentRef}
+          className="equipment-detail-content"
+          onMouseDown={(e) => {
+            if (!contentRef.current) return;
+            const target = e.target;
+            if (target.closest('.equipment-detail-x-button')) return;
+            e.stopPropagation();
+            setIsDraggingScroll(true);
+            setScrollStart({
+              y: e.clientY,
+              scrollTop: contentRef.current.scrollTop
+            });
+          }}
+          onMouseMove={(e) => {
+            if (!isDraggingScroll || !contentRef.current) return;
+            e.preventDefault();
+            e.stopPropagation();
+            const deltaY = e.clientY - scrollStart.y;
+            contentRef.current.scrollTop = scrollStart.scrollTop - deltaY;
+          }}
+          onMouseUp={(e) => {
+            e.stopPropagation();
+            setIsDraggingScroll(false);
+          }}
+          onMouseLeave={(e) => {
+            e.stopPropagation();
+            setIsDraggingScroll(false);
+          }}
+          onWheel={(e) => {
+            e.stopPropagation();
+          }}
+          onClick={(e) => {
+            e.stopPropagation();
+          }}
+        >
+          <div className="equipment-detail-header">
+            <div
+              className="equipment-name"
+              style={{ color: getRarityColor(item.rarity) }}
+            >
+              {item.name}
+            </div>
+            <div className="equipment-rarity">
+              {item.rarity?.toUpperCase() || 'COMMON'}
+            </div>
+          </div>
 
-        <div className="equipment-stats">
-          {item.type === 'weapon' && renderWeaponStats(item)}
-          {item.type === 'armor' && renderArmorStats(item)}
-          {item.type === 'utility' && renderUtilityStats(item)}
-          {item.type === 'grenade' && renderGrenadeStats(item)}
-          {item.type === 'consumable' && renderConsumableStats(item)}
+          <div className="equipment-description">
+            {item.description ? item.description : (item.entries ? renderEntry(item.entries) : 'No description available.')}
+          </div>
+
+          <div className="equipment-stats">
+            {(type === 'weapon' || item.weaponData) && renderWeaponStats(item)}
+            {(type === 'armor' || type === 'shield' || item.armorData) && renderArmorStats(item)}
+            {(type === 'utility' || item.maxCharges) && renderUtilityStats(item)}
+            {(type === 'grenade' || item.radius) && renderGrenadeStats(item)}
+            {(type === 'consumable' || item.effect) && renderConsumableStats(item)}
+          </div>
         </div>
       </div>
-    </div>
     </>
   );
 };

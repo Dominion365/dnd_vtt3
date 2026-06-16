@@ -26,6 +26,8 @@
   transition: box-shadow 0.3s ease, border-color 0.3s ease;
   transform-origin: center;
   pointer-events: auto;
+  /* Enable touch events for all child elements */
+  touch-action: manipulation;
 }
 
 /* Ensure all interactive elements are clickable */
@@ -46,33 +48,40 @@
 }
 
 /* Corner Positioning */
+/* Each corner gets unique z-index to prevent overlap issues when HUDs render at same time */
+/* transform-origin must remain 'center' for proper rotation and drag behavior */
 .gauntlet-player-hud.bottomLeft {
   bottom: 8px;
   left: 8px;
+  z-index: 1000;
 }
 
 .gauntlet-player-hud.bottomRight {
   bottom: 8px;
   right: 8px;
+  z-index: 1001;
 }
 
 .gauntlet-player-hud.topLeft {
   top: 8px;
   left: 8px;
+  z-index: 1002;
 }
 
 .gauntlet-player-hud.topRight {
   top: 8px;
   right: 8px;
+  z-index: 1003;
 }
 
-/* Rotation for top HUDs */
+/* Rotation for top HUDs - Enhanced for sharpness */
 .gauntlet-player-hud.rotated {
   transform: rotate(180deg) scale(var(--hud-scale, 0.5));
   backface-visibility: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   will-change: transform;
+  transform-style: preserve-3d;
 }
 
 .gauntlet-player-hud:not(.rotated) {
@@ -238,7 +247,7 @@
 }
 
 .movement-confirm-btn.confirm:hover {
-  background: white;
+  background: rgba(255, 255, 255, 0.95);
   transform: scale(1.05);
 }
 

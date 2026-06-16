@@ -283,7 +283,7 @@ const parseDamageRoll = (formula, bonus, rollDice) => {
 export const getAvailableFavorites = (character, category) => {
   switch (category) {
     case 'weapons':
-      return (character.inventory || [])
+      return (character.inventory?.items || [])
         .filter(item => item.weapon) // Items with weapon property
         .map(item => ({
           id: item.id,
@@ -293,7 +293,7 @@ export const getAvailableFavorites = (character, category) => {
         }));
       
     case 'spells':
-      return (character.spells || [])
+      return (character.spellcasting?.knownSpells || [])
         .map(spell => ({
           id: spell.id,
           name: spell.name,

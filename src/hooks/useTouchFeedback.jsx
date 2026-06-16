@@ -21,11 +21,10 @@ const TOUCH_FEEDBACK_CONFIG = {
   maxTouchTrailLength: 10
 };
 
-export const useTouchFeedback = () => {
+export const useTouchFeedback = (settings = {}) => {
   const [activeRipples, setActiveRipples] = useState(new Map());
   const [touchTrails, setTouchTrails] = useState(new Map());
   const [zoneStates, setZoneStates] = useState(new Map());
-  const [hapticFeedbackEnabled, setHapticFeedbackEnabled] = useState(false);
   const rippleCounter = useRef(0);
   const trailCounter = useRef(0);
 
@@ -39,7 +38,7 @@ export const useTouchFeedback = () => {
     } = options;
 
     const rippleId = `ripple-${Date.now()}-${rippleCounter.current++}`;
-    
+
     const ripple = {
       id: rippleId,
       x,
@@ -78,7 +77,7 @@ export const useTouchFeedback = () => {
     } = options;
 
     const trailId = `trail-${touchId}-${Date.now()}-${trailCounter.current++}`;
-    
+
     const trail = {
       id: trailId,
       touchId,
@@ -103,18 +102,18 @@ export const useTouchFeedback = () => {
     setTouchTrails(prev => {
       const newTrails = new Map(prev);
       const trail = newTrails.get(trailId);
-      
+
       if (trail) {
         trail.points.push({ x, y, timestamp: Date.now() });
-        
+
         // Limit trail length
         if (trail.points.length > TOUCH_FEEDBACK_CONFIG.maxTouchTrailLength) {
           trail.points = trail.points.slice(-TOUCH_FEEDBACK_CONFIG.maxTouchTrailLength);
         }
-        
+
         newTrails.set(trailId, trail);
       }
-      
+
       return newTrails;
     });
   }, []);
@@ -124,10 +123,10 @@ export const useTouchFeedback = () => {
     setTouchTrails(prev => {
       const newTrails = new Map(prev);
       const trail = newTrails.get(trailId);
-      
+
       if (trail) {
         const completedAt = Date.now();
-        
+
         // Auto-fade trail
         setTimeout(() => {
           setTouchTrails(current => {
@@ -137,7 +136,7 @@ export const useTouchFeedback = () => {
           });
         }, trail.fadeDuration);
       }
-      
+
       return newTrails;
     });
   }, []);
@@ -179,23 +178,30 @@ export const useTouchFeedback = () => {
   }, []);
 
   // Enhanced haptic feedback with real device vibration
-  const simulateHapticFeedback = useCallback((intensity = TOUCH_FEEDBACK_CONFIG.hapticIntensity, pattern = 'tap') => {
-    if (!hapticFeedbackEnabled) return;
+  const simulateHapticFeedback = useCallback((intensity = 0.7, pattern = 'tap') => {
+    // Check global settings first
+    const hapticEnabled = settings?.hapticFeedbackEnabled !== false;
+    const globalIntensity = settings?.hapticIntensity ?? 0.5;
+
+    if (!hapticEnabled) return;
+
+    // Scale final intensity by global setting
+    const finalIntensity = intensity * globalIntensity;
 
     // Create visual haptic effect
     const hapticEffect = {
       id: `haptic-${Date.now()}`,
-      intensity,
+      intensity: finalIntensity,
       pattern,
       timestamp: Date.now()
     };
 
     // Apply CSS-based vibration effect to body
-    document.body.style.animation = `haptic-${pattern} ${Math.floor(intensity * 100)}ms ease-in-out`;
+    document.body.style.animation = `haptic-${pattern} ${Math.floor(finalIntensity * 100)}ms ease-in-out`;
 
     setTimeout(() => {
       document.body.style.animation = '';
-    }, Math.floor(intensity * 100));
+    }, Math.floor(finalIntensity * 100));
 
     // Real device vibration using Vibration API
     try {
@@ -205,25 +211,25 @@ export const useTouchFeedback = () => {
         // Different vibration patterns based on pattern type
         switch (pattern) {
           case 'tap':
-            vibrationPattern = [Math.floor(intensity * 20)];
+            vibrationPattern = [Math.floor(finalIntensity * 20)];
             break;
           case 'double-tap':
-            vibrationPattern = [Math.floor(intensity * 15), 50, Math.floor(intensity * 15)];
+            vibrationPattern = [Math.floor(finalIntensity * 15), 50, Math.floor(finalIntensity * 15)];
             break;
           case 'long-press':
-            vibrationPattern = [Math.floor(intensity * 40)];
+            vibrationPattern = [Math.floor(finalIntensity * 40)];
             break;
           case 'success':
-            vibrationPattern = [Math.floor(intensity * 10), 30, Math.floor(intensity * 20)];
+            vibrationPattern = [Math.floor(finalIntensity * 10), 30, Math.floor(finalIntensity * 20)];
             break;
           case 'error':
-            vibrationPattern = [Math.floor(intensity * 30), 50, Math.floor(intensity * 30)];
+            vibrationPattern = [Math.floor(finalIntensity * 30), 50, Math.floor(finalIntensity * 30)];
             break;
           case 'end':
-            vibrationPattern = [Math.floor(intensity * 10)];
+            vibrationPattern = [Math.floor(finalIntensity * 10)];
             break;
           default:
-            vibrationPattern = [Math.floor(intensity * 20)];
+            vibrationPattern = [Math.floor(finalIntensity * 20)];
         }
 
         // Apply vibration with intensity scaling
@@ -239,22 +245,22 @@ export const useTouchFeedback = () => {
     const centerY = window.innerHeight / 2;
     createRipple(centerX, centerY, {
       color: 'rgba(255, 215, 0, 0.3)',
-      size: 30 * intensity,
-      duration: Math.floor(intensity * 200)
+      size: 30 * finalIntensity,
+      duration: Math.floor(finalIntensity * 200)
     });
 
     return hapticEffect.id;
-  }, [hapticFeedbackEnabled, createRipple]);
+  }, [settings?.hapticFeedbackEnabled, settings?.hapticIntensity, createRipple]);
 
   // Handle touch start feedback
   const handleTouchStart = useCallback((e, options = {}) => {
-    const { 
-      x, 
-      y, 
-      target, 
+    const {
+      x,
+      y,
+      target,
       enableRipple = true,
       enableHaptic = true,
-      enableTrail = true 
+      enableTrail = true
     } = options;
 
     let feedbackResults = [];
@@ -382,7 +388,8 @@ export const useTouchFeedback = () => {
 
   // Toggle haptic feedback
   const toggleHapticFeedback = useCallback(() => {
-    setHapticFeedbackEnabled(prev => !prev);
+    // This now just updates the global setting via dispatch if needed, 
+    // but the hook itself is stateless for this setting now.
   }, []);
 
   // Get current state for rendering
@@ -391,15 +398,15 @@ export const useTouchFeedback = () => {
       ripples: Array.from(activeRipples.values()),
       trails: Array.from(touchTrails.values()),
       zones: Array.from(zoneStates.values()),
-      hapticEnabled: hapticFeedbackEnabled
+      hapticEnabled: settings?.hapticFeedbackEnabled !== false
     };
-  }, [activeRipples, touchTrails, zoneStates, hapticFeedbackEnabled]);
+  }, [activeRipples, touchTrails, zoneStates, settings?.hapticFeedbackEnabled]);
 
   return {
     // State
     getFeedbackState,
-    hapticFeedbackEnabled,
-    
+    hapticFeedbackEnabled: settings?.hapticFeedbackEnabled !== false,
+
     // Core feedback functions
     createRipple,
     createTouchTrail,
@@ -408,12 +415,12 @@ export const useTouchFeedback = () => {
     highlightZone,
     simulateHapticFeedback,
     validateTouchZone,
-    
+
     // Touch event handlers
     handleTouchStart,
     handleTouchMove,
     handleTouchEnd,
-    
+
     // Utility functions
     clearAllFeedback,
     toggleHapticFeedback,

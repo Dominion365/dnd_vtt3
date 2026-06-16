@@ -7,7 +7,7 @@
 
 import React, { useState, useCallback, useMemo } from 'react';
 import { useGame } from '../../../../context/GameContext';
-import { useGauntlet } from '../../../../context/GauntletContext';
+import { useGauntletOptional } from '../../../../context/GauntletContext';
 import HudPopup from '../HudPopup';
 import {
   ARENA_LOCATIONS,
@@ -321,7 +321,8 @@ const WalkTheGroundsPanel = ({
   onClose 
 }) => {
   const { state, dispatch } = useGame();
-  const gauntlet = useGauntlet();
+  const gauntlet = useGauntletOptional();
+  const uiScale = state?.settings?.uiScale ?? 1;
   
   // State
   const [phase, setPhase] = useState('location'); // 'location' | 'encounter' | 'result'
@@ -333,8 +334,16 @@ const WalkTheGroundsPanel = ({
   const activitiesUsed = state.gauntletState?.restActivitiesUsed?.[character?.id] || {};
   const hasWalked = activitiesUsed.walk || false;
   
-  // Get character's gold
-  const gold = character?.inventory?.gold || character?.inventory?.gp || character?.gold || 0;
+  // Get character's gold - check both token data and playerCharacters Map
+  // This fixes the discrepancy with InventoryTab
+  const tokenGold = character?.inventory?.gold || character?.inventory?.gp || character?.gold || 0;
+  
+  // Also check playerCharacters Map directly (this is where UPDATE_PC_CURRENCY updates gold)
+  const pcFromMap = character?.id ? state.playerCharacters?.get?.(character.id) : null;
+  const pcMapGold = pcFromMap?.inventory?.gold || pcFromMap?.inventory?.gp || pcFromMap?.gold || 0;
+  
+  // Use the higher value (in case one source is outdated)
+  const gold = Math.max(tokenGold, pcMapGold);
   
   // Get current wave
   const currentWave = state.gauntletState?.currentWave || gauntlet?.currentWave || 1;
@@ -591,6 +600,7 @@ const WalkTheGroundsPanel = ({
       corner={corner}
       onClose={onClose}
       width={450}
+      uiScale={uiScale}
     >
       <div className="walk-grounds-panel">
         {/* Already Walked Message */}

@@ -3,15 +3,17 @@
  * Uses continuous raycasting for instant, non-grid-based fog of war
  * Updated: 2025-11-25
  */
- 
+
 import { getLineSegmentIntersection, distanceSquared } from '../utils/geometryUtils.js';
-import { transformMapToCanvas } from '../utils/coordinateTransform.js';
+import { transformMapToCanvas, gridToCanvas } from '../utils/coordinateTransform.js';
 
 export class RealTimeVisionManager {
   constructor() {
     this.visionPolygons = [];
     this.lastVisionSources = [];
     this.cachedPolygons = new Map(); // Cache polygons per source position
+    this.lastWallCount = -1; // Track wall count to detect changes
+    this.lastCustomWallCount = -1;
   }
 
   calculateRealTimeVision(state, forceRecalculate = false) {
@@ -30,9 +32,16 @@ export class RealTimeVisionManager {
 
     // Respect visionUpdateMode for all systems
     const updateMode = state.settings.visionUpdateMode || 'on_drop';
-    
+
+    // Check if walls have changed (added/removed)
+    const currentWallCount = (state.mapWalls?.length || 0) + (state.customWalls?.length || 0);
+    const wallsChanged = currentWallCount !== this.lastWallCount ||
+      (state.customWalls?.length || 0) !== this.lastCustomWallCount;
+    this.lastWallCount = currentWallCount;
+    this.lastCustomWallCount = state.customWalls?.length || 0;
+
     // Check if vision has changed based on update mode (optimization)
-    if (!forceRecalculate && !this.hasSignificantVisionChange(visionSources, updateMode)) {
+    if (!forceRecalculate && !wallsChanged && !this.hasSignificantVisionChange(visionSources, updateMode, state)) {
       // Reuse cached polygons
       return { visionPolygons: this.visionPolygons };
     }
@@ -49,7 +58,7 @@ export class RealTimeVisionManager {
     return { visionPolygons: this.visionPolygons };
   }
 
-  hasSignificantVisionChange(visionSources, updateMode = 'on_drop') {
+  hasSignificantVisionChange(visionSources, updateMode = 'on_drop', state) {
     if (visionSources.length !== this.lastVisionSources.length) {
       return true;
     }
@@ -70,15 +79,16 @@ export class RealTimeVisionManager {
         }
       } else if (updateMode === 'per_square') {
         // For per_square mode, detect grid cell changes
+        // Use gridConfiguration for cell size to stay consistent
         const gridSize = state.gridConfiguration?.gridCellSize || state.gridSize || 60;
         const currentGridX = Math.round(current.originPixels.x / gridSize);
         const currentGridY = Math.round(current.originPixels.y / gridSize);
         const lastGridX = Math.round(last.x / gridSize);
         const lastGridY = Math.round(last.y / gridSize);
-        
+
         if (currentGridX !== lastGridX ||
-            currentGridY !== lastGridY ||
-            current.visionRangePixels !== last.range) {
+          currentGridY !== lastGridY ||
+          current.visionRangePixels !== last.range) {
           return true;
         }
       } else {
@@ -96,23 +106,24 @@ export class RealTimeVisionManager {
     const sources = [];
 
     // Use gridConfiguration as the source of truth for consistent coordinate system
-    const gridConfig = state.gridConfiguration || {};
-    const effectiveGridSize = gridConfig.gridCellSize || state.gridSize || 60;
-    const effectiveOffsetX = gridConfig.gridOffsetX || state.gridOffsetX || 0;
-    const effectiveOffsetY = gridConfig.gridOffsetY || state.gridOffsetY || 0;
+    const gridConfig = state.gridConfiguration;
+    if (!gridConfig || !gridConfig.gridColumns || !gridConfig.gridRows) {
+      return sources;
+    }
 
-    // Collect vision from dummy tokens whenever they exist (in addition to regular characters)
+    const effectiveGridSize = gridConfig.gridCellSize || state.gridSize || 60;
+
+    // Collect vision from dummy tokens
     if (state.dummyTokens && state.dummyTokens.length > 0) {
       state.dummyTokens.forEach(token => {
         if ((token.state === 'active' || token.state === 'activating' || token.state === 'deactivating') && token.visionRadius > 0) {
           const visionRangePixels = token.visionRadius * effectiveGridSize;
-          const pixelX = effectiveOffsetX + token.gridX * effectiveGridSize + effectiveGridSize / 2;
-          const pixelY = effectiveOffsetY + token.gridY * effectiveGridSize + effectiveGridSize / 2;
+          const canvasPos = gridToCanvas(token.gridX, token.gridY, gridConfig, effectiveGridSize);
 
           sources.push({
             id: `dummy-${token.id}`,
             type: 'dummy_token',
-            originPixels: { x: pixelX, y: pixelY },
+            originPixels: { x: canvasPos.canvasX, y: canvasPos.canvasY },
             visionRangePixels: visionRangePixels,
             fovAngle: 360,
             rotation: 0
@@ -121,69 +132,59 @@ export class RealTimeVisionManager {
       });
     }
 
-    // Always include regular character vision (coexisting with dummy tokens)
-    if (state.selectedChar && !state.selectedChar.isDummyToken) {
-      // Include both player characters and enemies in vision calculations
+    const isGm = state.networkState?.role === 'gamemaster' || !state.networkState?.connected;
+
+    // Always include regular character vision (but restrict enemies for players)
+    const useSelectedCharVision = state.selectedChar && !state.selectedChar.isDummyToken && (isGm || state.selectedChar.isPlayer);
+
+    if (useSelectedCharVision) {
       const visionRangeGrid = 15;
       const visionRangePixels = visionRangeGrid * effectiveGridSize;
-
-      const pixelX = effectiveOffsetX + state.selectedChar.gridX * effectiveGridSize + effectiveGridSize / 2;
-      const pixelY = effectiveOffsetY + state.selectedChar.gridY * effectiveGridSize + effectiveGridSize / 2;
+      const canvasPos = gridToCanvas(state.selectedChar.gridX, state.selectedChar.gridY, gridConfig, effectiveGridSize);
 
       sources.push({
         id: state.selectedChar.id,
         type: state.selectedChar.isPlayer ? 'character' : 'enemy',
-        originPixels: { x: pixelX, y: pixelY },
+        originPixels: { x: canvasPos.canvasX, y: canvasPos.canvasY },
         visionRangePixels: visionRangePixels,
         fovAngle: 360,
         rotation: 0
       });
-      
+
       // If Link Vision is enabled, also include all other player characters
       if (state.settings.linkVision !== false && state.characters && state.characters.length > 0) {
-        const visionRangeGrid = 15;
-        
-        // Provide vision for all player characters
         state.characters.forEach(character => {
           if (character.isPlayer && character.id !== state.selectedChar.id) {
-            const visionRangePixels = visionRangeGrid * effectiveGridSize;
-            const pixelX = effectiveOffsetX + character.gridX * effectiveGridSize + effectiveGridSize / 2;
-            const pixelY = effectiveOffsetY + character.gridY * effectiveGridSize + effectiveGridSize / 2;
+            const canvasPosOther = gridToCanvas(character.gridX, character.gridY, gridConfig, effectiveGridSize);
 
             sources.push({
               id: character.id,
               type: 'character',
-              originPixels: { x: pixelX, y: pixelY },
-              visionRangePixels: visionRangePixels,
+              originPixels: { x: canvasPosOther.canvasX, y: canvasPosOther.canvasY },
+              visionRangePixels: visionRangeGrid * effectiveGridSize,
               fovAngle: 360,
               rotation: 0
             });
           }
         });
       }
-    } else {
-      // If no character is selected but characters exist, provide vision for all player characters
-      if (state.characters && state.characters.length > 0) {
-        const visionRangeGrid = 15;
-        
-        // Provide vision for all player characters
-        state.characters.forEach(character => {
-          if (character.isPlayer) {
-            const visionRangePixels = visionRangeGrid * effectiveGridSize;
-            const pixelX = effectiveOffsetX + character.gridX * effectiveGridSize + effectiveGridSize / 2;
-            const pixelY = effectiveOffsetY + character.gridY * effectiveGridSize + effectiveGridSize / 2;
+    } else if (state.characters && state.characters.length > 0) {
+      // If no character is selected, provide vision for all player characters
+      const visionRangeGrid = 15;
+      state.characters.forEach(character => {
+        if (character.isPlayer) {
+          const canvasPosOther = gridToCanvas(character.gridX, character.gridY, gridConfig, effectiveGridSize);
 
-            sources.push({
-              id: character.id,
-              type: 'character',
-              originPixels: { x: pixelX, y: pixelY },
-              visionRangePixels: visionRangePixels,
-              fovAngle: 360,
-              rotation: 0
-            });
-          }
-        });
-      }
+          sources.push({
+            id: character.id,
+            type: 'character',
+            originPixels: { x: canvasPosOther.canvasX, y: canvasPosOther.canvasY },
+            visionRangePixels: visionRangeGrid * effectiveGridSize,
+            fovAngle: 360,
+            rotation: 0
+          });
+        }
+      });
     }
 
     return sources;
@@ -192,13 +193,15 @@ export class RealTimeVisionManager {
   calculateVisionPolygons(visionSources, state) {
     const isFreeGrid = state.settings?.physicalGridSize === 'freegrid';
     const canvas = state.canvas;
-    
+
     this.visionPolygons = visionSources.map(source => {
       if (source.visionRangePixels > 0) {
+        // Merge customWalls (from draw tool) — already in FVTT format, no conversion needed
+        const allWalls = [...(state.mapWalls || []), ...(state.customWalls || [])];
         const polygon = this.calculateSmoothVisionPolygon(
           source.originPixels,
           source.visionRangePixels,
-          state.mapWalls || [],
+          allWalls,
           state.mapDataDimensions || state.gridConfiguration, // Ensure consistent with polygon vision
           state.gridConfiguration?.gridCellSize || state.gridSize,
           state.gridConfiguration?.gridOffsetX || state.gridOffsetX,
@@ -263,12 +266,12 @@ export class RealTimeVisionManager {
     // Detect free grid mode and use appropriate coordinate transformation
     const isFreeGrid = options.isFreeGrid || false;
     const canvas = options.canvas;
-    
+
     // Use unified coordinate transformation for consistency with polygon vision
     const transformedWalls = sightBlockingWalls.map(wall => {
       if (wall.c && wall.c.length === 4) {
         const [x0, y0, x1, y1] = wall.c;
-        
+
         // Use unified transformation system consistent with polygon vision
         const canvasP1 = transformMapToCanvas(
           x0, y0, mapDimensions,

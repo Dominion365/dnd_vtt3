@@ -1,0 +1,26 @@
+{
+  "id": "violet_fungus_xmm",
+  "name": "Violet Fungus",
+  "source": "XMM",
+  "type": "plant",
+  "role": "brute",
+  "behavior_tree": "zombie_attack_bt",
+  "weights": {
+    "damage": 1.2,
+    "survivability": 0.5,
+    "tactical": 0.2,
+    "risk": 0.2,
+    "resource": 0.5,
+    "positioning": 0.4,
+    "cohesion": 0.4,
+    "crowding": 0.3,
+    "control": 0.3
+  },
+  "tactics": {
+    "target_priorities": ["closest"],
+    "retreat_threshold": 0.0,
+    "preferred_distance": 1,
+    "avoid_oas": false
+  },
+  "triggers": []
+}

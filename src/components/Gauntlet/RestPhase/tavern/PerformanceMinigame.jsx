@@ -7,6 +7,7 @@
 
 import React, { useState, useCallback } from 'react';
 import { useGame } from '../../../../context/GameContext';
+import { useGauntletOptional } from '../../../../context/GauntletContext';
 import {
   PERFORMANCE_OPTIONS,
   PERFORMANCE_CONFIG,
@@ -87,6 +88,7 @@ const PerformanceMinigame = ({
   onCancel 
 }) => {
   const { dispatch } = useGame();
+  const gauntlet = useGauntletOptional();
   
   // State
   const [selectedOption, setSelectedOption] = useState(null);
@@ -188,19 +190,46 @@ const PerformanceMinigame = ({
       setRollResult(result);
       setPhase('result');
       
-      // Apply rewards
-      if (result.rewards.gold > 0) {
+      // Apply gold rewards to individual character's inventory
+      if (result.rewards.gold > 0 && character?.id) {
+        // Get current gold - check both token data and playerCharacters Map
+        const tokenGold = character?.inventory?.gold || character?.inventory?.gp || character?.gold || 0;
+        const pcFromMap = character?.id ? state.playerCharacters?.get?.(character.id) : null;
+        const pcMapGold = pcFromMap?.inventory?.gold || pcFromMap?.inventory?.gp || pcFromMap?.gold || 0;
+        const currentGold = Math.max(tokenGold, pcMapGold);
+        
+        const newGold = currentGold + result.rewards.gold;
+        
+        // Update character's inventory gold
         dispatch?.({ 
-          type: 'ADD_GOLD', 
-          payload: { characterId: character?.id, amount: result.rewards.gold } 
+          type: 'UPDATE_PC_CURRENCY', 
+          payload: { 
+            characterId: character.id, 
+            currencyType: 'gold',
+            value: newGold
+          } 
+        });
+        
+        // Also update 'gp' for compatibility
+        dispatch?.({ 
+          type: 'UPDATE_PC_CURRENCY', 
+          payload: { 
+            characterId: character.id, 
+            currencyType: 'gold',
+            value: newGold
+          } 
         });
       }
       
       if (result.rewards.crowdFavor !== 0) {
-        dispatch?.({ 
-          type: 'UPDATE_CROWD_FAVOR', 
-          payload: { amount: result.rewards.crowdFavor } 
-        });
+        if (gauntlet?.addCrowdFavor) {
+          gauntlet.addCrowdFavor(result.rewards.crowdFavor);
+        } else {
+          dispatch?.({ 
+            type: 'UPDATE_CROWD_FAVOR', 
+            payload: { amount: result.rewards.crowdFavor } 
+          });
+        }
       }
       
       // Mark performance as used

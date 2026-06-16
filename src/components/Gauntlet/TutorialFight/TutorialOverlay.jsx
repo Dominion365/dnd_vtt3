@@ -196,19 +196,48 @@ const TutorialOverlay = ({
 };
 
 // Contextual tip component (shows during combat)
-export const ContextualTip = ({ tipId, onDismiss }) => {
+// Enhanced to show favor gained and character info for First Blood
+export const ContextualTip = ({ tipId, onDismiss, characterName = null, favorRoll = null }) => {
   const tip = COMBAT_TIPS[tipId];
   
   if (!tip) return null;
   
+  // Handle click anywhere on the tip to dismiss (user requested)
+  const handleClick = (e) => {
+    e.stopPropagation();
+    if (onDismiss) onDismiss();
+  };
+  
   return (
-    <div className="tutorial-contextual-tip">
+    <div 
+      className={`tutorial-contextual-tip ${tip.showFavor ? 'with-favor' : ''}`}
+      onClick={handleClick}
+      style={{ cursor: 'pointer' }}
+      title="Click to dismiss"
+    >
       <span className="tip-icon">{tip.icon}</span>
       <div className="tip-content">
         <strong>{tip.title}</strong>
+        {characterName && (
+          <div className="tip-character">
+            <span className="tip-character-name">🗡️ {characterName}</span>
+          </div>
+        )}
         <p>{tip.text}</p>
+        {tip.showFavor && (
+          <div className="tip-favor-section">
+            <div className="tip-favor-badge">
+              <span className="tip-favor-icon">🏟️</span>
+              <span className="tip-favor-dice">+{tip.favorDice}</span>
+              {favorRoll && (
+                <span className="tip-favor-result">= +{favorRoll} Favor!</span>
+              )}
+            </div>
+            <p className="tip-favor-desc">{tip.favorDescription}</p>
+          </div>
+        )}
       </div>
-      <button className="tip-dismiss" onClick={onDismiss}>✕</button>
+      <button className="tip-dismiss" onClick={handleClick}>Got it!</button>
     </div>
   );
 };

@@ -10,6 +10,7 @@ import DropZone from '../../shared/DropZone';
 import EquipmentSlot from '../EquipmentSlot';
 import StatusEffectsDisplay from '../StatusEffectsDisplay';
 import { transformCompendiumItem } from '../../../utils/compendiumTransformers';
+import { getItemType } from '../../../utils/itemUtils';
 import '../PCSheet.css';
 
 /**
@@ -23,12 +24,17 @@ const InventoryTab = ({ character }) => {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
 
-  // Get inventory items by type
-  const weapons = character.inventory?.items?.filter(item => item.type === 'weapon') || [];
-  const armor = character.inventory?.items?.filter(item => item.type === 'armor') || [];
-  const equipment = character.inventory?.items?.filter(item =>
-    item.type !== 'weapon' && item.type !== 'armor'
+  // Get inventory items by type using shared utility
+  const weapons = character.inventory?.items?.filter(item =>
+    getItemType(item) === 'weapon'
   ) || [];
+  const armor = character.inventory?.items?.filter(item =>
+    ['armor', 'shield'].includes(getItemType(item))
+  ) || [];
+  const equipment = character.inventory?.items?.filter(item => {
+    const type = getItemType(item);
+    return !['weapon', 'armor', 'shield'].includes(type);
+  }) || [];
 
   const handleAddItem = () => {
     setEditingItem(null);
@@ -49,14 +55,30 @@ const InventoryTab = ({ character }) => {
    * Handle dropping items from compendium into general inventory
    */
   const handleInventoryDrop = (droppedItem) => {
-    console.log('[InventoryTab] Item dropped:', droppedItem);
-    console.log('[InventoryTab] Character ID:', character.id);
+    // Guard against same-sheet duplication. If this exact item (by id) is
+    // already in the character's inventory or equipped in any slot, the user
+    // is dragging from one part of their own sheet to another — that should
+    // be a no-op, not a copy/quantity-increment. Without this guard, dragging
+    // a sword from the Weapons list onto the inventory drop zone would either
+    // stack by name (silently doubling quantity) or add a fresh duplicate.
+    if (droppedItem?.id) {
+      const items = character.inventory?.items || [];
+      const equipment = character.equipment || {};
+      const idInInventory = items.some(i => i.id === droppedItem.id);
+      const idInEquipment = Object.entries(equipment).some(([slot, val]) => {
+        if (slot === 'wondrous') return (val || []).some(i => i.id === droppedItem.id);
+        return val && val.id === droppedItem.id;
+      });
+      if (idInInventory || idInEquipment) {
+        console.log('[InventoryTab] Ignored same-sheet drop:', droppedItem.name);
+        return;
+      }
+    }
 
     // Transform compendium item to inventory format
     const newItem = transformCompendiumItem(droppedItem);
-    
-    console.log('[InventoryTab] Transformed item:', newItem);
-    
+
+
     if (!newItem) {
       console.error('[InventoryTab] Failed to transform item');
       return;
@@ -64,7 +86,7 @@ const InventoryTab = ({ character }) => {
 
     const items = character.inventory?.items || [];
     const key = `${newItem.name}-${newItem.type}-${newItem.subtype || ''}`;
-    
+
     // Check for existing stackable item
     const existingItem = items.find(item =>
       `${item.name}-${item.type}-${item.subtype || ''}` === key
@@ -72,7 +94,7 @@ const InventoryTab = ({ character }) => {
 
     if (existingItem) {
       // Increment quantity of existing item
-      const newQuantity = (existingItem.quantity || 1) + 1;
+      const newQuantity = (existingItem.quantity || 1) + (newItem.quantity || 1);
       dispatch({
         type: 'UPDATE_INVENTORY_ITEM',
         payload: {
@@ -81,7 +103,6 @@ const InventoryTab = ({ character }) => {
           updates: { quantity: newQuantity }
         }
       });
-      console.log(`[InventoryTab] Incremented quantity of ${newItem.name} to ${newQuantity}`);
     } else {
       // Add new item
       dispatch({
@@ -91,7 +112,6 @@ const InventoryTab = ({ character }) => {
           item: newItem
         }
       });
-      console.log(`[InventoryTab] Added new ${newItem.name} to inventory`);
     }
   };
 
@@ -103,20 +123,8 @@ const InventoryTab = ({ character }) => {
           <div className="pc-inventory-section-header">
             <h3 className="pc-inventory-section-title">Equipment Slots</h3>
           </div>
-          
+
           <div className="equipment-slots-grid">
-            {/* Armor Slots */}
-            <EquipmentSlot
-              slotType="armor"
-              equippedItem={character.equipment?.armor}
-              characterId={character.id}
-            />
-            <EquipmentSlot
-              slotType="shield"
-              equippedItem={character.equipment?.shield}
-              characterId={character.id}
-            />
-            
             {/* Weapon Slots */}
             <EquipmentSlot
               slotType="mainHand"
@@ -128,16 +136,23 @@ const InventoryTab = ({ character }) => {
               equippedItem={character.equipment?.offHand}
               characterId={character.id}
             />
-            
-            {/* Accessory Slots */}
+
+            {/* Armor Slots */}
             <EquipmentSlot
-              slotType="ring1"
-              equippedItem={character.equipment?.ring1}
+              slotType="armor"
+              equippedItem={character.equipment?.armor}
               characterId={character.id}
             />
             <EquipmentSlot
-              slotType="ring2"
-              equippedItem={character.equipment?.ring2}
+              slotType="shield"
+              equippedItem={character.equipment?.shield}
+              characterId={character.id}
+            />
+
+            {/* Wondrous Item Slots */}
+            <EquipmentSlot
+              slotType="headband"
+              equippedItem={character.equipment?.headband}
               characterId={character.id}
             />
             <EquipmentSlot
@@ -150,13 +165,42 @@ const InventoryTab = ({ character }) => {
               equippedItem={character.equipment?.cloak}
               characterId={character.id}
             />
+            <EquipmentSlot
+              slotType="gloves"
+              equippedItem={character.equipment?.gloves}
+              characterId={character.id}
+            />
+
+            {/* Ring Slots */}
+            <EquipmentSlot
+              slotType="ring1"
+              equippedItem={character.equipment?.ring1}
+              characterId={character.id}
+            />
+            <EquipmentSlot
+              slotType="ring2"
+              equippedItem={character.equipment?.ring2}
+              characterId={character.id}
+            />
+
+            {/* Lower Body Slots */}
+            <EquipmentSlot
+              slotType="belt"
+              equippedItem={character.equipment?.belt}
+              characterId={character.id}
+            />
+            <EquipmentSlot
+              slotType="boots"
+              equippedItem={character.equipment?.boots}
+              characterId={character.id}
+            />
           </div>
         </div>
-        
+
         {/* Currency & Capacity under equipment slots */}
         <WealthTracker character={character} />
         <CarryingCapacity character={character} />
-        
+
         {/* Status Effects under currency/capacity */}
         <StatusEffectsDisplay characterId={character.id} />
       </div>
@@ -196,16 +240,16 @@ const InventoryTab = ({ character }) => {
               + Add Item
             </button>
           </div>
-          
+
           {/* Drop Zone for General Inventory */}
           <DropZone
             onDrop={handleInventoryDrop}
-            acceptedTypes={['COMPENDIUM_ITEM', 'item', 'weapon', 'armor', 'adventuring gear', 'wondrous']}
+            acceptedTypes={['COMPENDIUM_ITEM', 'item', 'weapon', 'armor', 'adventuring gear', 'wondrous', 'gear', 'Explosive']}
             label="Drop items here"
             className="inventory-drop-zone"
             showDragPreview={true}
           />
-          
+
           <EquipmentList
             character={character}
             equipment={equipment}

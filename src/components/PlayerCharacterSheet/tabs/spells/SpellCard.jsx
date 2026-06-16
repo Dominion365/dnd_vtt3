@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useGame } from '../../../../context/GameContext';
 import { useDice } from '../../../../hooks/useDice';
 import { getMagicSchoolImage, getSpellImage } from '../../../../utils/compendiumImageLoader';
+import { SpellCastingSystem } from '../../../../systems/SpellCastingSystem';
 import '../../PCSheet.css';
 
 /**
@@ -114,23 +115,54 @@ const SpellCard = ({ spell, character, isPreparationClass, onSpellClick }) => {
     // Check if slot available (for non-cantrips)
     if (spell.level > 0) {
       const slots = character.spellcasting.spellSlots[castLevel];
-      if (!slots || slots.current >= slots.max) {
-        console.warn('No spell slots available');
+      if (!slots) {
+        console.warn('No spell slots available at level', castLevel);
+        return;
+      }
+      
+      // Handle different slot formats:
+      // Format 1: { max: 4, current: 2 } where current = remaining
+      // Format 2: { max: 4, used: 2 } where used = consumed
+      // Format 3: Just a number (total slots)
+      let remaining = 0;
+      if (typeof slots === 'number') {
+        remaining = slots; // Assume all available if just a number
+      } else if (slots.remaining !== undefined) {
+        remaining = slots.remaining;
+      } else if (slots.current !== undefined) {
+        // 'current' typically means remaining slots in D&D VTTs
+        remaining = slots.current;
+      } else if (slots.used !== undefined && slots.max !== undefined) {
+        remaining = slots.max - slots.used;
+      } else if (slots.max !== undefined) {
+        remaining = slots.max; // Assume all available
+      }
+      
+      if (remaining <= 0) {
+        console.warn('No spell slots available at level', castLevel, '- remaining:', remaining);
         return;
       }
     }
 
-    // Import SpellCastingSystem and initiate spell cast
-    (async () => {
-      try {
-        const { safeImport } = await import('../../../../utils/resourceLoader');
-        const { SpellCastingSystem } = await safeImport('../../../../systems/SpellCastingSystem');
-        const spellCastingSystem = new SpellCastingSystem(null, dispatch);
-        spellCastingSystem.initiateSpellCast(character, spell, castLevel);
-      } catch (error) {
-        console.error('Failed to load SpellCastingSystem:', error);
-      }
-    })();
+    // Initiate spell cast - use direct dispatch to START_SPELL_TARGETING
+    // This triggers the targeting flow in combatReducer
+    try {
+      dispatch({
+        type: 'START_SPELL_TARGETING',
+        payload: {
+          casterId: character.id,
+          caster: character,
+          spell: spell,
+          spellLevel: castLevel,
+          isCantrip: spell.level === 0,
+          consumeSlot: spell.level > 0,
+          outOfCombat: state.combatState !== 'active' && state.combatState !== 'rolling_initiative'
+        }
+      });
+      console.log(`[SpellCard] Started spell targeting for ${spell.name} at level ${castLevel}`);
+    } catch (error) {
+      console.error('Failed to initiate spell cast:', error);
+    }
   };
 
   // Handle ritual cast
@@ -337,7 +369,20 @@ const SpellCard = ({ spell, character, isPreparationClass, onSpellClick }) => {
               <div className="pc-spell-upcast-options">
                 {upcastLevels.map(level => {
                   const slots = character.spellcasting.spellSlots[level];
-                  const available = slots.max - (slots.current || 0);
+                  // Calculate available slots - handle multiple formats
+                  let available = 0;
+                  if (typeof slots === 'number') {
+                    available = slots;
+                  } else if (slots?.remaining !== undefined) {
+                    available = slots.remaining;
+                  } else if (slots?.current !== undefined) {
+                    // 'current' means remaining slots
+                    available = slots.current;
+                  } else if (slots?.used !== undefined && slots?.max !== undefined) {
+                    available = slots.max - slots.used;
+                  } else if (slots?.max !== undefined) {
+                    available = slots.max;
+                  }
                   return (
                     <button
                       key={level}

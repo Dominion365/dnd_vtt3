@@ -52,8 +52,14 @@
   background-clip: initial !important;
 }
 
-.section-title {
+.collapsible-section-title {
   flex: 1;
+  color: rgba(218, 165, 32, 0.95);
+  font-family: 'Inter', sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  visibility: visible;
+  opacity: 1;
 }
 
 .collapsible-content {
@@ -71,11 +77,11 @@
 }
 
 /* Ensure smooth transitions for nested content */
-.collapsible-content > * {
+.collapsible-content>* {
   transition: opacity 0.2s ease;
 }
 
-.collapsible-content.closed > * {
+.collapsible-content.closed>* {
   opacity: 0;
 }
 

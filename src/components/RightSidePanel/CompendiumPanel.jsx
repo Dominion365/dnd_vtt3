@@ -5,6 +5,8 @@ import RacesView from './compendium/RacesView';
 import ItemsView from './compendium/ItemsView';
 import BackgroundsView from './compendium/BackgroundsView';
 import FeatsView from './compendium/FeatsView';
+import AdventureView from './compendium/AdventureView';
+import HandoutsView from './compendium/HandoutsView';
 import CompendiumItemWindow from '../Compendium/CompendiumItemWindow';
 import './CompendiumPanel.css';
 
@@ -22,7 +24,7 @@ const CompendiumPanel = () => {
 
   const [activeTab, setActiveTab] = useState(getInitialActiveTab());
   const [pinnedWindows, setPinnedWindows] = useState([]);
-  
+
   // State for managing dynamic keys to force remounting
   const [spellsKey, setSpellsKey] = useState(0);
   const [classesKey, setClassesKey] = useState(0);
@@ -30,6 +32,8 @@ const CompendiumPanel = () => {
   const [itemsKey, setItemsKey] = useState(0);
   const [backgroundsKey, setBackgroundsKey] = useState(0);
   const [featsKey, setFeatsKey] = useState(0);
+  const [adventureKey, setAdventureKey] = useState(0);
+  const [handoutsKey, setHandoutsKey] = useState(0);
 
   // Save active tab to localStorage whenever it changes
   useEffect(() => {
@@ -39,7 +43,7 @@ const CompendiumPanel = () => {
       console.error('Failed to save compendium tab:', error);
     }
   }, [activeTab]);
-  
+
   // Force remount when compendium tab becomes active
   useEffect(() => {
     const keyMap = {
@@ -48,9 +52,11 @@ const CompendiumPanel = () => {
       races: setRacesKey,
       items: setItemsKey,
       backgrounds: setBackgroundsKey,
-      feats: setFeatsKey
+      feats: setFeatsKey,
+      adventure: setAdventureKey,
+      handouts: setHandoutsKey
     };
-    
+
     const setKey = keyMap[activeTab];
     if (setKey) {
       setKey(prev => prev + 1);
@@ -77,7 +83,9 @@ const CompendiumPanel = () => {
     { id: 'races', label: 'Races', icon: '👤' },
     { id: 'items', label: 'Items', icon: '🎒' },
     { id: 'backgrounds', label: 'Backgrounds', icon: '📜' },
-    { id: 'feats', label: 'Feats', icon: '🌟' }
+    { id: 'feats', label: 'Feats', icon: '🌟' },
+    { id: 'adventure', label: 'Adventure', icon: '🗺️' },
+    { id: 'handouts', label: 'Handouts', icon: '📷' }
   ];
 
   return (
@@ -116,6 +124,12 @@ const CompendiumPanel = () => {
         )}
         {activeTab === 'feats' && (
           <FeatsView key={`feats-${featsKey}`} onPinWindow={handlePinWindow} pinnedWindows={pinnedWindows} />
+        )}
+        <div style={{ display: activeTab === 'adventure' ? 'block' : 'none', height: '100%' }}>
+          <AdventureView key={`adventure-${adventureKey}`} onPinWindow={handlePinWindow} pinnedWindows={pinnedWindows} />
+        </div>
+        {activeTab === 'handouts' && (
+          <HandoutsView key={`handouts-${handoutsKey}`} />
         )}
       </div>
 

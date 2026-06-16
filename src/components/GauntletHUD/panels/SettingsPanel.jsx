@@ -3,8 +3,9 @@
  * HUD Settings panel for customizing the player HUD
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useGame } from '../../../context/GameContext';
+import { useDragScroll } from '../../../hooks/useDragScroll';
 
 // Color tints with associated ring colors for token sync
 const COLOR_TINTS = [
@@ -39,10 +40,33 @@ const FONT_SIZES = ['small', 'medium', 'large'];
 
 const SettingsPanel = ({ settings, onUpdate, characters, onClose }) => {
   const { dispatch } = useGame();
-  const [localSettings, setLocalSettings] = useState({ 
+  const [localSettings, setLocalSettings] = useState({
     ...settings,
     tokenRingSync: settings.tokenRingSync !== false // Default to true
   });
+
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const dropdownRef = useRef(null);
+  const dropdownOptionsRef = useRef(null);
+
+  // Enable touch-drag scrolling for the dropdown list
+  useDragScroll({
+    containerRef: dropdownOptionsRef,
+    enabled: isDropdownOpen,
+    direction: 'vertical',
+    overscrollBehavior: 'clamp'
+  });
+
+  // Click outside to close character dropdown
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setIsDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   const handleChange = (key, value) => {
     setLocalSettings(prev => ({ ...prev, [key]: value }));
@@ -54,33 +78,31 @@ const SettingsPanel = ({ settings, onUpdate, characters, onClose }) => {
       const selectedTint = COLOR_TINTS.find(t => t.id === localSettings.colorTint);
       if (selectedTint) {
         dispatch({
-          type: 'UPDATE_PLAYER_CHARACTER',
+          type: 'UPDATE_PC_FIELD',
           payload: {
             characterId: localSettings.assignedCharacterId,
-            updates: {
-              themeColor: selectedTint.ringColor
-            }
+            path: 'themeColor',
+            value: selectedTint.ringColor
           }
         });
       }
     }
-    
+
     onUpdate(localSettings);
     onClose();
   };
-  
+
   // Update character theme color when color tint changes and sync is enabled
   useEffect(() => {
     if (localSettings.tokenRingSync && localSettings.assignedCharacterId && localSettings.colorTint) {
       const selectedTint = COLOR_TINTS.find(t => t.id === localSettings.colorTint);
       if (selectedTint) {
         dispatch({
-          type: 'UPDATE_PLAYER_CHARACTER',
+          type: 'UPDATE_PC_FIELD',
           payload: {
             characterId: localSettings.assignedCharacterId,
-            updates: {
-              themeColor: selectedTint.ringColor
-            }
+            path: 'themeColor',
+            value: selectedTint.ringColor
           }
         });
       }
@@ -146,12 +168,12 @@ const SettingsPanel = ({ settings, onUpdate, characters, onClose }) => {
           ))}
         </div>
       </div>
-      
+
       {/* Token Ring Sync Toggle */}
       <div style={{ marginBottom: '20px' }}>
-        <div style={{ 
-          display: 'flex', 
-          alignItems: 'center', 
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
           justifyContent: 'space-between',
           padding: '10px',
           borderRadius: '8px',
@@ -190,9 +212,9 @@ const SettingsPanel = ({ settings, onUpdate, characters, onClose }) => {
 
       {/* Move Confirmation Toggle */}
       <div style={{ marginBottom: '20px' }}>
-        <div style={{ 
-          display: 'flex', 
-          alignItems: 'center', 
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
           justifyContent: 'space-between',
           padding: '10px',
           borderRadius: '8px',
@@ -333,27 +355,49 @@ const SettingsPanel = ({ settings, onUpdate, characters, onClose }) => {
         <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginBottom: '8px' }}>
           Character
         </div>
-        <select
-          value={localSettings.assignedCharacterId || ''}
-          onChange={(e) => handleChange('assignedCharacterId', e.target.value)}
-          style={{
-            width: '100%',
-            padding: '10px',
-            borderRadius: '8px',
-            background: 'rgba(40, 40, 60, 0.6)',
-            border: '1px solid var(--border-subtle)',
-            color: 'var(--text-primary)',
-            fontSize: '0.85rem',
-            cursor: 'pointer'
-          }}
-        >
-          <option value="">-- Select --</option>
-          {characters.map(char => (
-            <option key={char.id} value={char.id}>
-              {char.name} ({char.race} {char.class})
-            </option>
-          ))}
-        </select>
+        <div className={`hud-custom-dropdown ${isDropdownOpen ? 'open' : ''}`} ref={dropdownRef}>
+          <button
+            type="button"
+            className="hud-dropdown-toggle"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              setIsDropdownOpen(!isDropdownOpen);
+            }}
+          >
+            {localSettings.assignedCharacterId ? (
+              characters.find(c => c.id === localSettings.assignedCharacterId)?.name || 'Select Character'
+            ) : '-- Select --'}
+          </button>
+
+          {isDropdownOpen && (
+            <div className="hud-dropdown-options" ref={dropdownOptionsRef}>
+              <div
+                className={`hud-dropdown-option ${!localSettings.assignedCharacterId ? 'selected' : ''}`}
+                onClick={() => {
+                  handleChange('assignedCharacterId', '');
+                  setIsDropdownOpen(false);
+                }}
+              >
+                <div className="hud-dropdown-option-name">-- Select --</div>
+              </div>
+
+              {characters.map(char => (
+                <div
+                  key={char.id}
+                  className={`hud-dropdown-option ${localSettings.assignedCharacterId === char.id ? 'selected' : ''}`}
+                  onClick={() => {
+                    handleChange('assignedCharacterId', char.id);
+                    setIsDropdownOpen(false);
+                  }}
+                >
+                  <div className="hud-dropdown-option-name">{char.name}</div>
+                  <div className="hud-dropdown-option-meta">{char.race} {char.class}</div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Save Button */}

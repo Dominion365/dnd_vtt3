@@ -29,6 +29,13 @@
   /* UI Scale support */
   transform: scale(var(--popup-scale, 1));
   transform-origin: bottom left;
+  
+  /* Improve rendering quality */
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transform-style: preserve-3d;
 }
 
 /* Friendly fire warning styling */
@@ -53,13 +60,16 @@
   }
 }
 
-/* Position classes */
+/* Position classes - popup appears near the HUD that initiated the action */
+/* position-top = HUD is at bottom, popup appears above it (near bottom of screen) */
 .action-confirm-popup.position-top {
   bottom: 20px;
 }
 
+/* position-bottom = HUD is at top, popup appears below it (near top of screen) */
 .action-confirm-popup.position-bottom {
   top: 20px;
+  transform-origin: top left;
 }
 
 .action-confirm-popup.align-left {
@@ -70,15 +80,6 @@
   right: 420px;
 }
 
-/* Rotated for top HUDs */
-.action-confirm-popup.rotated {
-  transform: rotate(180deg);
-}
-
-.action-confirm-popup.rotated .action-confirm-content {
-  transform: rotate(180deg);
-}
-
 @keyframes confirmPopupEnter {
   0% {
     opacity: 0;
@@ -86,8 +87,39 @@
   }
   100% {
     opacity: 1;
-    transform: scale(1);
+    transform: scale(var(--popup-scale, 1));
   }
+}
+
+/* Rotated content for top HUDs - only rotate the content, not the popup container */
+/* This matches the ActionResultPopup approach for consistency */
+.action-confirm-popup.rotated .action-confirm-content {
+  transform: rotate(180deg);
+  /* Improve rendering quality for rotated content */
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transform-style: preserve-3d;
+}
+
+/* Ensure all elements in rotated confirmation popups are sharp */
+.action-confirm-popup.rotated .action-confirm-header,
+.action-confirm-popup.rotated .action-confirm-target,
+.action-confirm-popup.rotated .action-confirm-details,
+.action-confirm-popup.rotated .action-confirm-timer,
+.action-confirm-popup.rotated .action-confirm-buttons,
+.action-confirm-popup.rotated .action-confirm-btn,
+.action-confirm-popup.rotated .friendly-fire-banner,
+.action-confirm-popup.rotated .sneak-attack-indicator,
+.action-confirm-popup.rotated .timer-value,
+.action-confirm-popup.rotated .action-timeout-bar,
+.action-confirm-popup.rotated .action-timeout-fill {
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transform-style: preserve-3d;
 }
 
 /* Content layout */
@@ -320,6 +352,84 @@
   transform: scale(1.02);
 }
 
+/* ========== ROGUE SNEAK ATTACK INDICATOR ========== */
+.sneak-attack-indicator {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  margin-top: 4px;
+}
+
+.sneak-attack-indicator.available {
+  background: linear-gradient(135deg, rgba(148, 0, 211, 0.2), rgba(75, 0, 130, 0.2));
+  border: 1px solid rgba(148, 0, 211, 0.5);
+  animation: sneakAttackPulse 1.5s ease-in-out infinite alternate;
+}
+
+.sneak-attack-indicator.unavailable {
+  background: rgba(50, 50, 60, 0.3);
+  border: 1px solid rgba(100, 100, 120, 0.3);
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+@keyframes sneakAttackPulse {
+  0% {
+    box-shadow: 0 0 5px rgba(148, 0, 211, 0.2);
+  }
+  100% {
+    box-shadow: 0 0 15px rgba(148, 0, 211, 0.5);
+  }
+}
+
+.sneak-attack-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sneak-attack-icon {
+  font-size: 1.1rem;
+}
+
+.sneak-attack-label {
+  font-weight: 600;
+  color: rgba(200, 100, 255, 0.95);
+  text-shadow: 0 0 8px rgba(148, 0, 211, 0.5);
+}
+
+.sneak-attack-dice {
+  margin-left: auto;
+  background: rgba(148, 0, 211, 0.3);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: bold;
+  color: #e0b0ff;
+  font-size: 0.8rem;
+}
+
+.sneak-attack-reason {
+  font-size: 0.7rem;
+  color: rgba(255, 255, 255, 0.7);
+  padding-left: 22px;
+}
+
+.sneak-attack-unavailable {
+  font-size: 0.7rem;
+  color: rgba(255, 255, 255, 0.5);
+  font-style: italic;
+}
+
+.cunning-strike-hint {
+  font-size: 0.65rem;
+  color: rgba(255, 215, 0, 0.8);
+  padding-left: 22px;
+  margin-top: 2px;
+}
+
 /* Touch-friendly sizing */
 @media (pointer: coarse) {
   .action-confirm-btn {
@@ -338,11 +448,6 @@
   .action-confirm-popup.align-right {
     left: 50%;
     right: auto;
-    transform: translateX(-50%);
-  }
-  
-  .action-confirm-popup.rotated.align-left,
-  .action-confirm-popup.rotated.align-right {
-    transform: translateX(-50%) rotate(180deg);
+    transform: translateX(-50%) scale(var(--popup-scale, 1));
   }
 }

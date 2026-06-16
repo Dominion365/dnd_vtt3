@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from 'react';
+import { useGame } from '../../context/GameContext';
 import { getCoopHeroes } from '../../config/coopHeroes';
 import PCSheetWindow from '../PlayerCharacterSheet/PCSheetWindow';
 import DemoCharacterSheetPreview from './DemoCharacterSheetPreview';
-import TouchKeyboard from '../GauntletHUD/components/TouchKeyboard';
 import { useMultiTouch } from './MultiTouchManager';
 import '../GauntletHUD/GauntletPlayerHUD.css'; // Import keyboard styles
 import './MultiTouchStyles.css'; // Import multitouch styles
 
 const DemoCharacterSelection = ({ onContinue, onBack }) => {
+  const { state, dispatch } = useGame();
   const [heroes, setHeroes] = useState([]);
   const [selectedSlots, setSelectedSlots] = useState({
     topLeft: null,
@@ -18,15 +19,10 @@ const DemoCharacterSelection = ({ onContinue, onBack }) => {
   const [draggedHero, setDraggedHero] = useState(null);
   const [infoHero, setInfoHero] = useState(null);
   const [showSheet, setShowSheet] = useState(false);
-  const [isFlipped, setIsFlipped] = useState(false);
-  
-  // Touch keyboard state - supports dual keyboards
-  const [activeKeyboards, setActiveKeyboards] = useState({
-    topLeft: null,
-    topRight: null,
-    bottomLeft: null,
-    bottomRight: null
-  });
+
+  // Use global rotation state - TAB key is handled by GauntletManager
+  const isFlipped = state.battlemapRotation === 180;
+
 
   // MultiTouch handling
   const {
@@ -57,7 +53,7 @@ const DemoCharacterSelection = ({ onContinue, onBack }) => {
           newState[key] = null;
         }
       });
-      
+
       // Assign to new slot
       newState[corner] = {
         id: character.id,
@@ -79,16 +75,9 @@ const DemoCharacterSelection = ({ onContinue, onBack }) => {
     };
     loadHeroes();
 
-    const handleKeyDown = (e) => {
-      if (e.key === 'Tab') {
-        e.preventDefault();
-        setIsFlipped(prev => !prev);
-      }
-    };
+    // TAB key is now handled globally by GauntletManager for screen flipping
 
-    window.addEventListener('keydown', handleKeyDown);
     return () => {
-      window.removeEventListener('keydown', handleKeyDown);
       cleanupTouches(); // Clean up multitouch state
     };
   }, [cleanupTouches]);
@@ -144,45 +133,6 @@ const DemoCharacterSelection = ({ onContinue, onBack }) => {
     }));
   };
 
-  // Open touch keyboard for a corner
-  const openKeyboard = (corner) => {
-    // Determine keyboard position based on corner
-    const position = corner.startsWith('top') ? 'top' : 'bottom';
-    setActiveKeyboards(prev => ({
-      ...prev,
-      [corner]: {
-        position,
-        value: selectedSlots[corner]?.name || ''
-      }
-    }));
-  };
-
-  // Close touch keyboard for a corner
-  const closeKeyboard = (corner) => {
-    setActiveKeyboards(prev => ({
-      ...prev,
-      [corner]: null
-    }));
-  };
-
-  // Handle keyboard value change
-  const handleKeyboardChange = (corner, value) => {
-    setActiveKeyboards(prev => ({
-      ...prev,
-      [corner]: {
-        ...prev[corner],
-        value
-      }
-    }));
-    // Also update the actual name
-    handleNameChange(corner, value);
-  };
-
-  // Handle keyboard submit
-  const handleKeyboardSubmit = (corner, value) => {
-    handleNameChange(corner, value);
-    closeKeyboard(corner);
-  };
 
   const removeHero = (corner) => {
     setSelectedSlots(prev => ({
@@ -199,8 +149,25 @@ const DemoCharacterSelection = ({ onContinue, onBack }) => {
   const canContinue = filledCount === 4;
 
   return (
-    <div className="demo-selection-screen">
-      <div className={`flippable-container ${isFlipped ? 'flipped' : ''}`}>
+    <div className={`demo-selection-screen ${isFlipped ? 'screen-flipped' : ''}`}>
+      {/* Flip Screen Button - Always at top, rotated 180deg so other side can read it */}
+      <button
+        className="flip-screen-button"
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dispatch({ type: 'TOGGLE_BATTLEMAP_ROTATION' });
+        }}
+        onTouchStart={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dispatch({ type: 'TOGGLE_BATTLEMAP_ROTATION' });
+        }}
+      >
+        🔄 Flip Screen (TAB)
+      </button>
+
+      <div className="flippable-container">
         <div className="selection-header">
           <h2>Assemble Your Party</h2>
           <p>Drag heroes to the corner slots • Tap characters for details • Use multitouch for fast selection</p>
@@ -227,6 +194,13 @@ const DemoCharacterSelection = ({ onContinue, onBack }) => {
                 onDragStart={(e) => handleDragStart(e, hero)}
                 onDragEnd={handleDragEnd}
                 onClick={() => { setInfoHero(hero); setShowSheet(false); }}
+                onTouchStart={(e) => {
+                  e.preventDefault();
+                  if (!isHeroSelected(hero.id)) {
+                    setInfoHero(hero);
+                    setShowSheet(false);
+                  }
+                }}
               >
                 <img src={hero.images.portrait} alt={hero.name} className="hero-portrait" />
                 <div className="hero-class-badge">{hero.characterClass || hero.class}</div>
@@ -236,19 +210,6 @@ const DemoCharacterSelection = ({ onContinue, onBack }) => {
           </div>
         )}
 
-        {/* Footer Controls */}
-        <div className="selection-footer">
-          <button className="demo-btn" onClick={() => setSelectedSlots({topLeft:null,topRight:null,bottomLeft:null,bottomRight:null})}>
-            Reset
-          </button>
-          <button
-            className="demo-btn"
-            disabled={!canContinue}
-            onClick={() => onContinue(selectedSlots)}
-          >
-            {canContinue ? '⚔ Begin Adventure' : `Select ${4 - filledCount} More`}
-          </button>
-        </div>
       </div>
 
       {/* Drop Zones - Outside flippable container */}
@@ -261,23 +222,25 @@ const DemoCharacterSelection = ({ onContinue, onBack }) => {
         >
           {selectedSlots[corner] ? (
             <div className="zone-filled">
-              <button className="remove-hero-btn" onClick={() => removeHero(corner)}>×</button>
+              <button
+                className="remove-hero-btn"
+                onClick={() => removeHero(corner)}
+                onTouchStart={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  removeHero(corner);
+                }}
+              >
+                ×
+              </button>
               <img src={selectedSlots[corner].portrait} alt="Portrait" />
               <input
                 type="text"
                 className="zone-input"
                 value={selectedSlots[corner].name}
                 onChange={(e) => handleNameChange(corner, e.target.value)}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  openKeyboard(corner);
-                }}
-                onFocus={(e) => {
-                  e.target.blur(); // Prevent native keyboard on touch devices
-                  openKeyboard(corner);
-                }}
-                readOnly
                 placeholder="Tap to edit name"
+                data-keyboard-position={corner.startsWith('top') ? 'top' : 'bottom'}
               />
               <div className="zone-class-info">
                 {selectedSlots[corner].race} {selectedSlots[corner].class}
@@ -291,6 +254,37 @@ const DemoCharacterSelection = ({ onContinue, onBack }) => {
         </div>
       ))}
 
+      {/* Footer Controls - Above page indicator */}
+      <div className="selection-footer">
+        <button
+          className="demo-btn"
+          onClick={(e) => {
+            e.preventDefault();
+            setSelectedSlots({ topLeft: null, topRight: null, bottomLeft: null, bottomRight: null });
+          }}
+          onTouchStart={(e) => {
+            e.preventDefault();
+            setSelectedSlots({ topLeft: null, topRight: null, bottomLeft: null, bottomRight: null });
+          }}
+        >
+          Reset
+        </button>
+        <button
+          className="demo-btn"
+          disabled={!canContinue}
+          onClick={(e) => {
+            e.preventDefault();
+            if (canContinue) onContinue(selectedSlots);
+          }}
+          onTouchStart={(e) => {
+            e.preventDefault();
+            if (canContinue) onContinue(selectedSlots);
+          }}
+        >
+          {canContinue ? '⚔ Begin Adventure' : `Select ${4 - filledCount} More`}
+        </button>
+      </div>
+
       {/* Selection Counter */}
       <div className="selection-counter">
         {[0, 1, 2, 3].map(i => (
@@ -298,46 +292,48 @@ const DemoCharacterSelection = ({ onContinue, onBack }) => {
         ))}
       </div>
 
-      {/* Touch Keyboards - Render active keyboards */}
-      {Object.entries(activeKeyboards).map(([corner, keyboardState]) => {
-        if (!keyboardState) return null;
-        // Determine if this is a top corner (needs rotation)
-        const isTopCorner = corner === 'topLeft' || corner === 'topRight';
-        return (
-          <TouchKeyboard
-            key={corner}
-            value={selectedSlots[corner]?.name || ''}
-            onChange={(val) => handleNameChange(corner, val)}
-            onSubmit={(val) => {
-              handleNameChange(corner, val);
-              closeKeyboard(corner);
-            }}
-            onClose={() => closeKeyboard(corner)}
-            position={isTopCorner ? 'top' : 'bottom'}
-            placeholder={`Enter ${selectedSlots[corner]?.originalName || 'character'}'s name...`}
-            maxLength={30}
-            keyboardId={corner}
-          />
-        );
-      })}
 
       {/* Info Modal */}
       {infoHero && (
         <>
           {showSheet ? (
-             <div className={`pc-sheet-overlay ${isFlipped ? 'flipped' : ''}`} style={{position: 'fixed', inset: 0, zIndex: 4000, display:'flex', alignItems:'center', justifyContent:'center'}}>
-                <PCSheetWindow
-                  characterId={infoHero.id}
-                  characterData={infoHero}
-                  sheetState={{ position: { x: 0, y: 0 }, zIndex: 4001 }}
-                  onClose={() => {
-                    setShowSheet(false);
-                  }}
-                />
-             </div>
+            <div
+              className="pc-sheet-overlay"
+              style={{ position: 'fixed', inset: 0, zIndex: 4000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+              onClick={(e) => {
+                // Close on background click
+                if (e.target === e.currentTarget) {
+                  setShowSheet(false);
+                }
+              }}
+              onTouchStart={(e) => {
+                // Close on background touch
+                if (e.target === e.currentTarget) {
+                  setShowSheet(false);
+                }
+              }}
+            >
+              <PCSheetWindow
+                characterId={infoHero.id}
+                characterData={infoHero}
+                sheetState={{ position: { x: 0, y: 0 }, zIndex: 4001 }}
+                onClose={() => {
+                  setShowSheet(false);
+                }}
+              />
+            </div>
           ) : (
-            <div className={`hero-info-modal ${isFlipped ? 'flipped' : ''}`}>
-              <button className="close-modal-btn" onClick={() => setInfoHero(null)}>×</button>
+            <div className="hero-info-modal">
+              <button
+                className="close-modal-btn"
+                onClick={() => setInfoHero(null)}
+                onTouchStart={(e) => {
+                  e.preventDefault();
+                  setInfoHero(null);
+                }}
+              >
+                ×
+              </button>
 
               <div className="hero-info-header">
                 <img src={infoHero.images.portrait} alt={infoHero.name} />
@@ -355,7 +351,7 @@ const DemoCharacterSelection = ({ onContinue, onBack }) => {
                 {infoHero.spellcasting?.knownSpells?.length > 0 && <span className="hero-tag">✨ Spellcaster</span>}
                 <span className="hero-tag">⚔ Level {infoHero.level}</span>
                 {infoHero.features?.slice(0, 3).map(f => (
-                   <span key={f.name} className="hero-tag">{f.name}</span>
+                  <span key={f.name} className="hero-tag">{f.name}</span>
                 ))}
               </div>
 
@@ -390,15 +386,23 @@ const DemoCharacterSelection = ({ onContinue, onBack }) => {
               <div className="info-actions">
                 <button
                   className="demo-btn"
-                  style={{flex:1, fontSize:'0.95rem', padding:'0.6rem 1rem'}}
+                  style={{ flex: 1, fontSize: '0.95rem', padding: '0.6rem 1rem' }}
                   onClick={() => setShowSheet(!showSheet)}
+                  onTouchStart={(e) => {
+                    e.preventDefault();
+                    setShowSheet(!showSheet);
+                  }}
                 >
                   📜 Full Character Sheet
                 </button>
                 <button
                   className="demo-btn"
-                  style={{flex:1, fontSize:'0.95rem', padding:'0.6rem 1rem', background:'linear-gradient(to bottom, #333, #222)', borderColor:'#555'}}
+                  style={{ flex: 1, fontSize: '0.95rem', padding: '0.6rem 1rem', background: 'linear-gradient(to bottom, #333, #222)', borderColor: '#555' }}
                   onClick={() => setInfoHero(null)}
+                  onTouchStart={(e) => {
+                    e.preventDefault();
+                    setInfoHero(null);
+                  }}
                 >
                   Close
                 </button>

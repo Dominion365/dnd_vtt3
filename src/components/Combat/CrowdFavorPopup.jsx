@@ -5,9 +5,12 @@
  */
 
 import React, { useState, useEffect } from 'react';
+import { useGame } from '../../context/GameContext/index';
 import './CrowdFavorPopup.css';
 
 const CrowdFavorPopup = ({ favorChange, onComplete, currentCrowdFavor = 0 }) => {
+  const { state } = useGame();
+  const uiScale = state?.settings?.uiScale ?? 1;
   const [isVisible, setIsVisible] = useState(false);
   const [isExiting, setIsExiting] = useState(false);
 
@@ -45,7 +48,9 @@ const CrowdFavorPopup = ({ favorChange, onComplete, currentCrowdFavor = 0 }) => 
   }, [favorChange, onComplete]);
   
   // Handle manual close
-  const handleClose = () => {
+  const handleClose = (e) => {
+    e.stopPropagation();
+    e.preventDefault();
     setIsExiting(true);
     setTimeout(() => {
       setIsVisible(false);
@@ -75,11 +80,21 @@ const CrowdFavorPopup = ({ favorChange, onComplete, currentCrowdFavor = 0 }) => 
     isExiting ? 'exiting' : ''
   ].filter(Boolean).join(' ');
 
+  // Combine scale with the centering transform from CSS
+  const transformStyle = uiScale !== 1 
+    ? { transform: `translate(-50%, -50%) scale(${uiScale})` }
+    : undefined;
+
   return (
-    <div className={popupClasses}>
+    <div 
+      className={popupClasses}
+      style={transformStyle}
+    >
       <button 
+        type="button"
         className="favor-popup-close" 
         onClick={handleClose}
+        onPointerDown={(e) => e.stopPropagation()}
         title="Close"
       >
         ✕

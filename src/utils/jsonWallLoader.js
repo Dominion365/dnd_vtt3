@@ -4,6 +4,34 @@
  */
 
 /**
+ * Load JSON data via IPC (Electron main process)
+ * Used for files outside the web-served directories
+ * @param {string} filePath - Path to the JSON file (can be local:// URL or filesystem path)
+ * @returns {Promise<Object|null>} Parsed JSON data or null if failed
+ */
+async function loadJsonViaIPC(filePath) {
+  if (typeof window !== 'undefined' && window.electronAPI?.loadJsonFile) {
+    try {
+      const data = await window.electronAPI.loadJsonFile(filePath);
+      return data;
+    } catch (error) {
+      console.warn('[jsonWallLoader] IPC JSON load failed:', error);
+      return null;
+    }
+  }
+  return null;
+}
+
+/**
+ * Check if a path is a local:// URL
+ * @param {string} path - Path to check
+ * @returns {boolean} True if path is a local:// URL
+ */
+function isLocalUrl(path) {
+  return path && path.startsWith('local://');
+}
+
+/**
  * Get list of available JSON wall data files
  * @returns {Promise<Array>} Array of available JSON files with metadata
  */
@@ -11,12 +39,12 @@ export async function getAvailableJsonFiles() {
   try {
     const jsonPath = '/assets/maps/WEBM/JSON/';
     const response = await fetch(jsonPath);
-    
+
     if (!response.ok) {
       console.warn('Could not access JSON directory');
       return [];
     }
-    
+
     // Since we can't directly list directory contents via fetch,
     // we'll return a predefined list based on known files
     const knownJsonFiles = [
@@ -35,7 +63,7 @@ export async function getAvailableJsonFiles() {
       'fvtt-Scene-tows-19-24.json',
       'fvtt-Scene-tows-25_27.json'
     ];
-    
+
     return knownJsonFiles.map(filename => ({
       filename,
       displayName: filename.replace('.json', '').replace(/fvtt-Scene-/g, '').replace(/_/g, ' '),
@@ -56,16 +84,98 @@ export async function loadJsonWallData(filename) {
   try {
     const jsonPath = `/assets/maps/WEBM/JSON/${filename}`;
     const response = await fetch(jsonPath);
-    
+
     if (!response.ok) {
-      console.warn(`JSON file not found: ${filename}`);
+      // Silently return null for missing files - this is expected behavior
       return null;
     }
-    
+
     const wallData = await response.json();
     return wallData;
   } catch (error) {
-    console.error(`Failed to load JSON wall data for ${filename}:`, error);
+    // Silently handle missing files - maps without wall data are valid
+    return null;
+  }
+}
+
+/**
+ * Load morph zone wall/door/vision data for level morphing
+ * Called when a building entry zone is activated to swap wall data
+ * @param {Object} zone - Building entry zone with targetMapData field
+ * @returns {Promise<Object|null>} Parsed morph data or null if failed
+ */
+export async function loadMorphZoneData(zone) {
+  // Check for targetMapData field (combined walls/doors/vision JSON)
+  if (!zone.targetMapData) {
+    return null;
+  }
+
+  const dataPath = zone.targetMapData;
+  console.log(`[jsonWallLoader] Loading morph zone data from: ${dataPath}`);
+
+  // Handle local:// URLs (files from custom folders outside project)
+  if (isLocalUrl(dataPath)) {
+    // Try via IPC first (most reliable for filesystem paths)
+    const ipcData = await loadJsonViaIPC(dataPath);
+    if (ipcData) {
+      const parsedData = parseJsonWallData(ipcData);
+      if (parsedData) {
+        console.log(`[jsonWallLoader] Loaded morph zone data via IPC:`, {
+          walls: parsedData.walls?.length || 0,
+          doors: parsedData.doors?.length || 0,
+          lights: parsedData.lights?.length || 0
+        });
+      }
+      return parsedData;
+    }
+
+    // Fallback: try fetch with local:// URL
+    try {
+      const response = await fetch(dataPath);
+      if (response.ok) {
+        const rawData = await response.json();
+        const parsedData = parseJsonWallData(rawData);
+        if (parsedData) {
+          console.log(`[jsonWallLoader] Loaded morph zone data via fetch:`, {
+            walls: parsedData.walls?.length || 0,
+            doors: parsedData.doors?.length || 0,
+            lights: parsedData.lights?.length || 0
+          });
+        }
+        return parsedData;
+      }
+    } catch (error) {
+      console.warn('[jsonWallLoader] Failed to load local:// morph zone data:', error);
+    }
+
+    return null;
+  }
+
+  // Standard fetch for project-relative paths
+  try {
+    const response = await fetch(dataPath);
+
+    if (!response.ok) {
+      console.warn(`[jsonWallLoader] Failed to load morph zone data: ${response.status}`);
+      return null;
+    }
+
+    const rawData = await response.json();
+
+    // Parse the data using existing parser
+    const parsedData = parseJsonWallData(rawData);
+
+    if (parsedData) {
+      console.log(`[jsonWallLoader] Loaded morph zone data:`, {
+        walls: parsedData.walls?.length || 0,
+        doors: parsedData.doors?.length || 0,
+        lights: parsedData.lights?.length || 0
+      });
+    }
+
+    return parsedData;
+  } catch (error) {
+    console.warn('[jsonWallLoader] Error loading morph zone data:', error);
     return null;
   }
 }
@@ -77,7 +187,7 @@ export async function loadJsonWallData(filename) {
  */
 export function parseJsonWallData(data) {
   if (!data) return null;
-  
+
   const parsed = {
     dimensions: {
       width: data.width || 1920,

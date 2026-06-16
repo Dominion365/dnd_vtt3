@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import ReactDOM from 'react-dom';
 import { getMonsterImageVariations } from '../../utils/monsterImageLoader';
 import { loadAllMonsters } from '../../utils/monsterDataLoader';
 import { parse5eToolsMonster, createEntityInstance } from '../../utils/monsterDataParser';
@@ -100,11 +101,16 @@ const useClickOutside = (callback) => {
 };
 
 const BestiaryPanel = ({ onAddToMap }) => {
-  const { dispatch } = useGame();
+  const { dispatch, state } = useGame();
   const [monsters, setMonsters] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [sourceNames, setSourceNames] = useState({});
+  
+  // Touch drag state
+  const [touchDragMonster, setTouchDragMonster] = useState(null);
+  const [touchDragPosition, setTouchDragPosition] = useState(null);
+  const touchDragRef = useRef(null);
   
   // Load filters from localStorage or use default (MM only)
   const [filters, setFilters] = useState(() => {
@@ -592,6 +598,12 @@ const BestiaryPanel = ({ onAddToMap }) => {
       return ac || 10;
     };
 
+    // DEBUG: Log what actions the monster has from the source data
+    console.log(`[BestiaryPanel] Dragging monster: ${monster.name}`);
+    console.log(`[BestiaryPanel] Monster has actions:`, monster.action);
+    console.log(`[BestiaryPanel] Monster has trait:`, monster.trait);
+    console.log(`[BestiaryPanel] Full monster data:`, monster);
+
     const monsterData = {
       type: 'monster',
       monster: {
@@ -613,9 +625,44 @@ const BestiaryPanel = ({ onAddToMap }) => {
           cha: monster.cha || 10
         },
         speed: monster.speed?.walk || 30,
-        source: monster.source
+        source: monster.source,
+        // CRITICAL: Include combat action data for AI (without these, AI uses generic "Strike")
+        actions: monster.action || [], // 5etools uses 'action' not 'actions'
+        action: monster.action || [],
+        traits: monster.trait || [],
+        trait: monster.trait || [],
+        bonusActions: monster.bonus || [],
+        bonus: monster.bonus || [],
+        reactions: monster.reaction || [],
+        reaction: monster.reaction || [],
+        legendaryActions: monster.legendary || [],
+        legendary: monster.legendary || [],
+        spellcasting: monster.spellcasting || [],
+        // Full ability scores for AI calculations
+        abilityScores: {
+          str: { score: monster.str || 10 },
+          dex: { score: monster.dex || 10 },
+          con: { score: monster.con || 10 },
+          int: { score: monster.int || 10 },
+          wis: { score: monster.wis || 10 },
+          cha: { score: monster.cha || 10 }
+        },
+        abilities: {
+          str: monster.str || 10,
+          dex: monster.dex || 10,
+          con: monster.con || 10,
+          int: monster.int || 10,
+          wis: monster.wis || 10,
+          cha: monster.cha || 10
+        },
+        // Senses for perception/vision
+        senses: monster.senses || []
       }
     };
+
+    // DEBUG: Log what we're sending
+    console.log(`[BestiaryPanel] Monster data being sent:`, monsterData.monster);
+    console.log(`[BestiaryPanel] Actions count: ${monsterData.monster.actions?.length || 0}`);
 
     e.dataTransfer.setData('application/json', JSON.stringify(monsterData));
     e.dataTransfer.effectAllowed = 'copy';
@@ -629,6 +676,165 @@ const BestiaryPanel = ({ onAddToMap }) => {
   const handleDragEnd = (e) => {
     e.currentTarget.style.opacity = '1';
   };
+
+  // Touch-based drag handlers for mobile support - INSTANTANEOUS version
+  const handleTouchDragStart = (e, monster) => {
+    // Only handle single touch for drag
+    if (e.touches.length !== 1) return;
+    
+    // INSTANT: Start dragging immediately
+    e.preventDefault();
+    e.stopPropagation();
+    
+    const touch = e.touches[0];
+    
+    // Store the monster and starting position - start dragging immediately
+    touchDragRef.current = {
+      monster,
+      startX: touch.clientX,
+      startY: touch.clientY,
+      hasMoved: true  // Start as "moved" to enable dragging immediately
+    };
+    
+    // Haptic feedback immediately
+    if (navigator.vibrate) {
+      navigator.vibrate(30);
+    }
+    
+    // Show preview immediately
+    setTouchDragMonster(monster);
+    setTouchDragPosition({ x: touch.clientX, y: touch.clientY });
+  };
+
+  const handleTouchDragMove = (e) => {
+    if (!touchDragRef.current || !touchDragRef.current.hasMoved) return;
+    
+    e.preventDefault();
+    e.stopPropagation();
+    
+    const touch = e.touches[0];
+    setTouchDragPosition({ x: touch.clientX, y: touch.clientY });
+  };
+
+  const handleTouchDragEnd = (e) => {
+    if (!touchDragRef.current || !touchDragRef.current.hasMoved) {
+      touchDragRef.current = null;
+      setTouchDragMonster(null);
+      setTouchDragPosition(null);
+      return;
+    }
+
+    e.preventDefault();
+    e.stopPropagation();
+
+    const touch = e.changedTouches[0];
+    const monster = touchDragRef.current.monster;
+    
+    // Check if drop is over the game canvas
+    const gameCanvas = document.querySelector('.game-canvas');
+    if (gameCanvas) {
+      const rect = gameCanvas.getBoundingClientRect();
+      if (touch.clientX >= rect.left && touch.clientX <= rect.right &&
+          touch.clientY >= rect.top && touch.clientY <= rect.bottom) {
+        // Create synthetic drop event data
+        const extractAC = (ac) => {
+          if (Array.isArray(ac)) {
+            const acEntry = ac[0];
+            if (typeof acEntry === 'object' && acEntry !== null && 'ac' in acEntry) {
+              return acEntry.ac;
+            }
+            return acEntry || 10;
+          }
+          return ac || 10;
+        };
+
+        const monsterData = {
+          type: 'monster',
+          monster: {
+            name: monster.name,
+            cr: monster.cr,
+            hp: monster.hp?.average || 0,
+            ac: extractAC(monster.ac),
+            size: Array.isArray(monster.size)
+              ? (typeof monster.size[0] === 'string' ? monster.size[0] : 'M')
+              : (typeof monster.size === 'string' ? monster.size : 'M'),
+            type: typeof monster.type === 'string' ? monster.type : monster.type?.type,
+            portrait: getMonsterImageVariations(monster.name, monster.source)[0] || '/assets/ruleset/dnd5e/tokens/undead/Shadow.webp',
+            stats: {
+              str: monster.str || 10,
+              dex: monster.dex || 10,
+              con: monster.con || 10,
+              int: monster.int || 10,
+              wis: monster.wis || 10,
+              cha: monster.cha || 10
+            },
+            speed: monster.speed?.walk || 30,
+            source: monster.source,
+            actions: monster.action || [],
+            action: monster.action || [],
+            traits: monster.trait || [],
+            trait: monster.trait || [],
+            bonusActions: monster.bonus || [],
+            bonus: monster.bonus || [],
+            reactions: monster.reaction || [],
+            reaction: monster.reaction || [],
+            legendaryActions: monster.legendary || [],
+            legendary: monster.legendary || [],
+            spellcasting: monster.spellcasting || [],
+            abilityScores: {
+              str: { score: monster.str || 10 },
+              dex: { score: monster.dex || 10 },
+              con: { score: monster.con || 10 },
+              int: { score: monster.int || 10 },
+              wis: { score: monster.wis || 10 },
+              cha: { score: monster.cha || 10 }
+            },
+            abilities: {
+              str: monster.str || 10,
+              dex: monster.dex || 10,
+              con: monster.con || 10,
+              int: monster.int || 10,
+              wis: monster.wis || 10,
+              cha: monster.cha || 10
+            },
+            senses: monster.senses || []
+          }
+        };
+
+        // Dispatch a custom event that GameBoard can listen for
+        const dropEvent = new CustomEvent('touchDropOnCanvas', {
+          detail: {
+            data: monsterData,
+            clientX: touch.clientX,
+            clientY: touch.clientY
+          }
+        });
+        gameCanvas.dispatchEvent(dropEvent);
+        console.log('[BestiaryPanel] Touch drop dispatching touchDropOnCanvas event', { clientX: touch.clientX, clientY: touch.clientY, name: monster.name });
+      }
+    }
+
+    // Clean up
+    touchDragRef.current = null;
+    setTouchDragMonster(null);
+    setTouchDragPosition(null);
+  };
+
+  // Add global touch move/end listeners when dragging
+  useEffect(() => {
+    if (touchDragMonster) {
+      const handleMove = (e) => handleTouchDragMove(e);
+      const handleEnd = (e) => handleTouchDragEnd(e);
+      
+      document.addEventListener('touchmove', handleMove, { passive: false });
+      document.addEventListener('touchend', handleEnd, { passive: false });
+      
+      return () => {
+        document.removeEventListener('touchmove', handleMove);
+        document.removeEventListener('touchend', handleEnd);
+      };
+    }
+  }, [touchDragMonster]);
 
   const renderSkeletonLoader = () => {
     return (
@@ -787,13 +993,14 @@ const BestiaryPanel = ({ onAddToMap }) => {
                         className="bestiary-monster-header"
                         onClick={() => handleMonsterClick(monster)}
                       >
-                        <div
-                          className="bestiary-monster-portrait"
-                          draggable="true"
-                          onDragStart={(e) => handleDragStart(e, monster)}
-                          onDragEnd={handleDragEnd}
-                          style={{ cursor: 'grab' }}
-                        >
+                      <div
+                        className="bestiary-monster-portrait"
+                        draggable="true"
+                        onDragStart={(e) => handleDragStart(e, monster)}
+                        onDragEnd={handleDragEnd}
+                        onTouchStart={(e) => handleTouchDragStart(e, monster)}
+                        style={{ cursor: 'grab', touchAction: 'none' }}
+                      >
                           <MonsterImage
                             monster={monster}
                             className=""
@@ -936,6 +1143,35 @@ const BestiaryPanel = ({ onAddToMap }) => {
         onClose={() => setIsFilterPanelOpen(false)}
         isOpen={isFilterPanelOpen}
       />
+      
+      {/* Touch drag preview overlay - rendered via portal to document.body */}
+      {touchDragMonster && touchDragPosition && ReactDOM.createPortal(
+        <div
+          className="touch-drag-preview"
+          style={{
+            position: 'fixed',
+            left: touchDragPosition.x,
+            top: touchDragPosition.y,
+            transform: 'translate(-50%, -50%)',
+            width: 70,
+            height: 70,
+            borderRadius: '50%',
+            overflow: 'hidden',
+            border: '3px solid rgba(218, 165, 32, 0.8)',
+            boxShadow: '0 0 25px rgba(218, 165, 32, 0.6), 0 4px 15px rgba(0,0,0,0.5)',
+            zIndex: 99999,
+            pointerEvents: 'none',
+            background: 'rgba(0, 0, 0, 0.6)',
+            opacity: 0.7
+          }}
+        >
+          <MonsterImage
+            monster={touchDragMonster}
+            className=""
+          />
+        </div>,
+        document.body
+      )}
     </div>
   );
 };

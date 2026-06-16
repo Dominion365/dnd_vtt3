@@ -56,10 +56,14 @@
   color: #f0e6d2;
   cursor: pointer;
   transition: all 0.3s ease;
-  font-family: 'Cinzel', serif;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   text-transform: uppercase;
   letter-spacing: 2px;
   box-shadow: 0 0 15px rgba(138, 43, 226, 0.4);
+  /* Touch support */
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
 }
 
 .demo-btn:hover {
@@ -68,10 +72,27 @@
   border-color: #bf80ff;
 }
 
+.demo-btn:active {
+  transform: scale(0.98);
+  box-shadow: 0 0 10px rgba(138, 43, 226, 0.6);
+}
+
 .demo-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
   transform: none;
+  pointer-events: none;
+}
+
+/* Enhanced touch support for mobile devices */
+@media (hover: none) and (pointer: coarse) {
+  .demo-btn {
+    padding: 1.2rem 3.2rem; /* Slightly larger for touch */
+  }
+  
+  .demo-btn:active {
+    transform: scale(0.95);
+  }
 }
 
 /* Story Screen */
@@ -111,6 +132,70 @@
   padding: 0;
   position: relative;
   overflow: hidden;
+  transition: transform 0.6s ease;
+}
+
+/* Full screen flip - rotates EVERYTHING including HUD zones, keyboards, modals */
+.demo-selection-screen.screen-flipped {
+  transform: rotate(180deg);
+}
+
+/* Flip Screen Button - Always at top, rotated 180deg so players on other side can read it */
+.flip-screen-button {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%) rotate(180deg);
+  z-index: 100;
+  padding: 12px 24px;
+  font-size: 1.1rem;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: linear-gradient(to bottom, #2a1a4a, #1a0a2a);
+  border: 2px solid #8a2be2;
+  border-radius: 8px;
+  color: #f0e6d2;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 
+    0 4px 15px rgba(138, 43, 226, 0.3),
+    0 0 20px rgba(138, 43, 226, 0.2);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  /* Touch support */
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.flip-screen-button:hover {
+  transform: translateX(-50%) rotate(180deg) scale(1.05);
+  box-shadow: 
+    0 6px 25px rgba(138, 43, 226, 0.5),
+    0 0 30px rgba(138, 43, 226, 0.3);
+  border-color: #bf80ff;
+  background: linear-gradient(to bottom, #3a2a5a, #2a1a3a);
+}
+
+.flip-screen-button:active {
+  transform: translateX(-50%) rotate(180deg) scale(0.98);
+  box-shadow: 0 0 10px rgba(138, 43, 226, 0.6);
+}
+
+/* Enhanced touch support for mobile devices */
+@media (hover: none) and (pointer: coarse) {
+  .flip-screen-button {
+    padding: 14px 28px; /* Slightly larger for touch */
+  }
+  
+  .flip-screen-button:active {
+    transform: translateX(-50%) rotate(180deg) scale(0.95);
+  }
+}
+
+/* When screen is flipped, button appears at "top" from flipped perspective (which is bottom in normal view) */
+.demo-selection-screen.screen-flipped .flip-screen-button {
+  /* The button is already rotated 180deg, and the screen is rotated 180deg,
+     so the button ends up right-side-up for the players on the other side */
 }
 
 .demo-selection-screen::before {
@@ -210,20 +295,22 @@
 
 .selection-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: 1.5rem;
+  /* Responsive grid columns - scales with viewport */
+  grid-template-columns: repeat(auto-fill, minmax(clamp(100px, 8vw, 160px), 1fr));
+  gap: clamp(0.75rem, 1.5vw, 2rem);
   justify-items: center;
   overflow-y: auto;
-  padding: 1.5rem;
+  padding: clamp(1rem, 2vw, 2rem);
   flex: 1;
-  max-width: 900px;
+  max-width: clamp(700px, 70vw, 1200px);
   margin: 0 auto;
   width: 100%;
 }
 
 .hero-card {
-  width: 130px;
-  height: 160px;
+  /* Responsive card sizing - scales from 1080p to 4K */
+  width: clamp(100px, 8vw, 180px);
+  height: clamp(125px, 10vw, 220px);
   border-radius: 12px;
   border: 2px solid #3a3a4a;
   overflow: hidden;
@@ -234,6 +321,14 @@
   box-shadow: 
     0 4px 15px rgba(0, 0, 0, 0.4),
     inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  /* Touch support */
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.hero-card:active {
+  transform: scale(0.98);
 }
 
 .hero-card::before {
@@ -459,6 +554,11 @@
   font-size: 0.9rem;
   font-family: 'Cinzel', serif;
   transition: all 0.2s;
+  /* Touch support */
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  cursor: pointer;
 }
 
 .zone-input:focus {
@@ -466,6 +566,22 @@
   border-color: #8a2be2;
   background: rgba(0, 0, 0, 0.7);
   box-shadow: 0 0 10px rgba(138, 43, 226, 0.3);
+}
+
+.zone-input:active {
+  transform: scale(0.98);
+}
+
+/* Enhanced touch support for mobile devices */
+@media (hover: none) and (pointer: coarse) {
+  .zone-input {
+    padding: 8px 10px;
+    font-size: 1rem;
+  }
+  
+  .zone-input:active {
+    transform: scale(0.95);
+  }
 }
 
 .zone-class-info {
@@ -491,6 +607,9 @@
   justify-content: center;
   transition: all 0.2s;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  /* Touch support */
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .remove-hero-btn:hover {
@@ -498,16 +617,37 @@
   transform: scale(1.1);
 }
 
+.remove-hero-btn:active {
+  transform: scale(0.95);
+  background: linear-gradient(135deg, #f66, #c44);
+}
+
+/* Enhanced touch support for mobile devices */
+@media (hover: none) and (pointer: coarse) {
+  .remove-hero-btn {
+    width: 28px;
+    height: 28px;
+    font-size: 16px;
+  }
+  
+  .remove-hero-btn:active {
+    transform: scale(0.9);
+  }
+}
+
 .selection-footer {
   display: flex;
   justify-content: center;
   gap: 2rem;
   pointer-events: auto;
-  flex-shrink: 0;
-  padding: 1.5rem 0;
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.5), transparent);
-  position: relative;
-  z-index: 2;
+  position: absolute;
+  bottom: 50px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 1rem 2rem;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.3));
+  border-radius: 12px;
+  z-index: 3;
 }
 
 .selection-footer .demo-btn {
@@ -578,18 +718,12 @@
   pointer-events: none;
 }
 
-.hero-info-modal.flipped {
-  transform: translate(-50%, -50%) rotate(180deg);
-}
+/* Modals inherit rotation from parent .demo-selection-screen.screen-flipped */
+/* No additional rotation needed - CSS transforms create new containing blocks for fixed elements */
 
 .pc-sheet-overlay {
   background: rgba(0, 0, 0, 0.7);
   backdrop-filter: blur(8px);
-}
-
-.pc-sheet-overlay.flipped .pc-sheet-window {
-  transform: rotate(180deg);
-  transition: transform 0.5s ease;
 }
 
 .hero-info-header {
@@ -690,6 +824,24 @@
   margin-top: auto;
 }
 
+/* Info actions buttons inherit demo-btn styles but need specific touch support */
+.info-actions .demo-btn {
+  /* Touch support already included in .demo-btn */
+}
+
+/* Enhanced touch support for mobile devices for info actions */
+@media (hover: none) and (pointer: coarse) {
+  .info-actions {
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+  
+  .info-actions .demo-btn {
+    padding: 1rem 2rem;
+    font-size: 1rem;
+  }
+}
+
 .close-modal-btn {
   position: absolute;
   top: 12px;
@@ -706,12 +858,33 @@
   align-items: center;
   justify-content: center;
   transition: all 0.2s;
+  /* Touch support */
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .close-modal-btn:hover {
   background: rgba(200, 50, 50, 0.5);
   color: white;
   transform: scale(1.1);
+}
+
+.close-modal-btn:active {
+  transform: scale(0.95);
+  background: rgba(200, 50, 50, 0.7);
+}
+
+/* Enhanced touch support for mobile devices */
+@media (hover: none) and (pointer: coarse) {
+  .close-modal-btn {
+    width: 36px;
+    height: 36px;
+    font-size: 20px;
+  }
+  
+  .close-modal-btn:active {
+    transform: scale(0.9);
+  }
 }
 
 /* Slideshow */

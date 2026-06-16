@@ -600,27 +600,181 @@ export const DIFFICULTY_MULTIPLIERS = {
 };
 
 /**
- * Standing thresholds
+ * ═══════════════════════════════════════════════════════════════════════════════
+ * DUAL STANDING SYSTEM
+ * ═══════════════════════════════════════════════════════════════════════════════
+ * 
+ * Individual Standing (-10 to +12): Per player relationship with each faction
+ * Group Standing (-10 to 100): Party-wide reputation that determines sponsor access
+ */
+
+/**
+ * Individual standing thresholds (-10 to +12 scale)
+ * Used for personal boons and individual mission variety
+ */
+export const INDIVIDUAL_STANDING_THRESHOLDS = {
+    CHAMPION: 10,     // Personal champion status
+    FAVORED: 7,       // Personal favored status
+    TRUSTED: 5,       // Personal trust
+    FRIENDLY: 3,      // Personal friendliness
+    NOTICED: 1,       // Personally noticed
+    INDIFFERENT: 0,   // Default starting point
+    DISMISSED: -1,    // Personally dismissed
+    DESPISED: -4,     // Personally despised
+    HOSTILE: -7       // Personally hostile
+};
+
+/**
+ * Group standing thresholds (-10 to 100 scale)
+ * Determines sponsor ACCESS and mission availability
+ */
+export const GROUP_STANDING_THRESHOLDS = {
+    CHAMPIONS: 80,    // 👑 Hailed as Champions - full benefits, special rewards
+    RESPECTED: 50,    // 🏆 Respect earned - full mission access
+    INTERESTED: 25,   // 🤝 Interest awakens - small group missions unlock
+    COLD: 10,         // ❄️ Cold reception - can meet, minimal info
+    LOCKED: 0,        // 🔒 Cannot meet sponsors at all (below 10)
+    HOSTILE: -5       // ⚔️ Actively working against you
+};
+
+/**
+ * Group standing tier information for UI
+ */
+export const GROUP_STANDING_TIERS = {
+    CHAMPIONS: {
+        threshold: 80,
+        label: 'Champions',
+        icon: '👑',
+        color: '#ffd700',
+        description: 'Hailed as champions of the arena!'
+    },
+    RESPECTED: {
+        threshold: 50,
+        label: 'Respected',
+        icon: '🏆',
+        color: '#4ade80',
+        description: 'The faction respects your prowess'
+    },
+    INTERESTED: {
+        threshold: 25,
+        label: 'Interested',
+        icon: '🤝',
+        color: '#60a5fa',
+        description: 'The faction shows interest in your group'
+    },
+    COLD: {
+        threshold: 10,
+        label: 'Cold',
+        icon: '❄️',
+        color: '#94a3b8',
+        description: 'A cold, minimal reception'
+    },
+    LOCKED: {
+        threshold: 0,
+        label: 'Unknown',
+        icon: '🔒',
+        color: '#64748b',
+        description: 'Build reputation to meet this faction'
+    },
+    HOSTILE: {
+        threshold: -5,
+        label: 'Hostile',
+        icon: '⚔️',
+        color: '#ef4444',
+        description: 'This faction opposes you'
+    }
+};
+
+/**
+ * Legacy standing thresholds (for backward compatibility)
+ * @deprecated Use GROUP_STANDING_THRESHOLDS for sponsor access
  */
 export const STANDING_THRESHOLDS = {
-    FAVORED: 50,      // Better shop prices, boon access
-    FRIENDLY: 25,     // Standard interactions
-    NEUTRAL: 0,       // Default (start at 10)
-    UNFRIENDLY: -25,  // Worse prices
-    HOSTILE: -50      // Faction sends champions
+    CHAMPION: 9,      // Champion status with blessings
+    FAVORED: 7,       // Elite missions, special shop items
+    TRUSTED: 5,       // Bonus mission choices
+    FRIENDLY: 3,      // Faction-specific missions
+    NOTICED: 1,       // Face-to-face access (can meet)
+    INDIFFERENT: 0,   // Default starting point
+    DISMISSED: -1,    // Won't meet, must regain favor
+    DESPISED: -4,     // Actively avoids you
+    HOSTILE: -7       // Views you as a threat
 };
 
 /**
  * Default starting standing for all factions
+ * Group starts at 0 (Unknown tier - build reputation to meet sponsors)
+ * Individual starts at 0 (Indifferent)
  */
-export const DEFAULT_STANDING = 10;
+export const DEFAULT_STANDING = 0;
+export const DEFAULT_GROUP_STANDING = 0;
+export const DEFAULT_INDIVIDUAL_STANDING = 0;
+
+/**
+ * Individual standing bounds (-10 to +12)
+ */
+export const INDIVIDUAL_STANDING_BOUNDS = {
+    MIN: -10,
+    MAX: 12
+};
+
+/**
+ * Group standing bounds (-10 to 100)
+ */
+export const GROUP_STANDING_BOUNDS = {
+    MIN: -10,
+    MAX: 100
+};
+
+/**
+ * Legacy bounds (for backward compatibility)
+ * @deprecated Use INDIVIDUAL_STANDING_BOUNDS or GROUP_STANDING_BOUNDS
+ */
+export const STANDING_BOUNDS = {
+    MIN: -10,
+    MAX: 10
+};
+
+/**
+ * Ratio for converting individual standing gains to group standing
+ * When an individual gains +2, the group gains +1 (0.5 ratio)
+ */
+export const INDIVIDUAL_TO_GROUP_RATIO = 0.5;
 
 /**
  * Standing changes on mission completion
+ * (Scaled for -10 to +10 range)
  */
 export const STANDING_CHANGES = {
-    MISSION_COMPLETE: 10,    // Gain with chosen faction
-    RIVAL_PENALTY: -5        // Loss with rival faction
+    MISSION_COMPLETE: 1,     // Gain with chosen faction
+    MISSION_COMPLETE_HARD: 2, // Gain for hard mission
+    RIVAL_PENALTY: -1,       // Loss with rival faction
+    GIFT_SMALL: 1,           // Small gift to faction
+    GIFT_LARGE: 2,           // Large/rare gift
+    BETRAYAL: -3,            // Major offense against faction
+    EVENT_SUCCESS: 1,        // Completed a faction event
+    EVENT_CRITICAL: 2        // Critical success on event
+};
+
+/**
+ * Check if a faction is dismissive (won't meet with party)
+ */
+export const isFactionDismissed = (standing) => {
+    return standing <= STANDING_THRESHOLDS.INDIFFERENT;
+};
+
+/**
+ * Check if party has face-to-face access
+ */
+export const hasFactionAccess = (standing) => {
+    return standing >= STANDING_THRESHOLDS.NOTICED;
+};
+
+/**
+ * Clamp standing to valid bounds
+ */
+export const clampStanding = (standing) => {
+    return Math.max(STANDING_BOUNDS.MIN, Math.min(STANDING_BOUNDS.MAX, standing));
 };
 
 /**

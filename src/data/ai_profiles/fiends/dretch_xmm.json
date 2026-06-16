@@ -1,0 +1,27 @@
+{
+  "id": "dretch_xmm",
+  "name": "Dretch",
+  "source": "XMM",
+  "type": "fiend",
+  "role": "brute",
+  "behavior_tree": "goblin_br_follow_attack_bt",
+  "weights": {
+    "damage": 1.0,
+    "survivability": 0.6,
+    "tactical": 0.5,
+    "risk": 0.3,
+    "resource": 0.6,
+    "positioning": 0.8,
+    "cohesion": 2.0,
+    "crowding": 1.8,
+    "control": 0.5
+  },
+  "tactics": {
+    "target_priorities": ["closest"],
+    "retreat_threshold": 0.05,
+    "preferred_distance": 1,
+    "avoid_oas": false,
+    "seek_flanking": false
+  },
+  "triggers": []
+}

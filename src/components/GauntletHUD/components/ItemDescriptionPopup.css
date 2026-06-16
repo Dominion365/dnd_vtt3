@@ -1,0 +1,596 @@
+/**
+ * ItemDescriptionPopup.css
+ * Styles for item description popup in GauntletHUD
+ */
+
+/* Backdrop - transparent to show HUD behind */
+.item-popup-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: transparent;
+  z-index: 10000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  pointer-events: none; /* Allow clicks to pass through to elements below */
+}
+
+/* Keep popup itself interactive */
+.item-popup-backdrop .item-description-popup {
+  pointer-events: auto;
+}
+
+/* Main popup container */
+.item-description-popup {
+  position: fixed;
+  width: 380px;
+  max-width: 90vw;
+  max-height: 70vh;
+  background: linear-gradient(135deg, rgba(30, 30, 40, 0.98) 0%, rgba(20, 20, 30, 0.98) 100%);
+  border: 1px solid rgba(150, 120, 200, 0.4);
+  border-radius: 12px;
+  box-shadow: 
+    0 8px 32px rgba(0, 0, 0, 0.6),
+    0 0 20px rgba(150, 120, 200, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: itemPopupFadeIn 0.2s ease-out;
+}
+
+@keyframes itemPopupFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Position classes for different HUD corners */
+.item-description-popup.bottomLeft {
+  left: 420px;
+  bottom: 100px;
+}
+
+.item-description-popup.bottomRight {
+  right: 420px;
+  bottom: 100px;
+}
+
+.item-description-popup.topLeft {
+  left: 420px;
+  top: 100px;
+}
+
+.item-description-popup.topRight {
+  right: 420px;
+  top: 100px;
+}
+
+/* Rotated for top HUD corners */
+.item-description-popup.rotated {
+  transform: rotate(180deg);
+  /* Improve rendering quality for rotated content */
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transform-style: preserve-3d;
+}
+
+.item-description-popup.rotated .item-popup-content,
+.item-description-popup.rotated .item-popup-header,
+.item-description-popup.rotated .item-popup-footer,
+.item-description-popup.rotated .item-popup-rarity {
+  transform: rotate(180deg);
+}
+
+/* Header */
+.item-popup-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background: linear-gradient(90deg, rgba(100, 80, 150, 0.3) 0%, rgba(60, 50, 80, 0.3) 100%);
+  border-bottom: 1px solid rgba(150, 120, 200, 0.3);
+}
+
+/* Draggable header styling */
+.item-popup-header.draggable {
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.item-popup-header.draggable:active {
+  cursor: grabbing;
+}
+
+/* Custom position class - override default positioning when dragged */
+.item-description-popup.custom-position {
+  /* Remove corner-specific positioning */
+  left: auto;
+  right: auto;
+  top: auto;
+  bottom: auto;
+}
+
+/* Dragging state */
+.item-description-popup.dragging {
+  opacity: 0.95;
+  box-shadow: 
+    0 12px 48px rgba(0, 0, 0, 0.7),
+    0 0 30px rgba(150, 120, 200, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transition: none;
+}
+
+/* Rarity-based header colors */
+.item-popup-header.common {
+  background: linear-gradient(90deg, rgba(100, 100, 100, 0.3) 0%, rgba(60, 60, 60, 0.3) 100%);
+  border-bottom-color: rgba(150, 150, 150, 0.3);
+}
+
+.item-popup-header.uncommon {
+  background: linear-gradient(90deg, rgba(50, 150, 50, 0.3) 0%, rgba(30, 80, 30, 0.3) 100%);
+  border-bottom-color: rgba(100, 200, 100, 0.3);
+}
+
+.item-popup-header.rare {
+  background: linear-gradient(90deg, rgba(50, 100, 200, 0.3) 0%, rgba(30, 60, 120, 0.3) 100%);
+  border-bottom-color: rgba(100, 150, 255, 0.3);
+}
+
+.item-popup-header.very-rare {
+  background: linear-gradient(90deg, rgba(150, 50, 200, 0.3) 0%, rgba(80, 30, 120, 0.3) 100%);
+  border-bottom-color: rgba(200, 100, 255, 0.3);
+}
+
+.item-popup-header.legendary {
+  background: linear-gradient(90deg, rgba(200, 150, 50, 0.3) 0%, rgba(120, 80, 30, 0.3) 100%);
+  border-bottom-color: rgba(255, 200, 100, 0.3);
+}
+
+.item-popup-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+}
+
+.item-popup-icon {
+  font-size: 1.5rem;
+  flex-shrink: 0;
+}
+
+.item-popup-name {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.item-popup-custom-badge {
+  background: linear-gradient(135deg, #FFD700, #FFA500);
+  color: #1a1a1a;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: bold;
+  margin-left: 6px;
+  animation: sparkle 2s infinite;
+}
+
+/* Merchant Item Badge */
+.item-popup-merchant-badge {
+  background: linear-gradient(135deg, #4CAF50, #2E7D32);
+  color: white;
+  padding: 8px 12px;
+  border-radius: 6px;
+  text-align: center;
+  font-weight: bold;
+  margin-bottom: 12px;
+  border: 2px solid #81C784;
+  box-shadow: 0 2px 8px rgba(76, 175, 80, 0.3);
+}
+
+/* Merchant Section */
+.item-popup-merchant-section {
+  background: rgba(76, 175, 80, 0.1);
+  border: 1px solid #4CAF50;
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 16px;
+}
+
+.item-popup-section-title.merchant {
+  color: #4CAF50;
+  border-bottom-color: #4CAF50;
+}
+
+/* Merchant-specific modifications */
+.item-popup-mod-group.merchant {
+  background: rgba(76, 175, 80, 0.15);
+  border-left: 3px solid #4CAF50;
+  padding: 8px;
+  margin: 8px 0;
+  border-radius: 4px;
+}
+
+.item-popup-mod-item.skill.merchant {
+  background: linear-gradient(135deg, #4CAF50, #2E7D32);
+  color: white;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+.item-popup-mod-item.crowd-favor.merchant {
+  background: linear-gradient(135deg, #FF9800, #F57C00);
+  color: white;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+/* Loading indicator */
+.loading-indicator {
+  font-size: 11px;
+  color: #888;
+  font-style: italic;
+  margin-left: 4px;
+}
+
+/* Enhanced rarity colors for merchant items */
+.item-popup-header.merchant {
+  border: 2px solid #4CAF50;
+  box-shadow: 0 0 10px rgba(76, 175, 80, 0.3);
+}
+
+/* Animation for merchant benefits */
+@keyframes merchantGlow {
+  0%, 100% { box-shadow: 0 0 5px rgba(76, 175, 80, 0.5); }
+  50% { box-shadow: 0 0 15px rgba(76, 175, 80, 0.8); }
+}
+
+.item-popup-merchant-section {
+  animation: merchantGlow 3s infinite;
+}
+
+.item-popup-close {
+  background: rgba(200, 100, 100, 0.3);
+  border: 1px solid rgba(200, 100, 100, 0.4);
+  border-radius: 4px;
+  color: #fff;
+  width: 28px;
+  height: 28px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.item-popup-close:hover {
+  background: rgba(200, 100, 100, 0.5);
+  transform: scale(1.1);
+}
+
+/* Rarity badge */
+.item-popup-rarity {
+  text-align: center;
+  padding: 4px 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.item-popup-rarity.common {
+  color: #aaa;
+  background: rgba(100, 100, 100, 0.2);
+}
+
+.item-popup-rarity.uncommon {
+  color: #4ade80;
+  background: rgba(50, 150, 50, 0.2);
+}
+
+.item-popup-rarity.rare {
+  color: #60a5fa;
+  background: rgba(50, 100, 200, 0.2);
+}
+
+.item-popup-rarity.very-rare {
+  color: #c084fc;
+  background: rgba(150, 50, 200, 0.2);
+}
+
+.item-popup-rarity.legendary {
+  color: #fbbf24;
+  background: rgba(200, 150, 50, 0.2);
+}
+
+/* Content area */
+.item-popup-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Sections */
+.item-popup-section {
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.item-popup-section.custom-mods {
+  background: rgba(200, 150, 50, 0.1);
+  border: 1px solid rgba(200, 150, 50, 0.2);
+}
+
+.item-popup-section-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: rgba(200, 180, 255, 0.9);
+  margin: 0 0 8px 0;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(150, 120, 200, 0.2);
+}
+
+/* Stat rows */
+.item-popup-stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 0;
+  font-size: 0.85rem;
+}
+
+.item-popup-stat-row.bonus {
+  background: rgba(100, 200, 100, 0.1);
+  padding: 4px 8px;
+  border-radius: 4px;
+  margin: 2px -8px;
+}
+
+.item-popup-stat-label {
+  color: rgba(200, 200, 220, 0.7);
+}
+
+.item-popup-stat-value {
+  color: #fff;
+  font-weight: 500;
+}
+
+.item-popup-stat-value.bonus {
+  color: #4ade80;
+}
+
+.item-popup-stat-value.warning {
+  color: #f97316;
+}
+
+/* Properties */
+.item-popup-properties {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.item-popup-property {
+  font-size: 0.8rem;
+  color: rgba(220, 220, 240, 0.9);
+  line-height: 1.4;
+}
+
+.item-popup-property.mastery {
+  color: rgba(200, 150, 255, 0.9);
+}
+
+.item-popup-property strong {
+  color: #fff;
+}
+
+/* Tags */
+.item-popup-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 0;
+}
+
+.item-popup-tag {
+  font-size: 0.75rem;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: rgba(100, 100, 150, 0.3);
+  color: rgba(220, 220, 255, 0.9);
+}
+
+.item-popup-tag.concentration {
+  background: rgba(200, 150, 50, 0.3);
+  color: #fbbf24;
+}
+
+.item-popup-tag.ritual {
+  background: rgba(100, 150, 200, 0.3);
+  color: #60a5fa;
+}
+
+/* Description text */
+.item-popup-description {
+  font-size: 0.85rem;
+  color: rgba(220, 220, 240, 0.9);
+  line-height: 1.5;
+}
+
+.item-popup-description p {
+  margin: 0 0 8px 0;
+}
+
+.item-popup-description p:last-child {
+  margin-bottom: 0;
+}
+
+.item-popup-description.higher-level {
+  color: rgba(200, 180, 255, 0.9);
+  font-style: italic;
+}
+
+.item-popup-description.lore {
+  color: rgba(180, 180, 200, 0.8);
+  font-style: italic;
+}
+
+.item-popup-loading {
+  color: rgba(200, 200, 220, 0.6);
+  font-style: italic;
+  text-align: center;
+  padding: 20px;
+}
+
+/* Custom modifications section */
+.item-popup-mod-group {
+  margin-bottom: 8px;
+}
+
+.item-popup-mod-group:last-child {
+  margin-bottom: 0;
+}
+
+.item-popup-mod-label {
+  font-size: 0.8rem;
+  color: rgba(200, 180, 100, 0.9);
+  display: block;
+  margin-bottom: 4px;
+}
+
+.item-popup-mod-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.item-popup-mod-item {
+  font-size: 0.75rem;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: rgba(200, 150, 50, 0.2);
+  color: #fbbf24;
+}
+
+.item-popup-mod-item.skill {
+  background: rgba(100, 200, 100, 0.2);
+  color: #4ade80;
+}
+
+.item-popup-mod-item.crowd-favor {
+  background: rgba(200, 100, 200, 0.2);
+  color: #e879f9;
+}
+
+.item-popup-mod-item.enchantment {
+  background: rgba(100, 150, 255, 0.2);
+  color: #60a5fa;
+}
+
+.item-popup-generated-by {
+  font-size: 0.7rem;
+  color: rgba(150, 150, 180, 0.6);
+  font-style: italic;
+  margin-top: 8px;
+}
+
+/* Spell scroll specific */
+.item-popup-spell-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid rgba(150, 120, 200, 0.2);
+}
+
+.item-popup-spell-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: rgba(100, 100, 150, 0.3);
+}
+
+.item-popup-spell-info {
+  flex: 1;
+}
+
+.item-popup-spell-level {
+  font-size: 0.9rem;
+  color: rgba(200, 180, 255, 0.9);
+  font-weight: 500;
+}
+
+/* Footer */
+.item-popup-footer {
+  padding: 8px 16px;
+  font-size: 0.7rem;
+  color: rgba(150, 150, 180, 0.6);
+  background: rgba(0, 0, 0, 0.2);
+  border-top: 1px solid rgba(150, 120, 200, 0.2);
+  text-align: center;
+}
+
+/* Responsive adjustments */
+@media (max-width: 900px) {
+  .item-description-popup {
+    width: 320px;
+  }
+  
+  .item-description-popup.bottomLeft,
+  .item-description-popup.topLeft {
+    left: 360px;
+  }
+  
+  .item-description-popup.bottomRight,
+  .item-description-popup.topRight {
+    right: 360px;
+  }
+}
+
+@media (max-width: 768px) {
+  .item-description-popup {
+    width: 90vw;
+    max-width: 350px;
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%);
+  }
+  
+  .item-description-popup.rotated {
+    transform: translateX(-50%) rotate(180deg);
+  }
+  
+  .item-description-popup.bottomLeft,
+  .item-description-popup.bottomRight {
+    bottom: 60px;
+  }
+  
+  .item-description-popup.topLeft,
+  .item-description-popup.topRight {
+    top: 60px;
+  }
+}

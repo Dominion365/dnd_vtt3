@@ -7,68 +7,68 @@
 
 import React, { useState, useMemo } from 'react';
 import { useGauntlet } from '../../../../context/GauntletContext';
-import { 
-  FACTION_DATA, 
-  getAvailableMissions, 
+import {
+  FACTION_DATA,
+  getAvailableMissions,
   getMissionById,
   getStandingLabel,
-  getStandingColor 
+  getStandingColor
 } from './SponsorDialogueData';
 import './SponsorMissionPanel.css';
 
-const SponsorMissionPanel = ({ 
-  character, 
+const SponsorMissionPanel = ({
+  character,
   onClose,
   onMissionSelected,
   corner = 'bottomLeft'
 }) => {
-  const { 
-    state, 
+  const {
+    state,
     selectFactionMission,
-    updateFactionStanding 
+    updateFactionStanding
   } = useGauntlet();
-  
+
   const [selectedFaction, setSelectedFaction] = useState(null);
   const [selectedMission, setSelectedMission] = useState(null);
   const [confirmingAbandon, setConfirmingAbandon] = useState(false);
-  
+
   const factionStandings = state.factionStandings || {};
   const playerMissions = state.playerMissions || {};
   const currentMission = playerMissions[character?.id];
-  
+
   // Check if player already has an active mission
-  const hasActiveMission = currentMission?.selectedMission && 
-                           currentMission?.missionStatus === 'pending';
-  
+  const hasActiveMission = currentMission?.selectedMission &&
+    currentMission?.missionStatus === 'pending';
+
   // Get available factions (not hostile)
   const availableFactions = useMemo(() => {
     return Object.values(FACTION_DATA).filter(faction => {
-      const standing = factionStandings[faction.id] || 10;
+      const standing = factionStandings[faction.id] || 0;
       return standing > -50; // Can't take missions from hostile factions
     });
   }, [factionStandings]);
-  
+
   // Get available missions for selected faction
   const availableMissions = useMemo(() => {
     if (!selectedFaction) return [];
-    const standing = factionStandings[selectedFaction] || 10;
+    const standing = factionStandings[selectedFaction] || 0;
     return getAvailableMissions(selectedFaction, standing);
   }, [selectedFaction, factionStandings]);
-  
+
   const handleFactionSelect = (factionId) => {
     setSelectedFaction(factionId);
     setSelectedMission(null);
   };
-  
+
   const handleMissionSelect = (mission) => {
     setSelectedMission(mission);
   };
-  
+
   const handleAcceptMission = () => {
     if (!selectedFaction || !selectedMission || !character?.id) return;
-    
+
     selectFactionMission(character.id, selectedFaction, selectedMission.id);
-    
+
     if (onMissionSelected) {
       onMissionSelected({
         characterId: character.id,
@@ -77,22 +77,22 @@ const SponsorMissionPanel = ({
         mission: selectedMission
       });
     }
-    
+
     onClose();
   };
-  
+
   const handleAbandonMission = () => {
     if (!character?.id || !currentMission?.selectedFaction) return;
-    
+
     // Apply standing penalty
     updateFactionStanding(currentMission.selectedFaction, -5);
-    
+
     // Clear the mission
     selectFactionMission(character.id, null, null);
-    
+
     setConfirmingAbandon(false);
   };
-  
+
   const getDifficultyColor = (difficulty) => {
     switch (difficulty) {
       case 'easy': return '#4ade80';
@@ -106,29 +106,29 @@ const SponsorMissionPanel = ({
       default: return '#9ca3af';
     }
   };
-  
+
   const getDifficultyLabel = (difficulty) => {
     return difficulty.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
   };
-  
+
   const isRotated = corner === 'topLeft' || corner === 'topRight';
-  
+
   // Render active mission view
   if (hasActiveMission) {
     const activeFaction = FACTION_DATA[currentMission.selectedFaction];
     const activeMissionData = getMissionById(currentMission.selectedMission);
-    
+
     return (
       <div className={`sponsor-mission-panel ${isRotated ? 'rotated' : ''}`}>
         <div className="mission-panel-header">
           <h2>🎯 Active Mission</h2>
           <button className="close-btn" onClick={onClose}>✕</button>
         </div>
-        
+
         <div className="active-mission-content">
-          <div 
+          <div
             className="active-faction-banner"
-            style={{ 
+            style={{
               '--faction-color': activeFaction?.colors?.primary,
               '--faction-glow': activeFaction?.colors?.glow
             }}
@@ -136,11 +136,11 @@ const SponsorMissionPanel = ({
             <span className="faction-icon">{activeFaction?.icon}</span>
             <span className="faction-name">{activeFaction?.shortName}</span>
           </div>
-          
+
           <div className="mission-card active">
             <div className="mission-header">
               <span className="mission-name">{activeMissionData?.name}</span>
-              <span 
+              <span
                 className="difficulty-badge"
                 style={{ color: getDifficultyColor(activeMissionData?.difficulty) }}
               >
@@ -167,13 +167,13 @@ const SponsorMissionPanel = ({
               <span>In Progress - Complete in next combat</span>
             </div>
           </div>
-          
+
           <p className="abandon-warning">
             Complete your mission in the next combat, or abandon it below.
           </p>
-          
+
           {!confirmingAbandon ? (
-            <button 
+            <button
               className="abandon-btn"
               onClick={() => setConfirmingAbandon(true)}
             >
@@ -194,7 +194,7 @@ const SponsorMissionPanel = ({
       </div>
     );
   }
-  
+
   // Render mission selection view
   return (
     <div className={`sponsor-mission-panel ${isRotated ? 'rotated' : ''}`}>
@@ -202,22 +202,22 @@ const SponsorMissionPanel = ({
         <h2>🎯 Sponsor Missions</h2>
         <button className="close-btn" onClick={onClose}>✕</button>
       </div>
-      
+
       <div className="mission-panel-content">
         {/* Faction Selection */}
         <div className="faction-selection">
           <h3>Choose a Sponsor</h3>
           <div className="faction-grid">
             {availableFactions.map(faction => {
-              const standing = factionStandings[faction.id] || 10;
+              const standing = factionStandings[faction.id] || 0;
               const isSelected = selectedFaction === faction.id;
-              
+
               return (
-                <div 
+                <div
                   key={faction.id}
                   className={`faction-card ${isSelected ? 'selected' : ''}`}
                   onClick={() => handleFactionSelect(faction.id)}
-                  style={{ 
+                  style={{
                     '--faction-color': faction.colors.primary,
                     '--faction-secondary': faction.colors.secondary,
                     '--faction-glow': faction.colors.glow
@@ -225,7 +225,7 @@ const SponsorMissionPanel = ({
                 >
                   <span className="faction-icon">{faction.icon}</span>
                   <span className="faction-name">{faction.shortName}</span>
-                  <span 
+                  <span
                     className="faction-standing"
                     style={{ color: getStandingColor(standing) }}
                   >
@@ -236,7 +236,7 @@ const SponsorMissionPanel = ({
             })}
           </div>
         </div>
-        
+
         {/* Mission Selection */}
         {selectedFaction && (
           <div className="mission-selection">
@@ -244,16 +244,16 @@ const SponsorMissionPanel = ({
             <div className="mission-list">
               {availableMissions.map(mission => {
                 const isSelected = selectedMission?.id === mission.id;
-                
+
                 return (
-                  <div 
+                  <div
                     key={mission.id}
                     className={`mission-card ${isSelected ? 'selected' : ''}`}
                     onClick={() => handleMissionSelect(mission)}
                   >
                     <div className="mission-header">
                       <span className="mission-name">{mission.name}</span>
-                      <span 
+                      <span
                         className="difficulty-badge"
                         style={{ color: getDifficultyColor(mission.difficulty) }}
                       >
@@ -281,7 +281,7 @@ const SponsorMissionPanel = ({
             </div>
           </div>
         )}
-        
+
         {/* No Faction Selected */}
         {!selectedFaction && (
           <div className="no-faction-selected">
@@ -293,11 +293,11 @@ const SponsorMissionPanel = ({
           </div>
         )}
       </div>
-      
+
       {/* Action Buttons */}
       <div className="mission-actions">
         <button onClick={onClose}>Cancel</button>
-        <button 
+        <button
           className="accept-btn"
           onClick={handleAcceptMission}
           disabled={!selectedMission}

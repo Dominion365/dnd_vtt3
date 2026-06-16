@@ -94,6 +94,103 @@
   color: var(--color-success);
 }
 
+/* Personal Mission Widget */
+.personal-mission-widget {
+  background: linear-gradient(135deg, rgba(155, 89, 182, 0.3), rgba(142, 68, 173, 0.2));
+  border: 1px solid rgba(155, 89, 182, 0.6);
+  border-radius: 6px;
+  padding: 6px 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.personal-mission-widget:hover {
+  background: linear-gradient(135deg, rgba(155, 89, 182, 0.4), rgba(142, 68, 173, 0.3));
+  border-color: rgba(155, 89, 182, 0.8);
+  transform: scale(1.02);
+}
+
+.personal-mission-widget.completed {
+  background: linear-gradient(135deg, rgba(46, 204, 113, 0.3), rgba(39, 174, 96, 0.2));
+  border-color: rgba(46, 204, 113, 0.6);
+}
+
+.personal-mission-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.personal-mission-icon {
+  font-size: 14px;
+}
+
+.personal-mission-name {
+  flex: 1;
+  font-size: 11px;
+  font-weight: 600;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.personal-mission-difficulty {
+  font-size: 9px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.personal-mission-difficulty.easy {
+  background: rgba(46, 204, 113, 0.3);
+  color: #2ecc71;
+}
+
+.personal-mission-difficulty.medium {
+  background: rgba(241, 196, 15, 0.3);
+  color: #f1c40f;
+}
+
+.personal-mission-difficulty.hard {
+  background: rgba(231, 76, 60, 0.3);
+  color: #e74c3c;
+}
+
+.personal-mission-progress-bar {
+  position: relative;
+  height: 14px;
+  background: rgba(0, 0, 0, 0.4);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.personal-mission-progress-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  background: linear-gradient(90deg, #9b59b6, #8e44ad);
+  transition: width 0.3s ease;
+}
+
+.personal-mission-widget.completed .personal-mission-progress-fill {
+  background: linear-gradient(90deg, #2ecc71, #27ae60);
+}
+
+.personal-mission-progress-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 10px;
+  font-weight: 600;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
 /* Action Economy Tracker */
 .action-economy-tracker {
   display: flex;

@@ -11,7 +11,7 @@
  * - Real input field connection with value sync
  */
 
-import { useState, useCallback, useEffect, useRef } from 'react';
+import { useState, useCallback, useEffect, useRef, useMemo } from 'react';
 import { useGame } from '../context/GameContext/index';
 
 // Detect if device supports touch
@@ -25,16 +25,61 @@ const isTouchDevice = () => {
   );
 };
 
+// Helper to determine if an element is a text-like input that should trigger the keyboard
+const isTextLikeInput = (el) => {
+  if (!el || !(el instanceof HTMLElement)) return false;
+
+  // Exclude disabled or readonly
+  if (el.disabled || el.readOnly) return false;
+
+  const tagName = el.tagName.toUpperCase();
+
+  // Textareas are always text-like
+  if (tagName === 'TEXTAREA') return true;
+
+  // Contenteditable elements are text-like
+  if (el.contentEditable === 'true' || el.getAttribute('contenteditable') === 'true') {
+    // Avoid double-attaching to our own keyboard input or other designated "no-auto" areas
+    if (el.closest('.touch-keyboard') || el.closest('.no-auto-keyboard')) return false;
+    return true;
+  }
+
+  // For inputs, filter by type (Whitelist approach is safer)
+  if (tagName === 'INPUT') {
+    const type = el.getAttribute('type')?.toLowerCase() || el.type?.toLowerCase() || 'text';
+    const textTypes = ['text', 'number', 'email', 'password', 'search', 'tel', 'url'];
+
+    // Explicitly exclude common non-text types as a double-safety
+    if (['checkbox', 'radio', 'range', 'button', 'submit', 'reset', 'file', 'color'].includes(type)) {
+      return false;
+    }
+
+    return textTypes.includes(type);
+  }
+
+  return false;
+};
+
 // Auto-detect device capabilities
 const getDeviceCapabilities = () => {
   const hasTouch = isTouchDevice();
-  const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-  const isTablet = hasTouch && !/Mobile|Android|iPhone|iPod|BlackBerry|IEMobile/i.test(navigator.userAgent);
-  
+  const ua = navigator.userAgent;
+
+  // Refined detection to distinguish between Mobile/Tablet and Touch-screen Desktops
+  const isMobile = /Android|webOS|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+  const isIPad = /iPad/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isAndroidTablet = /Android/i.test(ua) && !/Mobile/i.test(ua);
+
+  const isTablet = isIPad || isAndroidTablet;
+
+  // Explicitly detect Desktop OS even if they have touch
+  const isDesktop = /Windows NT|Macintosh|Linux/i.test(ua) && !isMobile && !isTablet;
+
   return {
     hasTouch,
     isMobile,
     isTablet,
+    isDesktop,
     hasAccelerometer: 'DeviceMotionEvent' in window,
     hasGyroscope: 'DeviceOrientationEvent' in window
   };
@@ -46,20 +91,20 @@ export const useGlobalTouchKeyboard = () => {
   const [activeKeyboards, setActiveKeyboards] = useState(new Map()); // Track multiple keyboards
   const [focusedInputs, setFocusedInputs] = useState(new Map()); // Track focused input elements
   const keyboardIdCounter = useRef(0);
-  
+
   // Update device capabilities on resize/orientation change
   useEffect(() => {
     const handleResize = () => {
       setDeviceCapabilities(getDeviceCapabilities());
     };
-    
+
     const handleOrientationChange = () => {
       setTimeout(handleResize, 500); // Delay to handle orientation change
     };
-    
+
     window.addEventListener('resize', handleResize);
     window.addEventListener('orientationchange', handleOrientationChange);
-    
+
     return () => {
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('orientationchange', handleOrientationChange);
@@ -67,24 +112,31 @@ export const useGlobalTouchKeyboard = () => {
   }, []);
 
   // Check if touch keyboard should be enabled
-  const isTouchKeyboardEnabled = () => {
-    // Always enable if device has touch and setting is explicitly enabled
-    if (deviceCapabilities.hasTouch && state.settings.enableTouchKeyboard !== false) {
+  const checkIsEnabled = useCallback(() => {
+    // 1. Explicitly enabled in settings (Manual override)
+    if (state.settings.enableTouchKeyboard === true) {
       return true;
     }
-    
-    // Enable for Gauntlet mode regardless of setting (compatibility)
-    if (state.gauntletModeActive) {
+
+    // 2. Explicitly disabled in settings (Manual override)
+    if (state.settings.enableTouchKeyboard === false) {
+      return false;
+    }
+
+    // 3. Default behavior when setting is NOT set (null/undefined)
+
+    // Auto-enable for special modes where tabletop/TV usage is common
+    if (state.gauntletModeActive || state.demoModeActive || state.adventureModeActive) {
       return true;
     }
-    
-    // Enable for demo mode
-    if (state.demoModeActive) {
-      return true;
-    }
-    
+
+    // For regular usage (on Phone, Tablet, or PC), we default to FALSE
+    // to allow native/physical keyboards to take precedence as requested.
     return false;
-  };
+  }, [state.settings.enableTouchKeyboard, state.gauntletModeActive, state.demoModeActive, state.adventureModeActive]);
+
+  // Memoize the boolean value for stability across renders
+  const touchKeyboardEnabled = useMemo(() => checkIsEnabled(), [checkIsEnabled]);
 
   // Generate unique keyboard ID
   const generateKeyboardId = useCallback(() => {
@@ -117,86 +169,155 @@ export const useGlobalTouchKeyboard = () => {
 
   // Register input field with touch keyboard
   const registerInputField = useCallback((inputElement, options = {}) => {
-    if (!inputElement || !isTouchKeyboardEnabled() || !deviceCapabilities.hasTouch) {
+    if (!inputElement || !touchKeyboardEnabled) {
+      return;
+    }
+
+    // Skip non-text inputs (robust check)
+    if (!isTextLikeInput(inputElement)) {
+      return;
+    }
+
+    // Check if ALREADY registered to avoid double-listeners and race conditions
+    // Use the primary ID attribute as our marker
+    if (inputElement.hasAttribute('data-touch-keyboard-id')) {
       return;
     }
 
     const keyboardId = generateKeyboardId();
     const placeholder = options.placeholder || inputElement.placeholder || inputElement.id || inputElement.className || 'Input';
-    const maxLength = options.maxLength || parseInt(inputElement.getAttribute('maxlength')) || 100;
-    const position = options.position || 'bottom';
+    const maxLength = options.maxLength || parseInt(inputElement.getAttribute('maxlength') || '100');
+
+    // Auto-detect position based on screen location if not provided
+    let position = options.position;
+    if (!position) {
+      const dataAttr = inputElement.getAttribute('data-keyboard-position');
+      if (dataAttr === 'top' || dataAttr === 'bottom') {
+        position = dataAttr;
+      } else {
+        const rect = inputElement.getBoundingClientRect();
+        const screenMid = window.innerHeight / 2;
+        // Optimization: if rect.top is 0 (not in DOM yet?), default to bottom
+        position = (rect.top > 0 && rect.top < screenMid) ? 'bottom' : (rect.top >= screenMid ? 'top' : 'bottom');
+      }
+    }
+
+    // Store original inputmode to restore it later
+    const originalInputMode = inputElement.getAttribute('inputmode');
+
+    // Prevent native keyboard on touch devices ONLY if our custom touch keyboard is enabled
+    // and strictly on mobile/tablet devices. 
+    // If NOT on mobile/tablet (e.g. Touch Laptop), we only set inputmode=none if 
+    // enableTouchKeyboard is EXPLICITLY set to true to avoid dual keyboards.
+    const isActuallyMobileOrTablet = deviceCapabilities.isMobile || deviceCapabilities.isTablet;
+    const shouldHideNativeKeyboard = isActuallyMobileOrTablet || state.settings.enableTouchKeyboard === true;
+
+    if (touchKeyboardEnabled && deviceCapabilities.hasTouch && shouldHideNativeKeyboard) {
+      inputElement.setAttribute('inputmode', 'none');
+    }
+
+    // Use single attribute as the single source of truth for registration
+    inputElement.setAttribute('data-touch-keyboard-id', keyboardId);
+
+    // Detect if numeric input
+    const isNumeric = inputElement.type === 'number' || inputElement.getAttribute('inputmode') === 'numeric';
 
     // Create keyboard instance config
     const keyboardConfig = {
       id: keyboardId,
       keyboardId,
       inputElement,
-      placeholder,
-      maxLength,
-      position,
       value: inputElement.value || '',
+      placeholder: placeholder,
+      maxLength: maxLength,
+      position: position,
+      initialLayout: isNumeric ? 'numbers' : 'letters',
       autoFocus: options.autoFocus !== false,
       showCloseButton: options.showCloseButton !== false,
-      onChange: (newValue) => {
+      onChange: (valueOrUpdater) => {
         // Update input element value
         if (inputElement && inputElement.ownerDocument) {
-          // Update the actual input value
-          const nativeInputValueSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
-          nativeInputValueSetter.call(inputElement, newValue);
-          
-          // Dispatch input event to trigger React/other frameworks
-          inputElement.dispatchEvent(new Event('input', { bubbles: true }));
-        }
-        
-        // Update keyboard state
-        setActiveKeyboards(prev => {
-          const newKeyboards = new Map(prev);
-          const keyboard = newKeyboards.get(keyboardId);
-          if (keyboard) {
-            newKeyboards.set(keyboardId, { ...keyboard, value: newValue });
+          const currentValue = inputElement.value || '';
+          let newValue = typeof valueOrUpdater === 'function' ? valueOrUpdater(currentValue) : valueOrUpdater;
+
+          // Enforce maxLength
+          if (newValue.length > maxLength) {
+            newValue = newValue.slice(0, maxLength);
           }
-          return newKeyboards;
-        });
+
+          // Update the actual input value using the correct prototype setter
+          const prototype = inputElement instanceof HTMLTextAreaElement
+            ? window.HTMLTextAreaElement.prototype
+            : window.HTMLInputElement.prototype;
+
+          const nativeInputValueSetter = Object.getOwnPropertyDescriptor(prototype, 'value')?.set;
+
+          if (nativeInputValueSetter) {
+            nativeInputValueSetter.call(inputElement, newValue);
+            // Dispatch input event to trigger React/other frameworks
+            inputElement.dispatchEvent(new Event('input', { bubbles: true }));
+          } else {
+            // Fallback for elements without standard value setter (e.g. contenteditable)
+            inputElement.value = newValue;
+            inputElement.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+
+          // Update keyboard state with the resolved value
+          setActiveKeyboards(prev => {
+            const newKeyboards = new Map(prev);
+            const keyboard = newKeyboards.get(keyboardId);
+            if (keyboard) {
+              newKeyboards.set(keyboardId, { ...keyboard, value: newValue });
+            }
+            return newKeyboards;
+          });
+        }
       },
       onSubmit: (value) => {
         // Submit handler - could trigger form submission or blur
         if (inputElement && inputElement.form) {
           inputElement.form.submit();
         } else {
+          // Dispatch Enter key event for components that listen to keydown (like Chat)
+          const enterEvent = new KeyboardEvent('keydown', {
+            key: 'Enter',
+            code: 'Enter',
+            keyCode: 13,
+            which: 13,
+            bubbles: true,
+            cancelable: true
+          });
+          inputElement.dispatchEvent(enterEvent);
+
           inputElement?.blur();
         }
-        unregisterKeyboard(keyboardId);
       },
       onClose: () => {
         inputElement?.blur();
-        unregisterKeyboard(keyboardId);
       }
     };
 
     // Register the keyboard
     registerKeyboard(keyboardId, keyboardConfig);
 
-    // Track focused input
-    setFocusedInputs(prev => {
-      const newFocused = new Map(prev);
-      newFocused.set(inputElement, keyboardId);
-      return newFocused;
-    });
-
     // Handle input events
     const handleInput = () => {
-      // Update keyboard value when input changes
-      setActiveKeyboards(prev => {
-        const newKeyboards = new Map(prev);
-        const keyboard = newKeyboards.get(keyboardId);
-        if (keyboard) {
-          newKeyboards.set(keyboardId, { ...keyboard, value: inputElement.value || '' });
-        }
-        return newKeyboards;
-      });
+      // Passive sync – TouchKeyboard now handles display updates locally
     };
 
     const handleFocus = () => {
+      // Robust re-verify it's still a text-like input at focus time
+      if (!isTextLikeInput(inputElement)) {
+        return;
+      }
+
+      // Track focused input
+      setFocusedInputs(prev => {
+        const newFocused = new Map(prev);
+        newFocused.set(inputElement, keyboardId);
+        return newFocused;
+      });
+
       // Keyboard already registered, just update state
       setActiveKeyboards(prev => {
         const newKeyboards = new Map(prev);
@@ -217,10 +338,14 @@ export const useGlobalTouchKeyboard = () => {
             newFocused.delete(inputElement);
             return newFocused;
           });
-          unregisterKeyboard(keyboardId);
         }
       }, 200);
     };
+
+    // Handle autoFocus if requested
+    if (options.autoFocus) {
+      handleFocus();
+    }
 
     // Add event listeners
     inputElement.addEventListener('input', handleInput);
@@ -232,6 +357,14 @@ export const useGlobalTouchKeyboard = () => {
       inputElement.removeEventListener('input', handleInput);
       inputElement.removeEventListener('focus', handleFocus);
       inputElement.removeEventListener('blur', handleBlur);
+      inputElement.removeAttribute('data-touch-keyboard-id');
+
+      if (originalInputMode) {
+        inputElement.setAttribute('inputmode', originalInputMode);
+      } else {
+        inputElement.removeAttribute('inputmode');
+      }
+
       setFocusedInputs(prev => {
         const newFocused = new Map(prev);
         newFocused.delete(inputElement);
@@ -239,7 +372,7 @@ export const useGlobalTouchKeyboard = () => {
       });
       unregisterKeyboard(keyboardId);
     };
-  }, [isTouchKeyboardEnabled, deviceCapabilities.hasTouch, generateKeyboardId, registerKeyboard, unregisterKeyboard]);
+  }, [touchKeyboardEnabled, deviceCapabilities, generateKeyboardId, registerKeyboard, unregisterKeyboard, state.settings.enableTouchKeyboard]);
 
   // Unregister input field
   const unregisterInputField = useCallback((inputElement) => {
@@ -259,23 +392,28 @@ export const useGlobalTouchKeyboard = () => {
     // Return the most recently focused input
     const entries = Array.from(focusedInputs.entries());
     if (entries.length === 0) return null;
-    
+
     const [inputElement, keyboardId] = entries[entries.length - 1];
     const keyboard = activeKeyboards.get(keyboardId);
-    
-    if (!keyboard) return null;
+
+    if (!keyboard || !inputElement) return null;
+
+    // Apply global position override if set
+    const globalPositionMode = state.settings.touchKeyboardPositionMode || 'auto';
+    const effectivePosition = globalPositionMode !== 'auto' ? globalPositionMode : keyboard.position;
 
     return {
-      value: keyboard.value || '',
+      inputElement, // Pass the raw element for direct reading
       onChange: keyboard.onChange,
       onSubmit: keyboard.onSubmit,
       onClose: keyboard.onClose,
       placeholder: keyboard.placeholder,
       maxLength: keyboard.maxLength,
       keyboardId: keyboard.keyboardId,
-      position: keyboard.position
+      position: effectivePosition,
+      initialLayout: keyboard.initialLayout
     };
-  }, [focusedInputs, activeKeyboards]);
+  }, [focusedInputs, activeKeyboards, state.settings.touchKeyboardPositionMode]);
 
   // Clear focused input
   const clearFocusedInput = useCallback(() => {
@@ -288,55 +426,56 @@ export const useGlobalTouchKeyboard = () => {
   }, [focusedInputs]);
 
   // Auto-attach to common input patterns
-  const autoAttachToInputs = useCallback((selector = 'input, textarea, [contenteditable]') => {
-    if (!isTouchKeyboardEnabled() || !deviceCapabilities.hasTouch) {
-      return () => {};
+  const autoAttachToInputs = useCallback((selector = 'input[type="text"], input[type="number"], input[type="email"], input[type="password"], input[type="search"], input[type="tel"], input[type="url"], input:not([type]), textarea, [contenteditable="true"]') => {
+    if (!touchKeyboardEnabled) {
+      return () => { };
     }
 
     const inputs = document.querySelectorAll(selector);
     const cleanupFunctions = [];
 
-    inputs.forEach((input, index) => {
+    inputs.forEach((input) => {
       // Skip if already attached or if it's in a touch-friendly component
-      if (input.hasAttribute('data-touch-keyboard-registered') || 
-          input.closest('.touch-keyboard') ||
-          input.closest('.no-auto-keyboard')) {
+      if (input.hasAttribute('data-touch-keyboard-id') ||
+        input.closest('.touch-keyboard') ||
+        input.closest('.no-auto-keyboard')) {
         return;
       }
 
       const cleanup = registerInputField(input, {
-        position: index % 2 === 0 ? 'bottom' : 'top', // Alternate positions
         autoFocus: false,
         placeholder: input.getAttribute('placeholder') || '',
-        maxLength: parseInt(input.getAttribute('maxlength')) || 100
+        maxLength: parseInt(input.getAttribute('maxlength') || '100')
       });
 
       if (cleanup) {
         cleanupFunctions.push(cleanup);
-        input.setAttribute('data-touch-keyboard-registered', 'true');
       }
     });
 
     // Return cleanup function
     return () => {
       cleanupFunctions.forEach(cleanup => cleanup());
-      inputs.forEach(input => {
-        input.removeAttribute('data-touch-keyboard-registered');
-      });
     };
-  }, [isTouchKeyboardEnabled, deviceCapabilities.hasTouch, registerInputField]);
+  }, [touchKeyboardEnabled, registerInputField]);
 
-  // Get optimal keyboard position based on context
   const getOptimalPosition = useCallback((context = {}) => {
-    const { 
+    const {
       isGauntletMode = state.gauntletModeActive,
-      playerPosition = 'bottom',
+      element = null,
       screenPosition = 'center'
     } = context;
 
+    // If element is provided, use its screen position
+    if (element) {
+      const rect = element.getBoundingClientRect();
+      const screenMid = window.innerHeight / 2;
+      return rect.top < screenMid ? 'bottom' : 'top';
+    }
+
     if (isGauntletMode) {
-      // In Gauntlet mode, use dual orientation based on player position
-      return playerPosition === 'top' ? 'top' : 'bottom';
+      // In Gauntlet mode, default based on common patterns if no element
+      return 'bottom';
     }
 
     // For other modes, use screen position
@@ -345,7 +484,7 @@ export const useGlobalTouchKeyboard = () => {
 
   // Settings helper
   const updateTouchKeyboardSettings = useCallback((settings) => {
-    updateSettings({ 
+    updateSettings({
       enableTouchKeyboard: settings.enableTouchKeyboard,
       touchSensitivity: settings.touchSensitivity,
       enableTouchGestures: settings.enableTouchGestures,
@@ -358,39 +497,39 @@ export const useGlobalTouchKeyboard = () => {
   const getDeviceInfo = useCallback(() => {
     return {
       ...deviceCapabilities,
-      touchKeyboardEnabled: isTouchKeyboardEnabled(),
+      touchKeyboardEnabled: touchKeyboardEnabled,
       activeKeyboardCount: activeKeyboards.size,
       focusedInputsCount: focusedInputs.size,
       isTouchKeyboardEnabledGlobally: state.settings.enableTouchKeyboard !== false,
       gauntletModeActive: state.gauntletModeActive,
       demoModeActive: state.demoModeActive
     };
-  }, [deviceCapabilities, isTouchKeyboardEnabled, activeKeyboards.size, focusedInputs.size, state.settings.enableTouchKeyboard, state.gauntletModeActive, state.demoModeActive]);
+  }, [deviceCapabilities, touchKeyboardEnabled, activeKeyboards.size, focusedInputs.size, state.settings.enableTouchKeyboard, state.gauntletModeActive, state.demoModeActive]);
 
   return {
     // Core functionality
-    isTouchKeyboardEnabled: isTouchKeyboardEnabled(),
+    isTouchKeyboardEnabled: touchKeyboardEnabled,
     deviceCapabilities,
     activeKeyboards: Array.from(activeKeyboards.values()),
-    
+
     // Input field management
     registerInputField,
     unregisterInputField,
     getFocusedInput,
     clearFocusedInput,
-    
+
     // Legacy compatibility
     autoAttachToInputs,
     showKeyboard: registerInputField, // Alias for compatibility
     attachToInput: registerInputField, // Alias for compatibility
     registerKeyboard,
     unregisterKeyboard,
-    
+
     // Utility functions
     getOptimalPosition,
     updateTouchKeyboardSettings,
     getDeviceInfo,
-    
+
     // State helpers
     hasActiveKeyboards: activeKeyboards.size > 0,
     hasFocusedInputs: focusedInputs.size > 0,

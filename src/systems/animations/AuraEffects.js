@@ -72,43 +72,122 @@ export const renderSpiritGuardians = (ctx, params, progress, gridSize, offsetX, 
 export const renderSpellChargeAura = (ctx, params, progress, gridSize, offsetX, offsetY) => {
     const x = params.x * gridSize + offsetX;
     const y = params.y * gridSize + offsetY;
-    const maxRadius = gridSize * 1.5;
+    
+    // Ring radius - orbit AROUND the token, not inside it
+    // Token is roughly gridSize * 0.4 in radius, so orbit outside that
+    const innerRadius = gridSize * 0.55; // Just outside the token
+    const outerRadius = gridSize * 0.75; // Outer edge of orbit ring
 
-    // Pulsing intensity: fade in -> sustain -> fade out
-    const intensity = progress < 0.3 ? progress / 0.3 : (progress > 0.7 ? (1 - progress) / 0.3 : 1);
-    const currentRadius = maxRadius * (0.5 + intensity * 0.5); // Pulse between 50-100% size
+    // Growing intensity - starts weak, grows stronger throughout the animation
+    // Eased curve for more dramatic buildup
+    const intensity = Math.pow(progress, 0.7); // Grows from 0 to 1, faster at start
+    const opacity = Math.min(1, intensity * 1.2); // Slightly boost opacity
+    
+    // Rotation speed increases as spell charges
+    const rotationSpeed = 2 + progress * 6; // Gets faster over time
+    const rotation = progress * Math.PI * rotationSpeed;
 
     ctx.save();
-    ctx.globalAlpha = intensity * 0.8;
 
-    // Outer glow
-    const gradient = ctx.createRadialGradient(x, y, 0, x, y, currentRadius);
-    gradient.addColorStop(0, params.color || '#00ffff');
-    gradient.addColorStop(0.7, params.secondaryColor || '#ffffff');
-    gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    // Outer ring glow (grows with intensity) - positioned AROUND the token
+    if (intensity > 0.1) {
+        const glowRadius = outerRadius + (intensity * gridSize * 0.3);
+        const glowGradient = ctx.createRadialGradient(x, y, innerRadius * 0.8, x, y, glowRadius);
+        glowGradient.addColorStop(0, 'rgba(0, 0, 0, 0)'); // Transparent center - don't cover token
+        glowGradient.addColorStop(0.3, `rgba(${hexToRgbValues(params.color || '#00ffff')}, ${opacity * 0.1})`);
+        glowGradient.addColorStop(0.6, `rgba(${hexToRgbValues(params.color || '#00ffff')}, ${opacity * 0.3})`);
+        glowGradient.addColorStop(0.85, `rgba(${hexToRgbValues(params.secondaryColor || '#ffffff')}, ${opacity * 0.2})`);
+        glowGradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
 
-    ctx.fillStyle = gradient;
-    ctx.beginPath();
-    ctx.arc(x, y, currentRadius, 0, Math.PI * 2);
-    ctx.fill();
+        ctx.fillStyle = glowGradient;
+        ctx.beginPath();
+        ctx.arc(x, y, glowRadius, 0, Math.PI * 2);
+        ctx.fill();
+    }
 
-    // Inner particles that swirl
-    const particleCount = 12;
+    // Main orbiting particles - these orbit AROUND the token in a ring
+    const particleCount = 16 + Math.floor(intensity * 8); // More particles as it charges
     for (let i = 0; i < particleCount; i++) {
-        const angle = (i / particleCount) * Math.PI * 2 + progress * Math.PI * 4;
-        const distance = currentRadius * 0.7 * (0.8 + Math.sin(progress * 6 + i) * 0.2);
-        const particleX = x + Math.cos(angle) * distance;
-        const particleY = y + Math.sin(angle) * distance;
-        const particleSize = 2 + Math.sin(progress * 8 + i) * 1.5;
+        const baseAngle = (i / particleCount) * Math.PI * 2;
+        const angle = baseAngle + rotation;
+        
+        // Particles stay in the ring around the token
+        const wobble = Math.sin(progress * 8 + i * 1.5) * gridSize * 0.08;
+        const orbitRadius = innerRadius + (outerRadius - innerRadius) * 0.5 + wobble;
+        
+        const particleX = x + Math.cos(angle) * orbitRadius;
+        const particleY = y + Math.sin(angle) * orbitRadius;
+        
+        // Particle size grows with intensity
+        const baseSize = 2 + intensity * 3;
+        const sizeVariation = Math.sin(progress * 10 + i * 2) * 1.5;
+        const particleSize = baseSize + sizeVariation;
 
-        ctx.fillStyle = params.secondaryColor || '#ffffff';
+        // Particle brightness varies
+        const particleOpacity = opacity * (0.6 + Math.sin(progress * 12 + i) * 0.4);
+        
+        ctx.globalAlpha = particleOpacity;
+        ctx.fillStyle = params.color || '#00ffff';
+        ctx.shadowColor = params.color || '#00ffff';
+        ctx.shadowBlur = 5 + intensity * 10;
+        
         ctx.beginPath();
         ctx.arc(particleX, particleY, particleSize, 0, Math.PI * 2);
         ctx.fill();
     }
 
+    // Secondary layer - smaller, faster particles in opposite direction
+    const secondaryCount = 8 + Math.floor(intensity * 6);
+    for (let i = 0; i < secondaryCount; i++) {
+        const baseAngle = (i / secondaryCount) * Math.PI * 2;
+        const angle = baseAngle - rotation * 1.5; // Opposite direction, faster
+        
+        const wobble = Math.cos(progress * 6 + i * 2) * gridSize * 0.05;
+        const orbitRadius = innerRadius + wobble;
+        
+        const particleX = x + Math.cos(angle) * orbitRadius;
+        const particleY = y + Math.sin(angle) * orbitRadius;
+        
+        const particleSize = 1.5 + intensity * 2;
+        const particleOpacity = opacity * (0.4 + Math.sin(progress * 8 + i) * 0.3);
+        
+        ctx.globalAlpha = particleOpacity;
+        ctx.fillStyle = params.secondaryColor || '#ffffff';
+        ctx.shadowColor = params.secondaryColor || '#ffffff';
+        ctx.shadowBlur = 3 + intensity * 5;
+        
+        ctx.beginPath();
+        ctx.arc(particleX, particleY, particleSize, 0, Math.PI * 2);
+        ctx.fill();
+    }
+
+    // Sparkle/energy trails connecting particles (appears as intensity grows)
+    if (intensity > 0.3) {
+        ctx.globalAlpha = (intensity - 0.3) * 0.5;
+        ctx.strokeStyle = params.secondaryColor || '#ffffff';
+        ctx.lineWidth = 1 + intensity;
+        ctx.shadowBlur = 8;
+        
+        for (let i = 0; i < 4; i++) {
+            const startAngle = rotation + (i / 4) * Math.PI * 2;
+            const arcLength = Math.PI * 0.4 * intensity;
+            
+            ctx.beginPath();
+            ctx.arc(x, y, (innerRadius + outerRadius) * 0.5, startAngle, startAngle + arcLength);
+            ctx.stroke();
+        }
+    }
+
     ctx.restore();
 };
+
+// Helper to convert hex to rgb values string
+function hexToRgbValues(hex) {
+    const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+    return result 
+        ? `${parseInt(result[1], 16)}, ${parseInt(result[2], 16)}, ${parseInt(result[3], 16)}`
+        : '255, 255, 255';
+}
 
 export const renderSpellChargeVortex = (ctx, params, progress, gridSize, offsetX, offsetY) => {
     const x = params.x * gridSize + offsetX;

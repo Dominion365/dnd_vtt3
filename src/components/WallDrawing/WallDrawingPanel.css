@@ -7,6 +7,8 @@
   z-index: 10000;
   min-width: 320px;
   max-width: 400px;
+  top: 100px;
+  left: 100px;
   font-family: 'Arial', sans-serif;
   backdrop-filter: blur(10px);
 }
@@ -16,11 +18,17 @@
   padding: 12px 16px;
   border-bottom: 2px solid #4a4a6a;
   border-radius: 6px 6px 0 0;
-  cursor: move;
+  cursor: grab;
+  cursor: -webkit-grab;
   display: flex;
   justify-content: space-between;
   align-items: center;
   user-select: none;
+}
+
+.panel-header:active {
+  cursor: grabbing;
+  cursor: -webkit-grabbing;
 }
 
 .panel-header h3 {
@@ -200,6 +208,7 @@
     opacity: 0;
     transform: translateY(-20px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -314,6 +323,7 @@
 .zone-button.no-touch {
   background: linear-gradient(135deg, #666666 0%, #444444 100%);
 }
+
 .zone-button.no-touch.active {
   background: linear-gradient(135deg, #888888 0%, #666666 100%);
   box-shadow: 0 0 8px rgba(128, 128, 128, 0.5);
@@ -322,6 +332,7 @@
 .zone-button.monster-spawn {
   background: linear-gradient(135deg, #aa3333 0%, #882222 100%);
 }
+
 .zone-button.monster-spawn.active {
   background: linear-gradient(135deg, #cc4444 0%, #aa3333 100%);
   box-shadow: 0 0 8px rgba(255, 0, 0, 0.5);
@@ -330,6 +341,7 @@
 .zone-button.player-spawn {
   background: linear-gradient(135deg, #33aa33 0%, #228822 100%);
 }
+
 .zone-button.player-spawn.active {
   background: linear-gradient(135deg, #44cc44 0%, #33aa33 100%);
   box-shadow: 0 0 8px rgba(0, 255, 0, 0.5);
@@ -338,6 +350,7 @@
 .zone-button.special-a {
   background: linear-gradient(135deg, #cc8833 0%, #aa6622 100%);
 }
+
 .zone-button.special-a.active {
   background: linear-gradient(135deg, #ee9944 0%, #cc8833 100%);
   box-shadow: 0 0 8px rgba(255, 165, 0, 0.5);
@@ -346,6 +359,7 @@
 .zone-button.special-b {
   background: linear-gradient(135deg, #cccc33 0%, #aaaa22 100%);
 }
+
 .zone-button.special-b.active {
   background: linear-gradient(135deg, #eeee44 0%, #cccc33 100%);
   box-shadow: 0 0 8px rgba(255, 255, 0, 0.5);
@@ -410,9 +424,12 @@
 }
 
 @keyframes pulse-preview {
-  0%, 100% {
+
+  0%,
+  100% {
     border-color: rgba(255, 215, 0, 0.5);
   }
+
   50% {
     border-color: rgba(255, 215, 0, 0.9);
   }

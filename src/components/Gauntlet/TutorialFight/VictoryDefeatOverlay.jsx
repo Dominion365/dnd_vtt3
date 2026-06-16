@@ -3,7 +3,8 @@
  * Full-screen overlay for victory and defeat screens in Gauntlet mode
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
+import CombatStatsRoll from '../VictoryStats/CombatStatsRoll';
 import './VictoryDefeatOverlay.css';
 
 const VICTORY_IMAGES = [
@@ -33,10 +34,16 @@ const VictoryDefeatOverlay = ({
   goldEarned = 0,
   waveNumber = 0,
   enemiesDefeated = 0,
-  showStats = true
+  showStats = true,
+  // Combat stats for the rolling display
+  combatStats = null,
+  characters = [],
+  enemies = []
 }) => {
   const [visible, setVisible] = useState(false);
   const [imageLoaded, setImageLoaded] = useState(false);
+  const [showStatsRoll, setShowStatsRoll] = useState(type === 'victory');
+  const [statsComplete, setStatsComplete] = useState(false);
   
   // Select random image and message
   const [selectedImage] = useState(() => {
@@ -55,6 +62,12 @@ const VictoryDefeatOverlay = ({
   useEffect(() => {
     const timer = setTimeout(() => setVisible(true), 100);
     return () => clearTimeout(timer);
+  }, []);
+  
+  // Handle stats roll complete
+  const handleStatsComplete = useCallback(() => {
+    setStatsComplete(true);
+    setShowStatsRoll(false);
   }, []);
   
   const handleContinue = () => {
@@ -78,7 +91,7 @@ const VictoryDefeatOverlay = ({
       </div>
       
       {/* Content */}
-      <div className="vd-content">
+      <div className={`vd-content ${showStatsRoll ? 'stats-mode' : ''}`}>
         {/* Title */}
         <h1 className={`vd-title ${type}`}>
           {type === 'victory' ? 'VICTORY' : 'DEFEAT'}
@@ -87,8 +100,23 @@ const VictoryDefeatOverlay = ({
         {/* Message */}
         <p className="vd-message">{selectedMessage}</p>
         
-        {/* Stats Panel */}
-        {showStats && (
+        {/* Rolling Combat Stats (Victory only) */}
+        {type === 'victory' && showStatsRoll && (
+          <CombatStatsRoll
+            combatStats={combatStats}
+            characters={characters}
+            enemies={enemies}
+            autoPlay={true}
+            displayDuration={3000}
+            animationDuration={600}
+            onComplete={handleStatsComplete}
+            maxStats={8}
+            useMockData={!combatStats}
+          />
+        )}
+        
+        {/* Stats Panel (shown after rolling stats complete or for defeat) */}
+        {showStats && (!showStatsRoll || type === 'defeat') && (
           <div className="vd-stats-panel">
             {type === 'victory' ? (
               <>
@@ -120,13 +148,15 @@ const VictoryDefeatOverlay = ({
           </div>
         )}
         
-        {/* Continue Button */}
-        <button 
-          className={`vd-continue-btn ${type}`}
-          onClick={handleContinue}
-        >
-          {type === 'victory' ? 'Continue to Hub' : 'Return to Menu'}
-        </button>
+        {/* Continue Button (shown after stats complete) */}
+        {(!showStatsRoll || statsComplete || type === 'defeat') && (
+          <button 
+            className={`vd-continue-btn ${type}`}
+            onClick={handleContinue}
+          >
+            {type === 'victory' ? 'Continue to Hub' : 'Return to Menu'}
+          </button>
+        )}
         
         {/* Subtitle for defeat */}
         {type === 'defeat' && (

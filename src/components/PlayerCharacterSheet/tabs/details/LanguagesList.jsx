@@ -6,7 +6,7 @@ import '../../PCSheet.css';
  * LanguagesList - Display and manage known languages
  * Phase 5-6: Details Tab
  */
-const LanguagesList = ({ character }) => {
+const LanguagesList = ({ character, isEditMode = false }) => {
   const { dispatch } = useGame();
   const [isAdding, setIsAdding] = useState(false);
   const [newLanguage, setNewLanguage] = useState('');
@@ -35,13 +35,15 @@ const LanguagesList = ({ character }) => {
     <div className="pc-languages-list">
       <div className="pc-languages-header">
         <h3>Languages</h3>
-        <button
-          className="pc-languages-add-btn"
-          onClick={() => setIsAdding(true)}
-          title="Add Language"
-        >
-          +
-        </button>
+        {isEditMode && (
+          <button
+            className="pc-languages-add-btn"
+            onClick={() => setIsAdding(true)}
+            title="Add Language"
+          >
+            +
+          </button>
+        )}
       </div>
       <div className="pc-languages-items">
         {languages.length === 0 && !isAdding && (
@@ -58,13 +60,15 @@ const LanguagesList = ({ character }) => {
           return (
             <div key={index} className="pc-language-row">
               <span className="pc-language-name">{languageName}</span>
-              <button
-                className="pc-language-remove-btn"
-                onClick={() => removeLanguage(language)}
-                title="Remove"
-              >
-                ×
-              </button>
+              {isEditMode && (
+                <button
+                  className="pc-language-remove-btn"
+                  onClick={() => removeLanguage(language)}
+                  title="Remove"
+                >
+                  ×
+                </button>
+              )}
             </div>
           );
         })}

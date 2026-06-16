@@ -1,0 +1,34 @@
+{
+  "id": "drow_elite_warrior_xmm",
+  "name": "Drow Elite Warrior",
+  "source": "XMM",
+  "type": "humanoid",
+  "role": "skirmisher",
+  "behavior_tree": "drow_scout_bt",
+  "weights": {
+    "damage": 1.4,
+    "survivability": 1.2,
+    "tactical": 1.8,
+    "risk": 1.0,
+    "resource": 1.2,
+    "positioning": 1.4,
+    "cohesion": 1.2,
+    "crowding": 0.5,
+    "control": 0.6
+  },
+  "tactics": {
+    "target_priorities": ["isolated", "spellcaster", "low_hp", "closest"],
+    "retreat_threshold": 0.2,
+    "preferred_distance": 1,
+    "avoid_oas": true,
+    "use_darkness": true,
+    "hit_and_run": false,
+    "seek_flanking": true,
+    "coordinated_attack": true,
+    "use_parry": true
+  },
+  "triggers": [
+    { "condition": "ally_death_nearby", "response": "increase_aggression" },
+    { "condition": "low_hp", "response": "retreat_and_hide" }
+  ]
+}

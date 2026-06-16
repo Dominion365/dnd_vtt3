@@ -48,17 +48,8 @@ export function transformMapToCanvas(mapX, mapY, mapDimensions, canvasGridSize, 
   const effectiveGridOffsetY = gridOffsetY || normalizedConfig.gridOffsetY || 0;
   const effectiveCanvasGridSize = canvasGridSize || normalizedConfig.gridCellSize || 60;
 
-  if (isFreeGrid) {
-    // Use free grid transformation for free grid mode
-    return transformMapCoordsToCanvasFreeGrid(
-      mapX, mapY, mapDimensions, 
-      window.innerWidth, window.innerHeight, 
-      null, // video element would be passed from caller if available
-      normalizedConfig
-    );
-  }
-
-  // Use standard transformation for manual/standard grid modes
+  // Use unified transformation for all modes (standard, manual, and freegrid)
+  // The transformMapCoordsToCanvas function already handles scaleFactors and offsets correctly
   return transformMapCoordsToCanvas(
     mapX, mapY, mapDimensions,
     effectiveCanvasGridSize,
@@ -103,7 +94,7 @@ export function gridToCanvas(gridX, gridY, gridConfig, canvasGridSize = 60) {
  */
 export function mapToGrid(mapX, mapY, mapDimensions, gridConfig) {
   const config = normalizeGridConfig(gridConfig, mapDimensions);
-  
+
   // First transform map to canvas pixels
   const canvasPos = transformMapToCanvas(
     mapX, mapY, mapDimensions,
@@ -123,17 +114,17 @@ export function mapToGrid(mapX, mapY, mapDimensions, gridConfig) {
  */
 export function gridToMap(gridX, gridY, mapDimensions, gridConfig) {
   const config = normalizeGridConfig(gridConfig, mapDimensions);
-  
+
   // First transform grid to canvas pixels
   const canvasPos = gridToCanvas(gridX, gridY, config, config.gridCellSize);
-  
+
   // Then calculate inverse transformation from canvas to map
   // This is a simplified inverse - in practice, you'd need the full inverse transformation
   const gridCols = config.gridColumns;
   const gridRows = config.gridRows;
   const mapWidth = config.mapPixelWidth || mapDimensions?.width || window.innerWidth;
   const mapHeight = config.mapPixelHeight || mapDimensions?.height || window.innerHeight;
-  
+
   return {
     mapX: (gridX / gridCols) * mapWidth,
     mapY: (gridY / gridRows) * mapHeight
@@ -146,9 +137,9 @@ export function gridToMap(gridX, gridY, mapDimensions, gridConfig) {
 export function isGridInBounds(gridX, gridY, gridConfig) {
   const config = normalizeGridConfig(gridConfig);
   return (
-    gridX >= 0 && 
-    gridX < config.gridColumns && 
-    gridY >= 0 && 
+    gridX >= 0 &&
+    gridX < config.gridColumns &&
+    gridY >= 0 &&
     gridY < config.gridRows
   );
 }
@@ -181,32 +172,32 @@ export function calculateWallBlocking(gridFromX, gridFromY, gridToX, gridToY, wa
   if (!walls || walls.length === 0) return false;
 
   const config = normalizeGridConfig(gridConfig, mapDimensions, canvasGridSize);
-  
+
   for (const wall of walls) {
     if (!wall.c || wall.c.length !== 4) continue;
-    
+
     const [wx1, wy1, wx2, wy2] = wall.c;
-    
+
     // Transform wall endpoints to canvas coordinates
     const p1 = transformMapToCanvas(wx1, wy1, mapDimensions, config.gridCellSize, gridOffsetX, gridOffsetY, config, isFreeGrid);
     const p2 = transformMapToCanvas(wx2, wy2, mapDimensions, config.gridCellSize, gridOffsetX, gridOffsetY, config, isFreeGrid);
-    
+
     // Transform path endpoints to canvas coordinates
     const fromCanvas = gridToCanvas(gridFromX, gridFromY, config, config.gridCellSize);
     const toCanvas = gridToCanvas(gridToX, gridToY, config, config.gridCellSize);
-    
+
     // Check line intersection (simplified)
     if (linesIntersect(fromCanvas.canvasX, fromCanvas.canvasY, toCanvas.canvasX, toCanvas.canvasY, p1.x, p1.y, p2.x, p2.y)) {
       // Check if wall blocks movement based on wall properties
       if (wall.move === 20) return true; // Movement blocked
-      
+
       // For doors, check if they're closed
       if (wall.door === 1 || wall.door === 2) {
         return wall.ds === 0 || wall.ds === 2; // Closed or locked doors block movement
       }
     }
   }
-  
+
   return false;
 }
 
@@ -216,10 +207,10 @@ export function calculateWallBlocking(gridFromX, gridFromY, gridToX, gridToY, wa
 function linesIntersect(x1, y1, x2, y2, x3, y3, x4, y4) {
   const denom = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4);
   if (Math.abs(denom) < 1e-10) return false; // Parallel lines
-  
+
   const t = ((x1 - x3) * (y3 - y4) - (y1 - y3) * (x3 - x4)) / denom;
   const u = -((x1 - x2) * (y1 - y3) - (y1 - y2) * (x1 - x3)) / denom;
-  
+
   return t >= 0 && t <= 1 && u >= 0 && u <= 1;
 }
 
@@ -229,15 +220,15 @@ function linesIntersect(x1, y1, x2, y2, x3, y3, x4, y4) {
  */
 export function updateGridConfiguration(oldConfig, newGridSize, newGridColumns, newGridRows, mapDimensions = null) {
   const oldNormalized = normalizeGridConfig(oldConfig, mapDimensions, oldConfig?.gridCellSize || 60);
-  
+
   // Calculate new offsets to maintain centering
   const newOffsetX = (window.innerWidth - (newGridColumns * newGridSize)) / 2;
   const newOffsetY = (window.innerHeight - (newGridRows * newGridSize)) / 2;
-  
+
   // Calculate scale factors for coordinate transformations
   const newScaleX = newGridSize / oldNormalized.gridCellSize;
   const newScaleY = newGridSize / oldNormalized.gridCellSize;
-  
+
   return {
     gridColumns: newGridColumns,
     gridRows: newGridRows,

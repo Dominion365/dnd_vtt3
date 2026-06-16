@@ -1,0 +1,31 @@
+{
+  "id": "intellect_devourer_xmm",
+  "name": "Intellect Devourer",
+  "source": "XMM",
+  "type": "aberration",
+  "role": "skirmisher",
+  "behavior_tree": "goblin_hit_and_run",
+  "weights": {
+    "damage": 1.2,
+    "survivability": 1.5,
+    "tactical": 2.0,
+    "risk": 1.2,
+    "resource": 1.2,
+    "positioning": 1.8,
+    "cohesion": 0.6,
+    "crowding": 0.4,
+    "control": 1.8
+  },
+  "tactics": {
+    "target_priorities": ["spellcaster", "isolated", "low_hp"],
+    "retreat_threshold": 0.3,
+    "preferred_distance": 1,
+    "avoid_oas": true,
+    "hit_and_run": true,
+    "seek_flanking": true
+  },
+  "triggers": [
+    { "condition": "low_hp", "response": "retreat_and_hide" },
+    { "condition": "attacked_melee", "response": "disengage_reposition" }
+  ]
+}

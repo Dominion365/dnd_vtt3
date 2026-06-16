@@ -136,16 +136,42 @@
   flex-direction: column;
   gap: 6px;
   padding-bottom: 8px;
-  /* Touch scroll - removed -webkit-overflow-scrolling which causes blur on transformed elements */
+  /* Enable native touch scrolling */
   touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  /* Ensure scrollable area */
+  min-height: 0;
+}
+
+.chat-message,
+.chat-message.dice-roll,
+.combat-message,
+.dice-roll-details,
+.combat-roll {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(15, 15, 25, 0.85) !important;
+  border: 1px solid rgba(155, 89, 182, 0.3) !important;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--text-primary, #e8e8e8) !important;
+}
+
+/* Override any potential white backgrounds from external sources */
+.chat-messages .chat-message,
+.chat-messages .chat-message.dice-roll,
+.chat-messages .combat-message,
+.chat-messages .dice-roll-details,
+.chat-messages .combat-roll {
+  background: rgba(15, 15, 25, 0.85) !important;
+  border-color: rgba(155, 89, 182, 0.3) !important;
+  color: var(--text-primary, #e8e8e8) !important;
 }
 
 .chat-message {
-  padding: 8px 10px;
-  border-radius: 8px;
-  background: rgba(40, 40, 60, 0.4);
-  font-size: 0.75rem;
-  line-height: 1.4;
+  background: rgba(15, 15, 25, 0.85) !important;
+  border: 1px solid rgba(155, 89, 182, 0.3) !important;
 }
 
 .chat-message.system {
@@ -248,6 +274,113 @@
   margin-bottom: 6px;
 }
 
+/* Additional styling for system, warning, and damage messages in combat tab */
+.chat-message.system {
+  background: rgba(155, 89, 182, 0.15);
+  border-left: 3px solid var(--accent-purple);
+  padding: 8px 10px;
+  border-radius: 8px;
+}
+
+.chat-message.warning {
+  background: rgba(255, 170, 74, 0.15);
+  border-left: 3px solid var(--color-warning);
+  padding: 8px 10px;
+  border-radius: 8px;
+}
+
+.chat-message.damage {
+  background: rgba(255, 74, 74, 0.15);
+  border-left: 3px solid var(--color-health);
+  padding: 8px 10px;
+  border-radius: 8px;
+}
+
+.chat-message.narrative {
+  background: rgba(74, 255, 122, 0.1);
+  border-left: 3px solid var(--color-success);
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-style: italic;
+}
+
+.chat-message.effect_expired,
+.chat-message.condition_save,
+.chat-message.regeneration,
+.chat-message.feature_use,
+.chat-message.network {
+  background: rgba(20, 20, 30, 0.6);
+  border-left: 3px solid rgba(155, 89, 182, 0.5);
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 0.75rem;
+}
+
+/* Feature use messages - slightly different styling */
+.chat-message.feature_use {
+  border-left-color: rgba(255, 215, 0, 0.6);
+  background: rgba(255, 215, 0, 0.08);
+}
+
+/* Network messages - subtle styling */
+.chat-message.network {
+  border-left-color: rgba(100, 150, 255, 0.5);
+  background: rgba(100, 150, 255, 0.08);
+}
+
+/* Combat message header styling */
+.combat-message-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.combat-sender {
+  font-weight: 600;
+  color: var(--color-health);
+  font-size: 0.8rem;
+}
+
+.combat-timestamp {
+  font-size: 0.6rem;
+  color: var(--text-muted);
+}
+
+.combat-action {
+  font-size: 0.75rem;
+  color: var(--text-primary);
+  line-height: 1.4;
+  margin-bottom: 6px;
+}
+
+/* System message styling for combat tab */
+.chat-message.system .chat-message-sender,
+.chat-message.warning .chat-message-sender,
+.chat-message.damage .chat-message-sender,
+.chat-message.narrative .chat-message-sender {
+  font-weight: 600;
+  margin-right: 6px;
+  color: var(--accent-purple);
+}
+
+.chat-message.system .combat-action,
+.chat-message.warning .combat-action,
+.chat-message.damage .combat-action,
+.chat-message.narrative .combat-action {
+  color: var(--text-primary);
+  font-size: 0.75rem;
+}
+
+.chat-message.system .combat-timestamp,
+.chat-message.warning .combat-timestamp,
+.chat-message.damage .combat-timestamp,
+.chat-message.narrative .combat-timestamp {
+  float: right;
+  font-size: 0.6rem;
+  color: var(--text-muted);
+}
+
 .combat-message-header {
   display: flex;
   justify-content: space-between;
@@ -278,7 +411,8 @@
   flex-direction: column;
   gap: 4px;
   padding: 8px 10px;
-  background: rgba(0, 0, 0, 0.2);
+  background: rgba(20, 20, 30, 0.6);
+  border: 1px solid rgba(255, 74, 74, 0.3);
   border-radius: 6px;
   font-size: 0.7rem;
 }
@@ -397,10 +531,81 @@
   gap: 6px;
   margin-top: 4px;
   padding: 4px 8px;
-  background: rgba(0, 0, 0, 0.2);
+  background: rgba(15, 15, 25, 0.85) !important;
+  border: 1px solid rgba(155, 89, 182, 0.3) !important;
   border-radius: 4px;
   font-family: 'Consolas', 'Monaco', monospace;
   font-size: 0.7rem;
+  color: var(--text-primary, #e8e8e8) !important;
+}
+
+/* Ensure dice roll header is also dark */
+.dice-roll-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+  color: var(--text-primary, #e8e8e8) !important;
+}
+
+/* Override any external white backgrounds */
+.chat-messages .chat-message.dice-roll,
+.chat-messages .chat-message.dice-roll * {
+  background: rgba(15, 15, 25, 0.85) !important;
+  color: var(--text-primary, #e8e8e8) !important;
+}
+
+/* Additional specific selectors for dice roll elements */
+.chat-messages .chat-message.dice-roll .dice-roll-header,
+.chat-messages .chat-message.dice-roll .dice-roll-content,
+.chat-messages .chat-message.dice-roll .dice-roll-details,
+.chat-messages .chat-message.dice-roll .roll-notation,
+.chat-messages .chat-message.dice-roll .roll-values,
+.chat-messages .chat-message.dice-roll .roll-modifier,
+.chat-messages .chat-message.dice-roll .roll-equals,
+.chat-messages .chat-message.dice-roll .roll-total-value,
+.chat-messages .chat-message.dice-roll .roll-crit-label,
+.chat-messages .chat-message.dice-roll .roll-fumble-label {
+  background: rgba(15, 15, 25, 0.85) !important;
+  color: var(--text-primary, #e8e8e8) !important;
+}
+
+/* Combat roll elements */
+.chat-messages .combat-roll,
+.chat-messages .combat-roll * {
+  background: rgba(15, 15, 25, 0.85) !important;
+  color: var(--text-primary, #e8e8e8) !important;
+}
+
+/* Ensure all roll-related elements are dark */
+.chat-messages .roll-dice,
+.chat-messages .roll-result,
+.chat-messages .roll-values,
+.chat-messages .roll-modifier,
+.chat-messages .roll-equals,
+.chat-messages .roll-total,
+.chat-messages .roll-damage,
+.chat-messages .damage-label,
+.chat-messages .damage-value,
+.chat-messages .damage-type {
+  background: rgba(15, 15, 25, 0.85) !important;
+  color: var(--text-primary, #e8e8e8) !important;
+}
+
+.chat-messages .chat-message.dice-roll .roll-notation,
+.chat-messages .chat-message.dice-roll .roll-values,
+.chat-messages .chat-message.dice-roll .roll-modifier,
+.chat-messages .chat-message.dice-roll .roll-equals,
+.chat-messages .chat-message.dice-roll .roll-total-value {
+  color: var(--text-secondary, #c0c0c0) !important;
+}
+
+.chat-messages .chat-message.dice-roll .roll-total-value.crit {
+  color: var(--accent-gold, #ffd700) !important;
+}
+
+.chat-messages .chat-message.dice-roll .roll-total-value.fumble {
+  color: var(--color-health, #ff4a4a) !important;
 }
 
 .roll-notation {

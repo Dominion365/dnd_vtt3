@@ -10,7 +10,7 @@ const GauntletShop = ({ inventory, onClose, onBuy }) => {
   // Ideally this would select a specific character
   const pc = Array.from(state.playerCharacters.values())[0];
   const playerItems = pc ? pc.inventory.items : [];
-  const playerGold = pc ? pc.inventory.gp : 0;
+  const playerGold = pc ? (pc.inventory.gold || pc.inventory.gp || 0) : 0;
 
   const handleSell = (item) => {
       // Logic handled here since it's specific to the sell tab, or pass up?
@@ -38,8 +38,8 @@ const GauntletShop = ({ inventory, onClose, onBuy }) => {
               type: 'UPDATE_PC_CURRENCY',
               payload: {
                   characterId: pc.id,
-                  currencyType: 'gp',
-                  value: pc.inventory.gp + sellValue
+                  currencyType: 'gold',
+                  value: playerGold + sellValue
               }
           });
       }

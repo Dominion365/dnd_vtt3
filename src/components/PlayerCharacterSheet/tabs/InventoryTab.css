@@ -1,0 +1,1417 @@
+/* Extracted from PCSheet.css - tabs/InventoryTab.css */
+
+/* ============================================================================
+   INVENTORY TAB - Phase 7-8
+   ============================================================================ */
+
+/* Inventory Tab Layout */
+.pc-inventory-tab {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px;
+  height: 100%;
+  overflow: hidden;
+}
+
+.pc-inventory-equipment-expanded {
+  min-height: 400px;
+  max-height: none;
+}
+
+.pc-inventory-column {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.pc-inventory-equipment-column {
+  padding-right: 6px;
+}
+
+.pc-equipment-slots-column {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: fit-content;
+  overflow: visible;
+}
+
+.pc-inventory-equipment-column {
+  overflow-y: auto;
+}
+
+/* Inventory Section */
+.pc-inventory-section {
+  background: linear-gradient(135deg, rgba(30, 30, 40, 0.5), rgba(40, 40, 50, 0.6));
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(150, 150, 170, 0.25);
+  border-radius: 4px;
+  padding: 4px;
+  margin-bottom: 4px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+}
+
+.pc-inventory-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(150, 150, 170, 0.2);
+}
+
+.pc-equipment-slots-column .pc-inventory-section-header {
+  border-bottom: 1px solid rgba(150, 150, 170, 0.2);
+}
+
+.pc-inventory-section-title {
+  margin: 0;
+  font-family: 'Inter', sans-serif !important;
+  font-size: 9px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.pc-inventory-add-btn {
+  padding: 4px 12px;
+  background: rgba(80, 60, 120, 0.4);
+  border: 1px solid rgba(180, 140, 255, 0.3);
+  border-radius: 4px;
+  color: rgba(200, 180, 255, 0.95);
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.pc-inventory-add-btn:hover {
+  background: rgba(100, 80, 140, 0.6);
+  border-color: rgba(180, 140, 255, 0.5);
+}
+
+/* Weapons List */
+.pc-weapons-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pc-weapons-empty,
+.pc-armor-empty,
+.pc-equipment-empty {
+  text-align: center;
+  padding: 20px;
+  color: rgba(150, 150, 170, 0.7);
+}
+
+.pc-empty-message {
+  margin: 0 0 12px 0;
+  font-size: 14px;
+}
+
+.pc-add-weapon-btn,
+.pc-add-armor-btn {
+  padding: 6px 16px;
+  background: rgba(80, 60, 120, 0.4);
+  border: 1px solid rgba(180, 140, 255, 0.3);
+  border-radius: 4px;
+  color: rgba(200, 180, 255, 0.95);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.pc-add-weapon-btn:hover,
+.pc-add-armor-btn:hover {
+  background: rgba(100, 80, 140, 0.6);
+  border-color: rgba(180, 140, 255, 0.5);
+}
+
+/* ─── Weapon & Armor Cards (redesigned) ──────────────────────────────
+   Common card surface with a colored left-rail accent. Weapons get red,
+   armor gets sky-blue, equipment gets purple. Hover gives a subtle lift
+   so the card looks tactile without being noisy. */
+.pc-weapon-row,
+.pc-armor-row,
+.pc-equipment-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    "header header"
+    "stats  stats"
+    "props  props"
+    "actions actions";
+  gap: 8px;
+  padding: 12px 14px 10px 18px;
+  background: linear-gradient(135deg, rgba(30, 32, 44, 0.7), rgba(20, 22, 32, 0.7));
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-left: 4px solid rgba(150, 150, 170, 0.4);
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.pc-weapon-row { border-left-color: rgba(239, 68, 68, 0.75); }
+.pc-armor-row  { border-left-color: rgba(56, 189, 248, 0.75); }
+.pc-equipment-row { border-left-color: rgba(168, 85, 247, 0.75); }
+
+.pc-weapon-row:hover,
+.pc-armor-row:hover,
+.pc-equipment-row:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.pc-weapon-row:hover  { border-left-color: #ef4444; }
+.pc-armor-row:hover   { border-left-color: #38bdf8; }
+.pc-equipment-row:hover { border-left-color: #a855f7; }
+
+/* Equipped state: faint glow + checked accent */
+.pc-weapon-row:has(input:checked),
+.pc-armor-row:has(input:checked) {
+  background: linear-gradient(135deg, rgba(40, 44, 60, 0.85), rgba(28, 30, 44, 0.85));
+  box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.18), 0 4px 14px rgba(0, 0, 0, 0.3);
+}
+
+/* ─── Header row ─────────────────────────────────────────────────── */
+.pc-weapon-header,
+.pc-armor-header {
+  grid-area: header;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pc-weapon-equipped,
+.pc-armor-equipped {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  flex: 1;
+  min-width: 0;
+}
+
+/* Custom-styled checkbox so equipped state reads at a glance */
+.pc-weapon-equipped input,
+.pc-armor-equipped input {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  border-radius: 4px;
+  border: 1.5px solid rgba(150, 150, 170, 0.5);
+  background: rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+  position: relative;
+  transition: all 0.15s ease;
+}
+
+.pc-weapon-equipped input:hover,
+.pc-armor-equipped input:hover {
+  border-color: rgba(251, 191, 36, 0.6);
+}
+
+.pc-weapon-equipped input:checked,
+.pc-armor-equipped input:checked {
+  background: linear-gradient(135deg, #b45309, #f59e0b);
+  border-color: #fbbf24;
+}
+
+.pc-weapon-equipped input:checked::after,
+.pc-armor-equipped input:checked::after {
+  content: '✓';
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 800;
+  color: #1a1a2e;
+  line-height: 1;
+}
+
+.pc-weapon-name,
+.pc-armor-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.95);
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pc-weapon-row .pc-weapon-name::before { content: '⚔ '; opacity: 0.7; margin-right: 2px; }
+.pc-armor-row .pc-armor-name::before  { content: '🛡 '; opacity: 0.7; margin-right: 2px; }
+
+.pc-weapon-remove-btn,
+.pc-armor-remove-btn,
+.pc-equipment-remove-btn {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  background: transparent;
+  border: none;
+  color: rgba(255, 120, 120, 0.6);
+  font-size: 22px;
+  cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease;
+  padding: 0;
+  line-height: 1;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pc-weapon-remove-btn:hover,
+.pc-armor-remove-btn:hover,
+.pc-equipment-remove-btn:hover {
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.12);
+}
+
+/* ─── Stats row (chips) ──────────────────────────────────────────── */
+.pc-weapon-stats,
+.pc-armor-stats {
+  grid-area: stats;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 11px;
+  color: rgba(220, 220, 240, 0.95);
+}
+
+.pc-weapon-stats > span,
+.pc-armor-stats > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 999px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+}
+
+.pc-weapon-attack {
+  color: #fca5a5 !important;
+  background: rgba(239, 68, 68, 0.12) !important;
+  border-color: rgba(239, 68, 68, 0.3) !important;
+}
+
+.pc-weapon-damage {
+  color: #fdba74 !important;
+  background: rgba(249, 115, 22, 0.12) !important;
+  border-color: rgba(249, 115, 22, 0.3) !important;
+}
+
+.pc-armor-ac-contribution {
+  color: #7dd3fc !important;
+  background: rgba(56, 189, 248, 0.12) !important;
+  border-color: rgba(56, 189, 248, 0.3) !important;
+  font-family: 'Cinzel', serif;
+  font-size: 12px !important;
+}
+
+.pc-armor-type {
+  color: #cbd5e1 !important;
+  text-transform: capitalize;
+}
+
+/* Quantity controls inline with the stats */
+.pc-weapon-stats .pc-item-quantity-controls,
+.pc-armor-stats .pc-item-quantity-controls {
+  margin-left: auto;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 999px;
+  padding: 1px 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.pc-weapon-stats .pc-quantity-btn,
+.pc-armor-stats .pc-quantity-btn {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(220, 220, 240, 0.9);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  line-height: 1;
+}
+
+.pc-weapon-stats .pc-quantity-btn:hover,
+.pc-armor-stats .pc-quantity-btn:hover {
+  background: rgba(251, 191, 36, 0.25);
+  color: white;
+}
+
+.pc-weapon-stats .pc-quantity-display,
+.pc-armor-stats .pc-quantity-display {
+  font-size: 11px;
+  color: rgba(200, 200, 220, 0.85);
+  min-width: 24px;
+  text-align: center;
+}
+
+/* ─── Properties chips ──────────────────────────────────────────── */
+.pc-weapon-properties {
+  grid-area: props;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.pc-weapon-property {
+  padding: 2px 8px;
+  background: rgba(60, 60, 80, 0.4);
+  border: 1px solid rgba(120, 120, 150, 0.25);
+  border-radius: 4px;
+  font-size: 10px;
+  color: rgba(180, 180, 200, 0.85);
+  text-transform: lowercase;
+  font-variant: small-caps;
+  letter-spacing: 0.5px;
+}
+
+/* ─── Action buttons (uniform pill row) ─────────────────────────── */
+.pc-weapon-actions,
+.pc-armor-actions {
+  grid-area: actions;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.pc-weapon-roll-btn {
+  padding: 5px 12px;
+  background: rgba(60, 60, 80, 0.6);
+  border: 1px solid rgba(150, 150, 170, 0.3);
+  border-radius: 6px;
+  color: rgba(220, 220, 240, 0.95);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.pc-weapon-roll-btn:hover {
+  background: rgba(80, 80, 100, 0.8);
+  transform: translateY(-1px);
+}
+
+.pc-weapon-roll-btn {
+  padding: 4px 12px;
+  background: rgba(60, 60, 80, 0.6);
+  border: 1px solid rgba(150, 150, 170, 0.3);
+  border-radius: 4px;
+  color: rgba(220, 220, 240, 0.95);
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.pc-weapon-roll-btn:hover {
+  background: rgba(80, 80, 100, 0.8);
+  border-color: rgba(180, 140, 255, 0.5);
+}
+
+.pc-attack-roll-btn {
+  background: rgba(220, 80, 80, 0.4);
+  border-color: rgba(255, 100, 100, 0.3);
+}
+
+.pc-attack-roll-btn:hover {
+  background: rgba(220, 80, 80, 0.6);
+}
+
+.pc-damage-roll-btn {
+  background: rgba(80, 120, 220, 0.4);
+  border-color: rgba(100, 140, 255, 0.3);
+}
+
+.pc-damage-roll-btn:hover {
+  background: rgba(80, 120, 220, 0.6);
+}
+
+.pc-weapon-edit-btn,
+.pc-armor-edit-btn,
+.pc-equipment-edit-btn,
+.pc-weapon-info-btn,
+.pc-armor-info-btn,
+.pc-weapon-give-btn,
+.pc-armor-give-btn {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(150, 150, 170, 0.2);
+  border-radius: 50%;
+  color: rgba(200, 200, 220, 0.85);
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.pc-weapon-edit-btn:hover,
+.pc-armor-edit-btn:hover,
+.pc-equipment-edit-btn:hover {
+  border-color: rgba(180, 140, 255, 0.6);
+  background: rgba(80, 60, 120, 0.35);
+  color: white;
+  transform: translateY(-1px);
+}
+
+.pc-weapon-info-btn:hover,
+.pc-armor-info-btn:hover {
+  border-color: rgba(56, 189, 248, 0.6);
+  background: rgba(56, 189, 248, 0.18);
+  transform: translateY(-1px);
+}
+
+.pc-weapon-give-btn:hover,
+.pc-armor-give-btn:hover {
+  border-color: rgba(34, 197, 94, 0.6);
+  background: rgba(34, 197, 94, 0.18);
+  transform: translateY(-1px);
+}
+
+/* The Edit button has visible "✏️ Edit" text — give it pill shape, not circle */
+.pc-weapon-edit-btn,
+.pc-armor-edit-btn {
+  width: auto;
+  padding: 0 12px;
+  border-radius: 14px;
+  height: 28px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  margin-left: auto;
+}
+
+/* Armor Display */
+.pc-armor-display {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pc-armor-total-ac {
+  padding: 12px;
+  background: rgba(80, 60, 120, 0.3);
+  border: 1px solid rgba(180, 140, 255, 0.3);
+  border-radius: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.pc-armor-ac-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: rgba(200, 180, 255, 0.9);
+}
+
+.pc-armor-ac-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: rgba(220, 200, 255, 1);
+  font-family: 'Cinzel', serif;
+}
+
+.pc-armor-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pc-armor-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.pc-armor-stealth-disadvantage {
+  padding: 2px 8px;
+  background: rgba(220, 80, 80, 0.3);
+  border: 1px solid rgba(255, 100, 100, 0.3);
+  border-radius: 12px;
+  font-size: 11px;
+  color: rgba(255, 150, 150, 0.95);
+}
+
+/* Equipment List */
+.pc-equipment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0px;
+  max-height: none;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.pc-equipment-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.pc-equipment-list::-webkit-scrollbar-track {
+  background: rgba(40, 40, 50, 0.3);
+  border-radius: 3px;
+}
+
+.pc-equipment-list::-webkit-scrollbar-thumb {
+  background: rgba(218, 165, 32, 0.4);
+  border-radius: 3px;
+}
+
+.pc-equipment-list::-webkit-scrollbar-thumb:hover {
+  background: rgba(218, 165, 32, 0.6);
+}
+
+/* Equipment Item Container */
+.pc-equipment-item {
+  background: rgba(40, 40, 50, 0.4);
+  border: 1px solid rgba(150, 150, 170, 0.2);
+  border-radius: 6px;
+  overflow: hidden;
+  transition: all 0.2s ease;
+}
+
+.pc-equipment-item:hover {
+  border-color: rgba(180, 140, 255, 0.4);
+  background: rgba(50, 50, 60, 0.5);
+}
+
+.pc-equipment-item.expanded {
+  border-color: rgba(180, 140, 255, 0.6);
+  background: rgba(60, 60, 80, 0.6);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+/* Collapsed View */
+.pc-equipment-collapsed {
+  padding: 12px 16px;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.pc-equipment-main-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.pc-equipment-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.9);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pc-equipment-aggregate-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  color: rgba(200, 200, 220, 0.8);
+}
+
+.pc-equipment-quantity-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(80, 60, 120, 0.3);
+  border: 1px solid rgba(180, 140, 255, 0.4);
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-weight: 600;
+  color: rgba(180, 140, 255, 0.95);
+}
+
+.pc-equipment-weight-total {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(255, 215, 0, 0.15);
+  border: 1px solid rgba(255, 215, 0, 0.4);
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-weight: 600;
+  color: rgba(255, 215, 0, 0.95);
+}
+
+.pc-equipment-expand-icon {
+  font-size: 12px;
+  color: rgba(150, 150, 170, 0.7);
+  transition: transform 0.2s ease;
+}
+
+.pc-equipment-item.expanded .pc-equipment-expand-icon {
+  transform: rotate(90deg);
+  color: rgba(180, 140, 255, 0.9);
+}
+
+/* Expanded View */
+.pc-equipment-expanded {
+  border-top: 1px solid rgba(150, 150, 170, 0.2);
+  background: rgba(30, 30, 40, 0.3);
+  padding: 16px;
+  margin-top: 8px;
+}
+
+.pc-equipment-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.pc-equipment-name-section {
+  flex: 1;
+  min-width: 0;
+}
+
+.pc-equipment-detailed-stats {
+  display: flex;
+  gap: 16px;
+  font-size: 12px;
+  color: rgba(200, 200, 220, 0.8);
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.pc-equipment-individual-weight {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(255, 215, 0, 0.1);
+  border: 1px solid rgba(255, 215, 0, 0.3);
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-weight: 600;
+  color: rgba(255, 215, 0, 0.9);
+}
+
+.pc-equipment-unit-weight {
+  color: rgba(150, 150, 170, 0.7);
+  font-size: 11px;
+}
+
+/* Action Panel */
+.pc-equipment-action-panel {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding-top: 12px;
+  border-top: 1px solid rgba(150, 150, 170, 0.2);
+  flex-wrap: wrap;
+}
+
+.pc-equipment-action-buttons {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.pc-equipment-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 12px;
+  background: rgba(60, 60, 80, 0.6);
+  border: 1px solid rgba(150, 150, 170, 0.3);
+  border-radius: 4px;
+  color: rgba(220, 220, 240, 0.9);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-decoration: none;
+  min-width: 40px;
+  min-height: 36px;
+}
+
+.pc-equipment-action-btn:hover {
+  background: rgba(80, 80, 100, 0.8);
+  border-color: rgba(180, 140, 255, 0.5);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.pc-equipment-action-btn.info-btn {
+  border-color: rgba(100, 180, 255, 0.4);
+  color: rgba(100, 180, 255, 0.95);
+}
+
+.pc-equipment-action-btn.info-btn:hover {
+  background: rgba(60, 100, 140, 0.6);
+  border-color: rgba(100, 180, 255, 0.6);
+}
+
+.pc-equipment-action-btn.give-btn {
+  border-color: rgba(34, 197, 94, 0.4);
+  color: rgba(34, 197, 94, 0.95);
+}
+
+.pc-equipment-action-btn.give-btn:hover {
+  background: rgba(34, 197, 94, 0.2);
+  border-color: rgba(34, 197, 94, 0.6);
+}
+
+.pc-equipment-action-btn.equip-btn {
+  border-color: rgba(255, 215, 0, 0.4);
+  color: rgba(255, 215, 0, 0.95);
+}
+
+.pc-equipment-action-btn.equip-btn:hover {
+  background: rgba(255, 215, 0, 0.2);
+  border-color: rgba(255, 215, 0, 0.6);
+}
+
+.pc-equipment-action-btn.equip-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  filter: grayscale(50%);
+}
+
+.pc-equipment-action-btn.equip-btn:disabled:hover {
+  background: rgba(60, 60, 80, 0.6);
+  border-color: rgba(150, 150, 170, 0.3);
+  color: rgba(220, 220, 240, 0.9);
+  transform: none;
+  box-shadow: none;
+}
+
+.pc-equipment-action-btn.delete-btn {
+  border-color: rgba(220, 38, 38, 0.4);
+  color: rgba(220, 38, 38, 0.95);
+}
+
+.pc-equipment-action-btn.delete-btn:hover {
+  background: rgba(220, 38, 38, 0.2);
+  border-color: rgba(220, 38, 38, 0.6);
+}
+
+/* Action panels now show in both modes - no hiding needed */
+
+/* Ensure expansion works in both modes */
+.pc-equipment-row.expanded {
+  border-color: rgba(180, 140, 255, 0.6);
+  background: rgba(60, 60, 80, 0.6);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.pc-equipment-row:not(.edit-mode) .pc-equipment-main {
+  cursor: pointer;
+}
+
+.pc-equipment-row:not(.edit-mode):hover {
+  border-color: rgba(180, 140, 255, 0.4);
+  background: rgba(50, 50, 60, 0.5);
+}
+
+/* Equipment row styling for collapsed/expanded states */
+.pc-equipment-row {
+  background: rgba(40, 40, 50, 0.4);
+  border: 1px solid rgba(150, 150, 170, 0.2);
+  border-radius: 6px;
+  margin-bottom: 0;
+  overflow: hidden;
+  transition: all 0.2s ease;
+}
+
+.pc-equipment-row:hover {
+  border-color: rgba(180, 140, 255, 0.4);
+  background: rgba(50, 50, 60, 0.5);
+}
+
+.pc-equipment-row.expanded {
+  border-color: rgba(180, 140, 255, 0.6);
+  background: rgba(60, 60, 80, 0.6);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.pc-equipment-main {
+  padding: 0px 6px;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2px;
+}
+
+.pc-equipment-name-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1;
+  min-width: 0;
+}
+
+.pc-equipment-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.9);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pc-equipment-aggregate-indicator {
+  color: rgba(180, 140, 255, 0.8);
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.pc-equipment-weight-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background: rgba(255, 215, 0, 0.15);
+  border: 1px solid rgba(255, 215, 0, 0.4);
+  border-radius: 4px;
+  padding: 0px 4px;
+  font-weight: 600;
+  color: rgba(255, 215, 0, 0.95);
+  font-size: 11px;
+}
+
+.pc-equipment-unit-weight {
+  color: rgba(150, 150, 170, 0.7);
+  font-size: 11px;
+}
+
+.pc-equipment-expand-icon {
+  font-size: 11px;
+  color: rgba(180, 140, 255, 0.7);
+  transition: transform 0.2s ease;
+  margin-left: 4px;
+}
+
+.pc-equipment-row.expanded .pc-equipment-expand-icon {
+  transform: rotate(90deg);
+  color: rgba(180, 140, 255, 0.9);
+}
+
+.pc-equipment-stats {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pc-equipment-quantity {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: rgba(200, 200, 220, 0.9);
+}
+
+.pc-equipment-quantity-input {
+  width: 60px;
+  background: rgba(30, 30, 40, 0.8);
+  border: 1px solid rgba(180, 140, 255, 0.5);
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.95);
+  text-align: center;
+  outline: none;
+}
+
+.pc-equipment-quantity-input:focus {
+  border-color: rgba(180, 140, 255, 0.8);
+  background: rgba(40, 40, 50, 0.9);
+  box-shadow: 0 0 8px rgba(180, 140, 255, 0.3);
+}
+
+.pc-equipment-details {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(150, 150, 170, 0.2);
+}
+
+.pc-equipment-description {
+  font-size: 13px;
+  line-height: 1.5;
+  color: rgba(220, 220, 240, 0.9);
+  margin: 0;
+}
+
+.pc-equipment-meta {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+.pc-equipment-type,
+.pc-equipment-rarity,
+.pc-equipment-value {
+  font-size: 11px;
+  font-family: 'Inter', sans-serif;
+  color: #FFD700;
+  font-weight: 500;
+  background: rgba(60, 60, 80, 0.3);
+  padding: 2px 6px;
+  border-radius: 3px;
+}
+
+/* Delete confirmation dialog styles */
+.pc-confirm-dialog {
+  background: rgba(20, 20, 30, 0.95);
+  border: 1px solid rgba(180, 140, 255, 0.3);
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+  max-width: 400px;
+  width: 90%;
+  overflow: hidden;
+}
+
+.pc-confirm-warning {
+  color: rgba(255, 100, 100, 0.9);
+  font-size: 12px;
+  font-style: italic;
+  margin-top: 4px;
+}
+
+.pc-dialog-btn-danger {
+  background: rgba(220, 38, 38, 0.6);
+  border: 1px solid rgba(255, 100, 100, 0.4);
+  color: rgba(255, 200, 200, 0.95);
+}
+
+.pc-dialog-btn-danger:hover {
+  background: rgba(220, 38, 38, 0.8);
+  border-color: rgba(255, 100, 100, 0.6);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(220, 38, 38, 0.3);
+}
+
+/* Mobile responsive adjustments */
+@media (max-width: 768px) {
+  .pc-equipment-action-panel {
+    justify-content: center;
+  }
+  
+  .pc-equipment-action-btn {
+    flex: 1;
+    justify-content: center;
+    min-width: 80px;
+  }
+}
+
+/* Wealth Tracker */
+.pc-wealth-tracker-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pc-currency-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pc-currency-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  background: rgba(40, 40, 50, 0.4);
+  border: 1px solid rgba(150, 150, 170, 0.2);
+  border-radius: 6px;
+}
+
+.pc-currency-label {
+  font-size: 14px;
+  font-weight: 600;
+  min-width: 40px;
+}
+
+.pc-currency-value {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.95);
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: background 0.2s ease;
+}
+
+.pc-currency-value:hover {
+  background: rgba(60, 60, 80, 0.5);
+}
+
+.pc-currency-input {
+  width: 80px;
+  padding: 4px 8px;
+  background: rgba(30, 30, 40, 0.8);
+  border: 1px solid rgba(180, 140, 255, 0.5);
+  border-radius: 4px;
+  color: rgba(255, 255, 255, 0.95);
+  font-size: 14px;
+  text-align: right;
+}
+
+.pc-wealth-total {
+  padding: 8px 10px;
+  background: rgba(80, 60, 120, 0.3);
+  border: 1px solid rgba(180, 140, 255, 0.3);
+  border-radius: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.pc-wealth-total-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: rgba(200, 180, 255, 0.9);
+}
+
+.pc-wealth-total-value {
+  font-size: 18px;
+  font-weight: 700;
+  color: #fbbf24;
+  font-family: 'Inter', sans-serif;
+}
+
+.pc-wealth-converter-hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+  background: rgba(60, 80, 120, 0.2);
+  border-radius: 4px;
+  font-size: 12px;
+  color: rgba(180, 200, 220, 0.8);
+}
+
+/* Carrying Capacity */
+.pc-carrying-capacity-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pc-carrying-capacity-bar-container {
+  width: 100%;
+  height: 24px;
+  background: rgba(40, 40, 50, 0.6);
+  border: 1px solid rgba(150, 150, 170, 0.3);
+  border-radius: 12px;
+  overflow: hidden;
+  position: relative;
+}
+
+.pc-carrying-capacity-bar {
+  height: 100%;
+  transition: all 0.3s ease;
+  border-radius: 12px;
+  box-shadow: 0 0 12px rgba(0, 0, 0, 0.3);
+}
+
+.pc-carrying-capacity-stats {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 16px;
+  color: rgba(255, 255, 255, 0.95);
+  font-weight: 500;
+}
+
+.pc-carrying-capacity-separator {
+  color: rgba(150, 150, 170, 0.7);
+}
+
+.pc-carrying-capacity-max {
+  color: rgba(180, 180, 200, 0.8);
+}
+
+.pc-carrying-capacity-status {
+  text-align: center;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 6px;
+  border-radius: 4px;
+  background: rgba(40, 40, 50, 0.4);
+}
+
+.pc-encumbrance-effect {
+  padding: 8px;
+  background: rgba(220, 80, 80, 0.2);
+  border: 1px solid rgba(255, 100, 100, 0.3);
+  border-radius: 4px;
+  font-size: 12px;
+  color: rgba(255, 150, 150, 0.95);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pc-carrying-capacity-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(150, 150, 170, 0.2);
+}
+
+.pc-capacity-threshold {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: rgba(180, 180, 200, 0.8);
+}
+
+/* Item Dialog */
+.pc-dialog-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  backdrop-filter: blur(4px);
+}
+
+.pc-dialog {
+  background: rgba(20, 20, 30, 0.95);
+  border: 1px solid rgba(180, 140, 255, 0.3);
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+  max-width: 600px;
+  width: 90%;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.pc-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px;
+  border-bottom: 1px solid rgba(150, 150, 170, 0.2);
+}
+
+.pc-dialog-title {
+  margin: 0;
+  font-family: 'Cinzel', serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.pc-dialog-close-btn {
+  width: 32px;
+  height: 32px;
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 28px;
+  cursor: pointer;
+  line-height: 1;
+  transition: color 0.2s ease;
+}
+
+.pc-dialog-close-btn:hover {
+  color: rgba(255, 100, 100, 1);
+}
+
+.pc-dialog-content {
+  padding: 20px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.pc-dialog-section {
+  margin-bottom: 20px;
+}
+
+.pc-dialog-section:last-child {
+  margin-bottom: 0;
+}
+
+.pc-dialog-section-title {
+  margin: 0 0 12px 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: rgba(200, 180, 255, 0.95);
+}
+
+.pc-dialog-label {
+  display: block;
+  margin-bottom: 12px;
+  font-size: 14px;
+  color: rgba(200, 200, 220, 0.9);
+}
+
+.pc-dialog-input,
+.pc-dialog-select,
+.pc-dialog-textarea {
+  width: 100%;
+  padding: 8px 12px;
+  background: rgba(30, 30, 40, 0.8);
+  border: 1px solid rgba(150, 150, 170, 0.3);
+  border-radius: 6px;
+  color: rgba(255, 255, 255, 0.95);
+  font-size: 14px;
+  margin-top: 6px;
+  transition: border-color 0.2s ease;
+}
+
+.pc-dialog-input:focus,
+.pc-dialog-select:focus,
+.pc-dialog-textarea:focus {
+  outline: none;
+  border-color: rgba(180, 140, 255, 0.5);
+}
+
+.pc-dialog-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.pc-weapon-properties-input {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.pc-add-property-btn {
+  padding: 8px 16px;
+  background: rgba(80, 60, 120, 0.4);
+  border: 1px solid rgba(180, 140, 255, 0.3);
+  border-radius: 6px;
+  color: rgba(200, 180, 255, 0.95);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.pc-add-property-btn:hover {
+  background: rgba(100, 80, 140, 0.6);
+}
+
+.pc-weapon-properties-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.pc-weapon-property-tag {
+  padding: 4px 10px;
+  background: rgba(60, 60, 80, 0.5);
+  border: 1px solid rgba(120, 120, 150, 0.3);
+  border-radius: 12px;
+  font-size: 12px;
+  color: rgba(180, 180, 200, 0.9);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pc-remove-property-btn {
+  background: transparent;
+  border: none;
+  color: rgba(255, 100, 100, 0.7);
+  font-size: 16px;
+  cursor: pointer;
+  padding: 0;
+  line-height: 1;
+  transition: color 0.2s ease;
+}
+
+.pc-remove-property-btn:hover {
+  color: rgba(255, 100, 100, 1);
+}
+
+.pc-dialog-footer {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  padding: 20px;
+  border-top: 1px solid rgba(150, 150, 170, 0.2);
+}
+
+.pc-dialog-btn {
+  padding: 10px 24px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.pc-dialog-btn-secondary {
+  background: rgba(60, 60, 80, 0.6);
+  border: 1px solid rgba(150, 150, 170, 0.3);
+  color: rgba(220, 220, 240, 0.95);
+}
+
+.pc-dialog-btn-secondary:hover {
+  background: rgba(80, 80, 100, 0.8);
+  border-color: rgba(150, 150, 170, 0.5);
+}
+
+.pc-dialog-btn-primary {
+  background: rgba(80, 60, 120, 0.6);
+  border: 1px solid rgba(180, 140, 255, 0.5);
+  color: rgba(220, 200, 255, 0.95);
+}
+
+.pc-dialog-btn-primary:hover {
+  background: rgba(100, 80, 140, 0.8);
+  border-color: rgba(180, 140, 255, 0.7);
+}

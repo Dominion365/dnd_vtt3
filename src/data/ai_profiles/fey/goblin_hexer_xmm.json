@@ -1,0 +1,33 @@
+{
+  "id": "goblin_hexer_xmm",
+  "name": "Goblin Hexer",
+  "source": "XMM",
+  "type": "fey",
+  "role": "skirmisher",
+  "behavior_tree": "goblin_br_follow_attack_bt",
+  "weights": {
+    "damage": 1,
+    "survivability": 2,
+    "tactical": 1.5,
+    "risk": 1,
+    "resource": 1.5,
+    "positioning": 2,
+    "cohesion": 1,
+    "crowding": 1,
+    "control": 0
+  },
+  "tactics": {
+    "target_priorities": [
+      "low_hp",
+      "spellcaster",
+      "closest"
+    ],
+    "retreat_threshold": 0.4,
+    "preferred_distance": 1,
+    "avoid_oas": true,
+    "maintain_range": true,
+    "avoid_melee": true,
+    "hit_and_run": true
+  },
+  "triggers": []
+}

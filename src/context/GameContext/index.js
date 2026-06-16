@@ -26,7 +26,11 @@ export * as coordinateUtils from './coordinateUtils';
 export { combatReducer } from './reducers/combatReducer';
 export { playerCharacterReducer } from './reducers/playerCharacterReducer';
 export { uiReducer } from './reducers/uiReducer';
+export { networkReducer } from './reducers/networkReducer';
 export { createInitialState } from './gameState';
+
+// Export network manager for direct access if needed
+export { default as networkManager } from '../../systems/NetworkManager';
 
 // Note: Action creators are now available through the useGame hook
 // The old direct exports are removed to avoid confusion and maintain clean architecture

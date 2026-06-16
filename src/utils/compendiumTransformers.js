@@ -16,49 +16,133 @@ function generateId() {
  * Transform compendium item to character inventory item format
  * 
  * @param {Object} compendiumItem - Item from compendium
- * @param {string} compendiumItem.name - Item name
- * @param {string} compendiumItem.type - Item type
- * @param {string} [compendiumItem.rarity] - Item rarity
- * @param {number} [compendiumItem.weight] - Item weight
- * @param {number} [compendiumItem.value] - Item value in GP
  * @returns {Object} Inventory item
  */
 export function transformCompendiumItem(compendiumItem) {
   if (!compendiumItem) return null;
 
+  // Normalize item types from 5eTools codes
+  const normalizeType = (type) => {
+    if (!type) return 'gear';
+
+    // Extract code part (before |)
+    const code = type.includes('|') ? type.split('|')[0] : type;
+
+    const typeMap = {
+      'LA': 'armor',
+      'MA': 'armor',
+      'HA': 'armor',
+      'S': 'armor', // Shield is categorized as armor in our inventory UI
+      'M': 'weapon',
+      'R': 'weapon',
+      'G': 'gear',
+      'P': 'gear', // Potions as gear (or could be consumable)
+      'SC': 'gear', // Scrolls
+      'RD': 'gear',
+      'RG': 'gear',
+      'ST': 'gear',
+      'WD': 'gear',
+      'W': 'gear', // Wondrous
+      'GS': 'gear',
+      'INS': 'gear',
+      'T': 'gear',
+      'AT': 'gear',
+      'SCF': 'gear',
+      'EXP': 'gear', // Explosives like Gunpowder Keg
+      'A': 'gear', // Ammunition
+      'TG': 'gear',
+      'VEH': 'gear',
+      'SHP': 'gear',
+      'MNT': 'gear'
+    };
+
+    return typeMap[code] || 'gear';
+  };
+
+  const normalizedType = normalizeType(compendiumItem.type);
+
+  // Normalize name and quantity (e.g., "Arrows (20)" -> name: "Arrows", quantity: 20)
+  let name = compendiumItem.name || 'Unknown Item';
+  let quantity = compendiumItem.quantity || 1;
+  let itemWeight = compendiumItem.weight || 0;
+
+  // Pattern to match numbers in parentheses at the end of the name
+  const quantityMatch = name.match(/^(.*?)\s*\((\d+)\)$/);
+  if (quantityMatch) {
+    name = quantityMatch[1].trim();
+    // Use the matched quantity if the item doesn't already have one (or if it's 1)
+    if (quantity === 1) {
+      quantity = parseInt(quantityMatch[2], 10);
+
+      // If we extracted a quantity from the name, we should also adjust the weight
+      // Compendium weight is usually for the whole bundle (e.g., 20 arrows = 1 lb)
+      // Dividing by quantity gives the per-item weight for our stacking system.
+      if (itemWeight > 0 && quantity > 0) {
+        itemWeight = itemWeight / quantity;
+      }
+    }
+  }
+
+  // Build armorData object for armor items
+  const armorData = (normalizedType === 'armor') ? {
+    ac: compendiumItem.ac || compendiumItem.armorClass || 10,
+    armorType: compendiumItem.type === 'LA' ? 'light' :
+      compendiumItem.type === 'MA' ? 'medium' :
+        compendiumItem.type === 'HA' ? 'heavy' :
+          compendiumItem.type === 'S' ? 'shield' : 'armor',
+    stealthDisadvantage: compendiumItem.stealthDisadvantage || compendiumItem.stealth || false,
+    strengthRequirement: compendiumItem.strengthRequirement || compendiumItem.strReq || compendiumItem.strength || null,
+    dexBonus: compendiumItem.dexBonus || compendiumItem.dex || null
+  } : undefined;
+
+  // Build weaponData object for weapon items
+  const weaponData = (normalizedType === 'weapon') ? {
+    damage: compendiumItem.damage || compendiumItem.dmg1,
+    damageType: compendiumItem.damageType || compendiumItem.dmgType,
+    properties: compendiumItem.properties || compendiumItem.property || [],
+    range: compendiumItem.range,
+    attackBonus: 0 // Base bonus, will be calculated based on ability scores
+  } : undefined;
+
   return {
     id: generateId(),
-    name: compendiumItem.name,
-    type: compendiumItem.type || 'adventuring gear',
-    subtype: compendiumItem.subtype || compendiumItem.weaponCategory || compendiumItem.armorType,
+    name: name,
+    type: normalizedType,
+    subtype: compendiumItem.subtype || compendiumItem.weaponCategory || compendiumItem.armorType || compendiumItem.type,
     rarity: compendiumItem.rarity || 'common',
-    weight: compendiumItem.weight || 0,
+    weight: itemWeight,
     value: compendiumItem.value || 0,
-    quantity: 1,
+    quantity: quantity,
     description: compendiumItem.description || compendiumItem.entries?.join('\n') || '',
     source: compendiumItem.source || 'Unknown',
-    
-    // Weapon properties
-    damage: compendiumItem.damage,
-    damageType: compendiumItem.damageType,
-    properties: compendiumItem.properties || [],
+
+    // Weapon properties (nested in weaponData for weapons)
+    ...(weaponData && { weaponData }),
+    // Keep flat properties for backward compatibility
+    damage: compendiumItem.damage || compendiumItem.dmg1,
+    damageType: compendiumItem.damageType || compendiumItem.dmgType,
+    properties: compendiumItem.properties || compendiumItem.property || [],
     range: compendiumItem.range,
-    
-    // Armor properties
+
+    // Armor properties (nested in armorData for armor)
+    ...(armorData && { armorData }),
+    // Keep flat properties for backward compatibility
     armorClass: compendiumItem.ac || compendiumItem.armorClass,
-    stealthDisadvantage: compendiumItem.stealthDisadvantage || false,
-    strengthRequirement: compendiumItem.strengthRequirement || compendiumItem.strReq,
-    
+    ac: compendiumItem.ac || compendiumItem.armorClass,
+    stealthDisadvantage: compendiumItem.stealthDisadvantage || compendiumItem.stealth || false,
+    strengthRequirement: compendiumItem.strengthRequirement || compendiumItem.strReq || compendiumItem.strength,
+    dexBonus: compendiumItem.dexBonus || compendiumItem.dex || null,
+
     // Magic item properties
     requiresAttunement: compendiumItem.requiresAttunement || compendiumItem.reqAttune || false,
     charges: compendiumItem.charges,
-    
+
     // Item state
     equipped: false,
     equippedSlot: null,
     attuned: false,
-    identified: compendiumItem.rarity === 'common' || compendiumItem.rarity === 'uncommon',
-    
+    identified: compendiumItem.rarity === 'common' || compendiumItem.rarity === 'uncommon' || compendiumItem.rarity === 'none',
+
     // Original compendium data for reference
     _compendiumSource: {
       id: compendiumItem.id || compendiumItem._id,
@@ -97,11 +181,11 @@ export function transformCompendiumSpell(compendiumSpell) {
     higherLevels: compendiumSpell.entriesHigherLevel?.[0]?.entries?.join('\n') || compendiumSpell.higherLevels || null,
     classes: compendiumSpell.classes?.fromClassList?.map(c => c.name) || [],
     source: compendiumSpell.source || 'Unknown',
-    
+
     // Spell state
     prepared: false,
     alwaysPrepared: false,
-    
+
     // Original compendium data for reference
     _compendiumSource: {
       id: compendiumSpell.id || compendiumSpell._id,
@@ -138,16 +222,16 @@ export function transformCompendiumFeat(compendiumFeat) {
     source: compendiumFeat.source || 'Unknown',
     level: compendiumFeat.level || null,
     prerequisite: compendiumFeat.prerequisite || null,
-    
+
     // Feature usage tracking
     uses: compendiumFeat.uses || null,
     usesRemaining: compendiumFeat.uses?.value || null,
     rechargeType: compendiumFeat.uses?.recharge || null,
-    
+
     // Passive effects
     modifiers: compendiumFeat.modifiers || [],
     bonuses: compendiumFeat.bonuses || {},
-    
+
     // Original compendium data for reference
     _compendiumSource: {
       id: compendiumFeat.id || compendiumFeat._id,
@@ -175,7 +259,7 @@ export function transformCompendiumBackground(compendiumBackground) {
     equipment: compendiumBackground.startingEquipment || [],
     feature: compendiumBackground.feature || null,
     source: compendiumBackground.source || 'Unknown',
-    
+
     _compendiumSource: {
       id: compendiumBackground.id || compendiumBackground._id,
       type: 'background',
@@ -202,7 +286,7 @@ export function transformCompendiumRace(compendiumRace) {
     languages: compendiumRace.languageProficiencies || [],
     traits: compendiumRace.entries?.filter(e => e.type === 'entries') || [],
     source: compendiumRace.source || 'Unknown',
-    
+
     _compendiumSource: {
       id: compendiumRace.id || compendiumRace._id,
       type: 'race',
@@ -221,7 +305,7 @@ export function transformCompendiumRace(compendiumRace) {
 export function validateCompendiumData(data, expectedType) {
   if (!data || typeof data !== 'object') return false;
   if (!data.name) return false;
-  
+
   // Type-specific validation
   switch (expectedType) {
     case 'item':
@@ -265,6 +349,6 @@ export function getTransformerForType(type) {
     background: transformCompendiumBackground,
     race: transformCompendiumRace
   };
-  
+
   return transformers[type] || null;
 }

@@ -18,7 +18,7 @@ export async function loadTutorialMapData() {
   if (cachedMapData) {
     return cachedMapData;
   }
-  
+
   try {
     const response = await fetch(TUTORIAL_MAP_JSON_PATH);
     if (!response.ok) {
@@ -42,18 +42,40 @@ export async function loadTutorialMapData() {
  * @returns {Array} Array of {x, y} positions
  */
 function pickRandomFromZone(gridCells, count, usedPositions = new Set()) {
-  const available = gridCells.filter(cell => !usedPositions.has(`${cell.x},${cell.y}`));
+  // 1. Deduplicate input cells first by coordinate string
+  // The map data might have multiple entries for the same x,y
+  const uniqueCellsMap = new Map();
+  gridCells.forEach(cell => {
+    uniqueCellsMap.set(`${cell.x},${cell.y}`, cell);
+  });
+
+  // 2. Filter out already used positions
+  const uniqueAvailable = Array.from(uniqueCellsMap.values()).filter(cell =>
+    !usedPositions.has(`${cell.x},${cell.y}`)
+  );
+
+  console.log(`[TutorialEncounterData] Picking ${count} spots from ${uniqueAvailable.length} unique available cells`);
+
+  if (uniqueAvailable.length < count) {
+    console.warn('[TutorialEncounterData] Not enough unique spots in zone!', { requested: count, available: uniqueAvailable.length });
+  }
+
   const selected = [];
-  
-  // Shuffle available cells
-  const shuffled = [...available].sort(() => Math.random() - 0.5);
-  
+
+  // 3. Shuffle (Fisher-Yates)
+  const shuffled = [...uniqueAvailable];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+
+  // 4. Select
   for (let i = 0; i < Math.min(count, shuffled.length); i++) {
     const cell = shuffled[i];
     selected.push({ x: cell.x, y: cell.y });
     usedPositions.add(`${cell.x},${cell.y}`);
   }
-  
+
   return selected;
 }
 
@@ -66,7 +88,7 @@ export const TUTORIAL_ENCOUNTER = {
   mapJsonPath: TUTORIAL_MAP_JSON_PATH,
   isVideo: true,
   gridSize: 55, // Updated to match map JSON grid size
-  
+
   // Fallback player spawn positions (used if map JSON fails to load)
   playerSpawnsFallback: [
     { corner: 'topLeft', x: 15, y: 5 },
@@ -74,7 +96,7 @@ export const TUTORIAL_ENCOUNTER = {
     { corner: 'bottomLeft', x: 15, y: 14 },
     { corner: 'bottomRight', x: 18, y: 14 }
   ],
-  
+
   // Enemy configuration
   enemies: {
     pool: ['Goblin', 'Giant Rat'],
@@ -88,23 +110,264 @@ export const TUTORIAL_ENCOUNTER = {
       acModifier: -2         // -2 AC from normal
     }
   },
-  
-  // Items scattered on the arena floor
+
+  // Items scattered on the arena floor - using standard XPHB item format
   items: [
-    { id: 'club', name: 'Club', icon: '🪵', type: 'weapon', damage: '1d4', properties: ['light'], image: '/assets/compendium/images/items/XPHB/Club.webp' },
-    { id: 'dagger-1', name: 'Dagger', icon: '🗡️', type: 'weapon', damage: '1d4', properties: ['finesse', 'light', 'thrown'], image: '/assets/compendium/images/items/XPHB/Dagger.webp' },
-    { id: 'dagger-2', name: 'Dagger', icon: '🗡️', type: 'weapon', damage: '1d4', properties: ['finesse', 'light', 'thrown'], image: '/assets/compendium/images/items/XPHB/Dagger.webp' },
-    { id: 'handaxe', name: 'Handaxe', icon: '🪓', type: 'weapon', damage: '1d6', properties: ['light', 'thrown'], image: '/assets/compendium/images/items/XPHB/Handaxe.webp' },
-    { id: 'spear', name: 'Spear', icon: '🔱', type: 'weapon', damage: '1d6', properties: ['thrown', 'versatile'], image: '/assets/compendium/images/items/XPHB/Spear.webp' },
-    { id: 'javelin', name: 'Javelin', icon: '🎯', type: 'weapon', damage: '1d6', properties: ['thrown'], range: '30/120', image: '/assets/compendium/images/items/XPHB/Javelin.webp' },
-    { id: 'shortbow', name: 'Shortbow', icon: '🏹', type: 'weapon', damage: '1d6', properties: ['ammunition', 'two-handed'], range: '80/320', ammunitionType: 'arrow', image: '/assets/compendium/images/items/XPHB/Shortbow.webp' },
-    { id: 'quiver', name: 'Quiver', icon: '🏹', type: 'ammunition', ammunitionType: 'arrow', quantity: { min: 6, max: 20 }, image: '/assets/compendium/images/items/XPHB/Quiver.webp' },
-    { id: 'shield', name: 'Shield', icon: '🛡️', type: 'armor', acBonus: 2, image: '/assets/compendium/images/items/XPHB/Shield.webp' },
-    { id: 'potion-1', name: 'Potion of Healing', icon: '🧪', type: 'consumable', healing: '2d4+2' },
-    { id: 'potion-2', name: 'Potion of Healing', icon: '🧪', type: 'consumable', healing: '2d4+2' },
-    { id: 'torch', name: 'Torch', icon: '🔥', type: 'gear', damage: '1', light: true }
+    // Club - Simple Melee Weapon
+    {
+      id: 'club',
+      name: 'Club',
+      source: 'XPHB',
+      page: 215,
+      type: 'M|XPHB',
+      rarity: 'none',
+      weight: 2,
+      value: 10,
+      weaponCategory: 'simple',
+      property: ['L|XPHB'],
+      mastery: ['Slow|XPHB'],
+      dmg1: '1d4',
+      dmgType: 'B',
+      club: true,
+      weapon: true,
+      icon: '🪵',
+      image: '/assets/compendium/images/items/XPHB/Club.webp',
+      entries: [
+        'A simple bludgeoning weapon, easy to wield and commonly improvised from sturdy wood.'
+      ]
+    },
+    // Dagger 1 - Simple Melee Weapon
+    {
+      id: 'dagger-1',
+      name: 'Dagger',
+      source: 'XPHB',
+      page: 215,
+      type: 'M|XPHB',
+      rarity: 'none',
+      weight: 1,
+      value: 200,
+      weaponCategory: 'simple',
+      property: ['F|XPHB', 'L|XPHB', 'T|XPHB'],
+      mastery: ['Nick|XPHB'],
+      range: '20/60',
+      dmg1: '1d4',
+      dmgType: 'P',
+      dagger: true,
+      weapon: true,
+      icon: '🗡️',
+      image: '/assets/compendium/images/items/XPHB/Dagger.webp',
+      entries: [
+        'A small blade suitable for close combat or throwing. Its finesse property allows you to use either Strength or Dexterity for attack and damage rolls.'
+      ]
+    },
+    // Dagger 2 - Simple Melee Weapon
+    {
+      id: 'dagger-2',
+      name: 'Dagger',
+      source: 'XPHB',
+      page: 215,
+      type: 'M|XPHB',
+      rarity: 'none',
+      weight: 1,
+      value: 200,
+      weaponCategory: 'simple',
+      property: ['F|XPHB', 'L|XPHB', 'T|XPHB'],
+      mastery: ['Nick|XPHB'],
+      range: '20/60',
+      dmg1: '1d4',
+      dmgType: 'P',
+      dagger: true,
+      weapon: true,
+      icon: '🗡️',
+      image: '/assets/compendium/images/items/XPHB/Dagger.webp',
+      entries: [
+        'A small blade suitable for close combat or throwing. Its finesse property allows you to use either Strength or Dexterity for attack and damage rolls.'
+      ]
+    },
+    // Handaxe - Simple Melee Weapon
+    {
+      id: 'handaxe',
+      name: 'Handaxe',
+      source: 'XPHB',
+      page: 215,
+      type: 'M|XPHB',
+      rarity: 'none',
+      weight: 2,
+      value: 500,
+      weaponCategory: 'simple',
+      property: ['L|XPHB', 'T|XPHB'],
+      mastery: ['Vex|XPHB'],
+      range: '20/60',
+      dmg1: '1d6',
+      dmgType: 'S',
+      axe: true,
+      weapon: true,
+      icon: '🪓',
+      image: '/assets/compendium/images/items/XPHB/Handaxe.webp',
+      entries: [
+        'A light axe that can be thrown or used in melee combat. Popular among warriors who value versatility.'
+      ]
+    },
+    // Spear - Simple Melee Weapon
+    {
+      id: 'spear',
+      name: 'Spear',
+      source: 'XPHB',
+      page: 215,
+      type: 'M|XPHB',
+      rarity: 'none',
+      weight: 3,
+      value: 100,
+      weaponCategory: 'simple',
+      property: ['T|XPHB', 'V|XPHB'],
+      mastery: ['Sap|XPHB'],
+      range: '20/60',
+      dmg1: '1d6',
+      dmgType: 'P',
+      dmg2: '1d8',
+      spear: true,
+      weapon: true,
+      icon: '🔱',
+      image: '/assets/compendium/images/items/XPHB/Spear.webp',
+      entries: [
+        'A versatile polearm that can be thrown or used with two hands for extra damage. One of humanity\'s oldest weapons.'
+      ]
+    },
+    // Javelin - Simple Melee Weapon
+    {
+      id: 'javelin',
+      name: 'Javelin',
+      source: 'XPHB',
+      page: 215,
+      type: 'M|XPHB',
+      rarity: 'none',
+      weight: 2,
+      value: 50,
+      weaponCategory: 'simple',
+      property: ['T|XPHB'],
+      mastery: ['Slow|XPHB'],
+      range: '30/120',
+      dmg1: '1d6',
+      dmgType: 'P',
+      spear: true,
+      weapon: true,
+      icon: '🎯',
+      image: '/assets/compendium/images/items/XPHB/Javelin.webp',
+      entries: [
+        'A light spear designed primarily for throwing, with a longer range than most thrown weapons.'
+      ]
+    },
+    // Shortbow - Simple Ranged Weapon
+    {
+      id: 'shortbow',
+      name: 'Shortbow',
+      source: 'XPHB',
+      page: 215,
+      type: 'R|XPHB',
+      rarity: 'none',
+      weight: 2,
+      value: 2500,
+      weaponCategory: 'simple',
+      property: ['A|XPHB', '2H|XPHB'],
+      mastery: ['Vex|XPHB'],
+      range: '80/320',
+      dmg1: '1d6',
+      dmgType: 'P',
+      bow: true,
+      weapon: true,
+      ammoType: 'arrow|xphb',
+      icon: '🏹',
+      image: '/assets/compendium/images/items/XPHB/Shortbow.webp',
+      entries: [
+        'A compact bow suited for mounted combat or use in confined spaces. Requires arrows as ammunition.'
+      ]
+    },
+    // Quiver with Arrows
+    {
+      id: 'quiver',
+      name: 'Quiver with Arrows',
+      source: 'XPHB',
+      page: 228,
+      type: 'G|XPHB',
+      rarity: 'none',
+      weight: 1,
+      value: 100,
+      icon: '🏹',
+      image: '/assets/compendium/images/items/XPHB/Quiver.webp',
+      quantity: { min: 6, max: 20 },
+      ammunitionType: 'arrow',
+      entries: [
+        'A Quiver holds up to 20 Arrows. This one comes with a supply of arrows for your bow.'
+      ],
+      containerCapacity: {
+        item: [{ 'arrow|xphb': 20 }]
+      }
+    },
+    // Shield
+    {
+      id: 'shield',
+      name: 'Shield',
+      source: 'XPHB',
+      page: 219,
+      type: 'S|XPHB',
+      rarity: 'none',
+      weight: 6,
+      value: 1000,
+      ac: 2,
+      icon: '🛡️',
+      image: '/assets/compendium/images/items/XPHB/Shield.webp',
+      entries: [
+        'A Shield increases your Armor Class by 2. You can benefit from only one Shield at a time.'
+      ]
+    },
+    // Potion of Healing 1
+    {
+      id: 'potion-1',
+      name: 'Potion of Healing',
+      source: 'XDMG',
+      type: 'P',
+      rarity: 'common',
+      weight: 0.5,
+      value: 5000,
+      icon: '🧪',
+      healing: '2d4+2',
+      entries: [
+        'You regain 2d4 + 2 hit points when you drink this potion. The potion\'s red liquid glimmers when agitated.'
+      ]
+    },
+    // Potion of Healing 2
+    {
+      id: 'potion-2',
+      name: 'Potion of Healing',
+      source: 'XDMG',
+      type: 'P',
+      rarity: 'common',
+      weight: 0.5,
+      value: 5000,
+      icon: '🧪',
+      healing: '2d4+2',
+      entries: [
+        'You regain 2d4 + 2 hit points when you drink this potion. The potion\'s red liquid glimmers when agitated.'
+      ]
+    },
+    // Torch
+    {
+      id: 'torch',
+      name: 'Torch',
+      source: 'XPHB',
+      page: 229,
+      type: 'G|XPHB',
+      rarity: 'none',
+      weight: 1,
+      value: 1,
+      icon: '🔥',
+      light: [{ bright: 20, dim: 40 }],
+      entries: [
+        'A Torch burns for 1 hour, casting Bright Light in a 20-foot radius and Dim Light for an additional 20 feet. When you take the Attack action, you can attack with the Torch, using it as a Simple Melee weapon. On a hit, the target takes 1 Fire damage.'
+      ]
+    }
   ],
-  
+
   // Rewards
   rewards: {
     complete: 50, // GP for completing tutorial
@@ -123,7 +386,7 @@ export const generatePlayerSpawns = async (selectedCharacters = []) => {
   const mapData = await loadTutorialMapData();
   const usedPositions = new Set();
   const spawns = [];
-  
+
   if (!mapData || !mapData.spawnZones) {
     // Fallback to hardcoded positions
     console.warn('[TutorialEncounterData] Using fallback player spawns');
@@ -132,17 +395,17 @@ export const generatePlayerSpawns = async (selectedCharacters = []) => {
       character: selectedCharacters[index] || null
     }));
   }
-  
+
   const { playerZoneTop, playerZoneBottom } = mapData.spawnZones;
-  
+
   // Separate characters by HUD position
-  const topPlayers = selectedCharacters.filter(c => 
+  const topPlayers = selectedCharacters.filter(c =>
     c.hudPosition === 'topLeft' || c.hudPosition === 'topRight'
   );
-  const bottomPlayers = selectedCharacters.filter(c => 
+  const bottomPlayers = selectedCharacters.filter(c =>
     c.hudPosition === 'bottomLeft' || c.hudPosition === 'bottomRight'
   );
-  
+
   // Spawn top players in top zone
   if (playerZoneTop && playerZoneTop.gridCells) {
     const topSpawns = pickRandomFromZone(playerZoneTop.gridCells, topPlayers.length, usedPositions);
@@ -155,7 +418,7 @@ export const generatePlayerSpawns = async (selectedCharacters = []) => {
       });
     });
   }
-  
+
   // Spawn bottom players in bottom zone
   if (playerZoneBottom && playerZoneBottom.gridCells) {
     const bottomSpawns = pickRandomFromZone(playerZoneBottom.gridCells, bottomPlayers.length, usedPositions);
@@ -168,7 +431,7 @@ export const generatePlayerSpawns = async (selectedCharacters = []) => {
       });
     });
   }
-  
+
   console.log('[TutorialEncounterData] Generated player spawns:', spawns);
   return spawns;
 };
@@ -187,7 +450,7 @@ export const generateItemSpawns = async (playerPositions = [], monsterPositions 
     ...playerPositions.map(p => `${p.x},${p.y}`),
     ...monsterPositions.map(p => `${p.gridX},${p.gridY}`)
   ]);
-  
+
   if (!mapData || !mapData.spawnZones || !mapData.spawnZones.spawnA) {
     // Fallback to old zone-based spawning
     console.warn('[TutorialEncounterData] Using fallback item spawn logic');
@@ -198,29 +461,29 @@ export const generateItemSpawns = async (playerPositions = [], monsterPositions 
       { minX: centerX - 4, maxX: centerX - 1, minY: centerY + 1, maxY: centerY + 4 },
       { minX: centerX + 1, maxX: centerX + 4, minY: centerY + 1, maxY: centerY + 4 },
     ];
-    
+
     items.forEach((item, index) => {
       let attempts = 0;
       let x, y;
       const zone = zones[index % zones.length];
-      
+
       do {
         x = Math.floor(Math.random() * (zone.maxX - zone.minX + 1)) + zone.minX;
         y = Math.floor(Math.random() * (zone.maxY - zone.minY + 1)) + zone.minY;
         attempts++;
       } while (usedPositions.has(`${x},${y}`) && attempts < 20);
-      
+
       usedPositions.add(`${x},${y}`);
       spawns.push({ ...item, gridX: x, gridY: y });
     });
-    
+
     return spawns;
   }
-  
+
   // Use spawnA zone from map data
   const { spawnA } = mapData.spawnZones;
   const itemSpawnPositions = pickRandomFromZone(spawnA.gridCells, items.length, usedPositions);
-  
+
   items.forEach((item, index) => {
     if (itemSpawnPositions[index]) {
       const spawnedItem = {
@@ -228,16 +491,16 @@ export const generateItemSpawns = async (playerPositions = [], monsterPositions 
         gridX: itemSpawnPositions[index].x,
         gridY: itemSpawnPositions[index].y
       };
-      
+
       // Handle random quantity for ammunition/stackable items
       if (item.quantity && typeof item.quantity === 'object' && item.quantity.min && item.quantity.max) {
         spawnedItem.quantity = Math.floor(Math.random() * (item.quantity.max - item.quantity.min + 1)) + item.quantity.min;
       }
-      
+
       spawns.push(spawnedItem);
     }
   });
-  
+
   console.log('[TutorialEncounterData] Generated item spawns:', spawns.length, 'items');
   return spawns;
 };
@@ -248,22 +511,23 @@ export const generateItemSpawns = async (playerPositions = [], monsterPositions 
  * @returns {Promise<Array>} Array of monster spawns with grid positions
  */
 export const generateEnemySpawns = async (playerPositions = []) => {
+  console.log('[TutorialEncounterData] generateEnemySpawns CALLED. Player positions:', playerPositions);
   const mapData = await loadTutorialMapData();
   const { enemies } = TUTORIAL_ENCOUNTER;
   const count = Math.floor(Math.random() * (enemies.count.max - enemies.count.min + 1)) + enemies.count.min;
   const spawns = [];
   const usedPositions = new Set(playerPositions.map(p => `${p.x},${p.y}`));
-  
+
   if (!mapData || !mapData.spawnZones || !mapData.spawnZones.monsterZone) {
     // Fallback to old circular spawning
     console.warn('[TutorialEncounterData] Using fallback enemy spawn logic');
     const { spawnZoneFallback } = enemies;
-    
+
     for (let i = 0; i < count; i++) {
       const monsterType = enemies.pool[Math.floor(Math.random() * enemies.pool.length)];
       let attempts = 0;
       let x, y;
-      
+
       do {
         const angle = Math.random() * 2 * Math.PI;
         const distance = 3 + Math.random() * (spawnZoneFallback.radius - 3);
@@ -271,7 +535,7 @@ export const generateEnemySpawns = async (playerPositions = []) => {
         y = Math.round(spawnZoneFallback.centerY + Math.sin(angle) * distance);
         attempts++;
       } while (usedPositions.has(`${x},${y}`) && attempts < 30);
-      
+
       usedPositions.add(`${x},${y}`);
       spawns.push({
         type: monsterType,
@@ -280,16 +544,31 @@ export const generateEnemySpawns = async (playerPositions = []) => {
         id: `tutorial-enemy-${i}`
       });
     }
-    
+
     return spawns;
   }
-  
+
   // Use monsterZone from map data
   const { monsterZone } = mapData.spawnZones;
   const monsterSpawnPositions = pickRandomFromZone(monsterZone.gridCells, count, usedPositions);
-  
+
+  // Create a shuffled deck of monster types to ensure variety
+  // If we just pick random each time, we might get streaks.
+  // Instead, fill a deck with equal parts of the pool, then shuffle.
+  const monsterPool = [];
+  while (monsterPool.length < count) {
+    monsterPool.push(...enemies.pool);
+  }
+  // Trim to size and shuffle
+  const selectedTypes = monsterPool.slice(0, count);
+  // Fisher-Yates shuffle for types
+  for (let i = selectedTypes.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [selectedTypes[i], selectedTypes[j]] = [selectedTypes[j], selectedTypes[i]];
+  }
+
   monsterSpawnPositions.forEach((pos, index) => {
-    const monsterType = enemies.pool[Math.floor(Math.random() * enemies.pool.length)];
+    const monsterType = selectedTypes[index];
     spawns.push({
       type: monsterType,
       gridX: pos.x,
@@ -297,8 +576,24 @@ export const generateEnemySpawns = async (playerPositions = []) => {
       id: `tutorial-enemy-${index}`
     });
   });
-  
-  console.log('[TutorialEncounterData] Generated enemy spawns:', spawns.length, 'monsters');
+
+  // SAFETY CHECK: Verify no duplicates in the final spawns
+  const positionMap = new Map();
+  let duplicatesFound = false;
+  spawns.forEach(s => {
+    const key = `${s.gridX},${s.gridY}`;
+    if (positionMap.has(key)) {
+      console.error(`[TutorialEncounterData] CRITICAL: Generated DUPLICATE spawn at ${key} for ${s.type} (collides with ${positionMap.get(key)})`);
+      duplicatesFound = true;
+    }
+    positionMap.set(key, s.type);
+  });
+
+  if (!duplicatesFound) {
+    console.log('[TutorialEncounterData] Spawn verification passed: All positions unique.');
+  }
+
+  console.log('[TutorialEncounterData] Generated enemy spawns:', spawns);
   return spawns;
 };
 
@@ -311,13 +606,13 @@ export const generateEnemySpawns = async (playerPositions = []) => {
 export const generateAllSpawns = async (selectedCharacters = []) => {
   // Generate player spawns first
   const playerSpawns = await generatePlayerSpawns(selectedCharacters);
-  
+
   // Generate enemy spawns (avoiding player positions)
   const enemySpawns = await generateEnemySpawns(playerSpawns);
-  
+
   // Generate item spawns (avoiding player and monster positions)
   const itemSpawns = await generateItemSpawns(playerSpawns, enemySpawns);
-  
+
   return {
     playerSpawns,
     enemySpawns,
@@ -389,7 +684,7 @@ export const TUTORIAL_STEPS = [
   },
   {
     id: 'tabs-overview',
-    type: 'highlight', 
+    type: 'highlight',
     target: '.hud-tab-bar',
     title: 'Action Tabs',
     text: '💬 Chat - See combat log\\n⚔️ Initiative - Turn order\\n📊 Skills - Character abilities\\n🎒 Inventory - Items and equipment\\n🛡️ Equipment - Equipped gear\\n✨ Spells - Magic abilities\\n▶️ Actions - Combat moves',
@@ -449,8 +744,11 @@ export const COMBAT_TIPS = {
   },
   firstKill: {
     title: 'First Blood!',
-    text: 'The crowd cheers! Keep fighting!',
-    icon: '🎉'
+    text: 'The crowd goes wild! The first wound of the round earns the crowd\'s favor!',
+    icon: '🏆',
+    showFavor: true,
+    favorDice: '1D4',
+    favorDescription: 'Crowd Favor earned for drawing first blood!'
   },
   lowHealth: {
     title: 'Health Low!',

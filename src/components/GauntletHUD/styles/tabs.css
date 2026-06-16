@@ -60,6 +60,8 @@
   -moz-user-select: none;
   -ms-user-select: none;
   user-select: none;
+  /* Ensure proper touch behavior */
+  position: relative;
 }
 
 .hud-content-area::-webkit-scrollbar {

@@ -1,0 +1,602 @@
+/**
+ * DruidResourceDisplay CSS
+ * Nature-themed styling with subclass-specific colors
+ * - Base: Forest green (#228B22), earth brown (#8B4513)
+ * - Land: Earthy browns and greens
+ * - Moon: Silver/moonlight (#C0C0C0, #E8E8E8)
+ * - Sea: Ocean blues and teals (#006994, #40E0D0)
+ * - Stars: Deep purple/cosmic (#483D8B, #9370DB)
+ */
+
+/* ========================================================================
+   COMPACT DISPLAY (Header)
+   ======================================================================== */
+
+.druid-resources-compact {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 2px 0;
+}
+
+/* Base resource button styling */
+.druid-resources-compact .resource-compact-btn {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 6px;
+  border-radius: 4px;
+  border: 1px solid rgba(34, 139, 34, 0.4);
+  background: linear-gradient(135deg, rgba(34, 139, 34, 0.2), rgba(139, 69, 19, 0.15));
+  color: #c0e8c0;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-height: 24px;
+}
+
+.druid-resources-compact .resource-compact-btn:hover:not(:disabled) {
+  border-color: rgba(34, 139, 34, 0.8);
+  background: linear-gradient(135deg, rgba(34, 139, 34, 0.4), rgba(139, 69, 19, 0.3));
+  transform: scale(1.02);
+}
+
+.druid-resources-compact .resource-compact-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.druid-resources-compact .resource-compact-btn .resource-icon {
+  font-size: 14px;
+}
+
+.druid-resources-compact .resource-compact-btn .resource-count {
+  font-size: 10px;
+  opacity: 0.9;
+}
+
+/* Wild Shape button states */
+.druid-resources-compact .resource-compact-btn.wild-shape.available {
+  border-color: rgba(34, 139, 34, 0.6);
+  animation: wild-shape-pulse 2s ease-in-out infinite;
+}
+
+.druid-resources-compact .resource-compact-btn.wild-shape.active {
+  border-color: rgba(139, 69, 19, 0.8);
+  background: linear-gradient(135deg, rgba(139, 69, 19, 0.4), rgba(85, 45, 15, 0.4));
+  box-shadow: 0 0 8px rgba(139, 69, 19, 0.5);
+}
+
+.druid-resources-compact .resource-compact-btn.wild-shape .beast-form-badge {
+  font-size: 9px;
+  background: rgba(139, 69, 19, 0.6);
+  padding: 1px 4px;
+  border-radius: 3px;
+  color: #ffe4c4;
+}
+
+@keyframes wild-shape-pulse {
+  0%, 100% { box-shadow: 0 0 4px rgba(34, 139, 34, 0.3); }
+  50% { box-shadow: 0 0 12px rgba(34, 139, 34, 0.6); }
+}
+
+/* Wild Resurgence button */
+.druid-resources-compact .resource-compact-btn.resurgence.available {
+  border-color: rgba(46, 139, 87, 0.6);
+  background: linear-gradient(135deg, rgba(46, 139, 87, 0.3), rgba(34, 139, 34, 0.2));
+}
+
+/* ========================================================================
+   STARS SUBCLASS - Cosmic Purple Theme
+   ======================================================================== */
+
+.druid-resources-compact.subclass-stars {
+  --subclass-primary: #9370DB;
+  --subclass-secondary: #483D8B;
+  --subclass-glow: rgba(147, 112, 219, 0.5);
+}
+
+.druid-resources-compact.subclass-stars .resource-compact-btn.starry-form {
+  border-color: rgba(147, 112, 219, 0.5);
+  background: linear-gradient(135deg, rgba(72, 61, 139, 0.3), rgba(147, 112, 219, 0.2));
+}
+
+.druid-resources-compact.subclass-stars .resource-compact-btn.starry-form.active {
+  border-color: rgba(147, 112, 219, 0.8);
+  background: linear-gradient(135deg, rgba(147, 112, 219, 0.4), rgba(72, 61, 139, 0.4));
+  box-shadow: 0 0 10px rgba(147, 112, 219, 0.5);
+  animation: starry-glow 1.5s ease-in-out infinite;
+}
+
+@keyframes starry-glow {
+  0%, 100% { box-shadow: 0 0 8px rgba(147, 112, 219, 0.4); }
+  50% { box-shadow: 0 0 16px rgba(147, 112, 219, 0.8); }
+}
+
+.druid-resources-compact .resource-compact-btn.constellation-archer {
+  border-color: rgba(255, 215, 0, 0.6);
+  background: linear-gradient(135deg, rgba(255, 215, 0, 0.2), rgba(147, 112, 219, 0.3));
+}
+
+.druid-resources-compact .resource-compact-btn.constellation-chalice {
+  border-color: rgba(100, 149, 237, 0.6);
+  background: linear-gradient(135deg, rgba(100, 149, 237, 0.2), rgba(147, 112, 219, 0.3));
+}
+
+.druid-resources-compact .resource-compact-btn.constellation-dragon {
+  border-color: rgba(138, 43, 226, 0.6);
+  background: linear-gradient(135deg, rgba(138, 43, 226, 0.2), rgba(147, 112, 219, 0.3));
+}
+
+.druid-resources-compact .resource-compact-btn .constellation-name {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Archer Attack button */
+.druid-resources-compact .resource-compact-btn.archer-attack.available {
+  border-color: rgba(255, 215, 0, 0.6);
+  background: linear-gradient(135deg, rgba(255, 215, 0, 0.3), rgba(255, 165, 0, 0.2));
+}
+
+/* Cosmic Omen buttons */
+.druid-resources-compact .resource-compact-btn.cosmic-omen.weal {
+  border-color: rgba(255, 215, 0, 0.5);
+  background: linear-gradient(135deg, rgba(255, 215, 0, 0.2), rgba(255, 200, 100, 0.15));
+}
+
+.druid-resources-compact .resource-compact-btn.cosmic-omen.woe {
+  border-color: rgba(75, 0, 130, 0.5);
+  background: linear-gradient(135deg, rgba(75, 0, 130, 0.2), rgba(50, 0, 100, 0.15));
+}
+
+/* Nova button */
+.druid-resources-compact .resource-compact-btn.nova.available {
+  border-color: rgba(255, 255, 255, 0.6);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(147, 112, 219, 0.3));
+  animation: nova-ready 2s ease-in-out infinite;
+}
+
+@keyframes nova-ready {
+  0%, 100% { box-shadow: 0 0 6px rgba(255, 255, 255, 0.3); }
+  50% { box-shadow: 0 0 12px rgba(255, 255, 255, 0.6); }
+}
+
+/* ========================================================================
+   MOON SUBCLASS - Silver/Moonlight Theme
+   ======================================================================== */
+
+.druid-resources-compact.subclass-moon {
+  --subclass-primary: #C0C0C0;
+  --subclass-secondary: #E8E8E8;
+  --subclass-glow: rgba(192, 192, 192, 0.5);
+}
+
+.druid-resources-compact.subclass-moon .resource-compact-btn.moon-heal,
+.druid-resources-compact.subclass-moon .resource-compact-btn.moonlight-step {
+  border-color: rgba(192, 192, 192, 0.5);
+  background: linear-gradient(135deg, rgba(192, 192, 192, 0.2), rgba(100, 100, 120, 0.2));
+}
+
+.druid-resources-compact.subclass-moon .resource-compact-btn.moon-heal.available,
+.druid-resources-compact.subclass-moon .resource-compact-btn.moonlight-step.available {
+  border-color: rgba(232, 232, 232, 0.7);
+  background: linear-gradient(135deg, rgba(232, 232, 232, 0.3), rgba(192, 192, 192, 0.25));
+  animation: moonlight-shimmer 2s ease-in-out infinite;
+}
+
+@keyframes moonlight-shimmer {
+  0%, 100% { box-shadow: 0 0 6px rgba(232, 232, 232, 0.3); }
+  50% { box-shadow: 0 0 14px rgba(232, 232, 232, 0.6); }
+}
+
+.druid-resources-compact .resource-compact-btn.moon-heal .label {
+  font-size: 9px;
+  opacity: 0.8;
+}
+
+/* ========================================================================
+   LAND SUBCLASS - Earthy Green/Brown Theme
+   ======================================================================== */
+
+.druid-resources-compact.subclass-land {
+  --subclass-primary: #228B22;
+  --subclass-secondary: #8B4513;
+  --subclass-glow: rgba(34, 139, 34, 0.5);
+}
+
+.druid-resources-compact.subclass-land .resource-compact-btn.natural-recovery {
+  border-color: rgba(34, 139, 34, 0.5);
+  background: linear-gradient(135deg, rgba(34, 139, 34, 0.25), rgba(139, 69, 19, 0.15));
+}
+
+.druid-resources-compact.subclass-land .resource-compact-btn.natural-recovery.available {
+  border-color: rgba(46, 139, 87, 0.7);
+  background: linear-gradient(135deg, rgba(46, 139, 87, 0.35), rgba(34, 139, 34, 0.25));
+  animation: natural-pulse 2.5s ease-in-out infinite;
+}
+
+@keyframes natural-pulse {
+  0%, 100% { box-shadow: 0 0 5px rgba(34, 139, 34, 0.3); }
+  50% { box-shadow: 0 0 12px rgba(46, 139, 87, 0.5); }
+}
+
+/* ========================================================================
+   SEA SUBCLASS - Ocean Blue/Teal Theme
+   ======================================================================== */
+
+.druid-resources-compact.subclass-sea {
+  --subclass-primary: #006994;
+  --subclass-secondary: #40E0D0;
+  --subclass-glow: rgba(64, 224, 208, 0.5);
+}
+
+.druid-resources-compact.subclass-sea .resource-compact-btn.wrath-sea {
+  border-color: rgba(0, 105, 148, 0.5);
+  background: linear-gradient(135deg, rgba(0, 105, 148, 0.25), rgba(64, 224, 208, 0.15));
+}
+
+.druid-resources-compact.subclass-sea .resource-compact-btn.wrath-sea.available {
+  border-color: rgba(64, 224, 208, 0.7);
+  background: linear-gradient(135deg, rgba(64, 224, 208, 0.3), rgba(0, 105, 148, 0.25));
+  animation: wave-pulse 2s ease-in-out infinite;
+}
+
+@keyframes wave-pulse {
+  0%, 100% { box-shadow: 0 0 5px rgba(64, 224, 208, 0.3); }
+  50% { box-shadow: 0 0 12px rgba(64, 224, 208, 0.6); }
+}
+
+/* Passive indicator for Oceanic Gift */
+.druid-resources-compact .passive-indicator {
+  font-size: 12px;
+  padding: 2px 4px;
+  border-radius: 3px;
+  opacity: 0.7;
+}
+
+.druid-resources-compact .passive-indicator.oceanic {
+  background: rgba(0, 105, 148, 0.2);
+  border: 1px solid rgba(64, 224, 208, 0.3);
+}
+
+/* ========================================================================
+   FULL DISPLAY MODE
+   ======================================================================== */
+
+.druid-resource-display {
+  background: linear-gradient(135deg, rgba(34, 139, 34, 0.1), rgba(139, 69, 19, 0.08));
+  border: 1px solid rgba(34, 139, 34, 0.3);
+  border-radius: 6px;
+  padding: 8px;
+  margin-top: 4px;
+}
+
+.druid-resource-display .section-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.druid-resource-display .section-icon {
+  font-size: 16px;
+}
+
+.druid-resource-display .section-label {
+  font-weight: 600;
+  font-size: 12px;
+  color: #90ee90;
+}
+
+.druid-resource-display .transformed-indicator {
+  font-size: 9px;
+  background: rgba(139, 69, 19, 0.6);
+  color: #ffe4c4;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-weight: 600;
+  animation: transform-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes transform-pulse {
+  0%, 100% { opacity: 0.8; }
+  50% { opacity: 1; }
+}
+
+/* Wild Shape Uses */
+.druid-resource-display .wild-shape-uses {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.druid-resource-display .uses-pips {
+  display: flex;
+  gap: 4px;
+}
+
+.druid-resource-display .use-pip {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid rgba(34, 139, 34, 0.6);
+  transition: all 0.3s ease;
+}
+
+.druid-resource-display .use-pip.available {
+  background: linear-gradient(135deg, #228B22, #2E8B57);
+  box-shadow: 0 0 4px rgba(34, 139, 34, 0.5);
+}
+
+.druid-resource-display .use-pip.used {
+  background: rgba(40, 40, 40, 0.6);
+}
+
+.druid-resource-display .uses-text {
+  font-size: 11px;
+  color: #90ee90;
+  opacity: 0.8;
+}
+
+/* Beast Form Info */
+.druid-resource-display .beast-form-info {
+  background: rgba(139, 69, 19, 0.2);
+  border: 1px solid rgba(139, 69, 19, 0.4);
+  border-radius: 4px;
+  padding: 6px 8px;
+  margin-top: 6px;
+}
+
+.druid-resource-display .beast-name {
+  font-weight: 600;
+  font-size: 12px;
+  color: #ffe4c4;
+}
+
+.druid-resource-display .beast-hp {
+  font-size: 11px;
+  color: #daa520;
+  margin-top: 2px;
+}
+
+.druid-resource-display .temp-hp {
+  color: #90ee90;
+  font-size: 10px;
+}
+
+/* ========================================================================
+   SUBCLASS SECTIONS (Full Display)
+   ======================================================================== */
+
+.druid-resource-display .subclass-section {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Stars Subclass */
+.druid-resource-display .subclass-section.stars {
+  background: linear-gradient(135deg, rgba(72, 61, 139, 0.15), rgba(147, 112, 219, 0.1));
+  border-radius: 4px;
+  padding: 8px;
+  margin: 8px -8px -8px -8px;
+  border-top: none;
+}
+
+.druid-resource-display .subclass-section.stars .section-label {
+  color: #dda0dd;
+}
+
+.druid-resource-display .starry-form-status {
+  margin: 6px 0;
+}
+
+.druid-resource-display .active-constellation {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(147, 112, 219, 0.2);
+  border: 1px solid rgba(147, 112, 219, 0.4);
+  border-radius: 4px;
+  padding: 6px 10px;
+}
+
+.druid-resource-display .constellation-icon {
+  font-size: 18px;
+}
+
+.druid-resource-display .constellation-name {
+  font-weight: 600;
+  font-size: 12px;
+  color: #dda0dd;
+}
+
+.druid-resource-display .upgraded-badge {
+  font-size: 10px;
+  color: #ffd700;
+}
+
+.druid-resource-display .starry-inactive {
+  font-size: 11px;
+  color: rgba(221, 160, 221, 0.5);
+  font-style: italic;
+}
+
+.druid-resource-display .cosmic-omen-display {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 4px 8px;
+  border-radius: 3px;
+}
+
+.druid-resource-display .cosmic-omen-display.weal {
+  background: rgba(255, 215, 0, 0.15);
+  border: 1px solid rgba(255, 215, 0, 0.3);
+}
+
+.druid-resource-display .cosmic-omen-display.woe {
+  background: rgba(75, 0, 130, 0.15);
+  border: 1px solid rgba(75, 0, 130, 0.3);
+}
+
+.druid-resource-display .omen-icon {
+  font-size: 14px;
+}
+
+.druid-resource-display .omen-text {
+  font-size: 11px;
+  flex: 1;
+}
+
+.druid-resource-display .omen-status {
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 3px;
+}
+
+.druid-resource-display .omen-status.ready {
+  background: rgba(46, 139, 87, 0.4);
+  color: #90ee90;
+}
+
+.druid-resource-display .omen-status.used {
+  background: rgba(139, 69, 19, 0.3);
+  color: #daa520;
+}
+
+/* Moon Subclass */
+.druid-resource-display .subclass-section.moon {
+  background: linear-gradient(135deg, rgba(192, 192, 192, 0.1), rgba(100, 100, 120, 0.08));
+  border-radius: 4px;
+  padding: 8px;
+  margin: 8px -8px -8px -8px;
+  border-top: none;
+}
+
+.druid-resource-display .subclass-section.moon .section-label {
+  color: #e8e8e8;
+}
+
+.druid-resource-display .moonlight-step-display {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  background: rgba(192, 192, 192, 0.1);
+  border-radius: 3px;
+}
+
+.druid-resource-display .ability-icon {
+  font-size: 14px;
+}
+
+.druid-resource-display .ability-text {
+  font-size: 11px;
+  flex: 1;
+}
+
+.druid-resource-display .ability-status {
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 3px;
+}
+
+.druid-resource-display .ability-status.ready {
+  background: rgba(192, 192, 192, 0.3);
+  color: #e8e8e8;
+}
+
+.druid-resource-display .ability-status.used {
+  background: rgba(100, 100, 100, 0.3);
+  color: #999;
+}
+
+/* Land Subclass */
+.druid-resource-display .subclass-section.land {
+  background: linear-gradient(135deg, rgba(34, 139, 34, 0.12), rgba(139, 69, 19, 0.08));
+  border-radius: 4px;
+  padding: 8px;
+  margin: 8px -8px -8px -8px;
+  border-top: none;
+}
+
+.druid-resource-display .land-type-display {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0;
+}
+
+.druid-resource-display .land-icon {
+  font-size: 18px;
+}
+
+.druid-resource-display .land-name {
+  font-size: 12px;
+  color: #90ee90;
+  font-weight: 500;
+}
+
+.druid-resource-display .natural-recovery-display {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  background: rgba(34, 139, 34, 0.15);
+  border-radius: 3px;
+  margin-top: 6px;
+}
+
+/* Sea Subclass */
+.druid-resource-display .subclass-section.sea {
+  background: linear-gradient(135deg, rgba(0, 105, 148, 0.12), rgba(64, 224, 208, 0.08));
+  border-radius: 4px;
+  padding: 8px;
+  margin: 8px -8px -8px -8px;
+  border-top: none;
+}
+
+.druid-resource-display .subclass-section.sea .section-label {
+  color: #40e0d0;
+}
+
+.druid-resource-display .sea-abilities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.druid-resource-display .ability-badge {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  padding: 3px 8px;
+  border-radius: 12px;
+}
+
+.druid-resource-display .ability-badge.oceanic {
+  background: rgba(0, 105, 148, 0.3);
+  border: 1px solid rgba(64, 224, 208, 0.4);
+  color: #40e0d0;
+}
+
+.druid-resource-display .ability-badge.stormborn {
+  background: rgba(255, 215, 0, 0.15);
+  border: 1px solid rgba(255, 215, 0, 0.4);
+  color: #ffd700;
+}
+
+.druid-resource-display .ability-badge.leviathan {
+  background: rgba(0, 100, 120, 0.3);
+  border: 1px solid rgba(0, 139, 139, 0.4);
+  color: #00ced1;
+}

@@ -42,12 +42,12 @@ const savePosition = (corner, position) => {
  * - hudCorner: string - Which HUD corner opened this ('topLeft', 'topRight', 'bottomLeft', 'bottomRight')
  * - rotated: boolean - Flip 180 degrees for top HUD corners
  */
-const CompendiumItemWindow = ({ 
-  item, 
-  category, 
-  onClose, 
-  initialPosition, 
-  initiallyPinned = false, 
+const CompendiumItemWindow = ({
+  item,
+  category,
+  onClose,
+  initialPosition,
+  initiallyPinned = false,
   onPinWindow,
   compact = false,
   hudCorner = null,
@@ -58,7 +58,7 @@ const CompendiumItemWindow = ({
   const [imageLoading, setImageLoading] = useState(true);
   const [imageExists, setImageExists] = useState(false);
   const [fullItemData, setFullItemData] = useState(item);
-  
+
   // Calculate initial position based on HUD corner or default
   // Check for saved position first
   const calculateDefaultPosition = () => {
@@ -68,11 +68,11 @@ const CompendiumItemWindow = ({
       if (savedPositions[hudCorner]) {
         return savedPositions[hudCorner];
       }
-      
+
       // Default positions for each corner
       const windowWidth = compact ? 400 : 600;
       const windowHeight = compact ? 400 : 500;
-      
+
       switch (hudCorner) {
         case 'bottomLeft':
           return { x: 420, y: window.innerHeight - windowHeight - 100 };
@@ -92,7 +92,7 @@ const CompendiumItemWindow = ({
       y: 80
     };
   };
-  
+
   const [position, setPosition] = useState(initialPosition || calculateDefaultPosition());
   const [isMaximized, setIsMaximized] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
@@ -109,7 +109,7 @@ const CompendiumItemWindow = ({
         try {
           // Try to load from spell data loader
           const allSpells = await loadAllSpells();
-          const fullSpell = allSpells.find(s => 
+          const fullSpell = allSpells.find(s =>
             s.name.toLowerCase() === item.name.toLowerCase() &&
             (!item.source || s.source === item.source)
           );
@@ -163,7 +163,7 @@ const CompendiumItemWindow = ({
 
     // Only drag from header
     if (!e.target.classList.contains('compendium-window-header') &&
-        !e.target.closest('.compendium-window-title-area')) {
+      !e.target.closest('.compendium-window-title-area')) {
       return;
     }
 
@@ -205,7 +205,7 @@ const CompendiumItemWindow = ({
     // Only drag from header
     const touchTarget = document.elementFromPoint(e.touches[0].clientX, e.touches[0].clientY);
     if (!touchTarget?.classList?.contains('compendium-window-header') &&
-        !touchTarget?.closest?.('.compendium-window-title-area')) {
+      !touchTarget?.closest?.('.compendium-window-title-area')) {
       return;
     }
 
@@ -235,7 +235,7 @@ const CompendiumItemWindow = ({
   const handleTouchEnd = () => {
     setIsDragging(false);
   };
-  
+
   // Add/remove global mouse and touch listeners for dragging
   useEffect(() => {
     if (isDragging) {
@@ -256,11 +256,11 @@ const CompendiumItemWindow = ({
   const handleMinimize = () => {
     setIsMinimized(!isMinimized);
   };
-  
+
   const handleMaximize = () => {
     setIsMaximized(!isMaximized);
   };
-  
+
   const handlePin = () => {
     const newPinState = !isPinned;
     setIsPinned(newPinState);
@@ -268,7 +268,7 @@ const CompendiumItemWindow = ({
       onPinWindow(newPinState);
     }
   };
-  
+
   // Handle close - save position for this corner before closing
   const handleClose = () => {
     if (hudCorner && position) {
@@ -307,7 +307,7 @@ const CompendiumItemWindow = ({
   const renderSpellContent = () => {
     const levelText = displayItem.level === 0 ? 'Cantrip' : `Level ${displayItem.level}`;
     const schoolText = displayItem.school ? capitalizeFirstLetter(displayItem.school) : '';
-    
+
     return (
       <>
         <div className="compendium-window-info">
@@ -325,11 +325,11 @@ const CompendiumItemWindow = ({
             </div>
           )}
         </div>
-        
+
         <div className="compendium-window-section">
           <h3>Description</h3>
           <div className="compendium-window-text">
-            {displayItem.entries ? renderEntry(displayItem.entries) : <p style={{color: 'rgba(200,200,200,0.6)', fontStyle: 'italic'}}>Loading spell description...</p>}
+            {displayItem.entries ? renderEntry(displayItem.entries) : <p style={{ color: 'rgba(200,200,200,0.6)', fontStyle: 'italic' }}>Loading spell description...</p>}
           </div>
         </div>
 
@@ -459,30 +459,34 @@ const CompendiumItemWindow = ({
   const renderItemContent = () => {
     const properties = parseProperties(item);
     const mastery = parseMastery(item);
-    
+
     // Helper to format damage type code
     const formatDamageType = (code) => {
       return DAMAGE_TYPES[code] || code;
     };
-    
+
     // Helper to format item type - uses centralized ITEM_TYPES mapping
     const formatItemType = (type) => {
       if (!type) return 'Unknown';
-      
+
       // Extract just the type code part (before the |) if it contains source reference
       const typeCode = type.includes('|') ? type.split('|')[0] : type;
       return ITEM_TYPES[typeCode] || typeCode || 'Unknown';
     };
-    
+
     // Check if it's a weapon (has damage dice)
-    const isWeapon = item.dmg1 || item.weapon;
-    
+    const isWeapon = item.dmg1 || item.weapon || (item.weaponData && item.weaponData.damage);
+
     // Check if it's armor (has AC and armor flag)
-    const isArmor = item.armor && item.ac !== undefined;
-    
+    const isArmor = (item.armor && item.ac !== undefined) || (item.armorData && item.armorData.ac !== undefined);
+
     // Check if it's a shield
-    const isShield = item.type === 'S' && item.ac !== undefined;
-    
+    const isShield = (item.type === 'S' && item.ac !== undefined) || (item.armorData && item.armorData.armorType === 'shield');
+
+    // Prioritize edited data
+    const weaponData = item.weaponData || {};
+    const armorData = item.armorData || {};
+
     return (
       <>
         <div className="compendium-window-info">
@@ -490,9 +494,9 @@ const CompendiumItemWindow = ({
             <div className="compendium-window-subtitle">Rarity: {capitalizeFirstLetter(item.rarity)}</div>
           )}
           {item.type && <div className="compendium-window-meta">Type: {formatItemType(item.type)}</div>}
-          {item.weaponCategory && (
+          {(item.weaponCategory || weaponData.weaponType) && (
             <div className="compendium-window-meta">
-              Category: {capitalizeFirstLetter(item.weaponCategory)} Weapon
+              Category: {capitalizeFirstLetter(weaponData.weaponType || item.weaponCategory)} Weapon
             </div>
           )}
           {item.weight && <div className="compendium-window-meta">Weight: {item.weight} lb.</div>}
@@ -508,17 +512,20 @@ const CompendiumItemWindow = ({
           <div className="compendium-window-section">
             <h3>Weapon Stats</h3>
             <div className="compendium-window-text">
-              {item.dmg1 && (
-                <div><strong>Damage:</strong> {item.dmg1} {item.dmgType && formatDamageType(item.dmgType)}</div>
+              {(weaponData.damage || item.dmg1) && (
+                <div><strong>Damage:</strong> {weaponData.damage || item.dmg1} {(weaponData.damageType || item.dmgType) && formatDamageType(weaponData.damageType || item.dmgType)}</div>
               )}
               {item.dmg2 && (
                 <div><strong>Versatile:</strong> {item.dmg2} {item.dmgType && formatDamageType(item.dmgType)}</div>
               )}
-              {item.range && (
-                <div><strong>Range:</strong> {item.range} ft.</div>
+              {(weaponData.range || item.range) && (
+                <div><strong>Range:</strong> {weaponData.range || item.range} ft.</div>
               )}
               {item.ammoType && (
                 <div><strong>Ammunition:</strong> {item.ammoType.split('|')[0]}</div>
+              )}
+              {weaponData.attackBonus !== undefined && weaponData.attackBonus !== 0 && (
+                <div><strong>Attack Bonus:</strong> +{weaponData.attackBonus}</div>
               )}
             </div>
           </div>
@@ -530,19 +537,19 @@ const CompendiumItemWindow = ({
             <h3>Armor Stats</h3>
             <div className="compendium-window-text">
               <div>
-                <strong>Armor Class:</strong> {item.ac}
+                <strong>Armor Class:</strong> {armorData.ac !== undefined ? armorData.ac : item.ac}
                 {(() => {
                   // Extract type code from source reference if needed
-                  const typeCode = item.type && item.type.includes('|') ? item.type.split('|')[0] : item.type;
-                  if (typeCode === 'LA') return ' + Dex modifier';
-                  if (typeCode === 'MA') return ' + Dex modifier (max 2)';
+                  const typeCode = (armorData.armorType) || (item.type && item.type.includes('|') ? item.type.split('|')[0] : item.type);
+                  if (typeCode === 'LA' || typeCode === 'light') return ' + Dex modifier';
+                  if (typeCode === 'MA' || typeCode === 'medium') return ' + Dex modifier (max 2)';
                   return ''; // Heavy armor has no Dex bonus
                 })()}
               </div>
-              {item.strength && (
-                <div><strong>Strength Required:</strong> {item.strength}</div>
+              {(armorData.strength || item.strength) && (
+                <div><strong>Strength Required:</strong> {armorData.strength || item.strength}</div>
               )}
-              {item.stealth && (
+              {(armorData.stealthDisadvantage || item.stealth) && (
                 <div><strong>Stealth:</strong> Disadvantage</div>
               )}
             </div>
@@ -554,16 +561,16 @@ const CompendiumItemWindow = ({
           <div className="compendium-window-section">
             <h3>Shield Stats</h3>
             <div className="compendium-window-text">
-              <div><strong>Armor Class:</strong> +{item.ac}</div>
+              <div><strong>Armor Class:</strong> +{armorData.ac !== undefined ? armorData.ac : item.ac}</div>
             </div>
           </div>
         )}
 
-        {item.entries && (
+        {(item.description || item.entries) && (
           <div className="compendium-window-section">
             <h3>Description</h3>
             <div className="compendium-window-text">
-              {renderEntry(item.entries)}
+              {item.description ? item.description : renderEntry(item.entries)}
             </div>
           </div>
         )}
@@ -624,7 +631,7 @@ const CompendiumItemWindow = ({
     // Separate features from other entries
     const features = [];
     const otherEntries = [];
-    
+
     if (item.entries && Array.isArray(item.entries)) {
       item.entries.forEach(entry => {
         if (entry && typeof entry === 'object' && entry.data && entry.data.isFeature) {
@@ -680,9 +687,9 @@ const CompendiumItemWindow = ({
     // Format prerequisites - parse 5etools tags
     const formatPrerequisites = (prerequisites) => {
       if (!prerequisites) return null;
-      
+
       const parts = [];
-      
+
       if (Array.isArray(prerequisites)) {
         prerequisites.forEach(prereq => {
           if (prereq.level) {
@@ -723,14 +730,14 @@ const CompendiumItemWindow = ({
           }
         });
       }
-      
+
       return parts.length > 0 ? parts.join(', ') : null;
     };
 
     // Format ability score increases
     const formatAbilityIncrease = (ability) => {
       if (!ability) return null;
-      
+
       const parts = [];
       if (Array.isArray(ability)) {
         ability.forEach(ab => {
@@ -760,7 +767,7 @@ const CompendiumItemWindow = ({
           }
         });
       }
-      
+
       return parts.length > 0 ? parts.join(', ') : null;
     };
 
@@ -828,7 +835,7 @@ const CompendiumItemWindow = ({
         <div className="compendium-window-title-area">
           <h2>{item.name}</h2>
         </div>
-        
+
         {/* Window Controls */}
         <div className="window-controls">
           <button className="window-btn minimize-btn" onClick={handleMinimize} title="Minimize">
@@ -867,9 +874,9 @@ const CompendiumItemWindow = ({
               />
             </div>
           )}
-          
+
           {renderContent()}
-          
+
           {/* Footer */}
           {item.source && (
             <div className="compendium-window-footer">

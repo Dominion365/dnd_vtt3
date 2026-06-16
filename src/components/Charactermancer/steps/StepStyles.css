@@ -826,6 +826,106 @@
   width: 100%;
 }
 
+/* Touch-specific styles for ability score assignment */
+@media (hover: none) and (pointer: coarse) {
+  .ability-score-dropzone {
+    min-height: 80px;
+    border-width: 3px;
+    padding: 12px;
+  }
+  
+  .ability-score-dropzone.drop-zone--drag-over {
+    border-width: 4px;
+    background: rgba(212, 175, 55, 0.3);
+  }
+  
+  .ability-score-dropzone.drop-zone--valid {
+    background: rgba(74, 124, 89, 0.2);
+  }
+  
+  .ability-score-dropzone.drop-zone--invalid {
+    background: rgba(199, 68, 64, 0.2);
+  }
+  
+  .score-dropdown {
+    font-size: 20px;
+    padding: 12px;
+  }
+  
+  .ability-card {
+    padding: 20px;
+    min-height: 140px;
+  }
+  
+  .score-value {
+    font-size: 32px;
+  }
+  
+  .point-buy-controls {
+    gap: 15px;
+  }
+  
+  .score-adjust-btn {
+    width: 40px;
+    height: 40px;
+    font-size: 22px;
+  }
+  
+  .available-scores {
+    gap: 12px;
+  }
+  
+  .score-chip {
+    padding: 18px 28px;
+    font-size: 26px;
+    border-width: 4px;
+  }
+  
+  .score-chip:active {
+    transform: scale(0.95);
+    opacity: 0.8;
+  }
+}
+
+/* Touch visual feedback for ability cards */
+@media (hover: none) and (pointer: coarse) {
+  .ability-card.drop-zone--drag-over::after {
+    content: '↓';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 48px;
+    color: rgba(212, 175, 55, 0.9);
+    font-weight: bold;
+    animation: touch-bounce 1s ease-in-out infinite;
+    pointer-events: none;
+  }
+  
+  .ability-card.drop-zone--valid::after {
+    content: '✓';
+    color: rgba(74, 124, 89, 0.95);
+    font-size: 56px;
+  }
+  
+  .ability-card.drop-zone--invalid::after {
+    content: '✗';
+    color: rgba(199, 68, 64, 0.95);
+    font-size: 56px;
+  }
+  
+  @keyframes touch-bounce {
+    0%, 100% {
+      transform: translate(-50%, -50%) scale(1);
+      opacity: 0.9;
+    }
+    50% {
+      transform: translate(-50%, -50%) scale(1.2);
+      opacity: 1;
+    }
+  }
+}
+
 /* Draggable Score Chip Enhancements */
 .draggable-item .score-chip {
   margin: 0;

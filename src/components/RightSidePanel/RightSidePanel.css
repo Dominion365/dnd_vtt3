@@ -117,11 +117,21 @@
 
 /* Tab Content */
 .panel-tab-content {
-  flex: 1;
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  overflow-y: auto;
+  overflow-x: hidden;
   padding: 16px;
+  min-height: 0;
+  height: 100%;
+}
+
+/* Ensure child panels fill the tab content area */
+.panel-tab-content > * {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
 }
 
 /* Placeholder Content */
@@ -217,5 +227,34 @@
   .right-side-panel {
     width: 100%;
     max-width: 400px;
+  }
+}
+
+/* Touch-friendly improvements */
+.right-panel-toggle,
+.panel-tab {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+/* Make buttons more touch-friendly with larger tap targets on touch devices */
+@media (pointer: coarse) {
+  .right-panel-toggle {
+    width: 44px;
+    height: 100px;
+  }
+  
+  .panel-tab {
+    min-width: 60px;
+    max-width: none;
+  }
+  
+  .panel-tab-bar {
+    height: 60px;
+  }
+  
+  .panel-tab .tab-icon {
+    font-size: 28px;
   }
 }

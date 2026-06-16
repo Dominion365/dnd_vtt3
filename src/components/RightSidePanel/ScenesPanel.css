@@ -1,0 +1,242 @@
+.scenes-tab {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    color: #eee;
+    padding: 15px;
+    background: rgba(20, 20, 25, 0.95);
+    overflow-y: auto;
+}
+
+.gm-only-warning {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: #ffaaaa;
+}
+
+.scenes-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #aa8844;
+    padding-bottom: 15px;
+    margin-bottom: 15px;
+}
+
+.scenes-header h3 {
+    margin: 0;
+    color: #eeddcc;
+    font-size: 1.2rem;
+}
+
+.save-scene-btn {
+    background: linear-gradient(180deg, #553311, #3a2211);
+    color: #eeddcc;
+    border: 1px solid #aa8844;
+    padding: 8px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.2s ease;
+}
+
+.save-scene-btn:hover {
+    background: linear-gradient(180deg, #664422, #4a3322);
+    box-shadow: 0 0 8px rgba(170, 136, 68, 0.5);
+}
+
+.scenes-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.no-scenes-msg {
+    text-align: center;
+    color: #aaa;
+    font-style: italic;
+    padding: 30px 10px;
+    background: rgba(0, 0, 0, 0.4);
+    border-radius: 6px;
+    border: 1px dashed #555;
+}
+
+.scene-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(30, 30, 35, 0.8);
+    border: 1px solid #444;
+    border-radius: 6px;
+    padding: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.scene-item:hover {
+    background: rgba(45, 45, 55, 0.9);
+    border-color: #777;
+    transform: translateX(2px);
+}
+
+.scene-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+}
+
+.scene-info h4 {
+    margin: 0;
+    font-size: 1.05rem;
+    color: #fff;
+}
+
+.scene-meta {
+    font-size: 0.8rem;
+    color: #999;
+}
+
+.scene-mobile-hint {
+    font-size: 0.75rem;
+    color: #666;
+    margin-top: 4px;
+    font-style: italic;
+}
+
+.scene-context-menu {
+    position: fixed;
+    background: rgba(40, 40, 45, 0.98);
+    border: 1px solid #777;
+    border-radius: 6px;
+    padding: 8px 0;
+    min-width: 200px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
+    z-index: 10000;
+    display: flex;
+    flex-direction: column;
+}
+
+.context-menu-header {
+    padding: 4px 12px 8px;
+    color: #eeddcc;
+    font-weight: bold;
+    font-size: 0.9rem;
+    border-bottom: 1px solid #555;
+    margin-bottom: 4px;
+}
+
+.scene-context-menu button {
+    background: transparent;
+    border: none;
+    color: #ddd;
+    text-align: left;
+    padding: 8px 16px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.scene-context-menu button:hover {
+    background: rgba(100, 100, 110, 0.3);
+    color: #fff;
+}
+
+.scene-context-menu .activate-option {
+    color: #ffaa00;
+}
+
+.scene-context-menu .delete-option {
+    color: #ff6666;
+}
+
+.scene-context-menu .delete-option:hover {
+    background: rgba(255, 60, 60, 0.2);
+}
+
+.context-menu-divider {
+    height: 1px;
+    background: #555;
+    margin: 4px 0;
+}
+
+.scene-divider {
+    width: 1px;
+    background: #555;
+    margin: 0 4px;
+}
+
+.icon-btn {
+    background: transparent;
+    border: none;
+    font-size: 1.1rem;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.1s ease;
+}
+
+.icon-btn:hover {
+    transform: scale(1.15);
+}
+
+.edit-btn:hover {
+    filter: drop-shadow(0 0 2px #aaa);
+}
+
+.delete-btn:hover {
+    filter: drop-shadow(0 0 2px #ff4444);
+}
+
+.scene-edit-form {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+    align-items: center;
+}
+
+.scene-edit-form input {
+    flex: 1;
+    background: #111;
+    color: #fff;
+    border: 1px solid #777;
+    border-radius: 4px;
+    padding: 6px 8px;
+    font-size: 1rem;
+}
+
+.scene-edit-actions {
+    display: flex;
+    gap: 6px;
+}
+
+.confirm-btn,
+.cancel-btn {
+    background: #333;
+    border: 1px solid #555;
+    color: #fff;
+    width: 30px;
+    height: 30px;
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.confirm-btn:hover {
+    background: #28a745;
+    border-color: #28a745;
+}
+
+.cancel-btn:hover {
+    background: #dc3545;
+    border-color: #dc3545;
+}

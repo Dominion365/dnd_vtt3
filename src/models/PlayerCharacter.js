@@ -95,7 +95,10 @@ export function calculateAbilityModifier(score) {
  * @returns {number} Total ability score
  */
 export function getTotalAbilityScore(abilityData) {
-  return abilityData.base + (abilityData.bonus || 0);
+  if (!abilityData) return 10; // Default to 10 if ability data is undefined
+  // Handle both object format { base: 10, bonus: 0 } and raw number format
+  if (typeof abilityData === 'number') return abilityData;
+  return (abilityData.base || 10) + (abilityData.bonus || 0);
 }
 
 /**
@@ -105,14 +108,17 @@ export function getTotalAbilityScore(abilityData) {
  * @returns {number} Skill modifier
  */
 export function calculateSkillModifier(character, skillName) {
+  if (!character?.skills) return 0;
   const skill = character.skills[skillName];
   if (!skill) return 0;
-  
-  const abilityScore = getTotalAbilityScore(character.abilityScores[skill.ability]);
+
+  // Get ability score with null check
+  const abilityData = character.abilityScores?.[skill.ability];
+  const abilityScore = getTotalAbilityScore(abilityData);
   const abilityMod = calculateAbilityModifier(abilityScore);
-  const profBonus = skill.proficient ? calculateProficiencyBonus(character.level) : 0;
-  const expertise = skill.expertise ? calculateProficiencyBonus(character.level) : 0;
-  
+  const profBonus = skill.proficient ? calculateProficiencyBonus(character.level || 1) : 0;
+  const expertise = skill.expertise ? calculateProficiencyBonus(character.level || 1) : 0;
+
   return abilityMod + profBonus + expertise + (skill.bonus || 0);
 }
 
@@ -132,55 +138,62 @@ export function calculatePassiveScore(character, skillName) {
  * @returns {number} Total armor class
  */
 export function calculateAC(character) {
+  // Add null safety for abilityScores
+  if (!character?.abilityScores) return 10;
+
   const dexMod = calculateAbilityModifier(
-    getTotalAbilityScore(character.abilityScores.dexterity)
+    getTotalAbilityScore(character.abilityScores?.dexterity)
   );
-  
+
   let baseAC = 10;
   let dexBonus = dexMod;
   let maxDexBonus = null;
-  
+
   // Check for equipped armor
   const equippedArmor = character.equipment?.armor;
-  if (equippedArmor && equippedArmor.ac) {
-    baseAC = equippedArmor.ac;
-    
+  const armorAC = equippedArmor?.armorData?.ac || equippedArmor?.ac;
+  const armorType = equippedArmor?.armorData?.armorType || equippedArmor?.armorType;
+
+  if (armorAC) {
+    baseAC = armorAC;
+
     // Handle armor type restrictions on Dex bonus
-    if (equippedArmor.armorType === 'heavy') {
+    if (armorType === 'heavy') {
       dexBonus = 0; // Heavy armor: no Dex bonus
-    } else if (equippedArmor.armorType === 'medium') {
-      maxDexBonus = equippedArmor.maxDexBonus || 2; // Medium armor: max +2
-      dexBonus = Math.min(dexMod, maxDexBonus);
+    } else if (armorType === 'medium') {
+      const maxDex = equippedArmor?.armorData?.maxDexBonus || equippedArmor?.maxDexBonus || 2;
+      dexBonus = Math.min(dexMod, maxDex);
     }
     // Light armor: full Dex bonus (no change needed)
   }
-  
+
   let totalAC = baseAC + dexBonus;
-  
+
   // Add shield bonus
   const equippedShield = character.equipment?.shield;
-  if (equippedShield && equippedShield.ac) {
-    totalAC += equippedShield.ac;
+  const shieldAC = equippedShield?.armorData?.ac || equippedShield?.ac;
+  if (shieldAC) {
+    totalAC += shieldAC;
   }
-  
+
   // Legacy support: check old armorClass structure
   if (character.armorClass?.shield && !equippedShield) {
     totalAC += character.armorClass.shield;
   }
-  
+
   // Add misc bonuses (magical items, spells, class features)
   if (character.armorClass?.bonus) {
     totalAC += character.armorClass.bonus;
   }
-  
+
   // Apply bonuses from equipped items
   const equipmentBonuses = calculateEquipmentACBonuses(character);
   totalAC += equipmentBonuses;
-  
+
   // Apply status effect bonuses
   const statusBonuses = calculateStatusEffectACBonuses(character);
   totalAC += statusBonuses;
-  
+
   return totalAC;
 }
 
@@ -191,13 +204,13 @@ export function calculateAC(character) {
  */
 export function calculateEquipmentACBonuses(character) {
   let bonus = 0;
-  
+
   if (!character.equipment) return bonus;
-  
+
   // Check all equipment slots
   Object.values(character.equipment).forEach(item => {
     if (!item) return;
-    
+
     // Handle arrays (wondrous items)
     if (Array.isArray(item)) {
       item.forEach(wondrousItem => {
@@ -216,7 +229,7 @@ export function calculateEquipmentACBonuses(character) {
       }
     }
   });
-  
+
   return bonus;
 }
 
@@ -227,15 +240,15 @@ export function calculateEquipmentACBonuses(character) {
  */
 export function calculateStatusEffectACBonuses(character) {
   let bonus = 0;
-  
+
   if (!character.statusEffects) return bonus;
-  
+
   character.statusEffects.forEach(effect => {
     if (effect.duration !== 0 && effect.modifiers?.ac) {
       bonus += effect.modifiers.ac;
     }
   });
-  
+
   return bonus;
 }
 
@@ -246,12 +259,12 @@ export function calculateStatusEffectACBonuses(character) {
  */
 export function calculateSpellSaveDC(character) {
   if (!character.spellcasting?.ability) return 8;
-  
+
   const spellcastingAbility = character.spellcasting.ability;
   const abilityScore = getTotalAbilityScore(character.abilityScores[spellcastingAbility]);
   const abilityMod = calculateAbilityModifier(abilityScore);
   const profBonus = calculateProficiencyBonus(character.level);
-  
+
   return 8 + profBonus + abilityMod;
 }
 
@@ -262,12 +275,12 @@ export function calculateSpellSaveDC(character) {
  */
 export function calculateSpellAttackBonus(character) {
   if (!character.spellcasting?.ability) return 0;
-  
+
   const spellcastingAbility = character.spellcasting.ability;
   const abilityScore = getTotalAbilityScore(character.abilityScores[spellcastingAbility]);
   const abilityMod = calculateAbilityModifier(abilityScore);
   const profBonus = calculateProficiencyBonus(character.level);
-  
+
   return profBonus + abilityMod;
 }
 
@@ -277,13 +290,16 @@ export function calculateSpellAttackBonus(character) {
  * @returns {number} Initiative bonus
  */
 export function calculateInitiative(character) {
+  // Add null safety for abilityScores
+  if (!character?.abilityScores) return 0;
+
   const dexMod = calculateAbilityModifier(
-    getTotalAbilityScore(character.abilityScores.dexterity)
+    getTotalAbilityScore(character.abilityScores?.dexterity)
   );
-  
+
   // Add any initiative bonuses (e.g., from feats or items)
   const initiativeBonus = character.combat?.initiativeBonus || 0;
-  
+
   return dexMod + initiativeBonus;
 }
 
@@ -294,14 +310,17 @@ export function calculateInitiative(character) {
  * @returns {number} Total ability score
  */
 export function getTotalAbilityScoreWithEffects(character, ability) {
+  // Add null safety for abilityScores
+  if (!character?.abilityScores?.[ability]) return 10;
+
   const abilityData = character.abilityScores[ability];
-  let total = abilityData.base + (abilityData.bonus || 0);
-  
+  let total = (abilityData.base || 10) + (abilityData.bonus || 0);
+
   // Equipment bonuses
   if (character.equipment) {
     Object.values(character.equipment).forEach(item => {
       if (!item) return;
-      
+
       if (Array.isArray(item)) {
         item.forEach(wondrousItem => {
           if (wondrousItem.bonuses) {
@@ -321,7 +340,7 @@ export function getTotalAbilityScoreWithEffects(character, ability) {
       }
     });
   }
-  
+
   // Status effect bonuses
   if (character.statusEffects) {
     character.statusEffects.forEach(effect => {
@@ -330,7 +349,7 @@ export function getTotalAbilityScoreWithEffects(character, ability) {
       }
     });
   }
-  
+
   return total;
 }
 
@@ -342,11 +361,11 @@ export function getTotalAbilityScoreWithEffects(character, ability) {
  */
 export function calculateWeaponAttackBonus(character, weapon) {
   const profBonus = calculateProficiencyBonus(character.level);
-  
+
   // Determine ability modifier (STR for melee, DEX for ranged, finesse = choice)
   let abilityMod = 0;
   let abilityUsed = 'strength';
-  
+
   if (weapon.weaponType === 'ranged' || weapon.properties?.includes('finesse')) {
     const strMod = calculateAbilityModifier(
       getTotalAbilityScore(character.abilityScores.strength)
@@ -354,7 +373,7 @@ export function calculateWeaponAttackBonus(character, weapon) {
     const dexMod = calculateAbilityModifier(
       getTotalAbilityScore(character.abilityScores.dexterity)
     );
-    
+
     if (weapon.properties?.includes('finesse')) {
       // Finesse: use higher of STR or DEX
       if (dexMod > strMod) {
@@ -374,21 +393,21 @@ export function calculateWeaponAttackBonus(character, weapon) {
       getTotalAbilityScore(character.abilityScores.strength)
     );
   }
-  
+
   // Check proficiency
   let proficiencyBonus = 0;
   const weaponCategory = weapon.weaponCategory || 'simple';
   const proficiencies = character.proficiencies?.weapons || [];
-  
+
   const isProficient = proficiencies.some(prof => {
     return prof.toLowerCase().includes(weaponCategory) ||
-           prof.toLowerCase().includes(weapon.name.toLowerCase());
+      prof.toLowerCase().includes(weapon.name.toLowerCase());
   });
-  
+
   if (isProficient) {
     proficiencyBonus = profBonus;
   }
-  
+
   // Magical weapon bonus
   let magicBonus = 0;
   if (weapon.bonuses) {
@@ -398,9 +417,9 @@ export function calculateWeaponAttackBonus(character, weapon) {
       }
     });
   }
-  
+
   const totalBonus = abilityMod + proficiencyBonus + magicBonus;
-  
+
   return {
     total: totalBonus,
     ability: abilityMod,
@@ -420,10 +439,10 @@ export function calculateWeaponAttackBonus(character, weapon) {
 export function calculateWeaponDamage(character, weapon, attackBonus) {
   const baseDamage = weapon.damage || '1d4';
   const damageType = weapon.damageType || 'bludgeoning';
-  
+
   // Ability modifier
   const abilityMod = attackBonus.ability;
-  
+
   // Magical weapon bonus
   let magicBonus = 0;
   if (weapon.bonuses) {
@@ -433,13 +452,13 @@ export function calculateWeaponDamage(character, weapon, attackBonus) {
       }
     });
   }
-  
+
   // Two-handed versatile damage
   let versatileDamage = null;
   if (weapon.properties?.includes('versatile') && weapon.versatileDamage) {
     versatileDamage = weapon.versatileDamage;
   }
-  
+
   return {
     dice: baseDamage,
     type: damageType,
@@ -459,19 +478,19 @@ export function calculateWeaponDamage(character, weapon, attackBonus) {
  */
 export function calculateCarriedWeight(character) {
   let weight = 0;
-  
+
   if (character.inventory?.items) {
     character.inventory.items.forEach(item => {
       weight += (item.weight || 0) * (item.quantity || 1);
     });
   }
-  
+
   // Add currency weight (50 coins = 1 lb)
   const currency = character.inventory || {};
   const totalCoins = (currency.cp || 0) + (currency.sp || 0) +
-                     (currency.gp || 0) + (currency.ep || 0) + (currency.pp || 0);
+    (currency.gp || 0) + (currency.ep || 0) + (currency.pp || 0);
   weight += Math.floor(totalCoins / 50);
-  
+
   return weight;
 }
 
@@ -482,7 +501,7 @@ export function calculateCarriedWeight(character) {
  */
 export function calculateCarryingCapacity(character) {
   const strScore = getTotalAbilityScoreWithEffects(character, 'strength');
-  
+
   return {
     normal: strScore * 15,        // Normal carrying capacity
     pushDragLift: strScore * 30,  // Push, drag, or lift
@@ -516,12 +535,12 @@ export function applyStatusEffectModifiers(character) {
     attackRolls: 0,
     damageRolls: 0
   };
-  
+
   if (!character.statusEffects) return modifiers;
-  
+
   character.statusEffects.forEach(effect => {
     if (effect.duration === 0) return; // Skip expired effects
-    
+
     if (effect.modifiers) {
       // Ability scores
       if (effect.modifiers.abilityScores) {
@@ -529,43 +548,43 @@ export function applyStatusEffectModifiers(character) {
           modifiers.abilityScores[ability] = (modifiers.abilityScores[ability] || 0) + value;
         });
       }
-      
+
       // AC
       if (effect.modifiers.ac) {
         modifiers.ac += effect.modifiers.ac;
       }
-      
+
       // Saves
       if (effect.modifiers.saves) {
         Object.entries(effect.modifiers.saves).forEach(([save, value]) => {
           modifiers.saves[save] = (modifiers.saves[save] || 0) + value;
         });
       }
-      
+
       // Skills
       if (effect.modifiers.skills) {
         Object.entries(effect.modifiers.skills).forEach(([skill, value]) => {
           modifiers.skills[skill] = (modifiers.skills[skill] || 0) + value;
         });
       }
-      
+
       // Speed
       if (effect.modifiers.speed) {
         modifiers.speed += effect.modifiers.speed;
       }
-      
+
       // Attack rolls
       if (effect.modifiers.attackRolls) {
         modifiers.attackRolls += effect.modifiers.attackRolls;
       }
-      
+
       // Damage rolls
       if (effect.modifiers.damageRolls) {
         modifiers.damageRolls += effect.modifiers.damageRolls;
       }
     }
   });
-  
+
   return modifiers;
 }
 
@@ -582,9 +601,9 @@ export function applyStatusEffectModifiers(character) {
 export function migrateCharacterV1toV2(character) {
   // If already version 2, return as-is
   if (character.version === 2) return character;
-  
+
   const migratedCharacter = { ...character };
-  
+
   // Add equipment slots if missing
   if (!migratedCharacter.equipment) {
     migratedCharacter.equipment = {
@@ -603,12 +622,12 @@ export function migrateCharacterV1toV2(character) {
       wondrous: []
     };
   }
-  
+
   // Add statusEffects array if missing
   if (!migratedCharacter.statusEffects) {
     migratedCharacter.statusEffects = [];
   }
-  
+
   // Enhance spellcasting structure if present
   if (migratedCharacter.spellcasting) {
     if (!migratedCharacter.spellcasting.cantrips) {
@@ -627,7 +646,7 @@ export function migrateCharacterV1toV2(character) {
       migratedCharacter.spellcasting.spellcastingLevel = 0;
     }
   }
-  
+
   // Enhance inventory items with new fields
   if (migratedCharacter.inventory?.items) {
     migratedCharacter.inventory.items = migratedCharacter.inventory.items.map(item => {
@@ -656,7 +675,7 @@ export function migrateCharacterV1toV2(character) {
       };
     });
   }
-  
+
   // Enhance spells with new fields
   if (migratedCharacter.spellcasting?.knownSpells) {
     migratedCharacter.spellcasting.knownSpells = migratedCharacter.spellcasting.knownSpells.map(spell => {
@@ -678,13 +697,13 @@ export function migrateCharacterV1toV2(character) {
       };
     });
   }
-  
+
   // Set version to 2
   migratedCharacter.version = 2;
-  
+
   // Update timestamp
   migratedCharacter.updatedAt = Date.now();
-  
+
   return migratedCharacter;
 }
 
@@ -743,12 +762,12 @@ export function createDefaultSpellcasting() {
     ability: null, // 'intelligence', 'wisdom', or 'charisma'
     spellSaveDC: 8,
     spellAttackBonus: 0,
-    
+
     // Spell lists
     knownSpells: [],          // Spells the character knows
     preparedSpells: [],       // IDs of prepared spells
     cantrips: [],             // Cantrips known (always prepared)
-    
+
     // Slot tracking
     spellSlots: {
       1: { max: 0, current: 0 },
@@ -761,13 +780,13 @@ export function createDefaultSpellcasting() {
       8: { max: 0, current: 0 },
       9: { max: 0, current: 0 }
     },
-    
+
     // Spell preparation limits
     maxPreparedSpells: 0,     // Calculated: class level + spellcasting ability modifier
-    
+
     // Ritual casting
     ritualCaster: false,      // Can cast rituals without preparation
-    
+
     // Metadata
     spellcastingClass: null,  // Primary spellcasting class
     spellcastingLevel: 0      // Effective spellcaster level
@@ -790,48 +809,62 @@ export function createDefaultSpellcasting() {
  */
 export function createInventoryItem(data) {
   return {
-    id: crypto.randomUUID(),
+    id: (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : (Math.random().toString(36).substring(2) + Date.now().toString(36))),
     name: data.name,
     type: data.type || 'item',
     quantity: data.quantity || 1,
     weight: data.weight || 0,
     description: data.description || '',
-    
+
     // Equipment flags
     equipped: data.equipped || false,
     equippedSlot: data.equippedSlot || null, // 'mainHand', 'armor', etc.
-    
+
     // Compendium integration
     source: data.source || null,              // 'PHB', 'DMG', etc.
     rarity: data.rarity || 'common',          // 'common', 'uncommon', 'rare', etc.
     requiresAttunement: data.requiresAttunement || false,
     attuned: data.attuned || false,
-    
+
     // Magical properties
     magical: data.magical || false,
     cursed: data.cursed || false,
     bonuses: data.bonuses || [],              // Array of bonus objects
-    
+
     // Weapon-specific
-    damage: data.damage || null,              // '1d8'
-    damageType: data.damageType || null,      // 'slashing', 'piercing', etc.
-    weaponCategory: data.weaponCategory || null, // 'simple', 'martial'
-    weaponType: data.weaponType || null,      // 'melee', 'ranged'
-    properties: data.properties || [],        // ['finesse', 'versatile', 'light']
-    range: data.range || null,                // { normal: 20, long: 60 }
-    versatileDamage: data.versatileDamage || null, // '1d10' for versatile weapons
-    
+    damage: data.damage || data.weaponData?.damage || null,              // '1d8'
+    damageType: data.damageType || data.weaponData?.damageType || null,      // 'slashing', 'piercing', etc.
+    weaponCategory: data.weaponCategory || data.weaponData?.weaponCategory || null, // 'simple', 'martial'
+    weaponType: data.weaponType || data.weaponData?.weaponType || null,      // 'melee', 'ranged'
+    properties: data.properties || data.weaponData?.properties || [],        // ['finesse', 'versatile', 'light']
+    attackBonus: data.attackBonus || data.weaponData?.attackBonus || 0,
+    range: data.range || data.weaponData?.range || null,                // { normal: 20, long: 60 }
+    versatileDamage: data.versatileDamage || data.weaponData?.versatileDamage || null, // '1d10' for versatile weapons
+
     // Armor-specific
-    ac: data.ac || null,                      // Base AC value
-    armorType: data.armorType || null,        // 'light', 'medium', 'heavy', 'shield'
-    stealthDisadvantage: data.stealthDisadvantage || false,
-    strengthRequirement: data.strengthRequirement || null,
-    maxDexBonus: data.maxDexBonus || null,    // For medium armor
-    
+    ac: data.ac || data.armorData?.ac || null,                      // Base AC value
+    armorType: data.armorType || data.armorData?.armorType || null,        // 'light', 'medium', 'heavy', 'shield'
+    stealthDisadvantage: data.stealthDisadvantage || data.armorData?.stealthDisadvantage || false,
+    strengthRequirement: data.strengthRequirement || data.armorData?.strengthRequirement || null,
+    maxDexBonus: data.maxDexBonus || data.armorData?.maxDexBonus || null,    // For medium armor
+
+    // Store nested data if provided for UI consistency
+    weaponData: data.weaponData || (data.type === 'weapon' ? {
+      damage: data.damage,
+      damageType: data.damageType,
+      attackBonus: data.attackBonus || 0,
+      properties: data.properties || []
+    } : null),
+    armorData: data.armorData || (data.type === 'armor' ? {
+      ac: data.ac,
+      armorType: data.armorType,
+      stealthDisadvantage: data.stealthDisadvantage
+    } : null),
+
     // Consumables
     consumable: data.consumable || false,
     uses: data.uses || null,                  // { max: 3, current: 3 }
-    
+
     // Additional properties
     value: data.value || 0,                   // Gold piece value
     ...data                                   // Spread additional properties
@@ -848,7 +881,7 @@ export function createInventoryItem(data) {
  */
 export function createFeature(data) {
   return {
-    id: crypto.randomUUID(),
+    id: (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : (Math.random().toString(36).substring(2) + Date.now().toString(36))),
     name: data.name,
     source: data.source || '',
     description: data.description || '',
@@ -867,44 +900,44 @@ export function createFeature(data) {
  */
 export function createSpell(data) {
   return {
-    id: crypto.randomUUID(),
+    id: (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : (Math.random().toString(36).substring(2) + Date.now().toString(36))),
     name: data.name,
     level: data.level,                        // 0-9
     school: data.school,                      // 'evocation', 'abjuration', etc.
-    
+
     // Casting
     castingTime: data.castingTime || '1 action',
     range: data.range || 'Self',
     components: data.components || { v: false, s: false, m: '' },
     duration: data.duration || 'Instantaneous',
-    
+
     // Spell properties
     concentration: data.concentration || false,
     ritual: data.ritual || false,
-    
+
     // Mechanics
     attack: data.attack || null,              // 'ranged' | 'melee' | null
     save: data.save || null,                  // 'dexterity', 'wisdom', null
     damage: data.damage || null,              // { base: '8d6', type: 'fire', scalingDice: '1d6' }
     healing: data.healing || null,            // { base: '2d8', scalingDice: '1d8' }
     areaOfEffect: data.areaOfEffect || null,  // { type: 'sphere', size: 20 }
-    
+
     // Targeting
     targetType: data.targetType || 'single', // 'single', 'multiple', 'area', 'self'
     targetCount: data.targetCount || 1,
-    
+
     // Description
     description: data.description || '',
     higherLevelDescription: data.higherLevelDescription || '',
-    
+
     // State
     prepared: data.prepared || false,
     alwaysPrepared: data.alwaysPrepared || false, // From class features
-    
+
     // Source
     source: data.source || null,              // 'PHB', 'XGE', etc.
     sourceClass: data.sourceClass || [],      // ['wizard', 'sorcerer']
-    
+
     ...data
   };
 }
@@ -944,16 +977,16 @@ export function createPlayerCharacter(options = {}) {
 
   const character = {
     // Basic Info
-    id: crypto.randomUUID(),
+    id: (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : (Math.random().toString(36).substring(2) + Date.now().toString(36))),
     name,
     race,
     class: characterClass,
     level,
     experiencePoints: 0,
-    
+
     // Core Stats
     abilityScores: abilityScores || defaultAbilities,
-    
+
     // Saving Throws
     savingThrows: {
       strength: { proficient: false, bonus: 0 },
@@ -963,10 +996,10 @@ export function createPlayerCharacter(options = {}) {
       wisdom: { proficient: false, bonus: 0 },
       charisma: { proficient: false, bonus: 0 }
     },
-    
+
     // Skills
     skills: createDefaultSkills(),
-    
+
     // Combat Stats
     hitPoints: {
       max: 10,
@@ -992,7 +1025,7 @@ export function createPlayerCharacter(options = {}) {
       swim: 30,
       climb: 15
     },
-    
+
     // Proficiencies
     proficiencies: {
       armor: [],
@@ -1000,10 +1033,10 @@ export function createPlayerCharacter(options = {}) {
       tools: [],
       languages: ['Common']
     },
-    
+
     // Inventory
     inventory: createDefaultInventory(),
-    
+
     // Equipment Slots
     equipment: {
       armor: null,
@@ -1020,16 +1053,16 @@ export function createPlayerCharacter(options = {}) {
       headband: null,
       wondrous: []
     },
-    
+
     // Spellcasting
     spellcasting: createDefaultSpellcasting(),
-    
+
     // Features & Traits
     features: [],
-    
+
     // Status Effects
     statusEffects: [],            // Array of StatusEffect objects
-    
+
     // Background & Personality
     background: {
       name: '',
@@ -1038,7 +1071,7 @@ export function createPlayerCharacter(options = {}) {
       bond: '',
       flaw: ''
     },
-    
+
     // Appearance
     appearance: {
       age: '',
@@ -1048,13 +1081,19 @@ export function createPlayerCharacter(options = {}) {
       skin: '',
       hair: ''
     },
-    
+
+    // Character Images (token and portrait)
+    images: {
+      token: '/assets/characterportraits/default_character_token.webp',
+      portrait: '/assets/characterportraits/default_character_token.webp'
+    },
+
     // Notes
     notes: '',
-    
+
     // Favorites system
     favorites: [],
-    
+
     // Bonus tracking system - Phase 2
     bonusSources: {
       abilityScores: { str: [], dex: [], con: [], int: [], wis: [], cha: [] },
@@ -1066,7 +1105,7 @@ export function createPlayerCharacter(options = {}) {
       languages: [],
       traits: []
     },
-    
+
     // Calculated stats cache - Phase 2
     calculatedStats: {
       proficiencyBonus: 2,
@@ -1093,7 +1132,7 @@ export function createPlayerCharacter(options = {}) {
       spellAttackBonus: 0,
       passivePerception: 10
     },
-    
+
     // Settings system - Phase 14
     settings: {
       display: {
@@ -1119,10 +1158,10 @@ export function createPlayerCharacter(options = {}) {
         enableCustomScripts: false
       }
     },
-    
+
     // Version
     version: 2,                   // Data model version for migrations
-    
+
     // Metadata
     createdAt: Date.now(),
     updatedAt: Date.now()
@@ -1596,9 +1635,9 @@ export async function createPlayerCharacterWithBonuses(options = {}) {
 export async function getBonusBreakdown(character) {
   const { safeImport } = await import('../utils/resourceLoader.js');
   const { getCharacterBonusSummary } = await safeImport('../utils/bonusEngine.js');
-  
+
   const summary = getCharacterBonusSummary(character);
-  
+
   // Add calculated totals
   const calculatedTotals = {
     abilityScores: {},
@@ -1619,7 +1658,7 @@ export async function getBonusBreakdown(character) {
       const bonus = data.bonus || 0;
       const total = base + bonus;
       const modifier = Math.floor((total - 10) / 2);
-      
+
       calculatedTotals.abilityScores[ability] = {
         base,
         bonus,
@@ -1640,7 +1679,7 @@ export async function getBonusBreakdown(character) {
       const expertiseBonus = data.expertise ? calculatedTotals.proficiencyBonus : 0;
       const miscBonus = data.bonus || 0;
       const total = abilityMod + profBonus + expertiseBonus + miscBonus;
-      
+
       calculatedTotals.skills[skill] = {
         ability: data.ability,
         abilityMod,

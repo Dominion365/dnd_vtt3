@@ -1,0 +1,805 @@
+/**
+ * WarlockResourceDisplay.css
+ * Styles for the Warlock resource display component
+ * Color scheme: Dark eldritch purple/green theme with patron-specific accents
+ */
+
+.warlock-resource-display {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 8px;
+  background: linear-gradient(180deg, rgba(75, 0, 100, 0.15) 0%, rgba(20, 30, 40, 0.2) 100%);
+  border-radius: 8px;
+  border: 1px solid rgba(148, 0, 211, 0.3);
+}
+
+/* Patron-specific container theming */
+.warlock-resource-display.patron-archfey {
+  border-color: rgba(80, 200, 120, 0.3);
+  background: linear-gradient(180deg, rgba(50, 100, 60, 0.1) 0%, rgba(20, 40, 30, 0.15) 100%);
+}
+
+.warlock-resource-display.patron-celestial {
+  border-color: rgba(255, 215, 0, 0.3);
+  background: linear-gradient(180deg, rgba(100, 80, 0, 0.1) 0%, rgba(40, 30, 20, 0.15) 100%);
+}
+
+.warlock-resource-display.patron-fiend {
+  border-color: rgba(255, 69, 0, 0.3);
+  background: linear-gradient(180deg, rgba(80, 20, 0, 0.15) 0%, rgba(40, 20, 20, 0.2) 100%);
+}
+
+.warlock-resource-display.patron-great-old-one {
+  border-color: rgba(153, 50, 204, 0.3);
+  background: linear-gradient(180deg, rgba(60, 20, 80, 0.15) 0%, rgba(20, 20, 40, 0.2) 100%);
+}
+
+/* Resource Section */
+.warlock-resource {
+  background: rgba(75, 0, 100, 0.2);
+  border-radius: 6px;
+  padding: 8px;
+  border: 1px solid rgba(148, 0, 211, 0.2);
+}
+
+.warlock-resource.available {
+  border-color: rgba(148, 0, 211, 0.4);
+}
+
+.warlock-resource.unavailable {
+  opacity: 0.6;
+}
+
+.warlock-resource.used {
+  opacity: 0.5;
+  filter: grayscale(50%);
+}
+
+.warlock-resource.passive {
+  opacity: 0.85;
+  background: rgba(50, 50, 50, 0.2);
+}
+
+/* Resource Headers */
+.resource-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: bold;
+  color: #e6ccff;
+  margin-bottom: 4px;
+}
+
+.resource-header.clickable {
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.resource-header.clickable:hover {
+  color: #f0e0ff;
+}
+
+.resource-icon {
+  font-size: 16px;
+}
+
+.resource-label {
+  flex: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Badges */
+.slot-level-badge {
+  background: rgba(148, 0, 211, 0.5);
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  color: #e6b3ff;
+  font-weight: bold;
+}
+
+.beam-badge {
+  background: rgba(100, 0, 150, 0.4);
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 10px;
+  color: #d8b4fe;
+}
+
+.uses-badge, .pool-badge, .count-badge {
+  background: rgba(148, 0, 211, 0.3);
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  color: #d8b4fe;
+}
+
+.passive-badge {
+  background: rgba(100, 100, 100, 0.4);
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 10px;
+  color: #aaa;
+  font-style: italic;
+}
+
+.concentration-badge {
+  background: rgba(255, 165, 0, 0.3);
+  padding: 2px 6px;
+  border-radius: 10px;
+  font-size: 9px;
+  color: #ffa500;
+}
+
+.expand-icon {
+  font-size: 10px;
+  color: #aaa;
+  margin-left: auto;
+}
+
+/* ========================================
+   PACT MAGIC SECTION
+   ======================================== */
+
+.pact-magic-section {
+  background: rgba(100, 0, 150, 0.2);
+  border-color: rgba(148, 0, 211, 0.3);
+}
+
+.pact-slots-display {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0;
+  justify-content: center;
+}
+
+.pact-slot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  transition: all 0.3s ease;
+}
+
+.pact-slot.filled {
+  background: linear-gradient(135deg, #9370db 0%, #8a2be2 100%);
+  box-shadow: 0 0 10px rgba(148, 0, 211, 0.6);
+  border: 2px solid #ba55d3;
+}
+
+.pact-slot.empty {
+  background: rgba(40, 20, 50, 0.5);
+  border: 2px solid rgba(148, 0, 211, 0.3);
+  opacity: 0.5;
+}
+
+.pact-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 8px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 4px;
+  font-size: 10px;
+}
+
+.reset-info {
+  color: #aab;
+}
+
+.spell-dc {
+  font-weight: bold;
+  color: #ba55d3;
+  background: rgba(148, 0, 211, 0.2);
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+/* ========================================
+   ELDRITCH BLAST SECTION
+   ======================================== */
+
+.eldritch-blast-section {
+  background: rgba(50, 0, 80, 0.3);
+  border-color: rgba(100, 0, 150, 0.4);
+}
+
+.eldritch-blast-info {
+  margin: 8px 0;
+}
+
+.damage-formula {
+  font-size: 14px;
+  font-weight: bold;
+  color: #00ff88;
+  text-align: center;
+  margin-bottom: 6px;
+}
+
+.invocation-tags {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.invocation-tag {
+  font-size: 9px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: bold;
+}
+
+.invocation-tag.agonizing {
+  background: rgba(255, 100, 0, 0.3);
+  color: #ff9966;
+  border: 1px solid rgba(255, 100, 0, 0.5);
+}
+
+.invocation-tag.repelling {
+  background: rgba(0, 150, 255, 0.3);
+  color: #66ccff;
+  border: 1px solid rgba(0, 150, 255, 0.5);
+}
+
+.invocation-tag.spear {
+  background: rgba(200, 200, 200, 0.2);
+  color: #cccccc;
+  border: 1px solid rgba(200, 200, 200, 0.4);
+}
+
+.invocation-tag.hadar {
+  background: rgba(100, 0, 100, 0.4);
+  color: #cc99cc;
+  border: 1px solid rgba(150, 0, 150, 0.5);
+}
+
+.invocation-tag.lethargy {
+  background: rgba(50, 50, 100, 0.4);
+  color: #9999cc;
+  border: 1px solid rgba(100, 100, 150, 0.5);
+}
+
+.eldritch-blast-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 12px;
+  background: linear-gradient(135deg, rgba(0, 100, 0, 0.4) 0%, rgba(0, 150, 50, 0.3) 100%);
+  border: 2px solid rgba(0, 200, 100, 0.5);
+  border-radius: 6px;
+  color: #00ff88;
+  font-weight: bold;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.eldritch-blast-btn:hover {
+  transform: scale(1.02);
+  box-shadow: 0 0 15px rgba(0, 255, 100, 0.4);
+  background: linear-gradient(135deg, rgba(0, 120, 0, 0.5) 0%, rgba(0, 180, 60, 0.4) 100%);
+}
+
+.eldritch-blast-btn .btn-icon {
+  font-size: 18px;
+}
+
+/* ========================================
+   HEX SECTION
+   ======================================== */
+
+.hex-section.active {
+  background: linear-gradient(135deg, rgba(50, 0, 50, 0.4) 0%, rgba(100, 0, 100, 0.3) 100%);
+  border-color: rgba(200, 0, 200, 0.5);
+  box-shadow: 0 0 12px rgba(200, 0, 200, 0.3);
+  animation: hex-pulse 2s ease-in-out infinite alternate;
+}
+
+@keyframes hex-pulse {
+  from {
+    box-shadow: 0 0 8px rgba(200, 0, 200, 0.2);
+  }
+  to {
+    box-shadow: 0 0 16px rgba(200, 0, 200, 0.5);
+  }
+}
+
+.hex-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 8px 0;
+  padding: 6px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 4px;
+}
+
+.hex-ability {
+  font-size: 11px;
+  color: #cc66cc;
+}
+
+.hex-damage {
+  font-size: 12px;
+  font-weight: bold;
+  color: #9933ff;
+}
+
+.move-hex-btn {
+  width: 100%;
+  padding: 6px;
+  background: rgba(100, 0, 100, 0.4);
+  border: 1px solid rgba(200, 0, 200, 0.5);
+  border-radius: 4px;
+  color: #cc99cc;
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.move-hex-btn:hover {
+  background: rgba(120, 0, 120, 0.5);
+}
+
+/* ========================================
+   MAGICAL CUNNING SECTION
+   ======================================== */
+
+.magical-cunning-section {
+  background: rgba(80, 0, 120, 0.2);
+  border-color: rgba(150, 0, 200, 0.3);
+}
+
+.magical-cunning-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 6px 0;
+  padding: 4px 8px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 4px;
+  font-size: 10px;
+}
+
+.restore-info {
+  color: #bb88dd;
+}
+
+.ritual-info {
+  color: #888;
+  font-style: italic;
+}
+
+.magical-cunning-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 8px 12px;
+  background: linear-gradient(135deg, rgba(100, 0, 150, 0.4) 0%, rgba(150, 50, 200, 0.3) 100%);
+  border: 1px solid rgba(180, 100, 255, 0.5);
+  border-radius: 6px;
+  color: #e6b3ff;
+  font-weight: bold;
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.magical-cunning-btn:hover:not(:disabled) {
+  transform: scale(1.02);
+  box-shadow: 0 0 10px rgba(180, 100, 255, 0.4);
+}
+
+.magical-cunning-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ========================================
+   INVOCATIONS SECTION
+   ======================================== */
+
+.invocations-section {
+  background: rgba(60, 20, 80, 0.2);
+  border-color: rgba(120, 40, 160, 0.3);
+}
+
+.invocations-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.invocation-item {
+  padding: 4px 8px;
+  background: rgba(100, 0, 150, 0.2);
+  border-radius: 4px;
+  font-size: 10px;
+  color: #d8b4fe;
+}
+
+.invocation-name {
+  font-weight: bold;
+}
+
+/* ========================================
+   MYSTIC ARCANUM SECTION
+   ======================================== */
+
+.mystic-arcanum-section {
+  background: rgba(80, 40, 100, 0.2);
+  border-color: rgba(160, 80, 200, 0.3);
+}
+
+.arcanum-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.arcanum-slot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  background: rgba(80, 0, 120, 0.3);
+  border-radius: 4px;
+  border: 1px solid rgba(160, 80, 200, 0.3);
+}
+
+.arcanum-slot.available {
+  border-color: rgba(160, 80, 200, 0.5);
+  box-shadow: 0 0 6px rgba(160, 80, 200, 0.2);
+}
+
+.arcanum-slot.used {
+  opacity: 0.6;
+  filter: grayscale(40%);
+}
+
+.arcanum-level {
+  font-size: 12px;
+  font-weight: bold;
+  color: #ba55d3;
+  background: rgba(148, 0, 211, 0.3);
+  padding: 2px 8px;
+  border-radius: 4px;
+  min-width: 32px;
+  text-align: center;
+}
+
+.arcanum-spell {
+  flex: 1;
+  font-size: 11px;
+  color: #d8b4fe;
+}
+
+.arcanum-status {
+  font-size: 9px;
+  color: #aaa;
+}
+
+.cast-arcanum-btn {
+  padding: 4px 10px;
+  background: rgba(160, 80, 200, 0.4);
+  border: 1px solid rgba(180, 100, 220, 0.5);
+  border-radius: 4px;
+  color: #e6b3ff;
+  font-size: 10px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.cast-arcanum-btn:hover {
+  background: rgba(180, 100, 220, 0.5);
+  transform: scale(1.05);
+}
+
+/* ========================================
+   PATRON-SPECIFIC SECTIONS
+   ======================================== */
+
+/* Celestial */
+.patron-section.celestial {
+  background: rgba(100, 80, 0, 0.2);
+  border-color: rgba(255, 215, 0, 0.3);
+}
+
+.healing-light-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 6px 0;
+  padding: 4px 8px;
+  background: rgba(255, 215, 0, 0.1);
+  border-radius: 4px;
+  font-size: 10px;
+}
+
+.pool-display {
+  color: #ffd700;
+}
+
+.action-type {
+  color: #aaa;
+  font-style: italic;
+}
+
+.healing-light-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 8px 12px;
+  background: linear-gradient(135deg, rgba(255, 215, 0, 0.3) 0%, rgba(255, 180, 0, 0.2) 100%);
+  border: 1px solid rgba(255, 215, 0, 0.5);
+  border-radius: 6px;
+  color: #ffd700;
+  font-weight: bold;
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.healing-light-btn:hover:not(:disabled) {
+  transform: scale(1.02);
+  box-shadow: 0 0 10px rgba(255, 215, 0, 0.4);
+}
+
+.healing-light-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Archfey */
+.patron-section.archfey {
+  background: rgba(50, 100, 60, 0.2);
+  border-color: rgba(80, 200, 120, 0.3);
+}
+
+.fey-presence-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 6px 0;
+  padding: 4px 8px;
+  background: rgba(80, 200, 120, 0.1);
+  border-radius: 4px;
+  font-size: 10px;
+}
+
+.effect-info {
+  color: #88ddaa;
+}
+
+.save-info {
+  color: #aaa;
+}
+
+.fey-presence-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 8px 12px;
+  background: linear-gradient(135deg, rgba(80, 200, 120, 0.3) 0%, rgba(100, 220, 140, 0.2) 100%);
+  border: 1px solid rgba(80, 200, 120, 0.5);
+  border-radius: 6px;
+  color: #50c878;
+  font-weight: bold;
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.fey-presence-btn:hover:not(:disabled) {
+  transform: scale(1.02);
+  box-shadow: 0 0 10px rgba(80, 200, 120, 0.4);
+}
+
+.fey-presence-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Fiend */
+.patron-section.fiend {
+  background: rgba(80, 20, 0, 0.2);
+  border-color: rgba(255, 69, 0, 0.3);
+}
+
+.dark-ones-blessing-info {
+  margin: 6px 0;
+  padding: 4px 8px;
+  background: rgba(255, 69, 0, 0.1);
+  border-radius: 4px;
+  font-size: 11px;
+}
+
+.dark-ones-blessing-info .effect-info {
+  color: #ff9966;
+}
+
+/* Great Old One */
+.patron-section.goo {
+  background: rgba(60, 20, 80, 0.2);
+  border-color: rgba(153, 50, 204, 0.3);
+}
+
+.entropic-ward-info, .awakened-mind-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 6px 0;
+  padding: 4px 8px;
+  background: rgba(153, 50, 204, 0.1);
+  border-radius: 4px;
+  font-size: 10px;
+}
+
+.entropic-ward-info .effect-info,
+.awakened-mind-info .effect-info {
+  color: #cc99ff;
+}
+
+.bonus-info {
+  color: #aaa;
+  font-style: italic;
+}
+
+/* ========================================
+   COMPACT MODE STYLES
+   ======================================== */
+
+.warlock-resources-compact {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.warlock-resources-compact .resource-compact-btn {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.85em;
+  padding: 4px 8px;
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(148, 0, 211, 0.3);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  color: inherit;
+}
+
+.warlock-resources-compact .resource-compact-btn:hover:not(:disabled) {
+  transform: scale(1.05);
+}
+
+/* Pact Slots compact */
+.warlock-resources-compact .resource-compact-btn.pact-slots.available {
+  background: rgba(148, 0, 211, 0.3);
+  border-color: rgba(186, 85, 211, 0.5);
+  box-shadow: 0 0 6px rgba(148, 0, 211, 0.3);
+}
+
+.warlock-resources-compact .resource-compact-btn.pact-slots.empty {
+  opacity: 0.5;
+  filter: grayscale(50%);
+}
+
+.warlock-resources-compact .slot-level {
+  font-size: 9px;
+  color: #ba55d3;
+  font-weight: bold;
+}
+
+/* Eldritch Blast compact */
+.warlock-resources-compact .resource-compact-btn.eldritch-blast.available {
+  background: rgba(0, 100, 50, 0.4);
+  border-color: rgba(0, 200, 100, 0.5);
+  box-shadow: 0 0 6px rgba(0, 200, 100, 0.3);
+}
+
+.warlock-resources-compact .resource-compact-btn.eldritch-blast.unavailable {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.warlock-resources-compact .beam-count {
+  font-size: 10px;
+  font-weight: bold;
+  color: #00ff88;
+}
+
+/* Hex compact */
+.warlock-resources-compact .resource-compact-btn.hex-active {
+  background: rgba(200, 0, 200, 0.3);
+  border-color: rgba(200, 0, 200, 0.5);
+  box-shadow: 0 0 8px rgba(200, 0, 200, 0.4);
+  animation: hex-pulse 2s ease-in-out infinite alternate;
+}
+
+/* Magical Cunning compact */
+.warlock-resources-compact .resource-compact-btn.magical-cunning.available {
+  background: rgba(100, 0, 150, 0.4);
+  border-color: rgba(180, 100, 255, 0.5);
+  box-shadow: 0 0 6px rgba(180, 100, 255, 0.3);
+}
+
+.warlock-resources-compact .resource-compact-btn.magical-cunning.unavailable {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Healing Light compact */
+.warlock-resources-compact .resource-compact-btn.healing-light.available {
+  background: rgba(255, 215, 0, 0.3);
+  border-color: rgba(255, 215, 0, 0.5);
+  box-shadow: 0 0 6px rgba(255, 215, 0, 0.3);
+}
+
+.warlock-resources-compact .resource-compact-btn.healing-light.unavailable {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Fey Presence compact */
+.warlock-resources-compact .resource-compact-btn.fey-presence.available {
+  background: rgba(80, 200, 120, 0.3);
+  border-color: rgba(80, 200, 120, 0.5);
+  box-shadow: 0 0 6px rgba(80, 200, 120, 0.3);
+}
+
+.warlock-resources-compact .resource-compact-btn.fey-presence.unavailable {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Entropic Ward compact */
+.warlock-resources-compact .resource-compact-btn.entropic-ward.available {
+  background: rgba(153, 50, 204, 0.3);
+  border-color: rgba(153, 50, 204, 0.5);
+  box-shadow: 0 0 6px rgba(153, 50, 204, 0.3);
+}
+
+.warlock-resources-compact .resource-compact-btn.entropic-ward.unavailable {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Mystic Arcanum compact */
+.warlock-resources-compact .resource-compact-btn.mystic-arcanum {
+  background: rgba(160, 80, 200, 0.3);
+  border-color: rgba(160, 80, 200, 0.5);
+  box-shadow: 0 0 6px rgba(160, 80, 200, 0.3);
+}
+
+.warlock-resources-compact .resource-icon {
+  font-size: 14px;
+}
+
+.warlock-resources-compact .resource-count {
+  font-size: 11px;
+  font-weight: bold;
+  color: #d8b4fe;
+  background: transparent;
+  padding: 0;
+}
+
+.warlock-resources-compact .resource-label {
+  font-size: 10px;
+  color: #ccaaff;
+}

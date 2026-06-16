@@ -1,0 +1,788 @@
+/**
+ * SorcererResourceDisplay.css
+ * Arcane-themed styling for Sorcerer HUD resources
+ * Features subclass-specific color themes
+ */
+
+/* ========================================================================
+   COMPACT MODE
+   ======================================================================== */
+
+.sorcerer-resources-compact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  background: rgba(155, 89, 182, 0.15);
+  border-radius: 4px;
+  border: 1px solid rgba(155, 89, 182, 0.3);
+  position: relative;
+}
+
+/* Subclass themes */
+.sorcerer-resources-compact.subclass-wildMagic {
+  background: linear-gradient(135deg, 
+    rgba(255, 107, 107, 0.15),
+    rgba(255, 217, 61, 0.15),
+    rgba(107, 203, 119, 0.15),
+    rgba(77, 150, 255, 0.15)
+  );
+  border-color: rgba(255, 107, 107, 0.4);
+}
+
+.sorcerer-resources-compact.subclass-draconic {
+  background: rgba(255, 69, 0, 0.15);
+  border-color: rgba(255, 69, 0, 0.4);
+}
+
+.sorcerer-resources-compact.subclass-clockwork {
+  background: rgba(184, 134, 11, 0.15);
+  border-color: rgba(184, 134, 11, 0.4);
+}
+
+.sorcerer-resources-compact.subclass-aberrant {
+  background: rgba(153, 50, 204, 0.15);
+  border-color: rgba(153, 50, 204, 0.4);
+}
+
+.resource-compact-btn {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 6px;
+  background: rgba(155, 89, 182, 0.2);
+  border: 1px solid rgba(155, 89, 182, 0.4);
+  border-radius: 3px;
+  color: #e0e0e0;
+  cursor: pointer;
+  font-size: 0.75rem;
+  transition: all 0.2s ease;
+}
+
+.resource-compact-btn:hover:not(:disabled) {
+  background: rgba(155, 89, 182, 0.4);
+  transform: scale(1.05);
+}
+
+.resource-compact-btn.available {
+  border-color: rgba(155, 89, 182, 0.6);
+}
+
+.resource-compact-btn.unavailable {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.resource-compact-btn.active {
+  background: rgba(155, 89, 182, 0.5);
+  border-color: #9b59b6;
+  box-shadow: 0 0 8px rgba(155, 89, 182, 0.6);
+  animation: sorcerer-pulse 2s ease-in-out infinite;
+}
+
+.resource-compact-btn .resource-icon {
+  font-size: 0.9rem;
+}
+
+.resource-compact-btn .resource-count {
+  font-weight: bold;
+  font-size: 0.7rem;
+}
+
+/* Conversion Dropdown */
+.conversion-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 100;
+  background: rgba(30, 20, 40, 0.95);
+  border: 1px solid rgba(155, 89, 182, 0.5);
+  border-radius: 6px;
+  padding: 8px;
+  min-width: 200px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+.conversion-header {
+  color: #9b59b6;
+  font-weight: bold;
+  font-size: 0.8rem;
+  margin-bottom: 6px;
+  text-align: center;
+  border-bottom: 1px solid rgba(155, 89, 182, 0.3);
+  padding-bottom: 4px;
+}
+
+.conversion-section {
+  margin: 6px 0;
+}
+
+.conversion-label {
+  font-size: 0.7rem;
+  color: #aaa;
+  margin-bottom: 4px;
+}
+
+.conversion-btn {
+  display: inline-block;
+  padding: 2px 6px;
+  margin: 2px;
+  background: rgba(155, 89, 182, 0.2);
+  border: 1px solid rgba(155, 89, 182, 0.4);
+  border-radius: 3px;
+  color: #e0e0e0;
+  font-size: 0.65rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.conversion-btn.available:hover {
+  background: rgba(155, 89, 182, 0.4);
+}
+
+.conversion-btn.unavailable {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Metamagic Dropdown */
+.metamagic-dropdown {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 100;
+  background: rgba(30, 20, 40, 0.95);
+  border: 1px solid rgba(155, 89, 182, 0.5);
+  border-radius: 6px;
+  padding: 8px;
+  min-width: 220px;
+  max-height: 300px;
+  overflow-y: auto;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+.metamagic-header {
+  color: #9b59b6;
+  font-weight: bold;
+  font-size: 0.8rem;
+  margin-bottom: 6px;
+  text-align: center;
+  border-bottom: 1px solid rgba(155, 89, 182, 0.3);
+  padding-bottom: 4px;
+}
+
+.metamagic-option-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 6px 8px;
+  margin: 2px 0;
+  background: rgba(155, 89, 182, 0.15);
+  border: 1px solid rgba(155, 89, 182, 0.3);
+  border-radius: 4px;
+  color: #e0e0e0;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.2s ease;
+}
+
+.metamagic-option-btn:hover:not(:disabled) {
+  background: rgba(155, 89, 182, 0.35);
+  border-color: #9b59b6;
+}
+
+.metamagic-option-btn.unavailable {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.metamagic-option-btn .mm-icon {
+  font-size: 1rem;
+}
+
+.metamagic-option-btn .mm-name {
+  flex: 1;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.metamagic-option-btn .mm-cost {
+  font-size: 0.65rem;
+  color: #9b59b6;
+  font-weight: bold;
+}
+
+/* ========================================================================
+   FULL DISPLAY MODE
+   ======================================================================== */
+
+.sorcerer-resource-display {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  background: linear-gradient(135deg, rgba(155, 89, 182, 0.1), rgba(100, 60, 140, 0.15));
+  border-radius: 6px;
+  border: 1px solid rgba(155, 89, 182, 0.3);
+  margin-top: 6px;
+}
+
+/* Subclass themes */
+.sorcerer-resource-display.subclass-wildMagic {
+  background: linear-gradient(135deg, 
+    rgba(255, 107, 107, 0.1),
+    rgba(255, 217, 61, 0.1),
+    rgba(107, 203, 119, 0.1),
+    rgba(77, 150, 255, 0.1),
+    rgba(255, 107, 107, 0.1)
+  );
+  border-color: rgba(255, 107, 107, 0.4);
+}
+
+.sorcerer-resource-display.subclass-draconic {
+  background: linear-gradient(135deg, rgba(255, 69, 0, 0.1), rgba(200, 50, 0, 0.15));
+  border-color: rgba(255, 69, 0, 0.4);
+}
+
+.sorcerer-resource-display.subclass-clockwork {
+  background: linear-gradient(135deg, rgba(184, 134, 11, 0.1), rgba(139, 101, 8, 0.15));
+  border-color: rgba(184, 134, 11, 0.4);
+}
+
+.sorcerer-resource-display.subclass-aberrant {
+  background: linear-gradient(135deg, rgba(153, 50, 204, 0.1), rgba(120, 40, 170, 0.15));
+  border-color: rgba(153, 50, 204, 0.4);
+}
+
+.sorcerer-resource {
+  padding: 8px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 4px;
+  border: 1px solid rgba(155, 89, 182, 0.2);
+}
+
+.sorcerer-resource .resource-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.sorcerer-resource .resource-header.clickable {
+  cursor: pointer;
+}
+
+.sorcerer-resource .resource-header.clickable:hover {
+  background: rgba(155, 89, 182, 0.1);
+  border-radius: 4px;
+}
+
+.sorcerer-resource .resource-icon {
+  font-size: 1rem;
+}
+
+.sorcerer-resource .resource-label {
+  flex: 1;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #d0d0d0;
+}
+
+.sorcerer-resource .sp-count,
+.sorcerer-resource .uses-badge,
+.sorcerer-resource .count-badge,
+.sorcerer-resource .cost-badge,
+.sorcerer-resource .passive-badge,
+.sorcerer-resource .active-badge {
+  font-size: 0.7rem;
+  font-weight: bold;
+  padding: 2px 6px;
+  border-radius: 10px;
+  background: rgba(155, 89, 182, 0.3);
+  color: #e0e0e0;
+}
+
+.sorcerer-resource .active-badge {
+  background: rgba(39, 174, 96, 0.5);
+  color: #2ecc71;
+  animation: sorcerer-pulse 2s ease-in-out infinite;
+}
+
+.sorcerer-resource .expand-icon {
+  font-size: 0.7rem;
+  color: #888;
+}
+
+/* Sorcery Points Bar */
+.sp-bar-container {
+  position: relative;
+  height: 16px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+}
+
+.sp-bar-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  background: linear-gradient(90deg, #9b59b6, #8e44ad);
+  border-radius: 8px;
+  transition: width 0.3s ease;
+  z-index: 0;
+}
+
+.sp-pip {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(155, 89, 182, 0.2);
+  border: 1px solid rgba(155, 89, 182, 0.4);
+  z-index: 1;
+  transition: all 0.2s ease;
+}
+
+.sp-pip.filled {
+  background: #9b59b6;
+  box-shadow: 0 0 4px rgba(155, 89, 182, 0.6);
+}
+
+.sp-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 4px;
+  font-size: 0.7rem;
+}
+
+.spell-dc {
+  color: #9b59b6;
+  font-weight: bold;
+}
+
+.innate-bonus {
+  color: #f1c40f;
+  font-weight: bold;
+  animation: sorcerer-glow 1.5s ease-in-out infinite;
+}
+
+/* Innate Sorcery Section */
+.innate-sorcery-section.active {
+  background: rgba(155, 89, 182, 0.2);
+  border-color: #9b59b6;
+  box-shadow: 0 0 10px rgba(155, 89, 182, 0.3);
+}
+
+.innate-sorcery-info {
+  font-size: 0.7rem;
+  color: #aaa;
+}
+
+.innate-sorcery-info .active-effect {
+  color: #f1c40f;
+  font-weight: bold;
+}
+
+.innate-sorcery-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  padding: 6px;
+  margin-top: 6px;
+  background: linear-gradient(135deg, #9b59b6, #8e44ad);
+  border: none;
+  border-radius: 4px;
+  color: white;
+  font-size: 0.75rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.innate-sorcery-btn:hover:not(:disabled) {
+  transform: scale(1.02);
+  box-shadow: 0 2px 8px rgba(155, 89, 182, 0.5);
+}
+
+.innate-sorcery-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Font of Magic Conversion Panel */
+.conversion-panel {
+  margin-top: 8px;
+  padding: 8px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 4px;
+}
+
+.conversion-row {
+  margin-bottom: 8px;
+}
+
+.conversion-title {
+  display: block;
+  font-size: 0.7rem;
+  color: #888;
+  margin-bottom: 4px;
+}
+
+.conversion-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.convert-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 8px;
+  background: rgba(155, 89, 182, 0.2);
+  border: 1px solid rgba(155, 89, 182, 0.3);
+  border-radius: 4px;
+  color: #e0e0e0;
+  font-size: 0.65rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.convert-btn.available:hover {
+  background: rgba(155, 89, 182, 0.4);
+  border-color: #9b59b6;
+}
+
+.convert-btn.unavailable {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.convert-btn .slot-level {
+  font-weight: bold;
+  color: #9b59b6;
+}
+
+.convert-btn .arrow {
+  color: #888;
+}
+
+.convert-btn .sp-gain {
+  color: #2ecc71;
+  font-weight: bold;
+}
+
+.convert-btn .sp-cost {
+  color: #e74c3c;
+  font-weight: bold;
+}
+
+/* Metamagic List */
+.metamagic-list {
+  margin-top: 8px;
+}
+
+.metamagic-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  margin-bottom: 4px;
+  background: rgba(155, 89, 182, 0.1);
+  border: 1px solid rgba(155, 89, 182, 0.2);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.metamagic-item.available:hover {
+  background: rgba(155, 89, 182, 0.25);
+  border-color: #9b59b6;
+}
+
+.metamagic-item.unavailable {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.metamagic-item .mm-icon {
+  font-size: 1.2rem;
+}
+
+.metamagic-item .mm-details {
+  flex: 1;
+}
+
+.metamagic-item .mm-name {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #e0e0e0;
+}
+
+.metamagic-item .mm-desc {
+  display: block;
+  font-size: 0.65rem;
+  color: #888;
+}
+
+.metamagic-item .mm-cost {
+  font-size: 0.7rem;
+  font-weight: bold;
+  color: #9b59b6;
+}
+
+/* Restoration Section */
+.restoration-section.unavailable {
+  opacity: 0.6;
+}
+
+.restoration-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  color: #aaa;
+}
+
+.restoration-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  padding: 6px;
+  margin-top: 6px;
+  background: linear-gradient(135deg, #27ae60, #229954);
+  border: none;
+  border-radius: 4px;
+  color: white;
+  font-size: 0.75rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.restoration-btn:hover:not(:disabled) {
+  transform: scale(1.02);
+  box-shadow: 0 2px 8px rgba(39, 174, 96, 0.5);
+}
+
+.restoration-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background: #555;
+}
+
+/* ========================================================================
+   SUBCLASS SECTIONS
+   ======================================================================== */
+
+/* Wild Magic */
+.subclass-section.wild-magic {
+  border-left: 3px solid #ff6b6b;
+}
+
+.tides-info,
+.bend-luck-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  color: #aaa;
+}
+
+.tides-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  padding: 6px;
+  margin-top: 6px;
+  background: linear-gradient(135deg, #3498db, #2980b9);
+  border: none;
+  border-radius: 4px;
+  color: white;
+  font-size: 0.75rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.surge-indicator {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  background: linear-gradient(135deg, rgba(255, 107, 107, 0.2), rgba(77, 150, 255, 0.2));
+  border-radius: 4px;
+  font-size: 0.75rem;
+}
+
+.surge-label {
+  color: #aaa;
+}
+
+.surge-roll {
+  font-weight: bold;
+  color: #f1c40f;
+  font-size: 1rem;
+}
+
+/* Draconic */
+.subclass-section.draconic {
+  border-left: 3px solid #ff4500;
+}
+
+.element-badge {
+  font-size: 0.65rem;
+  padding: 2px 8px;
+  border-radius: 10px;
+  color: white;
+  text-transform: capitalize;
+  font-weight: bold;
+}
+
+.draconic-info,
+.wings-info {
+  font-size: 0.7rem;
+  color: #aaa;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.resist-info {
+  color: #f39c12;
+}
+
+.subclass-section.wings.active {
+  background: rgba(255, 69, 0, 0.2);
+  border-color: #ff4500;
+  animation: wings-flutter 3s ease-in-out infinite;
+}
+
+.wings-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  padding: 6px;
+  margin-top: 6px;
+  background: linear-gradient(135deg, #e67e22, #d35400);
+  border: none;
+  border-radius: 4px;
+  color: white;
+  font-size: 0.75rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.wings-btn.retract {
+  background: linear-gradient(135deg, #7f8c8d, #6c7a7a);
+}
+
+/* Clockwork */
+.subclass-section.clockwork {
+  border-left: 3px solid #b8860b;
+}
+
+.trance-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.7rem;
+  color: #aaa;
+}
+
+.cost-info {
+  color: #f39c12;
+}
+
+.trance-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  padding: 6px;
+  margin-top: 6px;
+  background: linear-gradient(135deg, #b8860b, #9a7209);
+  border: none;
+  border-radius: 4px;
+  color: white;
+  font-size: 0.75rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.trance-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Aberrant */
+.subclass-section.aberrant {
+  border-left: 3px solid #9932cc;
+}
+
+.subclass-section.aberrant.passive {
+  opacity: 0.9;
+}
+
+.aberrant-info {
+  font-size: 0.7rem;
+  color: #aaa;
+}
+
+/* ========================================================================
+   ANIMATIONS
+   ======================================================================== */
+
+@keyframes sorcerer-pulse {
+  0%, 100% {
+    box-shadow: 0 0 5px rgba(155, 89, 182, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 15px rgba(155, 89, 182, 0.8);
+  }
+}
+
+@keyframes sorcerer-glow {
+  0%, 100% {
+    text-shadow: 0 0 5px rgba(241, 196, 15, 0.5);
+  }
+  50% {
+    text-shadow: 0 0 15px rgba(241, 196, 15, 0.9);
+  }
+}
+
+@keyframes wings-flutter {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+/* Wild Magic rainbow shimmer */
+.subclass-wildMagic .sp-bar-fill {
+  background: linear-gradient(90deg, 
+    #ff6b6b, #ffd93d, #6bcb77, #4d96ff, #ff6b6b
+  );
+  background-size: 200% 100%;
+  animation: rainbow-shift 3s linear infinite;
+}
+
+@keyframes rainbow-shift {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}

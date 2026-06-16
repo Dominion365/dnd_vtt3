@@ -1,0 +1,740 @@
+/* Extracted from PCSheet.css - tabs/SpellsTab.css */
+
+/* ============================================================================
+   SPELLS TAB - Phase 9-10
+   ============================================================================ */
+
+/* Spells Tab Container */
+.pc-spells-tab {
+  width: 100%;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Spellcasting Header */
+.pc-spellcasting-header {
+  background: linear-gradient(135deg, rgba(30, 30, 40, 0.5), rgba(40, 40, 50, 0.6));
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(150, 150, 170, 0.25);
+  border-radius: 8px;
+  padding: 12px 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.pc-spellcasting-stats {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+}
+
+.pc-spellcasting-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pc-spellcasting-stat-label {
+  font-size: 11px;
+  color: rgba(200, 200, 220, 0.7);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.pc-spellcasting-stat-value {
+  font-size: 18px;
+  font-weight: 600;
+  color: rgba(180, 140, 255, 0.95);
+}
+
+/* Spell Slots Tracker */
+.pc-spell-slots {
+  background: linear-gradient(135deg, rgba(30, 30, 40, 0.5), rgba(40, 40, 50, 0.6));
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(150, 150, 170, 0.25);
+  border-radius: 8px;
+  padding: 12px 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.pc-spell-slots-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.pc-spell-slots-header h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(220, 220, 240, 0.9);
+}
+
+.pc-spell-slots-rest-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.pc-short-rest-button,
+.pc-long-rest-button {
+  padding: 4px 12px;
+  background: rgba(60, 60, 80, 0.6);
+  border: 1px solid rgba(150, 150, 170, 0.3);
+  border-radius: 4px;
+  font-size: 12px;
+  color: rgba(220, 220, 240, 0.9);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.pc-short-rest-button:hover,
+.pc-long-rest-button:hover {
+  background: rgba(80, 60, 120, 0.6);
+  border-color: rgba(180, 140, 255, 0.5);
+}
+
+.pc-spell-slots-grid {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.pc-spell-slot-level {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+}
+
+.pc-spell-slot-level-label {
+  font-size: 11px;
+  color: rgba(200, 200, 220, 0.7);
+  font-weight: 600;
+}
+
+.pc-spell-slot-indicators {
+  display: flex;
+  gap: 4px;
+}
+
+.pc-spell-slot-indicator {
+  width: 24px;
+  height: 24px;
+  background: transparent;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+  padding: 0;
+}
+
+.pc-spell-slot-indicator.available {
+  color: rgba(180, 140, 255, 0.7);
+}
+
+.pc-spell-slot-indicator.used {
+  color: rgba(100, 100, 120, 0.5);
+}
+
+.pc-spell-slot-indicator:hover {
+  transform: scale(1.2);
+}
+
+.pc-spell-slot-count {
+  font-size: 10px;
+  color: rgba(200, 200, 220, 0.6);
+}
+
+/* Spell Lists */
+.pc-spell-lists {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pc-spell-list {
+  background: rgba(30, 30, 40, 0.6);
+  border: 1px solid rgba(150, 150, 170, 0.3);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.pc-spell-list-header {
+  padding: 12px 16px;
+  background: rgba(40, 40, 50, 0.6);
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: background 0.2s ease;
+}
+
+.pc-spell-list-header:hover {
+  background: rgba(50, 50, 60, 0.6);
+}
+
+.pc-spell-list-toggle {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.pc-spell-list-arrow {
+  font-size: 12px;
+  color: rgba(180, 140, 255, 0.7);
+  transition: transform 0.2s ease;
+}
+
+.pc-spell-list-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(220, 220, 240, 0.9);
+}
+
+.pc-spell-list-slots-info {
+  font-size: 12px;
+  color: rgba(200, 200, 220, 0.6);
+}
+
+.pc-spell-list-spells {
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pc-spell-list-empty {
+  padding: 12px 16px;
+  text-align: center;
+  color: rgba(150, 150, 170, 0.5);
+  font-size: 13px;
+}
+
+/* Spell Cards */
+.pc-spell-card {
+  background: linear-gradient(135deg, rgba(40, 40, 50, 0.5), rgba(50, 50, 60, 0.6));
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border: 1px solid rgba(150, 150, 170, 0.25);
+  border-radius: 6px;
+  padding: 10px 12px;
+  transition: all 0.2s ease;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.pc-spell-card:hover {
+  background: rgba(50, 50, 60, 0.6);
+  border-color: rgba(180, 140, 255, 0.4);
+}
+
+.pc-spell-card-header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pc-spell-card-name-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.pc-spell-prepare-checkbox {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  accent-color: rgba(180, 140, 255, 0.8);
+}
+
+.pc-spell-name {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(220, 220, 240, 0.95);
+}
+
+.pc-spell-school-badge {
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 600;
+  color: white;
+  text-transform: uppercase;
+}
+
+.pc-spell-concentration-badge,
+.pc-spell-ritual-badge {
+  padding: 2px 6px;
+  background: rgba(100, 100, 120, 0.6);
+  border: 1px solid rgba(150, 150, 170, 0.3);
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 600;
+  color: rgba(220, 220, 240, 0.9);
+}
+
+.pc-spell-card-meta {
+  display: flex;
+  gap: 6px;
+  font-size: 11px;
+  color: rgba(200, 200, 220, 0.6);
+}
+
+.pc-spell-meta-separator {
+  color: rgba(150, 150, 170, 0.4);
+}
+
+.pc-spell-card-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+  align-items: center;
+}
+
+.pc-spell-cast-button,
+.pc-spell-ritual-button {
+  padding: 4px 12px;
+  background: rgba(80, 60, 120, 0.6);
+  border: 1px solid rgba(180, 140, 255, 0.3);
+  border-radius: 4px;
+  font-size: 12px;
+  color: rgba(220, 220, 240, 0.95);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.pc-spell-cast-button:hover,
+.pc-spell-ritual-button:hover {
+  background: rgba(100, 80, 140, 0.7);
+  border-color: rgba(180, 140, 255, 0.5);
+}
+
+.pc-spell-cast-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.pc-spell-upcast-container {
+  position: relative;
+}
+
+.pc-spell-upcast-toggle {
+  padding: 4px 8px;
+  background: rgba(60, 60, 80, 0.6);
+  border: 1px solid rgba(150, 150, 170, 0.3);
+  border-radius: 4px;
+  font-size: 10px;
+  color: rgba(220, 220, 240, 0.9);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.pc-spell-upcast-toggle:hover {
+  background: rgba(80, 60, 120, 0.6);
+  border-color: rgba(180, 140, 255, 0.5);
+}
+
+.pc-spell-upcast-options {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  margin-bottom: 4px;
+  background: rgba(30, 30, 40, 0.95);
+  border: 1px solid rgba(180, 140, 255, 0.4);
+  border-radius: 4px;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 100;
+  min-width: 120px;
+}
+
+.pc-spell-upcast-option {
+  padding: 4px 8px;
+  background: rgba(40, 40, 50, 0.6);
+  border: 1px solid rgba(150, 150, 170, 0.3);
+  border-radius: 3px;
+  font-size: 11px;
+  color: rgba(220, 220, 240, 0.9);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: left;
+}
+
+.pc-spell-upcast-option:hover {
+  background: rgba(80, 60, 120, 0.6);
+  border-color: rgba(180, 140, 255, 0.5);
+}
+
+.pc-spell-upcast-option:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Add Spell Button */
+.pc-spell-actions {
+  display: flex;
+  justify-content: center;
+  padding: 16px;
+}
+
+.pc-add-spell-button {
+  padding: 8px 24px;
+  background: rgba(80, 60, 120, 0.6);
+  border: 1px solid rgba(180, 140, 255, 0.3);
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(220, 220, 240, 0.95);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.pc-add-spell-button:hover {
+  background: rgba(100, 80, 140, 0.7);
+  border-color: rgba(180, 140, 255, 0.5);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+/* Modal Overlay */
+.pc-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  backdrop-filter: blur(4px);
+}
+
+.pc-modal-dialog,
+.pc-spell-details-modal {
+  background: rgba(20, 20, 30, 0.95);
+  border: 1px solid rgba(180, 140, 255, 0.3);
+  border-radius: 12px;
+  padding: 24px;
+  max-width: 600px;
+  width: 90%;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.6);
+}
+
+.pc-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.pc-modal-header h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: rgba(220, 220, 240, 0.95);
+}
+
+.pc-modal-close {
+  background: transparent;
+  border: none;
+  font-size: 28px;
+  color: rgba(200, 200, 220, 0.7);
+  cursor: pointer;
+  padding: 0;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.2s ease;
+}
+
+.pc-modal-close:hover {
+  color: rgba(255, 255, 255, 0.95);
+}
+
+/* Add Spell Form */
+.pc-add-spell-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pc-form-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pc-form-row label {
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(220, 220, 240, 0.9);
+}
+
+.pc-form-row input,
+.pc-form-row select,
+.pc-form-row textarea {
+  background: rgba(40, 40, 50, 0.8);
+  border: 1px solid rgba(150, 150, 170, 0.3);
+  border-radius: 4px;
+  padding: 8px 12px;
+  font-size: 13px;
+  color: rgba(220, 220, 240, 0.95);
+  font-family: 'Inter', sans-serif;
+}
+
+.pc-form-row input:focus,
+.pc-form-row select:focus,
+.pc-form-row textarea:focus {
+  outline: none;
+  border-color: rgba(180, 140, 255, 0.5);
+}
+
+.pc-form-row-split {
+  flex-direction: row;
+  gap: 12px;
+}
+
+.pc-form-field {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pc-components-row {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.pc-checkbox-label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+  color: rgba(220, 220, 240, 0.9);
+  cursor: pointer;
+}
+
+.pc-checkbox-label input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  accent-color: rgba(180, 140, 255, 0.8);
+}
+
+.pc-material-input {
+  flex: 1;
+  min-width: 200px;
+}
+
+.pc-form-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+.pc-cancel-button,
+.pc-submit-button {
+  padding: 8px 20px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.pc-cancel-button {
+  background: rgba(60, 60, 80, 0.6);
+  border: 1px solid rgba(150, 150, 170, 0.3);
+  color: rgba(220, 220, 240, 0.9);
+}
+
+.pc-cancel-button:hover {
+  background: rgba(80, 80, 100, 0.7);
+  border-color: rgba(170, 170, 190, 0.5);
+}
+
+.pc-submit-button {
+  background: rgba(80, 60, 120, 0.6);
+  border: 1px solid rgba(180, 140, 255, 0.3);
+  color: rgba(220, 220, 240, 0.95);
+}
+
+.pc-submit-button:hover {
+  background: rgba(100, 80, 140, 0.7);
+  border-color: rgba(180, 140, 255, 0.5);
+}
+
+/* Spell Details Modal */
+.pc-spell-details-header {
+  margin-bottom: 16px;
+}
+
+.pc-spell-details-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.pc-spell-details-title-row h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  color: rgba(220, 220, 240, 0.95);
+}
+
+.pc-spell-details-subtitle {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.pc-spell-details-school {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.pc-spell-tag {
+  padding: 2px 8px;
+  background: rgba(100, 100, 120, 0.6);
+  border: 1px solid rgba(150, 150, 170, 0.3);
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(220, 220, 240, 0.9);
+}
+
+.pc-spell-details-stats {
+  background: rgba(30, 30, 40, 0.6);
+  border: 1px solid rgba(150, 150, 170, 0.3);
+  border-radius: 6px;
+  padding: 12px;
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pc-spell-stat-item {
+  font-size: 13px;
+  color: rgba(220, 220, 240, 0.9);
+}
+
+.pc-spell-stat-item strong {
+  color: rgba(180, 140, 255, 0.95);
+}
+
+.pc-spell-details-mechanics {
+  background: rgba(30, 30, 40, 0.6);
+  border: 1px solid rgba(150, 150, 170, 0.3);
+  border-radius: 6px;
+  padding: 12px;
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pc-spell-mechanic-item {
+  font-size: 13px;
+  color: rgba(220, 220, 240, 0.9);
+}
+
+.pc-spell-mechanic-item strong {
+  color: rgba(180, 140, 255, 0.95);
+}
+
+.pc-spell-details-description {
+  margin-bottom: 16px;
+}
+
+.pc-spell-details-description h3 {
+  margin: 0 0 8px 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: rgba(220, 220, 240, 0.95);
+}
+
+.pc-spell-details-description p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: rgba(200, 200, 220, 0.9);
+}
+
+.pc-spell-details-upcast {
+  background: rgba(30, 30, 40, 0.6);
+  border: 1px solid rgba(150, 150, 170, 0.3);
+  border-radius: 6px;
+  padding: 12px;
+  margin-bottom: 16px;
+}
+
+.pc-spell-details-upcast h3 {
+  margin: 0 0 8px 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(180, 140, 255, 0.95);
+}
+
+.pc-spell-details-upcast p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: rgba(200, 200, 220, 0.9);
+}
+
+.pc-spell-details-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+}
+
+.pc-spell-remove-button,
+.pc-spell-close-button {
+  padding: 8px 20px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.pc-spell-remove-button {
+  background: rgba(120, 40, 40, 0.6);
+  border: 1px solid rgba(180, 80, 80, 0.3);
+  color: rgba(255, 200, 200, 0.95);
+}
+
+.pc-spell-remove-button:hover {
+  background: rgba(140, 50, 50, 0.7);
+  border-color: rgba(200, 100, 100, 0.5);
+}
+
+.pc-spell-close-button {
+  background: rgba(60, 60, 80, 0.6);
+  border: 1px solid rgba(150, 150, 170, 0.3);
+  color: rgba(220, 220, 240, 0.9);
+}
+
+.pc-spell-close-button:hover {
+  background: rgba(80, 80, 100, 0.7);
+  border-color: rgba(170, 170, 190, 0.5);
+}

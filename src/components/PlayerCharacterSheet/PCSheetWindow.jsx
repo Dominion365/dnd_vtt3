@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect, useCallback } from 'react';
 import Draggable from 'react-draggable';
 import { useGame } from '../../context/GameContext';
 import useKeyboardShortcuts from '../../hooks/useKeyboardShortcuts';
@@ -26,12 +26,7 @@ const PCSheetWindow = ({ characterId, sheetState, characterData, onClose }) => {
   // Always get the latest character data from GameContext state or use provided data
   const character = characterData || state.playerCharacters.get(characterId);
   
-  // Track character data changes
-  React.useEffect(() => {
-    // Character data update effect
-  }, [character, characterId]);
-
-  if (!character) return null;
+  // All hooks must be declared at the top before any early returns
   const nodeRef = useRef(null);
   const [isDragging, setIsDragging] = useState(false);
   const [isResizing, setIsResizing] = useState(false);
@@ -39,6 +34,14 @@ const PCSheetWindow = ({ characterId, sheetState, characterData, onClose }) => {
   const [activeTab, setActiveTab] = useState(sheetState.activeTab || 'details');
   const [pendingApplication, setPendingApplication] = useState(null);
   const [showShortcutHelp, setShowShortcutHelp] = useState(false);
+  
+  // Track character data changes
+  React.useEffect(() => {
+    // Character data update effect
+  }, [character, characterId]);
+
+  // Early return after all hooks are declared
+  if (!character) return null;
   
   // Monitor pending applications (race, background, feat)
   useEffect(() => {
@@ -144,6 +147,14 @@ const PCSheetWindow = ({ characterId, sheetState, characterData, onClose }) => {
     }
   };
   
+  // Handle character update (e.g., portrait changes)
+  const handleCharacterUpdate = useCallback((updatedCharacter) => {
+    dispatch({
+      type: 'UPDATE_CHARACTER',
+      payload: updatedCharacter
+    });
+  }, [dispatch]);
+  
   // Handle minimize
   const handleMinimize = () => {
     dispatch({
@@ -209,7 +220,7 @@ const PCSheetWindow = ({ characterId, sheetState, characterData, onClose }) => {
   const renderTabContent = () => {
     switch (activeTab) {
       case 'details':
-        return <DetailsTab character={character} />;
+        return <DetailsTab character={character} isEditMode={state.editMode} />;
       case 'inventory':
         return <InventoryTab character={character} />;
       case 'spells':
@@ -217,9 +228,9 @@ const PCSheetWindow = ({ characterId, sheetState, characterData, onClose }) => {
       case 'features':
         return <FeaturesTab character={character} />;
       case 'biography':
-        return <BiographyTab character={character} />;
+        return <BiographyTab character={character} onCharacterUpdate={handleCharacterUpdate} />;
       default:
-        return <DetailsTab character={character} />;
+        return <DetailsTab character={character} isEditMode={state.editMode} />;
     }
   };
   
@@ -343,7 +354,7 @@ const PCSheetWindow = ({ characterId, sheetState, characterData, onClose }) => {
         />
         
         <div className="pc-sheet-content">
-          <PCSheetSidebar character={character} />
+          <PCSheetSidebar character={character} onCharacterUpdate={handleCharacterUpdate} isEditMode={state.editMode} />
           <div className="pc-sheet-main">
             <AbilityScores character={character} />
             <PCSheetTabs activeTab={activeTab} onTabChange={setActiveTab} character={character}>

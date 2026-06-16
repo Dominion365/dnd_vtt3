@@ -1,6 +1,12 @@
 /**
  * Dummy Token Manager - IR Touchscreen-based Physical Miniature Tracking
  * Manages touch-based token creation, animation, and lifecycle
+ * 
+ * Supports:
+ * - Persistent placement mode (tokens stay after touch release)
+ * - Instant activation (no delay, or configurable delay)
+ * - Per-token vision radius and entity binding
+ * - Drag-to-move from any state
  */
 
 export class DummyTokenManager {
@@ -10,26 +16,28 @@ export class DummyTokenManager {
     this.deactivationTimers = new Map();
     this.animationFrameIds = new Map();
     this.availableSlots = [];
-    
+
     this.config = {
       maxTokens: 6,
-      activationDelay: 1500,
-      activationDuration: 1500,
+      activationDelay: 0,         // 0 = instant activation
+      activationDuration: 500,
       deactivationDelay: 1500,
-      deactivationDuration: 1500,
+      deactivationDuration: 500,
       maxVisionRadius: 15,
+      persistOnRelease: true,     // Don't deactivate on touch/mouse release
       colors: ['#00FFFF', '#FF00FF', '#FFA500', '#00FF00', '#FDF500', '#D1C5C0'],
       priorities: [1, 2, 3, 4, 5, 6],
-      enabledColors: [true, true, true, true, false, false]
+      enabledColors: [true, true, true, true, false, false],
+      visionRadii: [15, 15, 15, 15, 15, 15],
+      boundEntities: [null, null, null, null, null, null]
     };
-    
+
     this.initializeAvailableSlots();
   }
 
   handleTouchStart(touchId, gridX, gridY) {
     if (this.activeTokens.has(touchId)) {
       const token = this.activeTokens.get(touchId);
-      // Only cancel deactivation if token is actually deactivating or fully active
       if (token.state === 'deactivating' || (token.state === 'active' && token.activationProgress >= 1)) {
         this.cancelDeactivation(touchId);
       }
@@ -38,7 +46,6 @@ export class DummyTokenManager {
 
     const existingToken = this.findTokenAtPosition(gridX, gridY);
     if (existingToken) {
-      // Only cancel deactivation if token is actually deactivating or fully active
       if (existingToken.state === 'deactivating' || (existingToken.state === 'active' && existingToken.activationProgress >= 1)) {
         this.cancelDeactivation(existingToken.id);
       }
@@ -54,40 +61,62 @@ export class DummyTokenManager {
   }
 
   handleTouchEnd(touchId) {
+    // If persistOnRelease is enabled, don't deactivate
+    if (this.config.persistOnRelease) {
+      return;
+    }
+
     const token = this.activeTokens.get(touchId);
     if (token && (token.state === 'activating' || token.state === 'active')) {
-      // Always start deactivation when touch ends
       this.startDeactivation(touchId);
     }
   }
 
   createToken(touchId, gridX, gridY) {
     const colorInfo = this.getNextAvailableColor();
-    
+
+    // Determine if we should activate instantly
+    const instantActivation = this.config.activationDelay === 0;
+
     const token = {
       id: touchId,
       gridX,
       gridY,
       color: colorInfo.color,
       priority: colorInfo.priority,
-      state: 'activating',
-      activationProgress: 0,
-      visionRadius: 0,
+      slotIndex: colorInfo.slotIndex,
+      boundEntityId: colorInfo.boundEntityId || null,
+      state: instantActivation ? 'active' : 'activating',
+      activationProgress: instantActivation ? 1 : 0,
+      visionRadius: instantActivation ? (colorInfo.visionRadius || this.config.maxVisionRadius) : 0,
+      maxVisionRadius: colorInfo.visionRadius || this.config.maxVisionRadius,
       createdAt: Date.now(),
       lastTouchTime: Date.now()
     };
 
     this.activeTokens.set(touchId, token);
-    this.startActivation(touchId);
+
+    // Only start activation animation if not instant
+    if (!instantActivation) {
+      this.startActivation(touchId);
+    }
   }
 
   startActivation(tokenId) {
+    const delay = this.config.activationDelay || 0;
+
+    if (delay === 0) {
+      // Start animation immediately
+      this.animateActivation(tokenId);
+      return;
+    }
+
     const activationTimer = setTimeout(() => {
       const token = this.activeTokens.get(tokenId);
       if (token && token.state === 'activating') {
         this.animateActivation(tokenId);
       }
-    }, this.config.activationDelay);
+    }, delay);
 
     this.activationTimers.set(tokenId, activationTimer);
   }
@@ -106,7 +135,7 @@ export class DummyTokenManager {
       const progress = Math.min(elapsed / duration, 1);
 
       token.activationProgress = this.easeOutCubic(progress);
-      token.visionRadius = token.activationProgress * this.config.maxVisionRadius;
+      token.visionRadius = token.activationProgress * token.maxVisionRadius;
 
       if (progress >= 1) {
         token.state = 'active';
@@ -126,12 +155,14 @@ export class DummyTokenManager {
 
     token.state = 'deactivating';
 
+    const delay = this.config.deactivationDelay || 1500;
+
     const deactivationTimer = setTimeout(() => {
       const currentToken = this.activeTokens.get(tokenId);
       if (currentToken && currentToken.state === 'deactivating') {
         this.animateDeactivation(tokenId);
       }
-    }, this.config.deactivationDelay);
+    }, delay);
 
     this.deactivationTimers.set(tokenId, deactivationTimer);
   }
@@ -154,7 +185,7 @@ export class DummyTokenManager {
       const progress = Math.min(elapsed / duration, 1);
 
       currentToken.activationProgress = startProgress * (1 - this.easeInCubic(progress));
-      currentToken.visionRadius = currentToken.activationProgress * this.config.maxVisionRadius;
+      currentToken.visionRadius = currentToken.activationProgress * currentToken.maxVisionRadius;
 
       if (progress >= 1) {
         this.removeToken(tokenId);
@@ -204,14 +235,14 @@ export class DummyTokenManager {
 
       const elapsed = Date.now() - startTime;
       const normalizedProgress = Math.min(elapsed / duration, 1);
-      
+
       currentToken.activationProgress = startProgress + (1 - startProgress) * this.easeOutCubic(normalizedProgress);
-      currentToken.visionRadius = currentToken.activationProgress * this.config.maxVisionRadius;
+      currentToken.visionRadius = currentToken.activationProgress * currentToken.maxVisionRadius;
 
       if (normalizedProgress >= 1) {
         currentToken.state = 'active';
         currentToken.activationProgress = 1;
-        currentToken.visionRadius = this.config.maxVisionRadius;
+        currentToken.visionRadius = currentToken.maxVisionRadius;
       } else {
         const frameId = requestAnimationFrame(animate);
         this.animationFrameIds.set(tokenId, frameId);
@@ -223,7 +254,7 @@ export class DummyTokenManager {
 
   removeToken(tokenId) {
     const token = this.activeTokens.get(tokenId);
-    
+
     if (this.activationTimers.has(tokenId)) {
       clearTimeout(this.activationTimers.get(tokenId));
       this.activationTimers.delete(tokenId);
@@ -240,10 +271,17 @@ export class DummyTokenManager {
     }
 
     if (token) {
-      this.returnSlot(token.priority, token.color);
+      this.returnSlot(token.priority, token.color, token.slotIndex);
     }
 
     this.activeTokens.delete(tokenId);
+  }
+
+  /**
+   * Explicitly remove a token by its ID (for tap-to-remove behavior)
+   */
+  removeTokenById(tokenId) {
+    this.removeToken(tokenId);
   }
 
   findTokenAtPosition(gridX, gridY, tolerance = 0.5) {
@@ -264,7 +302,10 @@ export class DummyTokenManager {
         this.availableSlots.push({
           color: this.config.colors[i],
           priority: this.config.priorities[i] || (i + 1),
-          index: i
+          index: i,
+          slotIndex: i,
+          visionRadius: (this.config.visionRadii && this.config.visionRadii[i]) || this.config.maxVisionRadius,
+          boundEntityId: (this.config.boundEntities && this.config.boundEntities[i]) || null
         });
       }
     }
@@ -273,16 +314,24 @@ export class DummyTokenManager {
 
   getNextAvailableColor() {
     if (this.availableSlots.length === 0) {
-      return { color: '#00FFFF', priority: 1 };
+      return { color: '#00FFFF', priority: 1, slotIndex: -1, visionRadius: this.config.maxVisionRadius, boundEntityId: null };
     }
 
     const slot = this.availableSlots.shift();
-    return { color: slot.color, priority: slot.priority };
+    return {
+      color: slot.color,
+      priority: slot.priority,
+      slotIndex: slot.slotIndex,
+      visionRadius: slot.visionRadius,
+      boundEntityId: slot.boundEntityId
+    };
   }
 
-  returnSlot(priority, color) {
-    const slot = { color, priority };
-    
+  returnSlot(priority, color, slotIndex) {
+    const visionRadius = (this.config.visionRadii && this.config.visionRadii[slotIndex]) || this.config.maxVisionRadius;
+    const boundEntityId = (this.config.boundEntities && this.config.boundEntities[slotIndex]) || null;
+    const slot = { color, priority, slotIndex, visionRadius, boundEntityId };
+
     let insertIndex = this.availableSlots.findIndex(s => s.priority > priority);
     if (insertIndex === -1) {
       this.availableSlots.push(slot);
@@ -301,7 +350,7 @@ export class DummyTokenManager {
   }
 
   clear() {
-    for (const tokenId of this.activeTokens.keys()) {
+    for (const tokenId of [...this.activeTokens.keys()]) {
       this.removeToken(tokenId);
     }
   }
@@ -314,14 +363,52 @@ export class DummyTokenManager {
     return t * t * t;
   }
 
+  /**
+   * Move a token to a new position. Works in any state (active, activating, deactivating).
+   */
   moveToken(tokenId, newGridX, newGridY) {
     const token = this.activeTokens.get(tokenId);
-    if (token && token.state === 'active') {
+    if (token) {
       token.gridX = newGridX;
       token.gridY = newGridY;
       token.lastTouchTime = Date.now();
       return true;
     }
     return false;
+  }
+
+  /**
+   * Create a token for a specific slot (used by auto-populate features).
+   * Returns the created token or null if the slot is not available.
+   */
+  createTokenForSlot(slotIndex, gridX, gridY) {
+    if (slotIndex < 0 || slotIndex >= this.config.colors.length) return null;
+    if (!this.config.enabledColors[slotIndex]) return null;
+    if (this.activeTokens.size >= this.config.maxTokens) return null;
+
+    // Remove slot from available slots
+    const availIdx = this.availableSlots.findIndex(s => s.slotIndex === slotIndex);
+    if (availIdx === -1) return null; // Slot already in use
+    this.availableSlots.splice(availIdx, 1);
+
+    const touchId = `slot-${slotIndex}-${Date.now()}`;
+    const token = {
+      id: touchId,
+      gridX,
+      gridY,
+      color: this.config.colors[slotIndex],
+      priority: this.config.priorities[slotIndex] || (slotIndex + 1),
+      slotIndex: slotIndex,
+      boundEntityId: (this.config.boundEntities && this.config.boundEntities[slotIndex]) || null,
+      state: 'active',
+      activationProgress: 1,
+      visionRadius: (this.config.visionRadii && this.config.visionRadii[slotIndex]) || this.config.maxVisionRadius,
+      maxVisionRadius: (this.config.visionRadii && this.config.visionRadii[slotIndex]) || this.config.maxVisionRadius,
+      createdAt: Date.now(),
+      lastTouchTime: Date.now()
+    };
+
+    this.activeTokens.set(touchId, token);
+    return token;
   }
 }

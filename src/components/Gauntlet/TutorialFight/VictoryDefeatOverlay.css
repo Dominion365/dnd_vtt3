@@ -103,6 +103,11 @@
   animation: fadeInUp 1s ease-out 0.3s both;
 }
 
+/* Stats mode - expand for rolling stats display */
+.vd-content.stats-mode {
+  max-width: 800px;
+}
+
 /* ========================================
    TITLE
    ======================================== */
@@ -285,6 +290,48 @@
 }
 
 /* ========================================
+   ROLLING STATS INTEGRATION
+   ======================================== */
+
+.vd-content .combat-stats-roll {
+  margin: 30px 0;
+  animation: fadeIn 0.5s ease-out 0.5s both;
+}
+
+/* Adjust stats roll when in overlay */
+.vd-content .stats-roll-header {
+  margin-bottom: 15px;
+}
+
+.vd-content .stats-cards-viewport {
+  min-height: 180px;
+}
+
+.vd-content .stat-card-content {
+  background: linear-gradient(
+    135deg,
+    rgba(20, 20, 35, 0.98),
+    rgba(15, 15, 30, 0.99)
+  );
+}
+
+/* Victory theme for stats */
+.victory-defeat-overlay.victory .stat-token-ring.player-ring {
+  border-color: #ffd700;
+  box-shadow: 
+    0 0 15px rgba(255, 215, 0, 0.5),
+    inset 0 0 10px rgba(255, 215, 0, 0.2);
+}
+
+.victory-defeat-overlay.victory .stat-card-border {
+  border-color: rgba(255, 215, 0, 0.3);
+}
+
+.victory-defeat-overlay.victory .stat-title {
+  color: #ffd700;
+}
+
+/* ========================================
    RESPONSIVE
    ======================================== */
 
@@ -311,6 +358,15 @@
   .vd-continue-btn {
     padding: 15px 35px;
     font-size: 1rem;
+  }
+  
+  .vd-content.stats-mode {
+    max-width: 100%;
+    padding: 20px;
+  }
+  
+  .vd-content .stats-cards-viewport {
+    min-height: 220px;
   }
 }
 

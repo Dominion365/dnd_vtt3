@@ -1,0 +1,30 @@
+{
+  "id": "grimlock_xmm",
+  "name": "Grimlock",
+  "source": "XMM",
+  "type": "aberration",
+  "role": "brute",
+  "behavior_tree": "goblin_br_follow_attack_bt",
+  "weights": {
+    "damage": 1.7,
+    "survivability": 0.8,
+    "tactical": 0.9,
+    "risk": 0.4,
+    "resource": 0.8,
+    "positioning": 1.0,
+    "cohesion": 1.8,
+    "crowding": 1.5,
+    "control": 0.5
+  },
+  "tactics": {
+    "target_priorities": ["isolated", "closest"],
+    "retreat_threshold": 0.05,
+    "preferred_distance": 1,
+    "avoid_oas": false,
+    "seek_flanking": true,
+    "coordinated_attack": true
+  },
+  "triggers": [
+    { "condition": "low_hp", "response": "increase_aggression" }
+  ]
+}

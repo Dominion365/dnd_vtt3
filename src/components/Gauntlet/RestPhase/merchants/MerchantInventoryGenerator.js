@@ -28,7 +28,8 @@ import {
 const INVENTORY_SIZE_RANGES = {
   zyraxis: { min: 8, max: 12 },
   velindra: { min: 8, max: 15 },
-  brom: { min: 12, max: 20 }
+  brom: { min: 12, max: 20 },
+  thalor: { min: 10, max: 18 }
 };
 
 /**
@@ -290,7 +291,8 @@ export const generateAllMerchantInventories = (wave, factionStandings = {}) => {
   return {
     zyraxis: generateMerchantInventory('zyraxis', wave, factionStandings),
     velindra: generateMerchantInventory('velindra', wave, factionStandings),
-    brom: generateMerchantInventory('brom', wave, factionStandings)
+    brom: generateMerchantInventory('brom', wave, factionStandings),
+    thalor: generateMerchantInventory('thalor', wave, factionStandings)
   };
 };
 

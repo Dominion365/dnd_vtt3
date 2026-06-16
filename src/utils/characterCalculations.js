@@ -24,7 +24,7 @@ export { calculateAbilityModifier, calculateProficiencyBonus } from '../models/P
  */
 export function calculateFinalAbilityScores(baseScores, racialBonuses = {}, speciesChoices = {}) {
   const finalScores = {};
-  
+
   // Initialize with base scores
   Object.keys(baseScores).forEach(ability => {
     const base = baseScores[ability]?.base || baseScores[ability] || 10;
@@ -56,7 +56,7 @@ export function calculateFinalAbilityScores(baseScores, racialBonuses = {}, spec
       });
     }
   });
-  
+
   return finalScores;
 }
 
@@ -67,12 +67,12 @@ export function calculateFinalAbilityScores(baseScores, racialBonuses = {}, spec
  */
 export function calculateAllModifiers(abilityScores) {
   const modifiers = {};
-  
+
   Object.keys(abilityScores).forEach(ability => {
     const total = getTotalAbilityScore(abilityScores[ability]);
     modifiers[ability] = calculateAbilityModifier(total);
   });
-  
+
   return modifiers;
 }
 
@@ -86,9 +86,9 @@ export function calculateInitialHP(classData, conModifier) {
   // Level 1 always gets max hit die + CON mod
   const hitDie = classData.hitDice || 'd8';
   const maxHitDieValue = parseInt(hitDie.substring(1));
-  
+
   const maxHP = maxHitDieValue + conModifier;
-  
+
   return {
     max: Math.max(1, maxHP), // Minimum 1 HP
     current: Math.max(1, maxHP),
@@ -106,12 +106,12 @@ export function calculateInitialAC(equipment, dexModifier) {
   let baseAC = 10;
   let dexBonus = dexModifier;
   let shieldBonus = 0;
-  
+
   // Check for armor
   const armor = equipment?.armor;
   if (armor && armor.ac) {
     baseAC = armor.ac;
-    
+
     // Handle armor type restrictions on DEX bonus
     if (armor.armorType === 'heavy') {
       dexBonus = 0;
@@ -119,13 +119,13 @@ export function calculateInitialAC(equipment, dexModifier) {
       dexBonus = Math.min(dexModifier, armor.maxDexBonus || 2);
     }
   }
-  
+
   // Check for shield
   const shield = equipment?.shield;
   if (shield && shield.ac) {
     shieldBonus = shield.ac;
   }
-  
+
   return {
     base: baseAC,
     shield: shieldBonus,
@@ -152,7 +152,7 @@ export function calculateInitiative(dexModifier) {
  */
 export function calculateSpeed(speciesData) {
   const speed = speciesData?.speed || { walk: 30 };
-  
+
   return {
     walk: speed.walk || 30,
     fly: speed.fly || 0,
@@ -177,7 +177,7 @@ export function compileProficiencies(speciesData, classData, backgroundData, cho
     languages: ['Common'],
     saves: []
   };
-  
+
   // Class proficiencies
   if (classData) {
     proficiencies.armor = classData.proficiencies?.armor || [];
@@ -185,7 +185,7 @@ export function compileProficiencies(speciesData, classData, backgroundData, cho
     proficiencies.tools = [...(proficiencies.tools || []), ...(classData.proficiencies?.tools || [])];
     proficiencies.saves = classData.proficiencies?.saves || [];
   }
-  
+
   // Helper function to extract proficiencies from object or array format
   const extractProficiencies = (data) => {
     if (!data) return [];
@@ -207,12 +207,12 @@ export function compileProficiencies(speciesData, classData, backgroundData, cho
     proficiencies.weapons = [...proficiencies.weapons, ...extractProficiencies(speciesData.proficiencies?.weapons)];
     proficiencies.tools = [...proficiencies.tools, ...extractProficiencies(speciesData.proficiencies?.tools)];
     proficiencies.languages = [...proficiencies.languages, ...extractProficiencies(speciesData.proficiencies?.languages)];
-    
+
     // Also check for direct tool/language proficiencies on species
     proficiencies.tools = [...proficiencies.tools, ...extractProficiencies(speciesData.toolProficiencies)];
     proficiencies.languages = [...proficiencies.languages, ...extractProficiencies(speciesData.languageProficiencies)];
   }
-  
+
   // Background proficiencies
   if (backgroundData) {
     proficiencies.tools = [...proficiencies.tools, ...extractProficiencies(backgroundData.toolProficiencies)];
@@ -229,41 +229,41 @@ export function compileProficiencies(speciesData, classData, backgroundData, cho
 
   allChoices.forEach(choice => {
     if (!choice.selections) return;
-    
+
     if (choice.type === 'language') {
       proficiencies.languages.push(...choice.selections);
     } else if (choice.type === 'tool') {
       proficiencies.tools.push(...choice.selections);
     } else if (choice.type === 'proficiency') {
-        // Generic proficiency choice could be armor or weapons
-        choice.selections.forEach(selection => {
-            const lowerSel = selection.toLowerCase();
-            // Check for armor keywords
-            if (lowerSel.includes('armor') || lowerSel.includes('shield')) {
-                proficiencies.armor.push(selection);
-            } 
-            // Check for weapon keywords or categories
-            else if (lowerSel.includes('weapon') || lowerSel.includes('sword') || lowerSel.includes('axe') || 
-                     lowerSel.includes('bow') || lowerSel.includes('dagger') || lowerSel.includes('hammer') ||
-                     lowerSel.includes('mace') || lowerSel.includes('spear') || lowerSel.includes('staff')) {
-                proficiencies.weapons.push(selection);
-            } 
-            // Default fallback (could be a specific tool or weird edge case, but safer to add to weapons if unsure for now? 
-            // Or maybe check against known armor/weapon lists? For now, strict check.)
-            else {
-                // If it's not clearly armor/shield, assume it might be a weapon proficiency (like "Longsword")
-                proficiencies.weapons.push(selection);
-            }
-        });
+      // Generic proficiency choice could be armor or weapons
+      choice.selections.forEach(selection => {
+        const lowerSel = selection.toLowerCase();
+        // Check for armor keywords
+        if (lowerSel.includes('armor') || lowerSel.includes('shield')) {
+          proficiencies.armor.push(selection);
+        }
+        // Check for weapon keywords or categories
+        else if (lowerSel.includes('weapon') || lowerSel.includes('sword') || lowerSel.includes('axe') ||
+          lowerSel.includes('bow') || lowerSel.includes('dagger') || lowerSel.includes('hammer') ||
+          lowerSel.includes('mace') || lowerSel.includes('spear') || lowerSel.includes('staff')) {
+          proficiencies.weapons.push(selection);
+        }
+        // Default fallback (could be a specific tool or weird edge case, but safer to add to weapons if unsure for now? 
+        // Or maybe check against known armor/weapon lists? For now, strict check.)
+        else {
+          // If it's not clearly armor/shield, assume it might be a weapon proficiency (like "Longsword")
+          proficiencies.weapons.push(selection);
+        }
+      });
     }
   });
-  
+
   // Remove duplicates
   proficiencies.armor = [...new Set(proficiencies.armor)];
   proficiencies.weapons = [...new Set(proficiencies.weapons)];
   proficiencies.tools = [...new Set(proficiencies.tools)];
   proficiencies.languages = [...new Set(proficiencies.languages)];
-  
+
   return proficiencies;
 }
 
@@ -305,7 +305,7 @@ export function buildSkills(classSkills = [], backgroundSkills = [], choices = {
     stealth: { ability: 'dexterity', proficient: false, expertise: false, bonus: 0 },
     survival: { ability: 'wisdom', proficient: false, expertise: false, bonus: 0 }
   };
-  
+
   const allSkillNames = [
     ...normalizeSkills(classSkills),
     ...normalizeSkills(backgroundSkills)
@@ -332,21 +332,21 @@ export function buildSkills(classSkills = [], backgroundSkills = [], choices = {
     }
     // Convert "Animal Handling" to "animalHandling"
     const normalizedKey = skillName.replace(/\s+/g, '').replace(/^[A-Z]/, c => c.toLowerCase());
-    
+
     // Handle camelCase check or direct match
     let key = normalizedKey;
     // Try to match with known keys
     if (!skills[key]) {
-       // Try to find case-insensitive match
-       const match = Object.keys(skills).find(k => k.toLowerCase() === skillName.toLowerCase().replace(/\s+/g, ''));
-       if (match) key = match;
+      // Try to find case-insensitive match
+      const match = Object.keys(skills).find(k => k.toLowerCase() === skillName.toLowerCase().replace(/\s+/g, ''));
+      if (match) key = match;
     }
 
     if (skills[key]) {
       skills[key].proficient = true;
     }
   });
-  
+
   return skills;
 }
 
@@ -365,7 +365,7 @@ export function buildSavingThrows(proficientSaves = [], choices = {}) {
     wisdom: { proficient: false, bonus: 0 },
     charisma: { proficient: false, bonus: 0 }
   };
-  
+
   const allSaves = [...proficientSaves];
 
   // Add saving throws from choices
@@ -377,20 +377,20 @@ export function buildSavingThrows(proficientSaves = [], choices = {}) {
 
   allChoices.forEach(choice => {
     if ((choice.type === 'saving-throw' || choice.type === 'proficiency') && choice.selections) {
-       // Check if selection matches a saving throw name
-       choice.selections.forEach(sel => {
-          const lowerSel = sel.toLowerCase();
-          // If it explicitly says "Saving Throw" or is just the ability name
-          const abilityMatch = ['strength', 'dexterity', 'constitution', 'intelligence', 'wisdom', 'charisma']
-             .find(ability => lowerSel.includes(ability));
-          
-          if (abilityMatch) {
-             allSaves.push(abilityMatch);
-          }
-       });
+      // Check if selection matches a saving throw name
+      choice.selections.forEach(sel => {
+        const lowerSel = sel.toLowerCase();
+        // If it explicitly says "Saving Throw" or is just the ability name
+        const abilityMatch = ['strength', 'dexterity', 'constitution', 'intelligence', 'wisdom', 'charisma']
+          .find(ability => lowerSel.includes(ability));
+
+        if (abilityMatch) {
+          allSaves.push(abilityMatch);
+        }
+      });
     }
   });
-  
+
   allSaves.forEach(save => {
     // Normalize save name if needed
     const lowerSave = save.toLowerCase();
@@ -399,7 +399,7 @@ export function buildSavingThrows(proficientSaves = [], choices = {}) {
       saves[key].proficient = true;
     }
   });
-  
+
   return saves;
 }
 
@@ -421,11 +421,11 @@ export function buildSpellcasting(classData, selectedCantrips = [], selectedSpel
 
   const spellcastingAbility = classData.spellcasting?.ability || 'intelligence'; // Default for non-casters who might get cantrips
   const profBonus = calculateProficiencyBonus(level);
-  
+
   // Calculate spell save DC and attack bonus
   const spellSaveDC = 8 + profBonus + spellcastingModifier;
   const spellAttackBonus = profBonus + spellcastingModifier;
-  
+
   // Get spell slots for level
   const slots = SPELL_SLOTS_BY_LEVEL[level] || [0, 0, 0, 0, 0, 0, 0, 0, 0];
   const spellSlots = {};
@@ -435,7 +435,7 @@ export function buildSpellcasting(classData, selectedCantrips = [], selectedSpel
       current: slots[i - 1]
     };
   }
-  
+
   // Collect spell choices
   const extraCantrips = [];
   const extraSpells = [];
@@ -448,21 +448,21 @@ export function buildSpellcasting(classData, selectedCantrips = [], selectedSpel
 
   allChoices.forEach(choice => {
     if (choice.type === 'spell' && choice.selections) {
-        const isCantripChoice = (choice.id && choice.id.includes('cantrip')) || 
-                                (choice.label && choice.label.toLowerCase().includes('cantrip'));
-        
-        choice.selections.forEach(spellName => {
-             // Create a minimal spell object
-             const spellObj = { id: crypto.randomUUID(), name: spellName, source: 'Choice' };
-             
-             if (isCantripChoice) {
-               extraCantrips.push(spellObj);
-             } else {
-               // Default to known spells if not explicitly a cantrip choice
-               // This covers things like Magic Initiate level 1 spells or other racial spells
-               extraSpells.push(spellObj);
-             }
-        });
+      const isCantripChoice = (choice.id && choice.id.includes('cantrip')) ||
+        (choice.label && choice.label.toLowerCase().includes('cantrip'));
+
+      choice.selections.forEach(spellName => {
+        // Create a minimal spell object
+        const spellObj = { id: (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : (Math.random().toString(36).substring(2) + Date.now().toString(36))), name: spellName, source: 'Choice' };
+
+        if (isCantripChoice) {
+          extraCantrips.push(spellObj);
+        } else {
+          // Default to known spells if not explicitly a cantrip choice
+          // This covers things like Magic Initiate level 1 spells or other racial spells
+          extraSpells.push(spellObj);
+        }
+      });
     }
   });
 
@@ -475,7 +475,7 @@ export function buildSpellcasting(classData, selectedCantrips = [], selectedSpel
   const maxPreparedSpells = classData.spellcasting?.preparedCaster
     ? Math.max(1, level + spellcastingModifier)
     : selectedSpells.length;
-  
+
   // Determine initial prepared spells
   let preparedSpells = [];
   if (!classData.spellcasting?.preparedCaster) {
@@ -513,7 +513,7 @@ export function buildSpellcasting(classData, selectedCantrips = [], selectedSpel
  */
 export function compileFeatures(speciesData, classData, backgroundData, choices = {}) {
   const features = [];
-  
+
   // Helper function to extract description text from entries
   const extractDescription = (entries) => {
     if (!entries || !Array.isArray(entries)) return '';
@@ -523,12 +523,12 @@ export function compileFeatures(speciesData, classData, backgroundData, choices 
       return '';
     }).filter(text => text).join(' ');
   };
-  
+
   // Racial traits - check both traits array and entries array
   if (speciesData?.traits) {
     speciesData.traits.forEach(trait => {
       features.push({
-        id: crypto.randomUUID(),
+        id: (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : (Math.random().toString(36).substring(2) + Date.now().toString(36))),
         name: trait.name,
         source: `Race: ${speciesData.name}`,
         description: trait.description || extractDescription(trait.entries),
@@ -540,7 +540,7 @@ export function compileFeatures(speciesData, classData, backgroundData, choices 
     speciesData.entries.forEach(entry => {
       if (entry.type === 'entries' && entry.name) {
         features.push({
-          id: crypto.randomUUID(),
+          id: (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : (Math.random().toString(36).substring(2) + Date.now().toString(36))),
           name: entry.name,
           source: `Race: ${speciesData.name}`,
           description: extractDescription(entry.entries),
@@ -549,12 +549,12 @@ export function compileFeatures(speciesData, classData, backgroundData, choices 
       }
     });
   }
-  
+
   // Class features - check both features array and classFeatures array
   if (classData?.features) {
     classData.features.forEach(feature => {
       features.push({
-        id: crypto.randomUUID(),
+        id: (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : (Math.random().toString(36).substring(2) + Date.now().toString(36))),
         name: feature.name,
         source: `Class: ${classData.name}`,
         description: feature.description || extractDescription(feature.entries),
@@ -568,7 +568,7 @@ export function compileFeatures(speciesData, classData, backgroundData, choices 
         levelFeatures.forEach(feature => {
           if (feature.name) {
             features.push({
-              id: crypto.randomUUID(),
+              id: (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : (Math.random().toString(36).substring(2) + Date.now().toString(36))),
               name: feature.name,
               source: `Class: ${classData.name}`,
               description: extractDescription(feature.entries),
@@ -579,11 +579,11 @@ export function compileFeatures(speciesData, classData, backgroundData, choices 
       }
     });
   }
-  
+
   // Background feature
   if (backgroundData?.feature) {
     features.push({
-      id: crypto.randomUUID(),
+      id: (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : (Math.random().toString(36).substring(2) + Date.now().toString(36))),
       name: backgroundData.feature.name,
       source: `Background: ${backgroundData.name}`,
       description: backgroundData.feature.description || extractDescription(backgroundData.feature.entries),
@@ -604,16 +604,16 @@ export function compileFeatures(speciesData, classData, backgroundData, choices 
     if (choice.type === 'feat' || choice.type === 'feature' || choice.type === 'fighting-style') {
       choice.selections.forEach(selection => {
         features.push({
-            id: crypto.randomUUID(),
-            name: selection, // Selection is usually the name
-            source: 'Choice',
-            description: `Selected via ${choice.type}`,
-            uses: null
+          id: (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : (Math.random().toString(36).substring(2) + Date.now().toString(36))),
+          name: selection, // Selection is usually the name
+          source: 'Choice',
+          description: `Selected via ${choice.type}`,
+          uses: null
         });
       });
     }
   });
-  
+
   return features;
 }
 
@@ -633,7 +633,7 @@ export function buildStartingInventory(equipmentChoices, backgroundEquipment = [
     pp: 0,
     items: []
   };
-  
+
   // Add class equipment
   if (equipmentChoices.classChoices) {
     Object.values(equipmentChoices.classChoices).forEach(choice => {
@@ -644,12 +644,12 @@ export function buildStartingInventory(equipmentChoices, backgroundEquipment = [
       }
     });
   }
-  
+
   // Add background equipment
   if (backgroundEquipment) {
     inventory.items.push(...backgroundEquipment);
   }
-  
+
   return inventory;
 }
 
@@ -674,10 +674,10 @@ export function populateEquipmentSlots(items) {
     headband: null,
     wondrous: []
   };
-  
+
   items.forEach(item => {
     if (!item.equipped) return;
-    
+
     // Auto-equip based on item type
     if (item.type === 'armor' && item.armorType !== 'shield') {
       equipment.armor = item;
@@ -691,7 +691,7 @@ export function populateEquipmentSlots(items) {
       }
     }
   });
-  
+
   return equipment;
 }
 
@@ -709,7 +709,7 @@ export function transformWizardStateToCharacter(wizardState) {
     step6_equipment,
     step7_personalization
   } = wizardState;
-  
+
   const level = 1;
 
   // Aggregate choices for easier passing
@@ -718,7 +718,7 @@ export function transformWizardStateToCharacter(wizardState) {
     backgroundChoices: step4_background.choices || {},
     classChoices: step5_class.choices || {}
   };
-  
+
   // Calculate final ability scores with racial bonuses AND choices
   const racialBonuses = step3_species.species?.abilityBonuses || {};
   const finalAbilityScores = calculateFinalAbilityScores(
@@ -726,10 +726,10 @@ export function transformWizardStateToCharacter(wizardState) {
     racialBonuses,
     allChoices.speciesChoices // Pass species choices specifically for ASIs
   );
-  
+
   // Calculate modifiers
   const modifiers = calculateAllModifiers(finalAbilityScores);
-  
+
   // Build proficiencies with choices
   const proficiencies = compileProficiencies(
     step3_species.species,
@@ -737,41 +737,41 @@ export function transformWizardStateToCharacter(wizardState) {
     step4_background.background,
     allChoices
   );
-  
+
   // Build skills and saves with choices
   const skills = buildSkills(
     step5_class.skills,
     step4_background.background?.skillProficiencies || [],
     allChoices
   );
-  
+
   const savingThrows = buildSavingThrows(
     step5_class.characterClass?.proficiencies?.saves || [],
     allChoices
   );
-  
+
   // Calculate HP
   const hitPoints = calculateInitialHP(
     step5_class.characterClass,
     modifiers.constitution
   );
-  
+
   // Build inventory and equipment
   const inventory = buildStartingInventory(
     step6_equipment,
     step4_background.background?.startingEquipment || [],
     step6_equipment.startingGold
   );
-  
+
   const equipment = populateEquipmentSlots(inventory.items);
-  
+
   // Calculate AC
   const armorClass = calculateInitialAC(equipment, modifiers.dexterity);
-  
+
   // Build spellcasting (if applicable)
   const spellcastingAbilityName = step5_class.characterClass?.spellcasting?.ability;
   const spellcastingMod = spellcastingAbilityName ? modifiers[spellcastingAbilityName] : 0;
-  
+
   const spellcasting = buildSpellcasting(
     step5_class.characterClass,
     step5_class.spellcasting?.cantrips || [],
@@ -780,7 +780,7 @@ export function transformWizardStateToCharacter(wizardState) {
     spellcastingMod,
     allChoices
   );
-  
+
   // Compile features with choices
   const features = compileFeatures(
     step3_species.species,
@@ -788,27 +788,44 @@ export function transformWizardStateToCharacter(wizardState) {
     step4_background.background,
     allChoices
   );
-  
+
   // Build character object
   const character = {
-    id: crypto.randomUUID(),
+    id: (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : (Math.random().toString(36).substring(2) + Date.now().toString(36))),
     name: step7_personalization.identity.name || 'Unnamed Hero',
-    race: step3_species.species?.name || 'Human',
+    race: {
+      name: step3_species.species?.name || 'Human',
+      source: step3_species.species?.source || '',
+      size: step3_species.species?.size || 'Medium',
+      speed: step3_species.species?.speed || 30,
+      bonuses: []
+    },
     class: step5_class.characterClass?.name || 'Fighter',
+    classes: step5_class.characterClass ? [{
+      name: step5_class.characterClass.name || 'Fighter',
+      source: step5_class.characterClass.source || '',
+      level: level,
+      hitDice: step5_class.characterClass.hitDice || 'd8',
+      classFeatures: step5_class.characterClass.features || step5_class.characterClass.classFeatures || [],
+      bonuses: []
+    }] : [],
     level: level,
     experiencePoints: 0,
-    
+
     // Include full data objects for character sheet access
     species: step3_species.species,
     subrace: step3_species.subrace,
     background: step4_background.background,
     characterClass: step5_class.characterClass,
-    
+
     abilityScores: finalAbilityScores,
     savingThrows,
     skills,
-    
+
     hitPoints,
+    hp: hitPoints.current,
+    currentHp: hitPoints.current,
+    maxHp: hitPoints.max,
     hitDice: {
       total: level,
       current: level,
@@ -817,11 +834,11 @@ export function transformWizardStateToCharacter(wizardState) {
     armorClass,
     initiative: calculateInitiative(modifiers.dexterity),
     speed: calculateSpeed(step3_species.species),
-    
+
     proficiencies,
     inventory,
     equipment,
-    
+
     spellcasting: spellcasting || {
       ability: null,
       spellSaveDC: 8,
@@ -845,10 +862,10 @@ export function transformWizardStateToCharacter(wizardState) {
       spellcastingClass: null,
       spellcastingLevel: 0
     },
-    
+
     features,
     statusEffects: [],
-    
+
     background: {
       name: step4_background.background?.name || '',
       trait: step7_personalization.personality.traits.join(', ') || '',
@@ -856,7 +873,7 @@ export function transformWizardStateToCharacter(wizardState) {
       bond: step7_personalization.personality.bonds || '',
       flaw: step7_personalization.personality.flaws || ''
     },
-    
+
     appearance: {
       age: step7_personalization.identity.age || '',
       height: step7_personalization.identity.height || '',
@@ -865,13 +882,13 @@ export function transformWizardStateToCharacter(wizardState) {
       skin: step7_personalization.identity.skin || '',
       hair: step7_personalization.identity.hair || ''
     },
-    
+
     alignment: step7_personalization.identity.alignment || 'True Neutral',
     deity: step7_personalization.identity.deity || '',
     notes: step7_personalization.personality.backstory || '',
-    
+
     favorites: [],
-    
+
     settings: {
       display: {
         fontSize: 'medium',
@@ -896,16 +913,16 @@ export function transformWizardStateToCharacter(wizardState) {
         enableCustomScripts: false
       }
     },
-    
+
     images: {
       portrait: step7_personalization.images.portrait,
       token: step7_personalization.images.token || step7_personalization.images.portrait
     },
-    
+
     version: 2,
     createdAt: Date.now(),
     updatedAt: Date.now()
   };
-  
+
   return character;
 }

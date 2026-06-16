@@ -1,0 +1,29 @@
+{
+  "id": "ogre_zombie_xmm",
+  "name": "Ogre Zombie",
+  "source": "XMM",
+  "type": "undead",
+  "role": "brute",
+  "behavior_tree": "zombie_attack_bt",
+  "weights": {
+    "damage": 1,
+    "survivability": 0.1,
+    "tactical": 1,
+    "risk": 0,
+    "resource": 1,
+    "positioning": 1,
+    "cohesion": 1,
+    "crowding": 1,
+    "control": 0
+  },
+  "tactics": {
+    "target_priorities": [
+      "closest"
+    ],
+    "retreat_threshold": 0.1,
+    "preferred_distance": 1,
+    "avoid_oas": false,
+    "relentless": true
+  },
+  "triggers": []
+}

@@ -21,7 +21,7 @@ export const useEnhancedTouchInteractions = ({
   fowManagerRef,
   dummyTokenManagerRef
 }) => {
-  const touchFeedback = useTouchFeedback();
+  const touchFeedback = useTouchFeedback(state.settings);
   const touchState = useRef({
     activeTouches: new Map(),
     selectedTokens: new Set(),
@@ -29,18 +29,18 @@ export const useEnhancedTouchInteractions = ({
     touchStartPosition: null
   });
 
+  const sensitivity = state.settings?.touchSensitivity ?? 1.0;
   const TOUCH_THRESHOLDS = {
     TAP: 200,
     LONG_PRESS: 500,
-    DRAG_START: 10,
+    DRAG_START: 10 / sensitivity,
     DOUBLE_TAP_DELAY: 300,
-    TOKEN_TOUCH_RADIUS: 25
+    TOKEN_TOUCH_RADIUS: 25 * sensitivity
   };
 
   const isTouchEnabled = () => {
-    return isTouchDevice() && 
-           (state.settings.enableTouchGestures !== false) &&
-           (state.settings.enableTouchKeyboard !== false);
+    return isTouchDevice() &&
+      (state.settings.enableTouchGestures !== false);
   };
 
   const getDistance = (x1, y1, x2, y2) => {
@@ -129,7 +129,7 @@ export const useEnhancedTouchInteractions = ({
       const tokenResult = findTokenAtPosition(position);
       if (tokenResult) {
         touchInfo.tokenResult = tokenResult;
-        
+
         if (state.settings.touchFeedbackEnabled !== false) {
           touchFeedback.handleTouchStart(e, {
             x: position.x,
@@ -150,19 +150,37 @@ export const useEnhancedTouchInteractions = ({
 
     e.preventDefault();
 
+    // Throttling
+    const throttleRate = state.settings?.touchThrottleRate ?? 0;
+    const now = Date.now();
+    if (throttleRate > 0 && touchState.current.lastMoveTime && now - touchState.current.lastMoveTime < throttleRate) {
+      return;
+    }
+    touchState.current.lastMoveTime = now;
+
     Array.from(e.changedTouches).forEach(touch => {
       const touchInfo = touchState.current.activeTouches.get(touch.identifier);
       if (!touchInfo) return;
 
-      const position = getElementAtPosition(touch.clientX, touch.clientY);
+      let targetX = touch.clientX;
+      let targetY = touch.clientY;
+
+      // Smoothing logic
+      if (state.settings?.enableTouchSmoothing) {
+        const smoothingFactor = 0.5; // Fixed smoothing for now
+        targetX = touchInfo.currentX + (targetX - touchInfo.currentX) * smoothingFactor;
+        targetY = touchInfo.currentY + (targetY - touchInfo.currentY) * smoothingFactor;
+      }
+
+      const position = getElementAtPosition(targetX, targetY);
       if (!position) return;
 
-      touchInfo.currentX = touch.clientX;
-      touchInfo.currentY = touch.clientY;
+      touchInfo.currentX = targetX;
+      touchInfo.currentY = targetY;
       touchInfo.position = position;
 
-      const movement = getDistance(touchInfo.startX, touchInfo.startY, touch.clientX, touch.clientY);
-      
+      const movement = getDistance(touchInfo.startX, touchInfo.startY, targetX, targetY);
+
       if (!touchInfo.hasMoved && movement > TOUCH_THRESHOLDS.DRAG_START) {
         touchInfo.hasMoved = true;
         touchInfo.gesture = 'drag';
@@ -191,7 +209,7 @@ export const useEnhancedTouchInteractions = ({
       let gesture = 'tap';
       if (touchInfo.hasMoved) {
         gesture = 'drag';
-      } else if (duration > TOUCH_THRESHOLDS.LONG_PRESS) {
+      } else if (duration > TOUCH_THRESHOLDS.LONG_PRESS && state.settings?.gestureLongPressEnabled !== false) {
         gesture = 'longPress';
       }
 
@@ -228,9 +246,9 @@ export const useEnhancedTouchInteractions = ({
     const isDoubleTap = () => {
       const lastTapTime = touchState.current.lastTouchTime;
       const lastTapPosition = touchState.current.touchStartPosition;
-      
-      if (lastTapTime && lastTapPosition && 
-          currentTime - lastTapTime < TOUCH_THRESHOLDS.DOUBLE_TAP_DELAY) {
+
+      if (lastTapTime && lastTapPosition &&
+        currentTime - lastTapTime < TOUCH_THRESHOLDS.DOUBLE_TAP_DELAY) {
         const distance = getDistance(
           lastTapPosition.x, lastTapPosition.y,
           position.x, position.y
@@ -245,7 +263,7 @@ export const useEnhancedTouchInteractions = ({
     if (tokenResult) {
       const tokenEntity = tokenResult.entity;
 
-      if (isDouble) {
+      if (isDouble && state.settings?.gestureDoubleTapEnabled !== false) {
         dispatch({
           type: 'SHOW_TOKEN_CONTEXT_MENU',
           payload: {
@@ -300,7 +318,7 @@ export const useEnhancedTouchInteractions = ({
 
     if (position.gridX >= 0 && position.gridY >= 0) {
       const isValidMove = validateTokenMovement(tokenEntity, position);
-      
+
       if (isValidMove) {
         moveCharacter(position.gridX, position.gridY);
 
@@ -321,9 +339,30 @@ export const useEnhancedTouchInteractions = ({
     }
   };
 
+  /**
+   * Check if an entity is dead (0 HP and no death saves or 3 failures)
+   * Enemies at 0 HP are dead immediately
+   * Player characters at 0 HP with 3 death save failures are dead
+   */
+  const isEntityDead = (entity) => {
+    const currentHP = entity.hp ?? entity.hitPoints?.current ?? 0;
+    if (currentHP > 0) return false;
+
+    // Enemies don't have death saves - they're dead at 0 HP
+    if (!entity.isPlayer) return true;
+
+    // Player characters are dead if they have 3 death save failures
+    const deathSaves = entity.deathSaves || { successes: 0, failures: 0 };
+    return deathSaves.failures >= 3;
+  };
+
   const validateTokenMovement = (tokenEntity, targetPosition) => {
     const occupiedToken = findTokenAtPosition(targetPosition);
     if (occupiedToken && occupiedToken.entity.id !== tokenEntity.id) {
+      // Allow walking over dead tokens
+      if (isEntityDead(occupiedToken.entity)) {
+        return true;
+      }
       return false;
     }
     return true;

@@ -20,7 +20,8 @@ const DiceBoxComponent = ({
   visible = true,
   position = 'center',
   diceColor = null,
-  diceScale = null // Per-player dice scale
+  diceScale = null, // Per-player dice scale
+  rollTrigger: propRollTrigger = 0 // Accept rollTrigger as prop for reliable updates
 }) => {
   const { state } = useGame();
   const diceBoxRef = useRef(null);
@@ -34,8 +35,9 @@ const DiceBoxComponent = ({
   // Queue for pending rolls when init is in progress
   const pendingRollRef = useRef(null);
   
-  // Extract rollTrigger from diceState to force re-rolls with same notation
-  const rollTrigger = state.diceState.rollTrigger;
+  // Use prop rollTrigger if provided, otherwise fall back to state
+  // Props are more reliable for triggering re-renders
+  const rollTrigger = propRollTrigger || state.diceState.rollTrigger;
 
   // Single container ID - we reuse the same DiceBox instance for all positions
   const containerId = 'dice-box-container-main';
@@ -51,10 +53,6 @@ const DiceBoxComponent = ({
       currentConfig.diceColor !== effectiveColor ||
       currentConfig.diceScale !== effectiveScale
     )) {
-      console.log('[DiceBox] Config changed, reinitializing...', { 
-        oldColor: currentConfig.diceColor, newColor: effectiveColor,
-        oldScale: currentConfig.diceScale, newScale: effectiveScale
-      });
       // Cleanup old instance and reinitialize
       if (diceBoxRef.current) {
         try {
@@ -88,9 +86,6 @@ const DiceBoxComponent = ({
         // Add ID to container for selector
         containerRef.current.id = containerId;
         
-        console.log('[DiceBox] Initializing with container:', containerId);
-        console.log('[DiceBox] Container element:', containerRef.current);
-        
         // Determine dice theme color - use prop first, then global setting, then default
         const effectiveThemeColor = diceColor || state.settings.themeColor || '#1e88e5';
         
@@ -99,8 +94,6 @@ const DiceBoxComponent = ({
         const isCorner = position !== 'center';
         const baseScale = diceScale || state.settings.diceScale || 6;
         const effectiveScale = isCorner ? Math.max(3, baseScale * 0.6) : baseScale;
-        
-        console.log('[DiceBox] Config:', { effectiveThemeColor, effectiveScale, position });
         
         // Store current config for change detection
         configRef.current = {
@@ -133,16 +126,13 @@ const DiceBoxComponent = ({
           startingHeight: 8
         });
 
-        console.log('[DiceBox] Created DiceBox instance, calling init...');
         await Box.init();
-        console.log('[DiceBox] DiceBox initialized successfully!');
         
         // Store the Box instance
         diceBoxRef.current = Box;
 
         // Set the onRollComplete callback when initializing
         Box.onRollComplete = (results) => {
-          console.log('[DiceBox] Roll complete:', results);
           setIsRolling(false);
           if (onRollComplete) {
             const total = results.reduce((sum, die) => sum + die.value, 0);
@@ -156,7 +146,6 @@ const DiceBoxComponent = ({
         
         // Execute any pending roll that was queued during initialization
         if (pendingRollRef.current) {
-          console.log('[DiceBox] Executing pending roll:', pendingRollRef.current);
           const pendingNotation = pendingRollRef.current;
           pendingRollRef.current = null;
           // Use setTimeout to ensure state is updated
@@ -167,8 +156,7 @@ const DiceBoxComponent = ({
           }, 50);
         }
       } catch (error) {
-        console.error('[DiceBox] Failed to initialize DiceBox:', error);
-        console.error('[DiceBox] Error stack:', error.stack);
+        // Failed to initialize DiceBox
       }
     };
 
@@ -180,7 +168,6 @@ const DiceBoxComponent = ({
   // Separate cleanup effect that only runs on true unmount
   useEffect(() => {
     return () => {
-      console.log('[DiceBox] Component unmounting, cleaning up...');
       if (diceBoxRef.current) {
         try {
           diceBoxRef.current.clear();
@@ -195,43 +182,82 @@ const DiceBoxComponent = ({
     };
   }, []); // Empty deps = only runs on unmount
 
+  // CRITICAL: Update the onRollComplete callback whenever it changes
+  // This fixes stale closure issues where the callback set at init time
+  // doesn't have access to the latest state.diceState.onComplete
+  // Note: We use a ref to track if we've logged already to reduce console spam
+  const hasLoggedCallbackUpdate = useRef(false);
+  
+  useEffect(() => {
+    if (diceBoxRef.current && isInitialized) {
+      hasLoggedCallbackUpdate.current = true;
+      diceBoxRef.current.onRollComplete = (results) => {
+        setIsRolling(false);
+        if (onRollComplete) {
+          const total = results.reduce((sum, die) => sum + die.value, 0);
+          const rolls = results.map(die => die.value);
+          onRollComplete({ rolls, total, results });
+        }
+      };
+    }
+  }, [onRollComplete, isInitialized]);
+
  // Track last notation to allow same roll to trigger multiple times
   const lastNotationRef = useRef(null);
   const rollCountRef = useRef(0);
+  
+  // Track the last rollTrigger to detect new roll requests
+  const lastRollTriggerRef = useRef(0); // Initialize to 0, not rollTrigger
+
+  // Reset roll count when dice becomes inactive
+  useEffect(() => {
+    if (!visible) {
+      rollCountRef.current = 0;
+    }
+  }, [visible]);
 
   useEffect(() => {
+    // Check if this is a new roll request (rollTrigger increased)
+    const isNewRollRequest = rollTrigger > lastRollTriggerRef.current;
+    
     if (autoRoll && visible) {
       // Use rollTrigger to force re-roll even with same notation
       lastNotationRef.current = notation;
       
       // If not initialized yet, queue the roll
       if (!isInitialized || !diceBoxRef.current) {
-        console.log('[DiceBox] Queueing roll for after init:', notation);
         pendingRollRef.current = notation;
+        // Still update the trigger ref so we don't re-roll when initialized
+        lastRollTriggerRef.current = rollTrigger;
         return;
       }
       
-      rollDiceInternal(notation);
+      // Only roll if this is a new request OR if we haven't rolled yet for this visibility session
+      if (isNewRollRequest || rollCountRef.current === 0) {
+        rollCountRef.current++;
+        lastRollTriggerRef.current = rollTrigger;
+        rollDiceInternal(notation);
+      } else {
+        lastRollTriggerRef.current = rollTrigger;
+      }
+    } else {
+      // Update trigger ref even when not rolling to stay in sync
+      lastRollTriggerRef.current = rollTrigger;
     }
   }, [autoRoll, notation, isInitialized, visible, rollTrigger]);
 
   // Internal roll function that assumes initialization is complete
   const rollDiceInternal = async (diceNotation) => {
-    console.log('[DiceBox] rollDiceInternal called:', { diceNotation, hasDiceBox: !!diceBoxRef.current });
-    
     if (!diceBoxRef.current) {
-      console.warn('[DiceBox] Cannot roll - no DiceBox instance');
       return;
     }
 
     const parsed = parseDiceNotation(diceNotation);
     if (!parsed) {
-      console.warn('[DiceBox] Failed to parse notation:', diceNotation);
       return;
     }
 
     setIsRolling(true);
-    console.log('[DiceBox] Rolling:', parsed);
 
     try {
       // Play dice sound using sfxManager (respects dice volume setting)
@@ -241,20 +267,15 @@ const DiceBoxComponent = ({
 
       // Convert notation to dice-box format
       const rollNotation = `${parsed.count}d${parsed.sides}`;
-      console.log('[DiceBox] Calling diceBox.roll with:', rollNotation);
       await diceBoxRef.current.roll(rollNotation);
     } catch (error) {
-      console.error('[DiceBox] Roll error:', error);
       setIsRolling(false);
     }
   };
 
   // Public roll function that handles queueing if needed
   const rollDice = async (diceNotation) => {
-    console.log('[DiceBox] rollDice called:', { diceNotation, isInitialized, hasDiceBox: !!diceBoxRef.current });
-    
     if (!isInitialized || !diceBoxRef.current) {
-      console.log('[DiceBox] Queueing roll:', diceNotation);
       pendingRollRef.current = diceNotation;
       return;
     }

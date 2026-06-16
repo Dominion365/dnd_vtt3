@@ -1,0 +1,1025 @@
+/* Extracted from PCSheet.css - TouchImprovements.css */
+
+/* =============================================
+   TOUCH-FRIENDLY IMPROVEMENTS FOR PC SHEET
+   ============================================= */
+
+/* Apply touch-action to all interactive elements */
+.pc-sheet-window button,
+.pc-sheet-window input,
+.pc-sheet-window select,
+.pc-sheet-window textarea,
+.pc-sheet-window .pc-tab-button,
+.pc-sheet-window .pc-ability-roll-btn,
+.pc-sheet-window .pc-sidebar-portrait,
+.pc-sheet-window .pc-sidebar-hp-text,
+.pc-sheet-window .pc-sidebar-ac-badge,
+.pc-sheet-window .pc-sidebar-initiative-badge,
+.pc-sheet-window .pc-sidebar-hit-die-dot,
+.pc-sheet-window .pc-sidebar-death-save-checkbox,
+.pc-sheet-window .pc-sidebar-exhaustion-pip,
+.pc-sheet-window .pc-sidebar-favorite-slot,
+.pc-sheet-window .pc-ability-score,
+.pc-sheet-window .pc-skill-row,
+.pc-sheet-window .pc-save-row,
+.pc-sheet-window .pc-sense-row,
+.pc-sheet-window .pc-tool-row,
+.pc-sheet-window .pc-language-row,
+.pc-sheet-window .pc-weapon-row,
+.pc-sheet-window .pc-armor-row,
+.pc-sheet-window .pc-equipment-row,
+.pc-sheet-window .pc-spell-card,
+.pc-sheet-window .pc-spell-slot-indicator,
+.pc-sheet-window .pc-spell-cast-button,
+.pc-sheet-window .pc-spell-ritual-button,
+.pc-sheet-window .pc-add-spell-button,
+.pc-sheet-window .feature-card-header,
+.pc-sheet-window .feature-use-btn,
+.pc-sheet-window .feature-restore-btn,
+.pc-sheet-window .add-feature-btn,
+.pc-sheet-window .pc-inventory-add-btn,
+.pc-sheet-window .pc-weapon-roll-btn,
+.pc-sheet-window .pc-armor-remove-btn,
+.pc-sheet-window .pc-equipment-remove-btn,
+.pc-sheet-window .pc-equipment-edit-btn,
+.pc-sheet-window .pc-tool-remove-btn,
+.pc-sheet-window .pc-language-remove-btn,
+.pc-sheet-window .pc-tools-add-btn,
+.pc-sheet-window .pc-languages-add-btn,
+.pc-sheet-window .pc-tool-add-confirm-btn,
+.pc-sheet-window .pc-language-add-confirm-btn,
+.pc-sheet-window .pc-tool-add-cancel-btn,
+.pc-sheet-window .pc-language-add-cancel-btn,
+.pc-sheet-window .pc-dialog-btn,
+.pc-sheet-window .pc-cancel-button,
+.pc-sheet-window .pc-submit-button,
+.pc-sheet-window .btn-primary,
+.pc-sheet-window .btn-secondary,
+.pc-sheet-window .pc-spell-remove-button,
+.pc-sheet-window .pc-spell-close-button,
+.pc-sheet-window .pc-dialog-close-btn,
+.pc-sheet-window .pc-window-control-btn,
+.pc-sheet-window .pc-sheet-save-btn,
+.pc-sheet-window .pc-sheet-inspiration-btn,
+.pc-sheet-window .pc-sheet-settings-btn,
+.pc-sheet-window .pc-sheet-importexport-btn,
+.pc-sheet-window .edit-mode-toggle,
+.pc-sheet-window .pc-sheet-control-btn,
+.pc-sheet-window .pc-sheet-rest-btn,
+.pc-sheet-window .pc-xp-text,
+.pc-sheet-window .pc-currency-value,
+.pc-sheet-window .pc-carrying-capacity-bar,
+.pc-sheet-window .pc-wealth-total-value,
+.pc-sheet-window .pc-armor-ac-value,
+.pc-sheet-window .pc-armor-ac-config-btn,
+.pc-sheet-window .pc-weapon-equipped input,
+.pc-sheet-window .pc-armor-equipped input,
+.pc-sheet-window .pc-spell-prepare-checkbox,
+.pc-sheet-window .pc-equipment-quantity-input,
+.pc-sheet-window .pc-currency-input,
+.pc-sheet-window .pc-hp-input,
+.pc-sheet-window .pc-temp-hp-input,
+.pc-sheet-window .pc-xp-input,
+.pc-sheet-window .pc-name-input,
+.pc-sheet-window .pc-tool-input,
+.pc-sheet-window .pc-language-input,
+.pc-sheet-window .pc-dialog-input,
+.pc-sheet-window .pc-dialog-select,
+.pc-sheet-window .pc-dialog-textarea,
+.pc-sheet-window .pc-bio-input,
+.pc-sheet-window .pc-bio-select,
+.pc-sheet-window .pc-bio-textarea,
+.pc-sheet-window .resize-handle,
+.pc-sheet-window .resize-handle-s,
+.pc-sheet-window .resize-handle-e,
+.pc-sheet-window .resize-handle-se {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+/* Ensure all buttons are properly sized on touch devices */
+@media (pointer: coarse) {
+  .pc-sheet-window {
+    font-size: 14px;
+  }
+  
+  .pc-sheet-window button,
+  .pc-sheet-window .pc-tab-button,
+  .pc-sheet-window .pc-ability-roll-btn,
+  .pc-sheet-window .pc-sidebar-portrait,
+  .pc-sheet-window .pc-sidebar-hp-text,
+  .pc-sheet-window .pc-sidebar-ac-badge,
+  .pc-sheet-window .pc-sidebar-initiative-badge,
+  .pc-sheet-window .pc-sidebar-hit-die-dot,
+  .pc-sheet-window .pc-sidebar-death-save-checkbox,
+  .pc-sheet-window .pc-sidebar-exhaustion-pip,
+  .pc-sheet-window .pc-sidebar-favorite-slot,
+  .pc-sheet-window .pc-ability-score,
+  .pc-sheet-window .pc-skill-row,
+  .pc-sheet-window .pc-save-row,
+  .pc-sheet-window .pc-sense-row,
+  .pc-sheet-window .pc-tool-row,
+  .pc-sheet-window .pc-language-row,
+  .pc-sheet-window .pc-weapon-row,
+  .pc-sheet-window .pc-armor-row,
+  .pc-sheet-window .pc-equipment-row,
+  .pc-sheet-window .pc-spell-card,
+  .pc-sheet-window .pc-spell-slot-indicator,
+  .pc-sheet-window .pc-spell-cast-button,
+  .pc-sheet-window .pc-spell-ritual-button,
+  .pc-sheet-window .pc-add-spell-button,
+  .pc-sheet-window .feature-card-header,
+  .pc-sheet-window .feature-use-btn,
+  .pc-sheet-window .feature-restore-btn,
+  .pc-sheet-window .add-feature-btn,
+  .pc-sheet-window .pc-inventory-add-btn,
+  .pc-sheet-window .pc-weapon-roll-btn,
+  .pc-sheet-window .pc-armor-remove-btn,
+  .pc-sheet-window .pc-equipment-remove-btn,
+  .pc-sheet-window .pc-equipment-edit-btn,
+  .pc-sheet-window .pc-tool-remove-btn,
+  .pc-sheet-window .pc-language-remove-btn,
+  .pc-sheet-window .pc-tools-add-btn,
+  .pc-sheet-window .pc-languages-add-btn,
+  .pc-sheet-window .pc-tool-add-confirm-btn,
+  .pc-sheet-window .pc-language-add-confirm-btn,
+  .pc-sheet-window .pc-tool-add-cancel-btn,
+  .pc-sheet-window .pc-language-add-cancel-btn,
+  .pc-sheet-window .pc-dialog-btn,
+  .pc-sheet-window .pc-cancel-button,
+  .pc-sheet-window .pc-submit-button,
+  .pc-sheet-window .btn-primary,
+  .pc-sheet-window .btn-secondary,
+  .pc-sheet-window .pc-spell-remove-button,
+  .pc-sheet-window .pc-spell-close-button,
+  .pc-sheet-window .pc-dialog-close-btn,
+  .pc-sheet-window .pc-window-control-btn,
+  .pc-sheet-window .pc-sheet-save-btn,
+  .pc-sheet-window .pc-sheet-inspiration-btn,
+  .pc-sheet-window .pc-sheet-settings-btn,
+  .pc-sheet-window .pc-sheet-importexport-btn,
+  .pc-sheet-window .edit-mode-toggle,
+  .pc-sheet-window .pc-sheet-control-btn,
+  .pc-sheet-window .pc-sheet-rest-btn,
+  .pc-sheet-window .pc-xp-text,
+  .pc-sheet-window .pc-currency-value,
+  .pc-sheet-window .pc-carrying-capacity-bar,
+  .pc-sheet-window .pc-wealth-total-value,
+  .pc-sheet-window .pc-armor-ac-value,
+  .pc-sheet-window .pc-armor-ac-config-btn,
+  .pc-sheet-window .resize-handle,
+  .pc-sheet-window .resize-handle-s,
+  .pc-sheet-window .resize-handle-e,
+  .pc-sheet-window .resize-handle-se {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  
+  /* Specific touch targets for smaller elements */
+  .pc-sheet-window .pc-sidebar-hit-die-dot,
+  .pc-sheet-window .pc-sidebar-death-save-checkbox,
+  .pc-sheet-window .pc-sidebar-exhaustion-pip,
+  .pc-sheet-window .pc-sidebar-favorite-slot,
+  .pc-sheet-window .pc-spell-slot-indicator,
+  .pc-sheet-window .pc-spell-prepare-checkbox,
+  .pc-sheet-window .pc-weapon-equipped input,
+  .pc-sheet-window .pc-armor-equipped input,
+  .pc-sheet-window .resize-handle,
+  .pc-sheet-window .resize-handle-s,
+  .pc-sheet-window .resize-handle-e,
+  .pc-sheet-window .resize-handle-se {
+    min-height: 36px;
+    min-width: 36px;
+  }
+  
+  /* Larger elements get even more space */
+  .pc-sheet-window .pc-tab-button,
+  .pc-sheet-window .pc-ability-roll-btn,
+  .pc-sheet-window .pc-spell-cast-button,
+  .pc-sheet-window .pc-spell-ritual-button,
+  .pc-sheet-window .pc-add-spell-button,
+  .pc-sheet-window .feature-use-btn,
+  .pc-sheet-window .feature-restore-btn,
+  .pc-sheet-window .add-feature-btn,
+  .pc-sheet-window .pc-inventory-add-btn,
+  .pc-sheet-window .pc-weapon-roll-btn,
+  .pc-sheet-window .pc-dialog-btn,
+  .pc-sheet-window .pc-cancel-button,
+  .pc-sheet-window .pc-submit-button,
+  .pc-sheet-window .btn-primary,
+  .pc-sheet-window .btn-secondary,
+  .pc-sheet-window .pc-spell-remove-button,
+  .pc-sheet-window .pc-spell-close-button,
+  .pc-sheet-window .pc-sheet-rest-btn,
+  .pc-sheet-window .pc-xp-text,
+  .pc-sheet-window .pc-currency-value,
+  .pc-sheet-window .pc-wealth-total-value,
+  .pc-sheet-window .pc-armor-ac-value,
+  .pc-sheet-window .pc-armor-ac-config-btn {
+    min-height: 48px;
+    padding: 12px 16px;
+    font-size: 15px;
+  }
+  
+  /* Input fields */
+  .pc-sheet-window .pc-hp-input,
+  .pc-sheet-window .pc-temp-hp-input,
+  .pc-sheet-window .pc-xp-input,
+  .pc-sheet-window .pc-name-input,
+  .pc-sheet-window .pc-tool-input,
+  .pc-sheet-window .pc-language-input,
+  .pc-sheet-window .pc-dialog-input,
+  .pc-sheet-window .pc-dialog-select,
+  .pc-sheet-window .pc-dialog-textarea,
+  .pc-sheet-window .pc-bio-input,
+  .pc-sheet-window .pc-bio-select,
+  .pc-sheet-window .pc-bio-textarea,
+  .pc-sheet-window .pc-equipment-quantity-input,
+  .pc-sheet-window .pc-currency-input {
+    min-height: 44px;
+    font-size: 16px;
+    padding: 12px 14px;
+  }
+  
+  /* Textareas need more height */
+  .pc-sheet-window .pc-dialog-textarea,
+  .pc-sheet-window .pc-bio-textarea {
+    min-height: 120px;
+  }
+  
+  /* Rows and cards */
+  .pc-sheet-window .pc-skill-row,
+  .pc-sheet-window .pc-save-row,
+  .pc-sheet-window .pc-sense-row,
+  .pc-sheet-window .pc-tool-row,
+  .pc-sheet-window .pc-language-row,
+  .pc-sheet-window .pc-weapon-row,
+  .pc-sheet-window .pc-armor-row,
+  .pc-sheet-window .pc-equipment-row,
+  .pc-sheet-window .pc-spell-card,
+  .pc-sheet-window .feature-card-header {
+    min-height: 52px;
+    padding: 12px;
+  }
+  
+  /* Ability scores */
+  .pc-sheet-window .pc-ability-score {
+    padding: 12px 8px;
+  }
+  
+  /* Sidebar sections */
+  .pc-sheet-window .pc-sidebar-section {
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+  
+  /* Portrait */
+  .pc-sheet-window .pc-sidebar-portrait {
+    min-height: 80px;
+  }
+  
+  /* Tab navigation */
+  .pc-sheet-window .pc-tabs-navigation {
+    height: 56px;
+  }
+  
+  .pc-sheet-window .pc-tab-button {
+    padding: 14px 12px;
+    font-size: 12px;
+  }
+  
+  /* Header controls */
+  .pc-sheet-window .pc-sheet-header {
+    padding: 12px;
+  }
+  
+  .pc-sheet-window .pc-sheet-save-btn,
+  .pc-sheet-window .pc-sheet-inspiration-btn,
+  .pc-sheet-window .pc-sheet-settings-btn,
+  .pc-sheet-window .pc-sheet-importexport-btn,
+  .pc-sheet-window .edit-mode-toggle,
+  .pc-sheet-window .pc-sheet-control-btn {
+    width: 40px;
+    height: 40px;
+    font-size: 18px;
+  }
+  
+  /* Window controls */
+  .pc-sheet-window .pc-window-control-btn {
+    width: 32px;
+    height: 32px;
+    font-size: 18px;
+  }
+  
+  /* Dialog buttons */
+  .pc-sheet-window .pc-dialog-close-btn {
+    width: 36px;
+    height: 36px;
+    font-size: 24px;
+  }
+  
+  /* Resize handles */
+  .pc-sheet-window .resize-handle-s {
+    height: 16px;
+  }
+  
+  .pc-sheet-window .resize-handle-e {
+    width: 16px;
+  }
+  
+  .pc-sheet-window .resize-handle-se {
+    width: 16px;
+    height: 16px;
+  }
+  
+  /* Form elements in dialogs */
+  .pc-sheet-window .pc-dialog-label {
+    font-size: 14px;
+    margin-bottom: 8px;
+  }
+  
+  .pc-sheet-window .pc-checkbox-label {
+    font-size: 14px;
+    padding: 8px;
+  }
+  
+  .pc-sheet-window .pc-form-hint {
+    font-size: 12px;
+  }
+  
+  /* Spell slots */
+  .pc-sheet-window .pc-spell-slot-level {
+    padding: 8px;
+  }
+  
+  .pc-sheet-window .pc-spell-slot-count {
+    font-size: 12px;
+  }
+  
+  /* Feature badges */
+  .pc-sheet-window .feature-badge {
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+  
+  /* Minimized view */
+  .pc-sheet-window.minimized .pc-sheet-minimized-bar {
+    height: 60px;
+    min-height: 60px;
+  }
+  
+  .pc-sheet-window.minimized .pc-sheet-minimized-token {
+    width: 40px;
+    height: 40px;
+  }
+  
+  .pc-sheet-window.minimized .pc-sheet-minimized-name {
+    font-size: 14px;
+  }
+  
+  .pc-sheet-window.minimized .pc-sheet-minimized-details {
+    font-size: 10px;
+  }
+  
+  .pc-sheet-window.minimized .minimized-stat {
+    min-width: 32px;
+    width: 32px;
+  }
+  
+  .pc-sheet-window.minimized .minimized-stat .stat-label {
+    font-size: 6px;
+  }
+  
+  .pc-sheet-window.minimized .minimized-stat .stat-value {
+    font-size: 9px;
+  }
+  
+  /* Ensure touch feedback is visible */
+  .pc-sheet-window button:active,
+  .pc-sheet-window .pc-tab-button:active,
+  .pc-sheet-window .pc-ability-roll-btn:active,
+  .pc-sheet-window .pc-spell-cast-button:active,
+  .pc-sheet-window .pc-spell-ritual-button:active,
+  .pc-sheet-window .pc-add-spell-button:active,
+  .pc-sheet-window .feature-use-btn:active,
+  .pc-sheet-window .feature-restore-btn:active,
+  .pc-sheet-window .add-feature-btn:active,
+  .pc-sheet-window .pc-inventory-add-btn:active,
+  .pc-sheet-window .pc-weapon-roll-btn:active,
+  .pc-sheet-window .pc-armor-remove-btn:active,
+  .pc-sheet-window .pc-equipment-remove-btn:active,
+  .pc-sheet-window .pc-equipment-edit-btn:active,
+  .pc-sheet-window .pc-tool-remove-btn:active,
+  .pc-sheet-window .pc-language-remove-btn:active,
+  .pc-sheet-window .pc-tools-add-btn:active,
+  .pc-sheet-window .pc-languages-add-btn:active,
+  .pc-sheet-window .pc-tool-add-confirm-btn:active,
+  .pc-sheet-window .pc-language-add-confirm-btn:active,
+  .pc-sheet-window .pc-tool-add-cancel-btn:active,
+  .pc-sheet-window .pc-language-add-cancel-btn:active,
+  .pc-sheet-window .pc-dialog-btn:active,
+  .pc-sheet-window .pc-cancel-button:active,
+  .pc-sheet-window .pc-submit-button:active,
+  .pc-sheet-window .btn-primary:active,
+  .pc-sheet-window .btn-secondary:active,
+  .pc-sheet-window .pc-spell-remove-button:active,
+  .pc-sheet-window .pc-spell-close-button:active,
+  .pc-sheet-window .pc-dialog-close-btn:active,
+  .pc-sheet-window .pc-window-control-btn:active,
+  .pc-sheet-window .pc-sheet-save-btn:active,
+  .pc-sheet-window .pc-sheet-inspiration-btn:active,
+  .pc-sheet-window .pc-sheet-settings-btn:active,
+  .pc-sheet-window .pc-sheet-importexport-btn:active,
+  .pc-sheet-window .edit-mode-toggle:active,
+  .pc-sheet-window .pc-sheet-control-btn:active,
+  .pc-sheet-window .pc-sheet-rest-btn:active,
+  .pc-sheet-window .pc-xp-text:active,
+  .pc-sheet-window .pc-currency-value:active,
+  .pc-sheet-window .pc-wealth-total-value:active,
+  .pc-sheet-window .pc-armor-ac-value:active,
+  .pc-sheet-window .pc-armor-ac-config-btn:active,
+  .pc-sheet-window .pc-sidebar-portrait:active,
+  .pc-sheet-window .pc-sidebar-hp-text:active,
+  .pc-sheet-window .pc-sidebar-ac-badge:active,
+  .pc-sheet-window .pc-sidebar-initiative-badge:active,
+  .pc-sheet-window .pc-sidebar-hit-die-dot:active,
+  .pc-sheet-window .pc-sidebar-death-save-checkbox:active,
+  .pc-sheet-window .pc-sidebar-exhaustion-pip:active,
+  .pc-sheet-window .pc-sidebar-favorite-slot:active,
+  .pc-sheet-window .pc-ability-score:active,
+  .pc-sheet-window .pc-skill-row:active,
+  .pc-sheet-window .pc-save-row:active,
+  .pc-sheet-window .pc-sense-row:active,
+  .pc-sheet-window .pc-tool-row:active,
+  .pc-sheet-window .pc-language-row:active,
+  .pc-sheet-window .pc-weapon-row:active,
+  .pc-sheet-window .pc-armor-row:active,
+  .pc-sheet-window .pc-equipment-row:active,
+  .pc-sheet-window .pc-spell-card:active,
+  .pc-sheet-window .pc-spell-slot-indicator:active,
+  .pc-sheet-window .feature-card-header:active {
+    transform: scale(0.98);
+    transition: transform 0.1s ease;
+  }
+  
+  /* Remove transform on elements that already have it */
+  .pc-sheet-window .pc-ability-roll-btn:active,
+  .pc-sheet-window .pc-spell-cast-button:active,
+  .pc-sheet-window .pc-spell-ritual-button:active,
+  .pc-sheet-window .pc-add-spell-button:active,
+  .pc-sheet-window .feature-use-btn:active,
+  .pc-sheet-window .feature-restore-btn:active,
+  .pc-sheet-window .add-feature-btn:active,
+  .pc-sheet-window .pc-inventory-add-btn:active,
+  .pc-sheet-window .pc-weapon-roll-btn:active,
+  .pc-sheet-window .pc-dialog-btn:active,
+  .pc-sheet-window .pc-cancel-button:active,
+  .pc-sheet-window .pc-submit-button:active,
+  .pc-sheet-window .btn-primary:active,
+  .pc-sheet-window .btn-secondary:active,
+  .pc-sheet-window .pc-spell-remove-button:active,
+  .pc-sheet-window .pc-spell-close-button:active,
+  .pc-sheet-window .pc-sheet-rest-btn:active {
+    transform: translateY(0) scale(0.98);
+  }
+}
+
+/* High contrast mode support for touch devices */
+@media (prefers-contrast: high) and (pointer: coarse) {
+  .pc-sheet-window button,
+  .pc-sheet-window .pc-tab-button,
+  .pc-sheet-window .pc-ability-roll-btn,
+  .pc-sheet-window .pc-spell-cast-button,
+  .pc-sheet-window .pc-spell-ritual-button,
+  .pc-sheet-window .pc-add-spell-button,
+  .pc-sheet-window .feature-use-btn,
+  .pc-sheet-window .feature-restore-btn,
+  .pc-sheet-window .add-feature-btn,
+  .pc-sheet-window .pc-inventory-add-btn,
+  .pc-sheet-window .pc-weapon-roll-btn,
+  .pc-sheet-window .pc-dialog-btn,
+  .pc-sheet-window .pc-cancel-button,
+  .pc-sheet-window .pc-submit-button,
+  .pc-sheet-window .btn-primary,
+  .pc-sheet-window .btn-secondary,
+  .pc-sheet-window .pc-spell-remove-button,
+  .pc-sheet-window .pc-spell-close-button,
+  .pc-sheet-window .pc-sheet-rest-btn {
+    border-width: 3px;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .pc-sheet-window button,
+  .pc-sheet-window .pc-tab-button,
+  .pc-sheet-window .pc-ability-roll-btn,
+  .pc-sheet-window .pc-spell-cast-button,
+  .pc-sheet-window .pc-spell-ritual-button,
+  .pc-sheet-window .pc-add-spell-button,
+  .pc-sheet-window .feature-use-btn,
+  .pc-sheet-window .feature-restore-btn,
+  .pc-sheet-window .add-feature-btn,
+  .pc-sheet-window .pc-inventory-add-btn,
+  .pc-sheet-window .pc-weapon-roll-btn,
+  .pc-sheet-window .pc-dialog-btn,
+  .pc-sheet-window .pc-cancel-button,
+  .pc-sheet-window .pc-submit-button,
+  .pc-sheet-window .btn-primary,
+  .pc-sheet-window .btn-secondary,
+  .pc-sheet-window .pc-spell-remove-button,
+  .pc-sheet-window .pc-spell-close-button,
+  .pc-sheet-window .pc-sheet-rest-btn,
+  .pc-sheet-window .pc-xp-text,
+  .pc-sheet-window .pc-currency-value,
+  .pc-sheet-window .pc-wealth-total-value,
+  .pc-sheet-window .pc-armor-ac-value,
+  .pc-sheet-window .pc-armor-ac-config-btn,
+  .pc-sheet-window .pc-sidebar-portrait,
+  .pc-sheet-window .pc-sidebar-hp-text,
+  .pc-sheet-window .pc-sidebar-ac-badge,
+  .pc-sheet-window .pc-sidebar-initiative-badge,
+  .pc-sheet-window .pc-sidebar-hit-die-dot,
+  .pc-sheet-window .pc-sidebar-death-save-checkbox,
+  .pc-sheet-window .pc-sidebar-exhaustion-pip,
+  .pc-sheet-window .pc-sidebar-favorite-slot,
+  .pc-sheet-window .pc-ability-score,
+  .pc-sheet-window .pc-skill-row,
+  .pc-sheet-window .pc-save-row,
+  .pc-sheet-window .pc-sense-row,
+  .pc-sheet-window .pc-tool-row,
+  .pc-sheet-window .pc-language-row,
+  .pc-sheet-window .pc-weapon-row,
+  .pc-sheet-window .pc-armor-row,
+  .pc-sheet-window .pc-equipment-row,
+  .pc-sheet-window .pc-spell-card,
+  .pc-sheet-window .pc-spell-slot-indicator,
+  .pc-sheet-window .feature-card-header {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* Ensure proper touch scrolling on all containers */
+.pc-sheet-window .pc-sheet-content,
+.pc-sheet-window .pc-sheet-sidebar,
+.pc-sheet-window .pc-tabs-content,
+.pc-sheet-window .pc-details-tab,
+.pc-sheet-window .pc-inventory-tab,
+.pc-sheet-window .pc-spells-tab,
+.pc-sheet-window .features-tab,
+.pc-sheet-window .pc-biography-tab,
+.pc-sheet-window .pc-biography-scroll-container,
+.pc-sheet-window .pc-equipment-list,
+.pc-sheet-window .pc-spell-list-spells,
+.pc-sheet-window .features-section-content,
+.pc-sheet-window .pc-dialog-content,
+.pc-sheet-window .pc-modal-dialog,
+.pc-sheet-window .pc-spell-details-modal,
+.pc-sheet-window .pc-confirm-dialog,
+.pc-sheet-window .features-sections-container {
+  -webkit-overflow-scrolling: touch;
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+
+/* FeaturesTab specific fixes - ensure proper scrolling */
+.pc-sheet-window .features-tab {
+  height: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  display: flex;
+  flex-direction: column;
+}
+
+.pc-sheet-window .features-sections-container {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  padding-bottom: 20px;
+}
+
+.pc-sheet-window .features-section-content {
+  overflow-y: visible;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+
+.pc-sheet-window .features-level-group {
+  overflow-y: visible;
+}
+
+.pc-sheet-window .features-list {
+  overflow-y: visible;
+}
+
+/* Fix close button touch issues - ensure it works on touch devices */
+.pc-sheet-window .pc-window-control-btn.close,
+.pc-sheet-window .pc-sheet-control-btn.close {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  min-height: 44px;
+  min-width: 44px;
+  cursor: pointer;
+  pointer-events: auto;
+  position: relative;
+  z-index: 1000;
+}
+
+/* Ensure close button responds to touch immediately */
+.pc-sheet-window .pc-window-control-btn.close:active,
+.pc-sheet-window .pc-sheet-control-btn.close:active {
+  transform: scale(0.95);
+  background: rgba(220, 38, 38, 0.8);
+}
+
+/* Ensure all window controls work on touch */
+.pc-sheet-window .pc-window-controls button,
+.pc-sheet-window .pc-sheet-window-controls button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+/* Fix for FeaturesTab header click handling */
+.pc-sheet-window .features-section-header.clickable {
+  touch-action: manipulation;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+/* Ensure feature card headers respond to touch */
+.pc-sheet-window .feature-card-header {
+  touch-action: manipulation;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+/* Ensure feature action buttons work on touch */
+.pc-sheet-window .feature-use-btn,
+.pc-sheet-window .feature-restore-btn {
+  touch-action: manipulation;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+/* Fix for any nested scrollable areas in FeaturesTab */
+.pc-sheet-window .features-section-content,
+.pc-sheet-window .features-list,
+.pc-sheet-window .features-level-group {
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+
+/* Ensure the tab content wrapper has proper touch support */
+.pc-sheet-window .pc-tab-content {
+  height: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+
+/* Add explicit touch scroll support to FeaturesTab content */
+.pc-sheet-window .features-tab-content {
+  height: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+
+/* Ensure touch events bubble properly for all interactive elements */
+.pc-sheet-window .pc-window-control-btn,
+.pc-sheet-window .pc-sheet-control-btn,
+.pc-sheet-window .features-section-header,
+.pc-sheet-window .feature-card-header,
+.pc-sheet-window .feature-use-btn,
+.pc-sheet-window .feature-restore-btn,
+.pc-sheet-window .add-feature-btn {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* Add touch event handling for close buttons specifically */
+.pc-sheet-window .pc-window-control-btn.close,
+.pc-sheet-window .pc-sheet-control-btn.close {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+/* Ensure the close button works even when dragging is active */
+.pc-sheet-window .pc-window-control-btn.close,
+.pc-sheet-window .pc-sheet-control-btn.close {
+  position: relative;
+  z-index: 1000;
+}
+
+/* Fix for FeaturesTab to ensure it can scroll properly */
+.pc-sheet-window .features-tab .features-sections-container {
+  min-height: 0; /* Allow flexbox to work properly */
+}
+
+/* Ensure feature cards don't interfere with scrolling */
+.pc-sheet-window .feature-card {
+  touch-action: manipulation;
+  pointer-events: auto;
+}
+
+/* Fix for iOS Safari specific issues */
+@media (pointer: coarse) {
+  .pc-sheet-window .features-tab {
+    -webkit-overflow-scrolling: touch;
+    overflow-y: scroll;
+    -ms-overflow-style: -ms-autohiding-scrollbar;
+  }
+  
+  .pc-sheet-window .features-sections-container {
+    -webkit-overflow-scrolling: touch;
+    overflow-y: scroll;
+  }
+  
+  /* Ensure close buttons work reliably on iOS */
+  .pc-sheet-window .pc-window-control-btn.close,
+  .pc-sheet-window .pc-sheet-control-btn.close {
+    -webkit-appearance: none;
+    appearance: none;
+    border: none;
+    background: rgba(180, 40, 40, 0.6);
+    border-radius: 4px;
+  }
+  
+  .pc-sheet-window .pc-window-control-btn.close:hover,
+  .pc-sheet-window .pc-sheet-control-btn.close:hover {
+    background: rgba(180, 40, 40, 0.8);
+  }
+}
+
+/* Make sure input fields don't zoom on iOS Safari */
+.pc-sheet-window input[type="text"],
+.pc-sheet-window input[type="number"],
+.pc-sheet-window input[type="search"],
+.pc-sheet-window input[type="tel"],
+.pc-sheet-window input[type="url"],
+.pc-sheet-window input[type="email"],
+.pc-sheet-window input[type="password"],
+.pc-sheet-window input[type="date"],
+.pc-sheet-window input[type="datetime-local"],
+.pc-sheet-window input[type="month"],
+.pc-sheet-window input[type="week"],
+.pc-sheet-window input[type="time"],
+.pc-sheet-window select,
+.pc-sheet-window textarea {
+  font-size: 16px !important; /* Prevents zoom on iOS */
+}
+
+/* Specific adjustments for very small screens */
+@media (max-width: 480px) and (pointer: coarse) {
+  .pc-sheet-window {
+    font-size: 13px;
+  }
+  
+  .pc-sheet-window .pc-tab-button {
+    font-size: 10px;
+    padding: 12px 8px;
+  }
+  
+  .pc-sheet-window .pc-ability-total {
+    font-size: 18px;
+  }
+  
+  .pc-sheet-window .pc-ability-modifier {
+    font-size: 12px;
+  }
+  
+  .pc-sheet-window .pc-sidebar-stat-value {
+    font-size: 14px;
+  }
+  
+  .pc-sheet-window .pc-sidebar-ac-number,
+  .pc-sheet-window .pc-sidebar-initiative-number {
+    font-size: 14px;
+  }
+  
+  .pc-sheet-window .pc-sidebar-hp-current {
+    font-size: 14px;
+  }
+  
+  .pc-sheet-window .pc-skill-name,
+  .pc-sheet-window .pc-save-name,
+  .pc-sheet-window .pc-sense-label,
+  .pc-sheet-window .pc-tool-name,
+  .pc-sheet-window .pc-language-name {
+    font-size: 11px;
+  }
+  
+  .pc-sheet-window .pc-skill-bonus,
+  .pc-sheet-window .pc-save-bonus,
+  .pc-sheet-window .pc-sense-value {
+    font-size: 11px;
+  }
+  
+  .pc-sheet-window .pc-weapon-name,
+  .pc-sheet-window .pc-armor-name,
+  .pc-sheet-window .pc-equipment-name {
+    font-size: 12px;
+  }
+  
+  .pc-sheet-window .pc-spell-name {
+    font-size: 12px;
+  }
+  
+  .pc-sheet-window .feature-name {
+    font-size: 12px;
+  }
+  
+  .pc-sheet-window .pc-bio-section-title {
+    font-size: 13px;
+  }
+  
+  .pc-sheet-window .pc-bio-field-label {
+    font-size: 11px;
+  }
+  
+  .pc-sheet-window .pc-bio-input,
+  .pc-sheet-window .pc-bio-select,
+  .pc-sheet-window .pc-bio-textarea,
+  .pc-sheet-window .pc-dialog-input,
+  .pc-sheet-window .pc-dialog-select,
+  .pc-sheet-window .pc-dialog-textarea {
+    font-size: 14px;
+    min-height: 40px;
+  }
+  
+  .pc-sheet-window .pc-bio-textarea,
+  .pc-sheet-window .pc-dialog-textarea {
+    min-height: 100px;
+  }
+  
+  .pc-sheet-window .pc-bio-backstory {
+    min-height: 150px;
+    font-size: 13px;
+  }
+  
+  .pc-sheet-window .pc-bio-notes {
+    min-height: 130px;
+  }
+  
+  .pc-sheet-window .pc-sheet-minimized-name {
+    font-size: 12px;
+  }
+  
+  .pc-sheet-window .pc-sheet-minimized-details {
+    font-size: 9px;
+  }
+  
+  .pc-sheet-window .minimized-stat .stat-label {
+    font-size: 5px;
+  }
+  
+  .pc-sheet-window .minimized-stat .stat-value {
+    font-size: 8px;
+  }
+  
+  .pc-sheet-window .pc-sheet-minimized-token {
+    width: 36px;
+    height: 36px;
+  }
+  
+  .pc-sheet-window .pc-sheet-minimized-bar {
+    height: 56px;
+    min-height: 56px;
+  }
+  
+  .pc-sheet-window .pc-window-control-btn {
+    width: 28px;
+    height: 28px;
+    font-size: 16px;
+  }
+  
+  .pc-sheet-window .pc-dialog-close-btn {
+    width: 32px;
+    height: 32px;
+    font-size: 20px;
+  }
+  
+  .pc-sheet-window .resize-handle-s {
+    height: 12px;
+  }
+  
+  .pc-sheet-window .resize-handle-e {
+    width: 12px;
+  }
+  
+  .pc-sheet-window .resize-handle-se {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+/* Touch feedback for draggable elements */
+.pc-sheet-window .pc-sheet-header-drag-handle:active,
+.pc-sheet-window .pc-sheet-minimized-bar:active {
+  cursor: grabbing;
+  opacity: 0.8;
+}
+
+/* Ensure touch targets are visible in low light */
+@media (prefers-contrast: more) {
+  .pc-sheet-window button,
+  .pc-sheet-window .pc-tab-button,
+  .pc-sheet-window .pc-ability-roll-btn,
+  .pc-sheet-window .pc-spell-cast-button,
+  .pc-sheet-window .pc-spell-ritual-button,
+  .pc-sheet-window .pc-add-spell-button,
+  .pc-sheet-window .feature-use-btn,
+  .pc-sheet-window .feature-restore-btn,
+  .pc-sheet-window .add-feature-btn,
+  .pc-sheet-window .pc-inventory-add-btn,
+  .pc-sheet-window .pc-weapon-roll-btn,
+  .pc-sheet-window .pc-dialog-btn,
+  .pc-sheet-window .pc-cancel-button,
+  .pc-sheet-window .pc-submit-button,
+  .pc-sheet-window .btn-primary,
+  .pc-sheet-window .btn-secondary,
+  .pc-sheet-window .pc-spell-remove-button,
+  .pc-sheet-window .pc-spell-close-button,
+  .pc-sheet-window .pc-sheet-rest-btn {
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+  }
+}
+
+/* Small Portrait */
+.pc-sheet-window:not(.pc-sheet-font-small) .pc-sidebar-portrait.pc-portrait-small {
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 12px;
+}
+
+.pc-sheet-window.pc-sheet-font-small .pc-sidebar-portrait.pc-portrait-small {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 10px;
+}
+
+.pc-sheet-window.pc-sheet-font-large .pc-sidebar-portrait.pc-portrait-small {
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 14px;
+}
+
+.pc-sidebar-portrait.pc-portrait-small .pc-sidebar-portrait-placeholder {
+  font-size: 36px;
+}
+
+/* Medium Portrait (Default) */
+.pc-sheet-window:not(.pc-sheet-font-small):not(.pc-sheet-font-large) .pc-sidebar-portrait.pc-portrait-medium {
+  width: 100px;
+  height: 100px;
+  margin: 0 auto 16px;
+}
+
+.pc-sheet-window.pc-sheet-font-small .pc-sidebar-portrait.pc-portrait-medium {
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 12px;
+}
+
+.pc-sheet-window.pc-sheet-font-large .pc-sidebar-portrait.pc-portrait-medium {
+  width: 120px;
+  height: 120px;
+  margin: 0 auto 20px;
+}
+
+.pc-sidebar-portrait.pc-portrait-medium .pc-sidebar-portrait-placeholder {
+  font-size: 48px;
+}
+
+/* Large Portrait */
+.pc-sheet-window:not(.pc-sheet-font-small):not(.pc-sheet-font-large) .pc-sidebar-portrait.pc-portrait-large {
+  width: 120px;
+  height: 120px;
+  margin: 0 auto 20px;
+}
+
+.pc-sheet-window.pc-sheet-font-small .pc-sidebar-portrait.pc-portrait-large {
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 16px;
+}
+
+.pc-sheet-window.pc-sheet-font-large .pc-sidebar-portrait.pc-portrait-large {
+  width: 144px;
+  height: 144px;
+  margin: 0 auto 24px;
+}
+
+.pc-sidebar-portrait.pc-portrait-large .pc-sidebar-portrait-placeholder {
+  font-size: 60px;
+}

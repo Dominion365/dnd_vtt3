@@ -74,13 +74,45 @@
 }
 
 @keyframes levelUpPulse {
-  0%, 100% {
+
+  0%,
+  100% {
     box-shadow: 0 0 8px rgba(255, 200, 50, 0.5);
     transform: scale(1);
   }
+
   50% {
     box-shadow: 0 0 16px rgba(255, 200, 50, 0.9), 0 0 24px rgba(255, 180, 0, 0.4);
     transform: scale(1.05);
+  }
+}
+
+.hud-control-btn.level-up-indicator.glowing-lvl-up {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: #fff;
+  background: linear-gradient(135deg, rgba(50, 255, 100, 0.9), rgba(0, 200, 50, 0.9));
+  border: 2px solid rgba(100, 255, 150, 1);
+  box-shadow: 0 0 15px rgba(50, 255, 100, 0.8);
+  animation: levelUpGlowPulse 1.2s ease-in-out infinite;
+  letter-spacing: 0.5px;
+  width: auto;
+  padding: 0 8px;
+}
+
+@keyframes levelUpGlowPulse {
+
+  0%,
+  100% {
+    box-shadow: 0 0 10px rgba(50, 255, 100, 0.6);
+    transform: scale(1);
+    text-shadow: 0 0 2px rgba(255, 255, 255, 0.3);
+  }
+
+  50% {
+    box-shadow: 0 0 20px rgba(50, 255, 100, 1), 0 0 30px rgba(0, 200, 50, 0.6);
+    transform: scale(1.08);
+    text-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
   }
 }
 
@@ -102,10 +134,13 @@
 }
 
 @keyframes merchantPulse {
-  0%, 100% {
+
+  0%,
+  100% {
     box-shadow: 0 0 6px rgba(255, 215, 0, 0.4);
     transform: scale(1);
   }
+
   50% {
     box-shadow: 0 0 12px rgba(255, 215, 0, 0.7), 0 0 18px rgba(255, 180, 0, 0.3);
     transform: scale(1.02);
@@ -156,7 +191,7 @@
   height: 70px;
   border-radius: 50%;
   border: 3px solid var(--hud-tint-ring);
-  box-shadow: 
+  box-shadow:
     0 0 15px var(--hud-tint-glow),
     inset 0 0 20px rgba(0, 0, 0, 0.5);
   overflow: hidden;
@@ -176,8 +211,15 @@
 }
 
 @keyframes tokenPulse {
-  0%, 100% { box-shadow: 0 0 15px var(--accent-gold-glow); }
-  50% { box-shadow: 0 0 30px rgba(255, 215, 0, 0.8); }
+
+  0%,
+  100% {
+    box-shadow: 0 0 15px var(--accent-gold-glow);
+  }
+
+  50% {
+    box-shadow: 0 0 30px rgba(255, 215, 0, 0.8);
+  }
 }
 
 .hud-character-details {

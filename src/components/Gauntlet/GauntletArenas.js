@@ -9,7 +9,7 @@ export const GAUNTLET_ARENAS = {
     name: 'The Pits of Azure Silk',
     description: 'A dark arena beneath the Drow city, lit by bioluminescent fungi and magical torches.',
     mapPath: '/assets/maps/WEBM/VIDEO/Fighting_Arena_Night-UHD_gridless.webm',
-    staticFallback: '/assets/maps/WEBM/STATIC/Fighting_Arena_Night-UHD_gridless.webp',
+    staticFallback: '/assets/maps/WEBM/STATIC/Fighting_Arena_Night_gridless.jpg',
     isVideo: true,
     gridSize: 60,
     // Arena dimensions (in grid cells)
@@ -46,7 +46,7 @@ export const GAUNTLET_ARENAS = {
     name: 'The Ember Crucible',
     description: 'A hellish pit of fire and brimstone where demons are summoned for the crowd\'s entertainment.',
     mapPath: '/assets/maps/WEBM/VIDEO/Infernal_Arena_gridless_muted.webm',
-    staticFallback: '/assets/maps/WEBM/STATIC/Infernal_Arena_gridless_muted.webp',
+    staticFallback: '/assets/maps/WEBM/STATIC/Infernal_Arena_gridless.jpg',
     isVideo: true,
     gridSize: 60,
     width: 20,
@@ -72,6 +72,38 @@ export const GAUNTLET_ARENAS = {
     },
     suitableThemes: ['demons', 'undead', 'infernal'],
   },
+
+  FIGHTING_ARENA_DAY: {
+    id: 'fighting_arena_day',
+    name: 'The Sunken Colosseum',
+    description: 'A sun-bleached arena carved into the cavern ceiling breach, where daylight pours down on the blood-soaked sand.',
+    mapPath: '/assets/maps/WEBM/VIDEO/Fighting_Arena_Day-UHD_gridless.webm',
+    staticFallback: '/assets/maps/WEBM/STATIC/Fighting_Arena_Day_gridless.jpg',
+    isVideo: true,
+    gridSize: 55,
+    width: 20,
+    height: 15,
+    playerSpawns: [
+      { x: 4, y: 4 },
+      { x: 15, y: 4 },
+      { x: 4, y: 10 },
+      { x: 15, y: 10 },
+    ],
+    enemySpawns: [
+      { x: 9, y: 2, label: 'north' },
+      { x: 9, y: 12, label: 'south' },
+      { x: 2, y: 7, label: 'west' },
+      { x: 17, y: 7, label: 'east' },
+      { x: 9, y: 7, label: 'center' },
+    ],
+    theme: {
+      ambient: 'bright',
+      primaryColor: '#d4a855',
+      accentColor: '#f0c040',
+      fogColor: 'rgba(212, 168, 85, 0.15)',
+    },
+    suitableThemes: ['drow', 'underdark', 'beasts'],
+  },
 };
 
 /**
@@ -90,12 +122,12 @@ export const getArenaById = (arenaId) => {
  */
 export const getArenaForTheme = (theme) => {
   const themeLower = theme.toLowerCase();
-  
+
   // Check Infernal Arena first for fire/demon themes
   if (['demons', 'infernal', 'devils', 'fire'].includes(themeLower)) {
     return GAUNTLET_ARENAS.INFERNAL_ARENA;
   }
-  
+
   // Default to Fighting Arena for underdark themes
   return GAUNTLET_ARENAS.FIGHTING_ARENA_NIGHT;
 };
@@ -118,7 +150,7 @@ export const getRandomArena = () => {
  */
 export const getEnemySpawnPosition = (arena, index, preferredZone = null) => {
   const spawns = arena.enemySpawns;
-  
+
   // If preferred zone specified, find it
   if (preferredZone) {
     const preferred = spawns.find(s => s.label === preferredZone);
@@ -130,7 +162,7 @@ export const getEnemySpawnPosition = (arena, index, preferredZone = null) => {
       };
     }
   }
-  
+
   // Otherwise, distribute enemies across spawn points
   const spawnPoint = spawns[index % spawns.length];
   return {

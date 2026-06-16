@@ -9,6 +9,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useGame } from '../../context/GameContext';
 import { STORY_INTRO_SLIDES, TITLE_SCREEN, getCharacterBackstory } from './GauntletBackstories';
 import './GauntletStoryIntro.css';
+import useDragScroll from '../../hooks/useDragScroll';
 
 const GauntletStoryIntro = ({
   selectedCharacters, // { topLeft: {id, name, ...}, topRight: {...}, bottomLeft: {...}, bottomRight: {...} }
@@ -26,6 +27,51 @@ const GauntletStoryIntro = ({
 
   const totalSlides = STORY_INTRO_SLIDES?.length || 0;
   const transitionTimerRef = useRef(null);
+
+  // Refs for backstory text areas to enable drag scrolling
+  const backstoryRefs = {
+    topLeft: useRef(null),
+    topRight: useRef(null),
+    bottomLeft: useRef(null),
+    bottomRight: useRef(null)
+  };
+
+  // Initialize drag scroll for each backstory text area
+  const topLeftScroll = useDragScroll({
+    containerRef: backstoryRefs.topLeft,
+    enabled: true,
+    direction: 'vertical',
+    friction: 0.95,
+    threshold: 5,
+    overscrollBehavior: 'bounce'
+  });
+
+  const topRightScroll = useDragScroll({
+    containerRef: backstoryRefs.topRight,
+    enabled: true,
+    direction: 'vertical',
+    friction: 0.95,
+    threshold: 5,
+    overscrollBehavior: 'bounce'
+  });
+
+  const bottomLeftScroll = useDragScroll({
+    containerRef: backstoryRefs.bottomLeft,
+    enabled: true,
+    direction: 'vertical',
+    friction: 0.95,
+    threshold: 5,
+    overscrollBehavior: 'bounce'
+  });
+
+  const bottomRightScroll = useDragScroll({
+    containerRef: backstoryRefs.bottomRight,
+    enabled: true,
+    direction: 'vertical',
+    friction: 0.95,
+    threshold: 5,
+    overscrollBehavior: 'bounce'
+  });
 
   // Dust particle array for the overlay effect
   const dustParticles = Array.from({ length: 20 }, (_, i) => i);
@@ -250,7 +296,11 @@ const GauntletStoryIntro = ({
                 <span className="name-highlight">{char?.name || 'Unknown Hero'}</span>
               </h3>
               <p className="backstory-race-class">{char?.race || 'Unknown'} {char?.class || 'Hero'}</p>
-              <div className="backstory-text">
+              <div 
+                className="backstory-text" 
+                ref={backstoryRefs[corner]}
+                tabIndex={0}
+              >
                 {backstoryData?.backstory ? 
                   backstoryData.backstory.split(char.name).map((part, idx, arr) => (
                     <React.Fragment key={idx}>

@@ -1,0 +1,403 @@
+/**
+ * FighterResourceDisplay.css
+ * Styles for Fighter combat resource displays
+ */
+
+/* Compact display - inline row of resources */
+.fighter-resources-compact {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 4px 8px;
+  background: rgba(139, 69, 19, 0.3);
+  border-radius: 4px;
+}
+
+.resource-compact {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 4px;
+  font-size: 0.85em;
+}
+
+.resource-compact .resource-icon {
+  font-size: 1em;
+}
+
+.resource-compact .resource-count {
+  color: #ffd700;
+  font-weight: bold;
+}
+
+/* Full display */
+.fighter-resources-display {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  background: rgba(139, 69, 19, 0.15);
+  border: 1px solid rgba(139, 69, 19, 0.4);
+  border-radius: 6px;
+}
+
+/* Extra Attack indicator */
+.extra-attack-indicator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  background: linear-gradient(135deg, rgba(220, 20, 60, 0.3), rgba(139, 69, 19, 0.3));
+  border: 1px solid rgba(220, 20, 60, 0.5);
+  border-radius: 4px;
+  font-size: 0.9em;
+}
+
+.extra-attack-indicator .ea-icon {
+  font-size: 1.1em;
+}
+
+.extra-attack-indicator .ea-label {
+  color: #ddd;
+}
+
+.extra-attack-indicator .ea-count {
+  color: #ff6b6b;
+  font-weight: bold;
+  font-size: 1.1em;
+  margin-left: auto;
+}
+
+/* Individual resource blocks */
+.fighter-resource {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 8px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 4px;
+  border-left: 3px solid #666;
+  transition: all 0.2s ease;
+}
+
+.fighter-resource.available {
+  border-left-color: #4ade80;
+}
+
+.fighter-resource.unavailable {
+  opacity: 0.6;
+  border-left-color: #666;
+}
+
+/* Second Wind - blue theme */
+.fighter-resource.second-wind {
+  border-left-color: #60a5fa;
+}
+
+.fighter-resource.second-wind.available {
+  border-left-color: #3b82f6;
+  background: rgba(59, 130, 246, 0.15);
+}
+
+/* Action Surge - yellow/gold theme */
+.fighter-resource.action-surge {
+  border-left-color: #fbbf24;
+}
+
+.fighter-resource.action-surge.available {
+  border-left-color: #f59e0b;
+  background: rgba(245, 158, 11, 0.15);
+}
+
+/* Indomitable - silver/steel theme */
+.fighter-resource.indomitable {
+  border-left-color: #94a3b8;
+}
+
+.fighter-resource.indomitable.available {
+  border-left-color: #64748b;
+  background: rgba(100, 116, 139, 0.15);
+}
+
+/* Superiority - gold/bronze theme */
+.fighter-resource.superiority {
+  border-left-color: #cd853f;
+}
+
+.fighter-resource.superiority.available {
+  border-left-color: #daa520;
+  background: rgba(218, 165, 32, 0.15);
+}
+
+/* Psionic - purple theme */
+.fighter-resource.psionic {
+  border-left-color: #a78bfa;
+}
+
+.fighter-resource.psionic.available {
+  border-left-color: #8b5cf6;
+  background: rgba(139, 92, 246, 0.15);
+}
+
+/* Champion Crit - red theme */
+.fighter-resource.champion-crit {
+  border-left-color: #f87171;
+  background: rgba(248, 113, 113, 0.15);
+}
+
+/* Resource header */
+.resource-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9em;
+}
+
+.resource-header .resource-icon {
+  font-size: 1.1em;
+}
+
+.resource-header .resource-label {
+  color: #ddd;
+  flex: 1;
+}
+
+.resource-header .resource-count {
+  color: #ffd700;
+  font-weight: bold;
+  font-size: 0.95em;
+}
+
+/* Resource pips */
+.resource-pips {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.resource-pip {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid #666;
+  background: rgba(0, 0, 0, 0.4);
+  transition: all 0.2s ease;
+}
+
+.resource-pip.filled {
+  background: #4ade80;
+  border-color: #22c55e;
+  box-shadow: 0 0 4px rgba(74, 222, 128, 0.5);
+}
+
+.resource-pip.empty {
+  background: rgba(0, 0, 0, 0.4);
+  border-color: #444;
+}
+
+/* Second Wind pips */
+.second-wind .resource-pip.filled {
+  background: #60a5fa;
+  border-color: #3b82f6;
+  box-shadow: 0 0 4px rgba(96, 165, 250, 0.5);
+}
+
+/* Action Surge pips */
+.resource-pip.surge.filled {
+  background: #fbbf24;
+  border-color: #f59e0b;
+  box-shadow: 0 0 6px rgba(251, 191, 36, 0.6);
+}
+
+/* Indomitable pips */
+.resource-pip.indom.filled {
+  background: #94a3b8;
+  border-color: #64748b;
+  box-shadow: 0 0 4px rgba(148, 163, 184, 0.5);
+}
+
+/* Dice pips (for superiority/psionic) */
+.dice-pips .resource-pip {
+  width: 22px;
+  height: 22px;
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7em;
+  font-weight: bold;
+  color: #666;
+}
+
+.dice-pips .resource-pip.die.filled {
+  background: linear-gradient(135deg, #daa520, #cd853f);
+  border-color: #b8860b;
+  color: #fff;
+  box-shadow: 0 0 4px rgba(218, 165, 32, 0.5);
+}
+
+.dice-pips .resource-pip.psi.filled {
+  background: linear-gradient(135deg, #a78bfa, #8b5cf6);
+  border-color: #7c3aed;
+  color: #fff;
+  box-shadow: 0 0 4px rgba(167, 139, 250, 0.5);
+}
+
+/* Resource info */
+.resource-info {
+  display: flex;
+  gap: 8px;
+  font-size: 0.75em;
+  color: #aaa;
+}
+
+.resource-info .info-text {
+  padding: 1px 4px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 2px;
+}
+
+.resource-info .info-text.bonus {
+  color: #4ade80;
+}
+
+/* Use button */
+.use-button {
+  padding: 4px 10px;
+  margin-top: 4px;
+  font-size: 0.8em;
+  font-weight: bold;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  color: #fff;
+  transition: all 0.2s ease;
+}
+
+.use-button:hover:not(:disabled) {
+  background: linear-gradient(135deg, #3b82f6, #2563eb);
+  transform: translateY(-1px);
+}
+
+.use-button:disabled {
+  background: #444;
+  color: #888;
+  cursor: not-allowed;
+}
+
+.use-button.surge {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+}
+
+.use-button.surge:hover:not(:disabled) {
+  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+}
+
+/* Champion crit range display */
+.crit-range-display {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.crit-number {
+  padding: 2px 6px;
+  background: linear-gradient(135deg, #dc2626, #991b1b);
+  border-radius: 3px;
+  font-size: 0.85em;
+  font-weight: bold;
+  color: #fff;
+  box-shadow: 0 0 4px rgba(220, 38, 38, 0.4);
+}
+
+/* Animations */
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 4px currentColor; }
+  50% { box-shadow: 0 0 8px currentColor; }
+}
+
+.fighter-resource.available .resource-pip.filled {
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+.use-button:not(:disabled) {
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+/* Compact action buttons */
+.resource-compact-btn {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.85em;
+  padding: 4px 8px;
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  color: inherit;
+}
+
+.resource-compact-btn:hover:not(:disabled) {
+  background: rgba(100, 100, 100, 0.5);
+  border-color: rgba(255, 255, 255, 0.4);
+  transform: scale(1.05);
+}
+
+.resource-compact-btn.available {
+  background: rgba(50, 150, 50, 0.3);
+  border-color: rgba(100, 200, 100, 0.5);
+  box-shadow: 0 0 6px rgba(100, 200, 100, 0.3);
+}
+
+.resource-compact-btn.available:hover {
+  background: rgba(50, 180, 50, 0.5);
+  box-shadow: 0 0 10px rgba(100, 200, 100, 0.5);
+}
+
+.resource-compact-btn.unavailable {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.resource-compact-btn.surge.available {
+  background: rgba(200, 150, 50, 0.4);
+  border-color: rgba(255, 200, 100, 0.5);
+  box-shadow: 0 0 6px rgba(255, 200, 100, 0.4);
+}
+
+.resource-compact-btn.surge.available:hover {
+  background: rgba(220, 170, 50, 0.6);
+  box-shadow: 0 0 10px rgba(255, 200, 100, 0.6);
+}
+
+/* Responsive adjustments */
+@media (max-width: 400px) {
+  .fighter-resources-display {
+    gap: 6px;
+    padding: 6px;
+  }
+  
+  .fighter-resource {
+    padding: 4px 6px;
+  }
+  
+  .resource-header {
+    font-size: 0.85em;
+  }
+  
+  .resource-pip {
+    width: 12px;
+    height: 12px;
+  }
+  
+  .dice-pips .resource-pip {
+    width: 18px;
+    height: 18px;
+    font-size: 0.65em;
+  }
+}

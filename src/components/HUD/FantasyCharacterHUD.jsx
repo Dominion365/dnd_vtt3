@@ -1,7 +1,12 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { useGame } from '../../context/GameContext';
 import { COMBAT_ACTIONS } from '../../systems/CombatSystem';
 import { calculateAC, calculateSkillModifier } from '../../models/PlayerCharacter';
+import { getSpellIcon } from '../../config/spellIconMapping';
+import SpellCastingPrompt from '../SpellCasting/SpellCastingPrompt';
+import { ActionExecutionSystem } from '../../systems/ActionExecutionSystem';
+import { ACTION_DEFINITIONS, getActionDefinition } from '../../systems/ActionDefinitions';
+import ReadyActionPopup, { ReadyActionIndicator } from './ReadyActionPopup';
 import './FantasyHUD.css';
 
 // Icons (unchanged)
@@ -362,6 +367,7 @@ const FantasyCharacterHUD = ({ character, corner }) => {
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
   const [showSettings, setShowSettings] = useState(false);
   const [manualRollData, setManualRollData] = useState(null); // { type, modifier, notation, onComplete }
+  const [pendingSpellCast, setPendingSpellCast] = useState(null); // { spell, caster } for spell casting prompt
 
   const hudRef = useRef(null);
   const contentAreaRef = useRef(null);
@@ -371,12 +377,149 @@ const FantasyCharacterHUD = ({ character, corner }) => {
   const assignedCharId = hudSettings.assignedCharacterId;
 
   // Find the actual character object if it was reassigned
-  const activeCharacter = assignedCharId
-    ? state.playerCharacters.get(assignedCharId)
-    : null;
+  // Check playerCharacters first, then fall back to characters array (battlefield tokens)
+  // This ensures we link to the token on the battlefield, not just the character sheet
+  const activeCharacter = useMemo(() => {
+    if (!assignedCharId) return character;
+    
+    // First try playerCharacters (character sheet data)
+    const fromPlayerChars = state.playerCharacters?.get(assignedCharId);
+    
+    // Also try to find the battlefield token in characters array
+    const fromBattlefield = state.characters?.find(c => c.id === assignedCharId);
+    
+    // CRITICAL: Also check the turnOrder for matching entity
+    // The turnOrder is what determines whose turn it is, so we need to find the matching entity there
+    const fromTurnOrder = state.turnOrder?.find(e => e.id === assignedCharId);
+    
+    // If not found by ID, try to find by name match (in case IDs differ between playerCharacters and turnOrder)
+    // Handle both string and object name formats
+    const playerCharName = typeof fromPlayerChars?.name === 'object' 
+      ? (fromPlayerChars.name.name || fromPlayerChars.name.role)
+      : fromPlayerChars?.name;
+    
+    // Helper function to compare names (handles object names)
+    const namesMatch = (entityName, targetName) => {
+      if (!entityName || !targetName) return false;
+      const entityNameStr = typeof entityName === 'object' ? (entityName.name || entityName.role) : entityName;
+      return entityNameStr === targetName;
+    };
+    
+    // Also check rightPanel.combatants by name (this is where CombatPanel stores entities)
+    const fromCombatantsByName = playerCharName
+      ? state.rightPanel?.combatants?.find(c => namesMatch(c.name, playerCharName) && (c.type === 'player' || c.isPlayer))
+      : null;
+    
+    // FIXED: Don't require isPlayer flag - just match by name for player characters
+    // In Normal VTT mode, tokens may not have isPlayer set
+    // Added e.type === 'player' which is set by CombatPanel when adding tokens
+    const fromTurnOrderByName = !fromTurnOrder && playerCharName 
+      ? state.turnOrder?.find(e => namesMatch(e.name, playerCharName) && (e.isPlayer || e.type === 'PC' || e.type === 'player' || !e.isEnemy))
+      : null;
+    
+    // Also check battlefield by name if ID match failed
+    const fromBattlefieldByName = !fromBattlefield && playerCharName
+      ? state.characters?.find(c => namesMatch(c.name, playerCharName))
+      : null;
+    
+    // Determine the best source - prioritize turnOrder since that's what combat uses
+    // Also include combatants from rightPanel as a fallback
+    const battlefieldEntity = fromTurnOrder || fromTurnOrderByName || fromBattlefield || fromBattlefieldByName || fromCombatantsByName;
+    
+    // Prefer battlefield/turnOrder token if it exists (has position data and is in combat), otherwise use character sheet
+    // Merge them if both exist to get full data with battlefield position
+    if (battlefieldEntity && fromPlayerChars) {
+      // IMPORTANT: Preserve the battlefield entity's ID so turn detection works correctly
+      return { ...fromPlayerChars, ...battlefieldEntity, _playerCharId: fromPlayerChars.id };
+    }
+    
+    return battlefieldEntity || fromPlayerChars || character;
+  }, [assignedCharId, state.playerCharacters, state.characters, state.turnOrder, character]);
 
-  const isCurrentTurn = activeCharacter && (state.combatState === 'active' || state.combatState === 'rolling_initiative') &&
-                        state.turnOrder[state.currentTurnIndex]?.id === activeCharacter.id;
+  // Get LIVE HP data directly from state (bypasses memo caching issue)
+  // This ensures HP updates immediately when the token takes damage
+  const liveStats = useMemo(() => {
+    if (!activeCharacter) return { hp: 0, maxHp: 0, tempHp: 0 };
+    
+    const charId = activeCharacter.id;
+    const charName = activeCharacter.name;
+    const playerCharId = activeCharacter._playerCharId; // For merged entities
+    
+    // Find the most up-to-date version of this entity from all state sources
+    // Priority: rightPanel.combatants > turnOrder > characters > enemies
+    // rightPanel.combatants is updated by UPDATE_HP and is the most current during combat
+    
+    // Check rightPanel.combatants first (most current during combat)
+    const fromCombatants = state.rightPanel?.combatants?.find(c => c.id === charId) ||
+                           state.rightPanel?.combatants?.find(c => c.id === playerCharId) ||
+                           state.rightPanel?.combatants?.find(c => c.name === charName);
+    
+    const fromTurnOrder = state.turnOrder?.find(e => e.id === charId) ||
+                          state.turnOrder?.find(e => e.id === playerCharId) ||
+                          state.turnOrder?.find(e => e.name === charName && (e.isPlayer || e.type === 'PC' || e.type === 'player' || !e.isEnemy));
+    const fromCharacters = state.characters?.find(c => c.id === charId) ||
+                           state.characters?.find(c => c.id === playerCharId) ||
+                           state.characters?.find(c => c.name === charName);
+    const fromEnemies = state.enemies?.find(e => e.id === charId);
+    
+    // Get the live entity (prioritize rightPanel.combatants as it's synced by UPDATE_HP)
+    const liveEntity = fromCombatants || fromTurnOrder || fromCharacters || fromEnemies;
+    
+    if (liveEntity) {
+      // Handle different HP formats
+      const currentHp = liveEntity.hp ?? liveEntity.hitPoints?.current ?? 0;
+      const maxHp = liveEntity.maxHp ?? liveEntity.hitPoints?.max ?? 0;
+      const tempHp = liveEntity.tempHp ?? liveEntity.hitPoints?.temp ?? 0;
+      
+      return { hp: currentHp, maxHp, tempHp };
+    }
+    
+    // Fallback to activeCharacter's stored values
+    return {
+      hp: activeCharacter.hitPoints?.current ?? activeCharacter.hp ?? 0,
+      maxHp: activeCharacter.hitPoints?.max ?? activeCharacter.maxHp ?? 0,
+      tempHp: activeCharacter.hitPoints?.temp ?? activeCharacter.tempHp ?? 0
+    };
+  }, [activeCharacter, state.turnOrder, state.characters, state.enemies, state.rightPanel?.combatants]);
+
+  // Determine if it's this character's turn
+  // Check both by ID and by name in case there's a mismatch between playerCharacter ID and turnOrder ID
+  const isCurrentTurn = useMemo(() => {
+    if (!activeCharacter) return false;
+    if (state.combatState !== 'active' && state.combatState !== 'rolling_initiative') return false;
+    
+    const currentEntity = state.turnOrder[state.currentTurnIndex];
+    if (!currentEntity) return false;
+    
+    // Direct ID match
+    if (currentEntity.id === activeCharacter.id) return true;
+    
+    // Check if we have a stored _playerCharId from the merge (for battlefield tokens)
+    if (activeCharacter._playerCharId && currentEntity.id === activeCharacter._playerCharId) {
+      return true;
+    }
+    
+    // If IDs don't match, try name match for player characters
+    // This handles the case where the HUD is assigned to a playerCharacter 
+    // but the turnOrder contains a battlefield token with a different ID
+    // FIXED: Don't require isPlayer flag - in Normal VTT mode tokens may not have it
+    // Handle object names by extracting string value
+    const activeCharName = typeof activeCharacter.name === 'object' 
+      ? (activeCharacter.name.name || activeCharacter.name.role)
+      : activeCharacter.name;
+    const currentEntityName = typeof currentEntity.name === 'object'
+      ? (currentEntity.name.name || currentEntity.name.role)
+      : currentEntity.name;
+    
+    if (activeCharName && currentEntityName && activeCharName === currentEntityName) {
+      // Additional check: make sure it's not an enemy (in case of name collision)
+      if (!currentEntity.isEnemy || currentEntity.isPlayer || currentEntity.type === 'PC' || currentEntity.type === 'player') {
+        return true;
+      }
+    }
+    
+    return false;
+  }, [activeCharacter, state.combatState, state.turnOrder, state.currentTurnIndex]);
 
   const customPosition = activeCharacter ? state.hudPositions[activeCharacter.id] : null;
   const isFlipped = (activeCharacter && state.hudFlipped[activeCharacter.id]) || corner.includes('top');
@@ -540,6 +683,15 @@ const FantasyCharacterHUD = ({ character, corner }) => {
         return <InventoryTabContent character={activeCharacter} />;
       case 'equipment':
         return <EquipmentTabContent character={activeCharacter} />;
+      case 'spells':
+        return <SpellsTabContent
+                 character={activeCharacter}
+                 dispatch={dispatch}
+                 isCurrentTurn={isCurrentTurn}
+                 state={state}
+                 corner={corner}
+                 onCastSpell={(spell) => setPendingSpellCast({ spell, caster: activeCharacter })}
+               />;
       case 'actions':
       default:
         return <ActionsTabContent
@@ -550,6 +702,7 @@ const FantasyCharacterHUD = ({ character, corner }) => {
                  animationManager={animationManager}
                  corner={corner}
                  onAssignCharacter={() => setShowSettings(true)}
+                 onCastSpell={(spell) => setPendingSpellCast({ spell, caster: activeCharacter })}
                />;
     }
   };
@@ -592,14 +745,15 @@ const FantasyCharacterHUD = ({ character, corner }) => {
       <div className="hud-top-bar">
         <div className="hud-char-info">
           <div className="hud-portrait-frame">
-            <img src={activeCharacter?.images?.token || activeCharacter?.tokenPath || activeCharacter?.portraitPath || '/assets/portraits/default.png'} alt={activeCharacter?.name || 'No Character'} />
+            <img src={activeCharacter?.images?.token || activeCharacter?.tokenPath || activeCharacter?.portraitPath || '/assets/characterportraits/default_character_token.webp'} alt={activeCharacter?.name || 'No Character'} />
           </div>
           <div className="hud-char-details">
             <div className="hud-char-name">{activeCharacter?.name || 'No Character Assigned'}</div>
             <div className="hud-char-stats">
               {activeCharacter ? (
                 <>
-                  <StatBadge label="HP" value={`${activeCharacter.hitPoints?.current || 0}/${activeCharacter.hitPoints?.max || 0}`} color="#ff4a4a" />
+                  <StatBadge label="HP" value={`${liveStats.hp}/${liveStats.maxHp}`} color="#ff4a4a" />
+                  {liveStats.tempHp > 0 && <StatBadge label="Temp" value={liveStats.tempHp} color="#44aaff" />}
                   <StatBadge label="AC" value={calculateAC(activeCharacter)} color="#4aa3ff" />
                 </>
               ) : (
@@ -623,10 +777,47 @@ const FantasyCharacterHUD = ({ character, corner }) => {
         <TabButton icon={<Icons.Chat />} label="Chat" active={activeTab === 'chat'} onClick={() => setActiveTab('chat')} />
         <TabButton icon={<Icons.Initiative />} label="Initiative" active={activeTab === 'initiative'} onClick={() => setActiveTab('initiative')} />
         <TabButton icon={<Icons.Skills />} label="Skills" active={activeTab === 'skills'} onClick={() => setActiveTab('skills')} />
+        <TabButton icon={<span style={{fontSize: '16px'}}>✨</span>} label="Spells" active={activeTab === 'spells'} onClick={() => setActiveTab('spells')} />
         <TabButton icon={<Icons.Inventory />} label="Inventory" active={activeTab === 'inventory'} onClick={() => setActiveTab('inventory')} />
-        <TabButton icon={<Icons.Equipment />} label="Equipment" active={activeTab === 'equipment'} onClick={() => setActiveTab('equipment')} />
         <TabButton icon={<Icons.Actions />} label="Actions" active={activeTab === 'actions'} onClick={() => setActiveTab('actions')} />
       </div>
+
+      {/* Action Result Popup is rendered globally in App.jsx via GauntletHUD/components/ActionResultPopup */}
+
+      {/* Spell Casting Prompt - Only show if SpellCastingOverlay is NOT active */}
+      {pendingSpellCast && !state.spellCastingState?.active && (
+        <SpellCastingPrompt
+          spell={pendingSpellCast.spell}
+          caster={pendingSpellCast.caster}
+          hudCorner={corner?.replace('-', '')} // 'bottomLeft', 'topRight', etc.
+          spellSlots={pendingSpellCast.caster?.spellcasting?.spellSlots || {}}
+          usedSlots={{}} // TODO: Track used slots
+          isRotated={isFlipped}
+          onCancel={() => setPendingSpellCast(null)}
+          onConfirm={(spell, slotLevel) => {
+            // Handle spell cast confirmation
+            const isCantrip = (spell.level || 0) === 0;
+            const inCombat = state.combatState === 'active' || state.combatState === 'rolling_initiative';
+            
+            // Dispatch the spell targeting action
+            dispatch({
+              type: 'START_SPELL_TARGETING',
+              payload: {
+                casterId: activeCharacter.id,
+                caster: activeCharacter,
+                spell: spell,
+                spellLevel: slotLevel,
+                isCantrip: isCantrip,
+                consumeSlot: !isCantrip,
+                outOfCombat: !inCombat
+              }
+            });
+            
+            // Clear the prompt
+            setPendingSpellCast(null);
+          }}
+        />
+      )}
     </div>
   );
 };
@@ -926,12 +1117,215 @@ const EquipmentTabContent = ({ character }) => {
     );
 };
 
-const ActionsTabContent = ({ character, dispatch, isCurrentTurn, state, animationManager, corner, onAssignCharacter }) => {
+// Spells Tab Content - Dedicated spell casting interface
+const SpellsTabContent = ({ character, dispatch, isCurrentTurn, state, corner, onCastSpell }) => {
+  const spellsRef = useRef(null);
+
+  if (!character) {
+    return (
+      <div className="spells-tab-container">
+        <div style={{ padding: 20, textAlign: 'center', color: '#aaa' }}>
+          Please assign a character to view spells.
+        </div>
+      </div>
+    );
+  }
+
+  // Get spells from character
+  const knownSpells = character.spellcasting?.knownSpells || [];
+  const preparedSpells = character.spellcasting?.preparedSpells || [];
+  const spellSlots = character.spellcasting?.spellSlots || {};
+
+  // Organize spells by level
+  const spellsByLevel = {};
+  const spellsToShow = preparedSpells.length > 0 ? preparedSpells : knownSpells;
+  
+  spellsToShow.forEach(spell => {
+    // Handle both spell objects and spell IDs
+    const spellObj = typeof spell === 'string' 
+      ? knownSpells.find(s => s.id === spell) 
+      : spell;
+    
+    if (spellObj) {
+      const level = spellObj.level || 0;
+      if (!spellsByLevel[level]) {
+        spellsByLevel[level] = [];
+      }
+      spellsByLevel[level].push(spellObj);
+    }
+  });
+
+  // Check if combat is active
+  const inCombat = state.combatState === 'active' || state.combatState === 'rolling_initiative';
+
+  // Can cast spells when: out of combat (always) OR in combat AND it's your turn
+  // When out of combat, casting is always allowed regardless of isCurrentTurn
+  const canCastSpells = inCombat ? isCurrentTurn : true;
+
+  // Handle spell click - show casting prompt for slot selection
+  const handleSpellClick = (spell) => {
+    // For out-of-combat or if it's the player's turn, show the prompt
+    if (canCastSpells) {
+      onCastSpell(spell);
+    }
+  };
+
+  // Get slot display for a level
+  const getSlotDisplay = (level) => {
+    if (level === 0) return null; // Cantrips don't use slots
+    const slots = spellSlots[level];
+    if (!slots) return null;
+    
+    // Handle different slot formats:
+    // Format 1: { max: 4, current: 2 } where current = remaining slots
+    // Format 2: { max: 4, used: 2 } where used = consumed slots
+    // Format 3: Just a number (total slots)
+    let max = 0;
+    let remaining = 0;
+    
+    if (typeof slots === 'number') {
+      max = slots;
+      remaining = slots; // Assume all available if just a number
+    } else if (slots.remaining !== undefined) {
+      max = slots.max || slots.total || 0;
+      remaining = slots.remaining;
+    } else if (slots.current !== undefined) {
+      // 'current' typically means remaining slots in D&D VTTs
+      max = slots.max || slots.total || 0;
+      remaining = slots.current;
+    } else if (slots.used !== undefined && slots.max !== undefined) {
+      max = slots.max;
+      remaining = slots.max - slots.used;
+    } else if (slots.max !== undefined) {
+      max = slots.max;
+      remaining = slots.max; // Assume all available
+    }
+    
+    if (max <= 0) return null;
+    
+    return (
+      <span className="spell-slots-display">
+        {[...Array(max)].map((_, i) => (
+          <span 
+            key={i} 
+            className={`slot-pip ${i < remaining ? 'available' : 'used'}`}
+            title={i < remaining ? 'Available' : 'Used'}
+          >●</span>
+        ))}
+      </span>
+    );
+  };
+
+  // Get level label
+  const getLevelLabel = (level) => {
+    if (level === 0) return 'Cantrips';
+    const ordinals = ['', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th'];
+    return `${ordinals[level]} Level`;
+  };
+
+  return (
+    <div className="spells-tab-container" ref={spellsRef}>
+      {Object.keys(spellsByLevel).length === 0 ? (
+        <div style={{ padding: 20, textAlign: 'center', color: '#aaa' }}>
+          No spells available.
+        </div>
+      ) : (
+        Object.keys(spellsByLevel)
+          .sort((a, b) => parseInt(a) - parseInt(b))
+          .map(level => (
+            <div key={level} className="spell-level-section">
+              <div className="spell-level-header">
+                <span className="spell-level-title">{getLevelLabel(parseInt(level))}</span>
+                {getSlotDisplay(parseInt(level))}
+              </div>
+              <div className="spell-list">
+                {spellsByLevel[level].map((spell, idx) => (
+                  <div
+                    key={spell.id || idx}
+                    className={`spell-item ${canCastSpells ? 'castable' : 'disabled'}`}
+                    onClick={() => handleSpellClick(spell)}
+                    title={canCastSpells ? `Cast ${spell.name}` : "Not your turn"}
+                    style={{ cursor: canCastSpells ? 'pointer' : 'not-allowed', opacity: canCastSpells ? 1 : 0.5 }}
+                  >
+                    <div className="spell-icon">
+                      <img 
+                        src={getSpellIcon(spell)} 
+                        alt={spell.name}
+                        onError={(e) => { e.target.style.display = 'none'; }}
+                      />
+                    </div>
+                    <div className="spell-info">
+                      <div className="spell-name">{spell.name}</div>
+                      <div className="spell-meta">
+                        {spell.school && <span className="spell-school">{spell.school}</span>}
+                        {spell.concentration && <span className="spell-conc">C</span>}
+                        {spell.ritual && <span className="spell-ritual">R</span>}
+                      </div>
+                    </div>
+                    <button 
+                      className="spell-cast-btn active" 
+                      title="Cast"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleSpellClick(spell);
+                      }}
+                    >✨</button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))
+      )}
+      
+      {/* Out of combat indicator */}
+      {!inCombat && (
+        <div className="out-of-combat-notice">
+          <span>🌙 Out of Combat - Free Casting</span>
+        </div>
+      )}
+    </div>
+  );
+};
+
+const ActionsTabContent = ({ character, dispatch, isCurrentTurn, state, animationManager, corner, onAssignCharacter, onCastSpell }) => {
     const actions = character ? getCharacterActions(character) : [];
     const actionsRef = useRef(null);
+    const [showReadyPopup, setShowReadyPopup] = useState(false);
 
-    const handleAction = (actionItem) => {
-      if (!isCurrentTurn && character) {
+    // Create action execution system instance
+    const actionSystemRef = useRef(null);
+    if (!actionSystemRef.current) {
+      actionSystemRef.current = new ActionExecutionSystem(state, dispatch);
+    }
+    // Update state reference when state changes
+    actionSystemRef.current.updateState(state);
+
+    // Check if combat is active
+    const inCombat = state.combatState === 'active' || state.combatState === 'rolling_initiative';
+
+    // Check if character has a readied action
+    const readiedAction = character ? state.readiedActions?.[character.id] : null;
+
+    const handleAction = async (actionItem) => {
+      console.log('[HUD] handleAction called:', actionItem?.name, actionItem?.action, 'character:', character?.name);
+      
+      // For spells, allow casting outside combat or during your turn
+      if (actionItem.action === 'CAST_SPELL') {
+        if (!inCombat || isCurrentTurn) {
+          console.log('Cast spell (via prompt)', actionItem.spell);
+          onCastSpell(actionItem.spell);
+        } else {
+          console.log('Not your turn!');
+        }
+        return;
+      }
+
+      // For standard actions outside combat, allow them always
+      // In combat, require it to be your turn (except for certain actions)
+      const isOutOfCombatAction = !inCombat;
+      const canUseNow = isOutOfCombatAction || isCurrentTurn;
+      
+      if (!canUseNow && character) {
         console.log('Not your turn!');
         return;
       }
@@ -948,9 +1342,41 @@ const ActionsTabContent = ({ character, dispatch, isCurrentTurn, state, animatio
 
       console.log(`Triggering action: ${actionItem.name} (${actionItem.action})`);
 
-      // Simple passthrough for now.
-      // "Real Dice" for Attacks would require integrating into the Targeting System callback loop, which is outside this component's scope.
+      // Handle standard 5e actions via ActionExecutionSystem
+      const standardActionMap = {
+        'DASH': 'dash',
+        'DISENGAGE': 'disengage', 
+        'DODGE': 'dodge',
+        'HIDE': 'hide',
+        'HELP': 'help',
+        'READY': 'ready'
+      };
 
+      if (standardActionMap[actionItem.action]) {
+        const actionId = standardActionMap[actionItem.action];
+        
+        // Special handling for Ready action - show popup
+        if (actionId === 'ready') {
+          setShowReadyPopup(true);
+          return;
+        }
+
+        // Execute the action via ActionExecutionSystem
+        try {
+          const result = await actionSystemRef.current.executeAction(actionId, character);
+          console.log(`[HUD] Action ${actionItem.name} result:`, result);
+          
+          // Mark action as used if in combat
+          if (inCombat && result.success) {
+            dispatch({ type: 'USE_ACTION' });
+          }
+        } catch (error) {
+          console.error(`[HUD] Error executing ${actionItem.name}:`, error);
+        }
+        return;
+      }
+
+      // Handle other action types
       switch (actionItem.action) {
           case COMBAT_ACTIONS.MOVE:
               dispatch({
@@ -959,47 +1385,71 @@ const ActionsTabContent = ({ character, dispatch, isCurrentTurn, state, animatio
               });
               break;
 
-          case COMBAT_ACTIONS.STRIKE:
+          case COMBAT_ACTIONS.STRIKE: {
+              // Calculate attack bonus and damage for the attack
+              const strMod = Math.floor(((character.abilityScores?.strength?.base || character.abilityScores?.strength || 10) - 10) / 2);
+              const profBonus = character.proficiencyBonus || Math.ceil(1 + (character.level || 1) / 4);
+              const attackBonus = strMod + profBonus;
+              
+              // Determine weapon damage or unarmed damage
+              let damageDice = actionItem.isUnarmed ? '1' : (actionItem.weapon?.damage || actionItem.weapon?.dmg1 || '1d6');
+              let damageType = actionItem.isUnarmed ? 'bludgeoning' : (actionItem.weapon?.damageType || actionItem.weapon?.dmgType || 'slashing');
+              
               dispatch({
                   type: 'SET_TARGETING_MODE',
                   payload: {
                       active: true,
                       attackType: 'melee',
                       characterId: character.id,
-                      range: actionItem.range || 1.5
+                      range: actionItem.range || 1.5,
+                      // Enhanced action data for confirmation popup
+                      actionData: {
+                          name: actionItem.name,
+                          isUnarmed: actionItem.isUnarmed,
+                          weapon: actionItem.weapon
+                      },
+                      actionType: 'MELEE_ATTACK',
+                      actionName: actionItem.name,
+                      actionIcon: '⚔️',
+                      damageDice: damageDice,
+                      damageType: damageType,
+                      attackBonus: attackBonus
                   }
               });
               break;
+          }
 
-          case COMBAT_ACTIONS.SHOOT:
+          case COMBAT_ACTIONS.SHOOT: {
+              // Calculate attack bonus for ranged
+              const dexMod = Math.floor(((character.abilityScores?.dexterity?.base || character.abilityScores?.dexterity || 10) - 10) / 2);
+              const profBonusRanged = character.proficiencyBonus || Math.ceil(1 + (character.level || 1) / 4);
+              const rangedAttackBonus = dexMod + profBonusRanged;
+              
+              let rangedDamageDice = actionItem.weapon?.damage || actionItem.weapon?.dmg1 || '1d6';
+              let rangedDamageType = actionItem.weapon?.damageType || actionItem.weapon?.dmgType || 'piercing';
+              
               dispatch({
                   type: 'SET_TARGETING_MODE',
                   payload: {
                       active: true,
                       attackType: 'ranged',
                       characterId: character.id,
-                      range: actionItem.range || 60
+                      range: actionItem.range || 60,
+                      // Enhanced action data for confirmation popup
+                      actionData: {
+                          name: actionItem.name,
+                          weapon: actionItem.weapon
+                      },
+                      actionType: 'RANGED_ATTACK',
+                      actionName: actionItem.name,
+                      actionIcon: '🏹',
+                      damageDice: rangedDamageDice,
+                      damageType: rangedDamageType,
+                      attackBonus: rangedAttackBonus
                   }
               });
               break;
-
-          case 'CAST_SPELL':
-              console.log('Cast spell', actionItem.spell);
-              dispatch({
-                  type: 'INITIATE_SPELL_CAST',
-                  payload: {
-                      casterId: character.id,
-                      caster: character,
-                      spell: actionItem.spell,
-                      spellLevel: actionItem.spell.level,
-                      targetingMode: {
-                          type: actionItem.spell.targetType || 'single',
-                          range: actionItem.spell.range || 60,
-                          aoe: actionItem.spell.areaOfEffect
-                      }
-                  }
-              });
-              break;
+          }
 
           case 'GRAPPLE':
           case 'SHOVE':
@@ -1017,7 +1467,7 @@ const ActionsTabContent = ({ character, dispatch, isCurrentTurn, state, animatio
           case 'SHOWBOAT':
               // Roll Performance or Acrobatics
               // For simplicity, just roll d20 + CHA mod
-              const chaMod = Math.floor((character.abilityScores.charisma.base - 10) / 2);
+              const chaMod = Math.floor((character.abilityScores?.charisma?.base || 10) - 10) / 2;
               const roll = Math.floor(Math.random() * 20) + 1;
               const total = roll + chaMod;
 
@@ -1038,7 +1488,8 @@ const ActionsTabContent = ({ character, dispatch, isCurrentTurn, state, animatio
                       type: 'ADD_CHAT_MESSAGE',
                       payload: {
                           sender: 'Crowd',
-                          text: `The crowd cheers for ${character.name}! (+10 Favor)`,
+                          content: `The crowd cheers for ${character.name}! (+10 Favor)`,
+                          type: 'system',
                           timestamp: Date.now()
                       }
                   });
@@ -1047,7 +1498,8 @@ const ActionsTabContent = ({ character, dispatch, isCurrentTurn, state, animatio
                       type: 'ADD_CHAT_MESSAGE',
                       payload: {
                           sender: 'Crowd',
-                          text: `The crowd is unimpressed by ${character.name}.`,
+                          content: `The crowd is unimpressed by ${character.name}.`,
+                          type: 'system',
                           timestamp: Date.now()
                       }
                   });
@@ -1057,6 +1509,32 @@ const ActionsTabContent = ({ character, dispatch, isCurrentTurn, state, animatio
           default:
               console.log('Unknown action type:', actionItem.action);
       }
+    };
+
+    // Handle Ready action confirmation
+    const handleReadyConfirm = (readyConfig) => {
+      if (!character) return;
+      
+      actionSystemRef.current.setReadyAction(character, readyConfig.action, readyConfig.trigger);
+      setShowReadyPopup(false);
+      
+      // Mark action as used if in combat
+      if (inCombat) {
+        dispatch({ type: 'USE_ACTION' });
+      }
+    };
+
+    // Handle triggering readied action
+    const handleTriggerReady = async () => {
+      if (!character || !readiedAction) return;
+      
+      await actionSystemRef.current.triggerReadyAction(character);
+    };
+
+    // Handle canceling readied action
+    const handleCancelReady = () => {
+      if (!character) return;
+      actionSystemRef.current.cancelReadyAction(character);
     };
 
     // Gauntlet Goal Widget
@@ -1096,20 +1574,25 @@ const ActionsTabContent = ({ character, dispatch, isCurrentTurn, state, animatio
             <div className="actions-grid">
             {actions
               .filter(action => !(action.action === 'SHOWBOAT' && !state.gauntletModeActive))
-              .map((action, i) => (
-                    <div
-                      key={action.id || i}
-                      className={`action-card ${!isCurrentTurn ? 'disabled' : ''} type-${action.type}`}
-                      onClick={() => handleAction(action)}
-                      title={!isCurrentTurn ? "Not your turn" : action.tooltip}
-                      style={{ opacity: !isCurrentTurn ? 0.5 : 1, cursor: !isCurrentTurn ? 'not-allowed' : 'pointer' }}
-                    >
-                        <span className="action-icon">
-                            {action.Icon && <action.Icon />}
-                        </span>
-                        <span className="action-name">{action.name}</span>
-                    </div>
-            ))}
+              .map((action, i) => {
+                    // All actions can be used outside combat, or during your turn in combat
+                    const canUseAction = !inCombat || isCurrentTurn;
+                    
+                    return (
+                      <div
+                        key={action.id || i}
+                        className={`action-card ${!canUseAction ? 'disabled' : ''} type-${action.type}`}
+                        onClick={() => handleAction(action)}
+                        title={!canUseAction ? "Not your turn" : action.tooltip}
+                        style={{ opacity: !canUseAction ? 0.5 : 1, cursor: !canUseAction ? 'not-allowed' : 'pointer' }}
+                      >
+                          <span className="action-icon">
+                              {action.Icon && <action.Icon />}
+                          </span>
+                          <span className="action-name">{action.name}</span>
+                      </div>
+                    );
+            })}
         </div>
         </div>
     );

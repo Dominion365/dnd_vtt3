@@ -1,0 +1,269 @@
+/**
+ * ActiveEffectsDisplay.css
+ * Styles for the active effects display in the HUD
+ */
+
+/* Compact Mode */
+.active-effects-compact {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 4px;
+}
+
+.concentration-badge {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  background: linear-gradient(135deg, rgba(255, 140, 0, 0.3), rgba(255, 100, 0, 0.2));
+  border: 1px solid rgba(255, 140, 0, 0.5);
+  border-radius: 4px;
+  font-size: 0.75rem;
+  color: #FF8C00;
+  animation: concentration-pulse 2s ease-in-out infinite;
+}
+
+@keyframes concentration-pulse {
+  0%, 100% { box-shadow: 0 0 4px rgba(255, 140, 0, 0.3); }
+  50% { box-shadow: 0 0 8px rgba(255, 140, 0, 0.6); }
+}
+
+.effects-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.more-effects {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 6px;
+  background: rgba(128, 128, 128, 0.4);
+  border-radius: 4px;
+  font-size: 0.7rem;
+  color: #aaa;
+}
+
+/* Effect Badge */
+.effect-badge {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px;
+  background: linear-gradient(135deg, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.3));
+  border: 1px solid var(--effect-color, #888);
+  border-radius: 4px;
+  font-size: 0.7rem;
+  color: #fff;
+  cursor: default;
+  transition: all 0.2s ease;
+}
+
+.effect-badge:hover {
+  background: linear-gradient(135deg, rgba(var(--effect-color), 0.3), rgba(0, 0, 0, 0.4));
+  transform: scale(1.02);
+}
+
+.effect-badge.buff {
+  border-color: #4CAF50;
+}
+
+.effect-badge.debuff {
+  border-color: #F44336;
+}
+
+.effect-badge.concentrating {
+  border-color: #FF8C00;
+  animation: concentration-pulse 2s ease-in-out infinite;
+}
+
+.effect-badge.expiring {
+  animation: expiring-pulse 0.5s ease-in-out infinite;
+}
+
+@keyframes expiring-pulse {
+  0%, 100% { border-color: var(--effect-color, #888); }
+  50% { border-color: #FF0000; }
+}
+
+.effect-icon {
+  font-size: 0.9rem;
+}
+
+.effect-name {
+  max-width: 60px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.effect-duration {
+  padding: 1px 4px;
+  background: rgba(0, 0, 0, 0.5);
+  border-radius: 3px;
+  font-size: 0.65rem;
+  font-weight: bold;
+}
+
+.concentration-indicator {
+  font-size: 0.7rem;
+  color: #FF8C00;
+}
+
+/* Full Display */
+.active-effects-display {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  background: rgba(0, 0, 0, 0.4);
+  border-radius: 6px;
+}
+
+.concentration-section {
+  padding: 6px;
+  background: linear-gradient(135deg, rgba(255, 140, 0, 0.15), rgba(255, 100, 0, 0.1));
+  border: 1px solid rgba(255, 140, 0, 0.4);
+  border-radius: 6px;
+}
+
+.effects-section {
+  padding: 6px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 6px;
+}
+
+.effects-section.buffs {
+  border-left: 3px solid #4CAF50;
+}
+
+.effects-section.debuffs {
+  border-left: 3px solid #F44336;
+}
+
+.effects-section.other {
+  border-left: 3px solid #9C27B0;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 6px;
+  font-size: 0.75rem;
+  color: #aaa;
+}
+
+.section-icon {
+  font-size: 0.85rem;
+}
+
+.section-title {
+  font-weight: 500;
+}
+
+.effects-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Effect Details (Expanded) */
+.effect-details {
+  margin-top: 6px;
+  padding: 8px;
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid var(--effect-color, #888);
+  border-radius: 6px;
+}
+
+.effect-details-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.effect-icon-large {
+  font-size: 1.5rem;
+}
+
+.effect-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.effect-name-large {
+  font-size: 0.9rem;
+  font-weight: bold;
+  color: #fff;
+}
+
+.effect-caster {
+  font-size: 0.7rem;
+  color: #aaa;
+}
+
+.effect-details-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.75rem;
+}
+
+.effect-bonuses,
+.effect-conditions {
+  padding: 4px 6px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 4px;
+  color: #ddd;
+}
+
+.bonus-label,
+.condition-label,
+.timer-label {
+  color: #888;
+  margin-right: 4px;
+}
+
+.effect-timer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.timer-bar {
+  flex: 1;
+  height: 6px;
+  background: rgba(0, 0, 0, 0.5);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.timer-fill {
+  height: 100%;
+  transition: width 0.3s ease;
+  border-radius: 3px;
+}
+
+.timer-text {
+  font-size: 0.7rem;
+  color: #aaa;
+  min-width: 50px;
+}
+
+.effect-concentration {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  background: rgba(255, 140, 0, 0.2);
+  border: 1px solid rgba(255, 140, 0, 0.4);
+  border-radius: 4px;
+  color: #FF8C00;
+  font-size: 0.7rem;
+}

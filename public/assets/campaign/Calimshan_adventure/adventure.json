@@ -1,0 +1,437 @@
+{
+    "id": "calimshan_adventure_01",
+    "name": "Calimshan Caravan: The Forgotten Tomb",
+    "description": "A swashbuckling desert adventure across the Calimshan wastes. Intrigue, ancient ruins, and a forgotten god await.",
+    "overview": {
+        "setting": "Calimshan, Forgotten Realms (5E)",
+        "level": 1,
+        "players": 4,
+        "hook": "The players are traveling with a large, well-funded caravan of 25 people (merchants, scholars, guards, and servants) journeying from Memnon to Calimport. They have banded together to share the cost of protection and survive the unforgiving Calimshan desert. The caravan has an abundance of horses and camels, rotating them to survive the extreme heat."
+    },
+    "party": [
+        {
+            "name": "Lizardman Rogue",
+            "race": "Lizardfolk",
+            "class": "Rogue",
+            "image": "/assets/campaign/Calimshan_adventure/images/lizardman_rogue_token.webp",
+            "description": "Silent and observant, this reptilian rogue watches the merchants with cold eyes, waiting for an opportunity."
+        },
+        {
+            "name": "High Elf Druid",
+            "race": "High Elf",
+            "class": "Druid",
+            "image": "/assets/campaign/Calimshan_adventure/images/elf_druid_token.webp",
+            "description": "A wanderer from distant forests, now adapting their ancient magic to the harsh, sun-baked dunes of Calimshan."
+        },
+        {
+            "name": "Kobold Cleric",
+            "race": "Kobold",
+            "class": "Cleric",
+            "image": "/assets/campaign/Calimshan_adventure/images/kobold_cleric_token.webp",
+            "description": "Zealous and surprisingly wise, this diminutive cleric channel the power of a desert deity to protect the caravan."
+        },
+        {
+            "name": "Squirrel",
+            "race": "Harengon",
+            "class": "Wizard (Bladesinger)",
+            "image": "/assets/campaign/Calimshan_adventure/images/harengon_spellslinger_token.webp",
+            "description": "A quick-witted, cheerful Harengon bladesinger met at the Three-Finger Crossing. Carries a curved shortsword and an oilcloth-wrapped spellbook; has old family business in Calimport he speaks of lightly and chases seriously. Killed an Iron Serpent scout in self-defence two nights before the party met him — the body is under a rock-cairn east of the Crossing. He has not mentioned this to anyone."
+        }
+    ],
+    "npcs": [
+        {
+            "name": "Tariq al-Zahir",
+            "role": "Caravan Master",
+            "image": "/assets/campaign/Calimshan_adventure/images/tariq_merchant_token.png",
+            "fullImage": "/assets/campaign/Calimshan_adventure/images/farouk_trader_full.png",
+            "description": "A wealthy merchant leader who loves his wares more than his safety. He holds the Caravan Manifest\u2014vital documents detailing all riders, their cargo, and their payments, which are required to enter Calimport. He is endlessly positive, often conferring with other wealthy merchants and brushing off serious security concerns, much to the annoyance of his security chief.\n\nA wealthy, jovial human who loves his wares more than his safety. Boisterous, speaks with his hands, always trying to make a deal. His inventory includes standard adventuring gear, simple weapons, and 3 potions of healing (50gp each).\n\n**Backstory & Motivations:**\nTariq was born in the gutters of Calimport but charmed his way into the merchant guilds. He's deeply in debt to a brutal crime syndicate in Memnon. This desert crossing isn't just a business venture; it's a frantic escape to sell his silks in Calimport and pay off his bounty. Beneath his boisterous laugh is a man terrified of losing everything.\n\n**Dialog & Roleplay:**\n- *Greeting:* \"Ah! My brave defenders! Come, share my shade! The sun is hateful, but my company is excellent, yes?\"\n- *On Kaelen:* \"The elf? He pays well for wagon space, but he reads too much. The desert does not care what is written in old books. It only cares about the sweat on your brow.\"\n- *On Zara:* \"Captain Zara is worth every copper. I just wish she wouldn't look at my cargo as 'optional dead weight' when the camels get tired.\"\n\n**Interactions & Checks:**\n- **Haggling (DC 13 Persuasion):** Success lowers his item prices by 20%.\n- **Gossip (DC 11 Insight):** Reveals he took this route to avoid a debt collector in Memnon. He might offer 10gp extra per guard if they swear to protect him from 'city thugs'.\n- **Bribery:** Giving Tariq a rare item (like the Obsidian Scarab) instantly earns a free Potion of Healing.",
+            "stats": {
+                "ac": 11,
+                "hp": 9,
+                "speed": "30 ft.",
+                "str": 10,
+                "dex": 12,
+                "con": 10,
+                "int": 14,
+                "wis": 13,
+                "cha": 16,
+                "skills": "Deception +5, Persuasion +5",
+                "actions": [
+                    {
+                        "name": "Dagger",
+                        "desc": "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 1d4 + 1 piercing damage."
+                    }
+                ],
+                "level": 1
+            }
+        },
+        {
+            "name": "Kahla / Zahra (The Fugitive Alchemist)",
+            "role": "Tiefling Alchemist & Caravan Fixer",
+            "image": "/assets/campaign/Calimshan_adventure/images/kahla_alchemist_token.png",
+            "fullImage": "/assets/campaign/Calimshan_adventure/images/kahla_alchemist_full.png",
+            "description": "An eccentric alchemist selling \"wellness potions.\" Unbeknownst to Tariq and the manifest, she is smuggling highly volatile alchemist fire and explosives. She owes a massive 50,000 gold debt to the Iron Serpents after her lab in Calimport exploded, destroying city property. She is terrified of being discovered.\n\nThe caravan's unofficial 'fixer' of strange problems, purveyor of questionable tinctures, and Tariq's secret weapon against things steel cannot kill. Her skin is a deep burgundy, eyes glowing like yellow coals, with one horn broken halfway off. She carries a constant stench of sulfur, copper, and strong cinnamon.\n\n**Backstory & Motivations:**\nKahla was once a promising apprentice at the Golden Flasks Guild in Calimport, obsessed with transmutation and altering living flesh. Her career ended when an unauthorized 'Liquid Troll Blood' experiment destroyed half her lab and mutated the guild's mascot cat into an acid-spitting monstrosity. Blacklisted and hunted, she fled into the desert where Tariq found her. \n\n**Short-term goal:** Survival and hiding from guild assassins.\n**Long-term goal:** She believes the ancient Calimshan empires had lost alchemical secrets. She wants to find the 'Forgotten God's' tomb to complete her magnum opus: An elixir for perfect physical transformation.\n\n**Dialog & Roleplay:**\n- *Demeanor:* Sharp, impatient with slow thinkers. Speaks very quickly and views most problems as experiments to be solved.\n- *Greeting:* \"Are you buying or staring? Time is reagents, and you're wasting both.\"\n\n**Interactions & Checks:**\n- **Shop:** Kahla sells Acid Vials, Alchemist's Fire, and Antitoxin at double price (she knows they are desperate).\n- **Side Quest:** If she sees players gathering herbs, she'll offer good coin for a Giant Scorpion poison gland intact, or bioluminescent oasis moss.\n- **Secret (DC 15 Sleight of Hand/Stealth):** Snooping in her wagon reveals notebooks full of dissected creatures and disturbing theories to 'improve' humanoids.",
+            "stats": {
+                "ac": 12,
+                "hp": 18,
+                "speed": "30 ft.",
+                "str": 9,
+                "dex": 14,
+                "con": 13,
+                "int": 17,
+                "wis": 11,
+                "cha": 12,
+                "resistances": "Fire",
+                "skills": "Arcana +5, Medicine +2",
+                "actions": [
+                    {
+                        "name": "Acid Splash",
+                        "desc": "Cast Acid Splash (DC 13 Dex save, 1d6 acid damage to 1 or 2 creatures)."
+                    },
+                    {
+                        "name": "Alchemist's Fire (Flask)",
+                        "desc": "Ranged Weapon Attack: +4 to hit, range 20 ft., one target. Hit: 1d4 fire damage at the start of each of its turns. A creature can end this damage by using its action to make a DC 10 Dexterity check."
+                    }
+                ],
+                "level": 1
+            }
+        },
+        {
+            "name": "Kaelen the Scholar",
+            "role": "Half-Elf Historian",
+            "image": "/assets/campaign/Calimshan_adventure/images/kaelen_guide_token.png",
+            "fullImage": "/assets/campaign/Calimshan_adventure/images/kaelen_guide_full.png",
+            "description": "**Kaelen's Departure Incident:** Kaelen, posing as a scribe/geologist, has been riding ahead and hanging back, looking for a lost Tomb he has tracked for 5 years. Zara catches him and deems his erratic scouting a massive security threat. She viciously chews him out, forces Tariq to refund half of his payment, and boots him from the caravan.\n\n**The Transaction:** Before he leaves, Kaelen notices the scarab. He pays 5 gold just for the opportunity to scribble down its symbols. He is noticeably thrilled and departs back toward Memnon. In reality, he is using the symbols to finally locate the Tomb.\n\nA nervous, bookish half-elf obsessed with Calimshan's ancient history. He is the primary target for the later disappearance, carrying a secret map he refuses to show anyone.\n\n**Backstory & Motivations:**\nKaelen is an ostracized academic from a grand university in Waterdeep. He was laughed out of the faculty for his theories regarding an entombed God of the Sands. Desperate to prove them wrong, he spent his life savings on an expedition. He is incredibly paranoid that Tariq or Zara will steal his discovery, making him secretive and jumpy.\n\n**Dialog & Roleplay:**\n- *Greeting:* \"Ah, yes, hello. Please don't touch the satchels. Oils on the fingers, very bad for the parchment, you understand.\"\n- *On Tariq:* \"A peddler. He sees the desert as a road, oblivious to the history buried beneath the wheels of his gaudy wagon.\"\n- *On Zara:* \"Brutish. She relies on steel. Steel rusts, flesh rots. Only stone and truth remain eternal.\"\n\n**Interactions & Checks:**\n- **Snooping (DC 14 Sleight of Hand):** Pickpocketing his journal reveals a crude map pointing to 'The Altar of the Lost' and ramblings about an ancient Calishite sun-cult.\n- **Academic Debate (DC 13 Arcana/History):** Engaging him in lore makes him trust the party. He will cast 'Guidance' on a party member for free before the next day's travel.\n- **Intimidation (DC 15):** Forcing him to spill his secrets immediately reveals he is actively searching for the Tomb of the Forgotten God, not just traveling to Calimport.",
+            "stats": {
+                "ac": 10,
+                "hp": 9,
+                "speed": "30 ft.",
+                "str": 8,
+                "dex": 11,
+                "con": 10,
+                "int": 16,
+                "wis": 14,
+                "cha": 12,
+                "skills": "History +5, Arcana +5, Investigation +5",
+                "actions": [
+                    {
+                        "name": "Dagger",
+                        "desc": "Melee Weapon Attack: +2 to hit, reach 5 ft., one target. Hit: 1d4 piercing damage."
+                    }
+                ],
+                "level": 2
+            }
+        },
+        {
+            "name": "Captain Zara (The Disciplinarian)",
+            "role": "Head of Caravan Security",
+            "image": "/assets/campaign/Calimshan_adventure/images/zara_captain_token.png",
+            "description": "An Air Genasi in charge of security. She is gruff, strictly by-the-book, and relies only on her two trusted assistants. She despises \"uncertain elements\" and has a deep-seated distrust of Djinn (viewing them as fickle and cruel, despite sharing their elemental origins).",
+            "stats": {
+                "ac": 16,
+                "hp": 32,
+                "speed": "30 ft.",
+                "skills": "Perception +4, Insight +4, Athletics +4",
+                "level": 2,
+                "str": 14,
+                "dex": 16,
+                "con": 14,
+                "int": 10,
+                "wis": 12,
+                "cha": 14,
+                "actions": [
+                    {
+                        "name": "Scimitar",
+                        "desc": "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 1d6 + 3 slashing damage."
+                    }
+                ]
+            }
+        },
+        {
+            "name": "Malik (The Mercenary)",
+            "role": "Hired Guard (Veteran)",
+            "image": "/assets/campaign/Calimshan_adventure/images/malik_captain_token.png",
+            "fullImage": "/assets/campaign/Calimshan_adventure/images/malik_captain_full.png",
+            "description": "Malik is a grizzled Orc veteran of few words, hired by the other merchants alongside his shield-brother Lars due to the caravan's massive size. He defers to Zara but often questions her tactical choices.\n\n**Player Hook:** Malik\u2019s true allegiance is ambiguous; the players should constantly wonder if he is a stalwart ally or a traitor waiting for the right moment.",
+            "stats": {
+                "level": 2,
+                "ac": 15,
+                "hp": 45,
+                "speed": "30 ft.",
+                "str": 16,
+                "dex": 12,
+                "con": 16,
+                "int": 9,
+                "wis": 11,
+                "cha": 10,
+                "skills": "Athletics +5, Survival +3",
+                "actions": [
+                    {
+                        "name": "Greataxe",
+                        "desc": "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 1d12 + 3 slashing damage."
+                    }
+                ]
+            }
+        },
+        {
+            "name": "Lars (The Mercenary)",
+            "role": "Hired Guard",
+            "image": "",
+            "description": "Lars is Malik's shield-brother, a human mercenary who lets Malik do the talking. He usually guards the flanks of the caravan.",
+            "stats": {
+                "level": 1,
+                "ac": 14,
+                "hp": 22,
+                "speed": "30 ft.",
+                "str": 14,
+                "dex": 12,
+                "con": 14,
+                "int": 10,
+                "wis": 10,
+                "cha": 9,
+                "skills": "Athletics +4",
+                "actions": [
+                    {
+                        "name": "Longsword",
+                        "desc": "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 1d8 + 2 slashing damage."
+                    }
+                ]
+            }
+        },
+        {
+            "name": "Salima Sand-Eye",
+            "role": "Old Fortune Teller",
+            "image": "",
+            "description": "An old fortune teller travelling with the caravan. She knows much about the ancient history of Calimshan.\n\n**Lore Drop:** If shown the obsidian scarab (or sketches of its symbols), she reveals the symbols are a dead Calimshan language dating back to the Djinn Wars\u2014the mythical, world-shaping conflicts between elemental lords that created the Calimshan desert. This sparks Zara's vocal disdain for Djinn.",
+            "stats": {
+                "level": 1,
+                "ac": 10,
+                "hp": 9,
+                "speed": "30 ft.",
+                "str": 8,
+                "dex": 10,
+                "con": 10,
+                "int": 12,
+                "wis": 16,
+                "cha": 14,
+                "skills": "History +3, Arcana +3, Insight +5",
+                "actions": [
+                    {
+                        "name": "Quarterstaff",
+                        "desc": "Melee Weapon Attack: +1 to hit, reach 5 ft., one target. Hit: 1d6 - 1 bludgeoning damage."
+                    }
+                ]
+            }
+        },
+        {
+            "name": "Vargus Krell",
+            "role": "Iron Serpent Caravan Master (Antagonist)",
+            "image": "",
+            "description": "A massive half-orc with grey-green skin covered in old scars. His left hand is replaced by a heavy, functional steel claw-prosthesis. He wears heavy chainmail at all times.\n\n**Personality:** He speaks little, gets straight to the point, and respects only strength and competence. He makes no empty threats — if he says he will cut a thief's hand off, he does it. He accepted Zara's duel not out of honor, but because it was the most efficient way to crush the caravan's morale.\n\n**The Iron Serpent Caravan:** A rolling fortress. No laughter around the campfires — only weapon maintenance, disciplined watch changes, and terse orders. They transport raw iron, mass-produced spearheads, and occasionally caged desert beasts for fighting arenas in the north.\n\n**Key Subordinates:**\n- **Brokk 'Sootbeard' (Dwarf Smith):** Grumpy, masterful. Repairs gear at double price unless impressed (DC 14 Religion/Nature).\n- **'The Shadow' (Human Bounty Hunter):** Quiet, keeps to himself. Carries a drawing of Kahla. Works for the Alchemist's Guild in Calimport.\n\n**Krell and Kahla:** Kahla owes the Iron Serpents 500 gold — a debt from before her lab exploded. If Krell discovers her in the caravan, he will seize her or take Tariq's wagons as payment.",
+            "stats": {
+                "ac": 17,
+                "hp": 65,
+                "speed": "30 ft.",
+                "str": 18,
+                "dex": 12,
+                "con": 16,
+                "int": 11,
+                "wis": 13,
+                "cha": 14,
+                "skills": "Athletics +6, Intimidation +4, Perception +3",
+                "actions": [
+                    {
+                        "name": "Iron Claw",
+                        "desc": "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 1d8 + 4 bludgeoning damage. On a critical hit, the target must succeed on a DC 14 Strength saving throw or be knocked prone."
+                    },
+                    {
+                        "name": "Longsword",
+                        "desc": "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 1d8 + 4 slashing damage (1d10 + 4 two-handed)."
+                    }
+                ],
+                "level": 4
+            }
+        }
+    ],
+    "locations": [
+        {
+            "name": "Chapter 1: The Journey Begins (Days 3 & 4)",
+            "type": "Environment",
+            "image": "/assets/campaign/Calimshan_adventure/images/desert_caravan.png",
+            "imageDescription": "A vibrant, bustling merchant caravan of camels and wooden wagons crossing a vast, golden sand desert under a blazing sun.",
+            "description": "**The Premise:** The campaign opens on the third day of travel from Memnon. The players have had two days to get a feel for the caravan's dynamics.\n\n**Read Aloud to Players:** The Calim Desert stretches out before you, an endless ocean of shimmering, golden dunes beneath a blazing sun. The rhythmic swaying of the camels and the creaking of merchant wagons have been your only companions for three days. You are traveling with Tariq's Golden Caravan, a sprawling entourage of merchants, mercenaries, and scholars heading toward the grand port city of Calimport. The heat is oppressive, but the promise of coin\u2014and adventure\u2014drives you forward.\n\nThe adventure begins on the trade route from Memnon to Calimport. The party has been hired as caravan guards/travelers for Master Merchant Tariq.\n\n**The Obsidian Scarab & The Scholar's Secret:** Early on the third day, a player spots an obsidian scarab half-buried in the sand. If they miss it, Kahla finds it and offers to buy it from the players (haggling up to 15 gold)."
+        },
+        {
+            "name": "Chapter 2: The Iron Oasis",
+            "type": "Environment",
+            "image": "/assets/campaign/Calimshan_adventure/images/desert_oasis.png",
+            "imageDescription": "A lush desert oasis with palm trees and glowing crystal-clear water, hidden among harsh sandy dunes at twilight.",
+            "description": "**Read Aloud:** After a week of sun-blasted travel, the sight of the Whispering Oasis seems like a hallucination. A lush crescent of date palms rises against the barren horizon, and the air suddenly turns cool and damp. At its center lies a crystal-clear lake mirroring the stars. But as Tariq's lead wagon pulls closer, the atmosphere shifts. The usual merchant tents are gone. In their place are heavy iron barricades and iron-shod wagons marked with a coiled serpent. Dozens of hardened guards in heavy leather and ringmail stand watch, staring coldly at the newcomers.\n\n---\n\n## The Iron Serpents\nThe Iron Serpent Caravan arrived a full day earlier. They are rested, their water stores are full, and they have claimed all the best ground. They transport raw iron, forged weapons, and a troop of sellswords headed for new contracts.\n\n**Caravan Master Vargus Krell (Half-Orc):** A massive man with a steel prosthetic claw replacing his left hand. He is a retired warlord turned logistics boss. He respects only strength and competence.\n\n---\n\n## Scene 1: Malik's Warning\nZara rides down with two guards to negotiate. Malik and his man ride back up, shaken.\n\n**Malik (panting):** 'Don't ride all the way down. It's the Iron Serpents. They refuse to share. Zara is furious. It's going to blow up. Be ready.'\n\nThe players follow Zara down and arrive at the confrontation.\n\n---\n\n## Scene 2: Confrontation at the Waterfront\n**Read Aloud:** You arrive just as the argument reaches its peak. Captain Zara sits tall on her horse, her wind-like hair whipping violently — a sign of her rising fury. She is flanked by one nervous guard. Before them stands a wall of Iron Serpent mercenaries. In their center stands Vargus Krell, his massive iron claw resting on a water barrel. He is not smiling.\n\n**Krell:** 'The water is for everyone. The shade is for those who arrived first. Keep your pack and your animals on the south side, away from my wagons. If one of your camels so much as sniffs my supplies, I cut its throat. And the same goes for you.'\n\n**Player Choices (DC checks):**\n- **De-escalation (DC 15 Persuasion):** 'Captain Zara, wait! Not here. We'll find another way.'\n- **Intimidation (DC 16):** 'If you start this, you bleed too. We're not just merchants.'\n- **Magical Distraction:** Use Druidcraft/Thaumaturgy for a dramatic effect.\n\n---\n\n## Scene 3: Zara's Challenge — The Rite of the Golden Blade\nZara calms, straightens, and invokes an ancient Calimshan military law.\n\n**Read Aloud:** Zara's hand leaves the sword hilt. She draws a deep, calm breath. The wind around her dies suddenly, leaving an eerie silence. She straightens in the saddle, looking less like a sellsword and more like a desert queen.\n\n**Zara (cold, formal voice):** 'You wear armor but speak like a vulture. If you do not respect the Merchant's Law, let us see if you remember the Warrior's Honor. I am Captain Zara Aloris, of the Seventh Wind's lineage. I demand your name, warlord. And with it, I invoke the Rite of the Golden Blade — a duel. Leader against leader. First blood decides the right to water.'\n\n**DM Note — Why Krell Accepts:** He doesn't care about honor laws. But refusing in front of his men looks weak. And defeating Zara publicly will crush the caravan's morale without a battle. He accepts because it's efficient.\n\n**Krell:** 'Your Golden Blades rusted away centuries ago, girl. But my name is Vargus Krell. And I accept. Not for your honor. But because I enjoy watching hope die. Dismount.'\n\n---\n\n## Scene 4: The Duel at Sunset\n**The Odds:** Krell is stronger than Zara. Without player help, he will likely win first blood.\n\n**Player Interventions (from outside the circle):**\n- **Druid — Buff Zara:** Cast Guidance subtly (DC 13 Sleight of Hand to hide it's magic).\n- **Druid — Distract Krell:** Druidcraft to blow sand in his eyes (gives Krell Disadvantage on one attack, DC 13 Deception to conceal).\n- **Cleric — Bless Zara:** Visible magic! Iron Serpents will cry 'Cheat!' — creates a new tense standoff.\n- **Cleric — Thaumaturgy:** Make Zara's scimitars look frightening (Advantage on Intimidation mid-fight).\n- **Rogue — Sabotage:** Sneak behind Krell's lines (DC 15 Stealth) to poison a water barrel or steal leverage.\n- **Rogue — Cheat:** Throw a stone at Krell's knee (DC 14 Sleight of Hand vs Perception). Success = Advantage for Zara. Failure = everyone sees it.\n\n**Outcome A — Zara Wins (with help):** Krell is furious but respects strength. He withdraws his men. 'The water is yours. For today.' He will despise the players forever. Zara is wounded but triumphant. The caravan gets the good campsite. Malik respects Zara more for standing up to Krell.\n\n**Outcome B — Krell Wins:** He batters Zara down, his iron claw tearing into her shoulder — a brutal, crushing wound. She screams, falls to one knee. Krell raises the bloody claw: 'FIRST BLOOD! The Iron Serpent has spoken!' The caravan must take the bad side of the oasis. Tariq is stressed: 'What safety can a crippled guard provide?'\n\n---\n\n## The Bad Campsite (If Krell Wins)\n**Read Aloud:** The south side of the oasis is a shallow swamp. The water is brown and stagnant, covered in a thick film of green algae. It reeks of rot. There are almost no trees, just twisted thorny bushes. When the sun sets, clouds of biting insects rise from the muck. The sound of hundreds of hands slapping at mosquitoes mixes with the mocking laughter drifting from the Iron Serpent camp across the water.\n\n**Mechanical Consequences:**\n- **No comfort:** Players sleeping without magical protection recover only half their Hit Dice on a Long Rest.\n- **Dirty water:** Must be boiled or magically purified. Drinking raw: DC 12 Con save or Poisoned 24h.\n- **Morale crash:** Disadvantage on all Charisma checks with caravan NPCs for 24 hours.\n\n---\n\n## Oasis Activities (Both Outcomes)\n- **Foraging (Druid):** DC 13 Survival → 1d4 Desert Aloe doses. The Druid also senses ancient, alien magic in the oasis water.\n- **Scouting (Rogue):** DC 13 Stealth → Overhear Kaelen arguing with Zara about 'the cursed path ahead.'\n- **Healing the Wounded (Cleric):** DC 10 Medicine → Earn respect. Advantage on all Cha checks with caravan guards for rest of trip.\n- **Gambling with Iron Serpents:** DC 14 Persuasion to join, then opposed rolls. Win trust = intel: 'City gates in Calimport are tighter than ever. They're searching for unlicensed mages.'\n- **Kahla's Fear:** Kahla hides in her wagon. She recognizes a bounty hunter among the Iron Serpents. Players must keep him away from her.\n\n---\n\n## Day 8 Morning: Departure Crisis\nTariq orders camp broken at dawn. The caravan must pass directly by the Iron Serpent camp — it's the only way out.\n\n**Krell's Checkpoint:** Krell steps into the road as the caravan tries to pass. He claims to smell 'something rotten — illegal alchemical supplies, or perhaps a fugitive.' He demands a full inspection.\n\n**Kahla's Desperate Plea:** She pulls a player aside: 'I lied. It's not just the Guild after me. It's Krell. I owe the Iron Serpents 500 gold from before I fled Calimport. If he sees me, he takes me — or takes Tariq's wagons as payment.'\n\n**Player Options to Avoid Inspection:**\n- **Deception (DC 16):** 'The smell? That's fermented shark meat for a sultan. Opening it ruins the value.'\n- **Persuasion/Bribe (DC 15):** 'A warlord like you has better things to do. Tariq offers 50 gold passage fee.' (Krell will haggle up.)\n- **Religious Fear (DC 17):** Use Thaumaturgy/Druidcraft + 'You've already shed blood in a sacred oasis. The god beneath the sands is awake. Delay us further and the desert will not let you reach Memnon alive.'\n\n**Success:** Krell lets them pass with contempt.\n**Partial Failure:** Krell inspects a different wagon (not Kahla's). Tariq loses cargo.\n**Critical Failure:** Krell finds Kahla. Kahla begs the players to light the frog-symbol barrel. The Phoenix Explosion begins.\n\n---\n\n## The Phoenix Explosion (If Kahla is Nearly Found)\n**Read Aloud:** You do as Kahla begged. A spark is all it takes. The world goes white. A high-frequency shriek tears the air apart. Behind you, where Kahla's wagon stood, an inferno is born. Out of the smoke rises a gigantic shape of roaring orange and blue chemical flame — a Phoenix, not of flesh, but of alchemist's fire. It screams — a sound of burning metal — and beats its wings, sending waves of liquid fire across the passage.\n\nThe Iron Serpent horses panic, throwing riders. Even Krell fights to control his mount. The alchemical fire burns impossibly hot, creating a barrier of molten glass across the only exit, buying the caravan 6-12 hours before pursuit is possible.\n\n**Consequences:** Kahla loses everything. The caravan flees in terror. They cannot return to the main road — Krell will come for blood."
+        },
+        {
+            "name": "Chapter 3: The Forge Decision",
+            "type": "Environment",
+            "image": "/assets/campaign/Calimshan_adventure/images/desert_ruins_16x9.png",
+            "imageDescription": "The caravan takes shelter in darkened ruins, the leadership debating the next route by flickering firelight.",
+            "description": "**The Situation:** Hours after the escape, the caravan halts in ancient ruins. The smoke column is still visible on the horizon. Krell's riders will recover. The main road to Calimport is suicide — bounty notices will reach the city gates before them.\n\n---\n\n## The Route Debate\nThree factions argue:\n\n**Malik argues SOUTH — The Anvil:**\n'Are you mad? Shadow Dunes? I've seen patrols of twenty men ride east and never come back. Not even their horses were found. We go South. The Anvil is hell on earth, but it's an honest hell I know. The hard clay is fast for wagons. Krell's horses will break their legs in the salt cracks. We hit the Coast Road and circle back north, far from Calimport.'\n\n**Salima argues EAST — The Shadow Dunes:**\n'The Shadow Dunes. The sand there is deep and treacherous. Compasses will not work. But deep within... Zaraqa. The Mirror-Oasis. A city older than Calimport. Those who live there do not welcome visitors, but they have walls, water, and the Iron Serpents will not venture there.'\n\n**Tariq and the Merchants — prefer South:**\nThey want to reach Calimport and civilization. South feels like moving toward the goal, not away from it.\n\n---\n\n## The Merchants' Offer\nIf the party agrees to go South through the Anvil toward Calimport, the merchants pool resources:\n\n**Starting offer: 500 gold per player.** Can be haggled:\n- DC 13 Persuasion → 750 gold each\n- DC 16 Persuasion → 1,000 gold each\n\nThis extends to Zara, Malik, and their remaining guards as well.\n\n---\n\n## Kaelen's Return\n**Read Aloud:** Just as the decision seems made, a figure detaches from the shadow of a ruined archway. Cloaks torn by thorns, face caked in dust. Eyes wild with manic light. It takes a moment to recognize him: Kaelen. The man Zara banished to die in the desert.\n\nZara's hand flies to her sword: 'You. You have forfeited your life by showing your face here.'\n\nKaelen ignores her. He looks past everyone — straight at Kahla: 'You have it, don't you? The scarab with the twisted symbols?'\n\n**Kaelen's Revelation:** 'I found it. A Ziggurat buried in the sand, at the edge of the Shadow Dunes. The entrance door has a depression — shaped exactly like the scarab. I felt the energy pulse from it. Ancient magic. Powerful magic. What lies inside could make us rich. It could give us power to crush ten Iron Serpents. But I cannot enter without the key. Give me the scarab — or come with me.'\n\n---\n\n## The Three-Way Choice\n\n**Option A — The Anvil (South):**\nFastest. Brutal heat, no water, no shade. Salt flats, ankhegs, scorpions. The merchants pay handsomely. Kaelen leaves in fury.\n\nIf the party goes to the Anvil, Kahla — having lost everything in the explosion, with nothing but arrest awaiting her in Calimshan — decides to leave the caravan and stay with Kaelen to seek the secrets of the Tomb.\n\n**Option B — The Shadow Dunes (East):**\nSlow, mystical, psychologically terrifying. Whispering sands, broken compasses. But hope of Zaraqa and water. Kahla comes along (she has nothing left and prefers mystery over arrest).\n\n**Option C — The Tomb (East, then detour):**\nFollow Kaelen directly. Highest risk, highest reward. Ancient magic, treasure, terrible danger. Kahla comes eagerly — she believes the Forgotten God's tomb holds lost alchemical secrets.\n\n---\n\n**DM Note:** Whichever path the party rejects, the storylines of the NPCs who go a different way can become future hooks. Kaelen and the Tomb will always be waiting."
+        },
+        {
+            "name": "Chapter 4: Into the Anvil",
+            "type": "Environment",
+            "image": "/assets/campaign/Calimshan_adventure/images/desert_ruins_16x9.png",
+            "imageDescription": "An endless flat expanse of cracked clay and blinding white salt under a merciless sun. No shade, no vegetation — just heat shimmer stretching to the horizon.",
+            "description": "**Read Aloud:** The world changes. Sand dunes flatten and vanish. Beneath the wheels is cracked, sun-baked clay and vast plains of blinding white salt. There is no vegetation. No shade. No oases. Just an endless, flat horizon shimmering in the heat. The sunrise is not beautiful; it is an assault. You can see for miles in every direction — and for miles, anyone can see you.\n\n---\n\n## Survival Mechanics\n- **Speed:** Wagons move faster on hard clay than soft sand. The caravan gains distance on Krell.\n- **Water Crisis:** Zero water sources. 100% dependent on reserves or magic (Create Water is essential). Running out means death in hours.\n- **Exposure:** No hiding places. Krell's scouts with magic or flying familiars can spot them from miles away.\n- **Salt Blindness:** Crossing salt flats at midday: Disadvantage on sight-based Perception for 1 hour.\n- **Cracked Ground:** Wagon wheels can break, horses can stumble into fissures (DC 12 Animal Handling to navigate safely).\n\n---\n\n## Threats\n- **Giant Scorpions** hiding under stone slabs\n- **Ankhegs** bursting up through the hardpan crust\n- **Bulettes** charging across the open ground\n- **A juvenile Blue Dragon** nesting in a rock formation (if you want to terrify them)\n\n---\n\n## The Ankheg Ambush (Event)\nThe ground gives way beneath Malik and Lars's horses. They plunge into an Ankheg nest. The horses cannot be saved. Lars is knocked unconscious, Malik breaks ribs and possibly his foot from the horse falling on him. Kahla is bitten nearly to death but stabilized by the adventurers.\n\n**Aftermath:** The caravan loses two war-horses and three fighters are out of commission. Speed drops. Tension rises. Krell is gaining on them.\n\n---\n\n## The March Continues\n**Read Aloud:** The wounded are loaded onto wagons. Every bump in the cracked earth sends jolts of pain through their bodies. The camels are nervous from the scent of Ankheg blood. You are thirsty, exhausted, and covered in dust and dried blood. But you are alive. And you are still heading toward Calimport and the promised gold.\n\n**DM Note:** The next days are a resource-management gauntlet — water rationing, medical checks to keep Malik/Lars/Kahla stable, and the constant fear that the slower pace lets Krell close the gap."
+        },
+        {
+            "name": "Part 5: The Abandoned Ruin & Disappearance",
+            "type": "Environment",
+            "image": "/assets/campaign/Calimshan_adventure/images/desert_ruins_16x9.png",
+            "imageDescription": "A half-buried ancient temple made of black basalt stone in the desert, with a dark, ominous staircase leading underground.",
+            "description": "**Read Aloud:** The winds howl like tortured spirits, whipping sand against the crumbling basalt walls of the ancient ruin. The caravan huddles together around crackling campfires. As the night deepens, the wind suddenly stops, leaving a suffocating, unnatural silence.\n\n**The Event:** When players wake up, Kaelen and two guards are gone, with no footprints leaving the ruins.\n- Perception/Investigation (DC 11) reveals scratch marks on the floor.\n- Characters close to the ground (Kobold/Lizardman) can easily spot a hidden pressure plate revealing a Secret Staircase spiraling down into darkness."
+        }
+    ],
+    "the_tomb": {
+        "name": "Part 4: Tomb of the Forgotten God",
+        "description": "Unlit, smelling of dry dust and ozone. Ceilings are 10 ft high. Since maps are provided externally, these rooms can be dropped onto any dungeon layout.",
+        "world_image": "/assets/campaign/Calimshan_adventure/images/desert_tomb_16x9.png",
+        "maps": [
+            "/assets/campaign/Calimshan_adventure/maps/webp/Tomb_entrance.webp",
+            "/assets/campaign/Calimshan_adventure/maps/webp/Tomb_chasm.webp",
+            "/assets/campaign/Calimshan_adventure/maps/webp/Tomb_Statue_exit.webp",
+            "/assets/campaign/Calimshan_adventure/maps/webp/oasis.webp",
+            "/assets/campaign/Calimshan_adventure/maps/webp/ruins.webp",
+            "/assets/campaign/Calimshan_adventure/maps/webp/calimport_docks.webp",
+            "/assets/campaign/Calimshan_adventure/maps/webp/calimpost_city_square.webp"
+        ],
+        "rooms": [
+            {
+                "name": "Room 1: The Antechamber of Sands",
+                "details": "Four statues of jackal-headed warriors hold empty stone bowls. A large stone door blocks the way. **The Trap:** Touching the door triggers a swinging scythe (+4 hit, 1d8 slashing). **Solution:** Place water, sand, blood, and gold in the bowls to open the door."
+            },
+            {
+                "name": "Room 2: The Skittering Hall",
+                "details": "Walls covered in hieroglyphs of a sun swallowed by a serpent. **Combat:** 3 Giant Fire Beetles and 1 Giant Centipede erupt from the sand. Use pillars for hiding and pack tactics!"
+            },
+            {
+                "name": "Room 3: The Altar of the Lost",
+                "details": "A cavernous room with a glowing obsidian altar. Kaelen and the guards are tied up. A Dust Mephit is trying to perform a ritual, and summons 2 Skeletons to protect it. **Hazards:** Moving faster than half speed requires DC 10 Acrobatics or fall prone."
+            }
+        ]
+    },
+    "tables": {
+        "random_events": [
+            "Heat Wave! Constitution saving throw (DC 10) or take 1 level of Exhaustion. Druid magic can grant advantage.",
+            "Broken Wagon: A wheel snaps. Tariq asks for help (DC 12 Athletics/Woodcarver's tools). Rogue/Kobold can snoop.",
+            "Sand Viper! 1 Poisonous Snake attacks a camel. Quick reaction needed.",
+            "Mirage: Illusion of a sparkling lake. DC 12 Investigation/Wisdom to realize it's fake.",
+            "Merchant Dispute: Argument over water rations. Mediate with DC 11 Persuasion/Intimidation.",
+            "Unearthed Relic: The wind uncovers an obsidian scarab (sells for 10gp, or trade to Kaelen for a minor potion)."
+        ],
+        "environmental_events": [
+            {
+                "name": "The Sandstorm (Day 4)",
+                "prediction": "Players can use survival skills, nature checks, or weather-predicting magic to see the storm coming.",
+                "consequences": "If they prepare, they can secure the animals, batten down the wagons, and weather the storm safely. If they fail to predict it, the caravan is battered, forcing them to lose an entire day repairing wagons and tracking down panicked camels, draining their water supplies."
+            }
+        ],
+        "sandstorm_events": [
+            "The storm is mild — visibility drops to 60 ft. No mechanical effect, but sand stings exposed skin and sets a tense mood.",
+            "Blinding Gale! Visibility drops to 10 ft. All ranged attacks and Perception checks have disadvantage for 1 hour.",
+            "Choking Dust! DC 12 Constitution save or gain 1 level of Exhaustion. Covering mouth and nose grants advantage on the save.",
+            "Lost Bearings! DC 13 Survival check or the caravan veers off course, losing half a day's travel and 1d4 water rations.",
+            "Wagon Damage! The storm batters a merchant wagon — DC 12 Athletics to hold it steady, or it overturns losing 1d4 supply crates. Tariq is furious.",
+            "Buried Trail! After the storm passes, the road is completely buried under dunes. DC 14 group Survival check to find the path — failure costs a full day of travel."
+        ],
+        "oasis_events": [
+            "Camel Conflict! One of Tariq's thirsty camels breaks free and charges through the Iron Serpent camp, toppling a spear rack. DC 13 Athletics to tackle it, or DC 15 Persuasion to calm the guards before they kill it.",
+            "Kahla's Panic! The alchemist refuses to leave her wagon. She's spotted a bounty hunter among the Iron Serpents. The players must keep him away from her.",
+            "Gambling at the Enemy Fire. DC 14 Persuasion to join the Iron Serpent soldiers' dice game. Winning their trust reveals intel about Calimport's tightened security.",
+            "The Whispering Water. At night, the oasis water hums with ancient magic. DC 11 Wisdom save or suffer feverish dreams of a golden city swallowed by sand — lose half Hit Dice recovery.",
+            "Brokk the Smith offers to repair or improve one weapon for 25gp (or free if impressed with DC 14 Religion/Nature check about dwarf metalworking gods).",
+            "Night Patrol — DC 14 Perception on watch reveals Kaelen sneaking out of camp to meet a dark-cloaked figure in the dunes. They exchange a small package before Kaelen hurries back."
+        ],
+        "duel_interventions": [
+            "Druid: Cast Guidance on Zara subtly (DC 13 Sleight of Hand). Gives Zara +1d4 on her next attack or save.",
+            "Druid: Druidcraft to blow sand into Krell's eyes (DC 13 Deception to conceal). Gives Krell Disadvantage on one attack.",
+            "Cleric: Cast Bless on Zara — visible magic! Iron Serpents cry 'Cheat!' Creates a dangerous standoff.",
+            "Cleric: Thaumaturgy to make Zara's scimitars glow (Advantage on Intimidation mid-fight to psych out Krell).",
+            "Rogue: Sneak behind Krell's lines (DC 15 Stealth) to poison a water barrel or steal leverage.",
+            "Rogue: Throw a stone at Krell's knee (DC 14 Sleight of Hand vs Perception). Success = Advantage for Zara. Failure = everyone sees it."
+        ],
+        "anvil_encounters": [
+            "Salt Blindness! The blinding white salt flats reflect the sun brutally. Disadvantage on sight-based Perception checks for 1 hour unless eyes are covered.",
+            "Cracked Ground! A wagon wheel catches in a deep fissure. DC 12 Athletics to free it, or DC 14 Survival to route around. Failure costs 2 hours.",
+            "Giant Scorpion! A massive scorpion lunges from beneath a stone slab. Combat encounter — it targets the weakest-looking animal first.",
+            "Water Rationing Crisis! The water stores are running lower than expected. The party must decide who drinks and who suffers — DC 13 group Survival check or lose 1 level of Exhaustion.",
+            "Dust Devil! A swirling column of hot air and sand tears through the caravan. DC 12 Dexterity save or take 1d6 bludgeoning damage and be blinded for 1 round.",
+            "Ankheg Tremors! The ground rumbles ominously. DC 14 Perception reveals bore-holes nearby. The party can choose to detour (lose 2 hours) or press through and risk an ambush."
+        ]
+    },
+    "items": [
+        {
+            "name": "Desert Aloe",
+            "type": "Consumable",
+            "rarity": "Common",
+            "value": "10 gp",
+            "description": "A thick, spiky leaf harvested from a rare desert succulent.",
+            "effect": "When applied directly to the skin during a short rest, this cooling gel restores an additional 1d4 Hit Points. Very effective against sun blisters and minor burns."
+        },
+        {
+            "name": "Jeweled Dagger of the Lost Altar",
+            "type": "Weapon (Dagger)",
+            "rarity": "Uncommon",
+            "value": "150 gp",
+            "description": "An ancient, masterfully crafted obsidian dagger with a large, glowing ruby set into the pommel. It radiates a faint necromantic aura.",
+            "effect": "You gain a +1 bonus to attack and damage rolls made with this magic weapon. Once per day, when you hit a creature with this dagger, you can cause the ruby to flash, dealing an extra 1d4 necrotic damage."
+        },
+        {
+            "name": "Obsidian Scarab",
+            "type": "Item (Artifact)",
+            "rarity": "Rare",
+            "value": "250 gp",
+            "image": "/assets/campaign/Calimshan_adventure/images/obsidian_scarab.png",
+            "description": "A mysterious ancient obsidian scarab artifact found in the desert sands, with glowing faint magical symbols inscribed on its carapace. It pulses with a golden and purple aura.",
+            "effect": "While holding the scarab, the bearer has advantage on History checks related to ancient Calimshan. It feels slightly warm to the touch and hums faintly when near other ancient relics."
+        }
+    ],
+    "lore": [
+        {
+            "title": "Calimshan: The Desert Empire",
+            "description": "Calimshan is a land of extreme wealth, ancient magic, and brutal deserts. Ruled from the sprawling, labyrinthine city of Calimport, the nation's culture is heavily influenced by its history of being ruled by Genies (Djinn and Efreet) thousands of years ago. The sands here are littered with the buried ruins of empires that have risen and fallen on the backs of magical hubris. To travel the Calim Desert is to brave scorching days, freezing nights, and ancient curses."
+        },
+        {
+            "title": "Memnon: The Garrison City",
+            "description": "The caravan's starting point. Memnon is a tough, militaristic city on the northern border of Calimshan. Constructed of dark basalt and red clay, it was originally founded by the Efreeti Lord Memnon. Today, it serves as the primary hub for mercenaries, soldiers, and merchants preparing to make the arduous journey south through the deep desert. It is a city where life is cheap, but water and steel are priceless."
+        },
+        {
+            "title": "The Anvil (Aambeos)",
+            "description": "The region south of the main trade route is called 'The Anvil' because the sun hammers down on the featureless landscape like a smith's hammer. It is a vast, flat expanse of cracked clay and blinding white salt flats. There is no vegetation, no shade, and no water. Creatures that survive here are hardened predators — Giant Scorpions, Ankhegs, and Bulettes. Military patrols avoid it. However, the hard ground allows faster wagon speed than soft sand, and tracking is difficult on stone and salt."
+        },
+        {
+            "title": "The Shadow Dunes & Zaraqa",
+            "description": "East of the trade routes lies a region where the sand is darker, almost ashen, and the air carries an oppressive silence broken only by sourceless whispers. Compasses spin uselessly, and even experienced navigators become hopelessly lost. Legend speaks of Zaraqa, the Mirror-Oasis — a city older than Calimport, hidden deep within the Shadow Dunes. Its inhabitants do not welcome outsiders, but the city has walls, fresh water, and ancient protections that deter even the boldest mercenary company."
+        },
+        {
+            "title": "The Iron Serpent Company",
+            "description": "A militant trade-and-mercenary conglomerate that operates across Calimshan. Led by Vargus Krell, they transport raw iron, weapons, and occasionally caged arena beasts. Unlike merchant caravans, they are a rolling fortress — disciplined, heavily armed, and feared. They also serve as moneylenders of last resort; those who default on Iron Serpent debts rarely survive to complain about it."
+        }
+    ],
+    "mechanics": {
+        "title": "Survival & Exhaustion",
+        "description": "The desert is as dangerous as any monster. Players must manage their resources carefully.",
+        "rules": [
+            {
+                "name": "The Heat Tax",
+                "description": "Exhaustion is a constant threat. Players who push themselves physically, travel outside the caravan's pace, or lack a mount/wagon must make additional Constitution saving throws to avoid Exhaustion."
+            },
+            {
+                "name": "The Oasis of Comfort",
+                "description": "Having access to clean water, plentiful food, and shade grants Advantage on Exhaustion checks."
+            },
+            {
+                "name": "Earning Respect",
+                "description": "If the players can sustain the caravan using survival skills (finding hidden springs) or magic (e.g., Create Food and Water, Goodberry), they instantly gain massive respect and political pull among the merchants and guards."
+            }
+        ]
+    }
+}

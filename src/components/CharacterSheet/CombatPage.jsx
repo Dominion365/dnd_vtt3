@@ -3,6 +3,7 @@ import { useGame } from '../../context/GameContext';
 import { getHPPercentage } from '../../utils/monsterDataParser';
 import { CONDITIONS, EXHAUSTION_LEVELS } from '../../utils/conditions';
 import { renderEntries, createRenderContext, parseInlineTags } from '../../utils/5etoolsRenderer';
+import DiceSVG from '../GauntletHUD/components/DiceSVG';
 import {
   SKILLS,
   calculateModifier,
@@ -398,18 +399,19 @@ const CombatPage = ({ template, instance, instanceId }) => {
                 )}
                 <div className="ability-actions">
                   <button
-                    className="roll-btn ability-check-btn"
+                    className="roll-btn ability-check-btn dice-svg-btn"
                     onClick={() => rollAbilityCheck(abilityNames[ability], data.modifier)}
                     title="Roll ability check"
                   >
-                    🎲
+                    <DiceSVG size={18} color="#ffd700" />
                   </button>
                   <button
-                    className={`roll-btn save-btn ${hasSaveProf ? 'proficient' : ''}`}
+                    className={`roll-btn save-btn dice-svg-btn ${hasSaveProf ? 'proficient' : ''}`}
                     onClick={() => rollSave(abilityNames[ability], ability, saveBonus)}
                     title={`Roll saving throw${hasSaveProf ? ' (proficient)' : ''}`}
                   >
-                    S
+                    <DiceSVG size={18} color={hasSaveProf ? '#64c8ff' : '#ffd700'} />
+                    <span className="save-label">S</span>
                   </button>
                 </div>
               </div>
@@ -663,14 +665,18 @@ const CombatPage = ({ template, instance, instanceId }) => {
           <h4>Conditions</h4>
           <div className="condition-pills">
             {CONDITIONS.map(condition => (
-              <button
-                key={condition.name}
-                className={`condition-pill ${hasCondition(condition.name) ? 'active' : ''}`}
-                onClick={() => toggleCondition(condition.name)}
-                title={condition.description}
-              >
-                {condition.name}
-              </button>
+              <div key={condition.name} className="condition-pill-wrapper">
+                <button
+                  className={`condition-pill ${hasCondition(condition.name) ? 'active' : ''}`}
+                  onClick={() => toggleCondition(condition.name)}
+                >
+                  {condition.name}
+                </button>
+                <div className="condition-tooltip">
+                  <div className="condition-tooltip-title">{condition.name}</div>
+                  <div className="condition-tooltip-text">{condition.description}</div>
+                </div>
+              </div>
             ))}
           </div>
         </div>

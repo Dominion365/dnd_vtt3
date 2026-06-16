@@ -371,7 +371,7 @@
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 12px;
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.6);
-  overflow: hidden;
+  overflow: visible;
 }
 
 /* Corner Positioning */
@@ -457,7 +457,23 @@
   line-height: 1.5;
   color: #c0c0c0;
   overflow-y: auto;
+  overflow-x: hidden;
   padding-right: 4px;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  user-select: text;
+  cursor: grab;
+  min-height: 80px;
+  max-height: 100%;
+}
+
+.backstory-text:active {
+  cursor: grabbing;
+}
+
+.backstory-text:focus {
+  outline: 2px solid rgba(155, 89, 182, 0.5);
+  outline-offset: 2px;
 }
 
 .backstory-text::-webkit-scrollbar {
@@ -472,6 +488,28 @@
 .backstory-text::-webkit-scrollbar-thumb {
   background: rgba(155, 89, 182, 0.4);
   border-radius: 2px;
+}
+
+/* Enhanced touch support for mobile devices */
+@media (hover: none) and (pointer: coarse) {
+  .backstory-text {
+    -webkit-overflow-scrolling: touch;
+    touch-action: manipulation;
+    padding-right: 8px;
+  }
+  
+  .backstory-text::-webkit-scrollbar {
+    width: 6px;
+  }
+}
+
+/* Ensure content is properly sized for scrolling */
+.backstory-text > * {
+  margin: 0;
+}
+
+.backstory-text p {
+  margin-bottom: 8px;
 }
 
 /* ============================================

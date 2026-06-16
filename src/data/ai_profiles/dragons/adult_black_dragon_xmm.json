@@ -1,0 +1,30 @@
+{
+  "id": "adult_black_dragon_xmm",
+  "name": "Adult Black Dragon",
+  "source": "XMM",
+  "type": "dragon",
+  "role": "boss",
+  "behavior_tree": "dragon_root_bt",
+  "weights": {
+    "damage": 2,
+    "survivability": 1.5,
+    "tactical": 1.5,
+    "risk": 0.5,
+    "resource": 1.5,
+    "positioning": 1.5,
+    "cohesion": 1,
+    "crowding": 1,
+    "control": 0
+  },
+  "tactics": {
+    "target_priorities": [
+      "closest"
+    ],
+    "retreat_threshold": 0.1,
+    "preferred_distance": 2,
+    "avoid_oas": false,
+    "hit_and_run": true,
+    "use_breath_weapon_optimally": true
+  },
+  "triggers": []
+}

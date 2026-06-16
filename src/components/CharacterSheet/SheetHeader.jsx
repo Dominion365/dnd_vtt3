@@ -247,8 +247,32 @@ const SheetHeader = ({ template, instance, displayName, onClose, onMinimize, onM
           wis: template.abilityScores?.wis?.score || 10,
           cha: template.abilityScores?.cha?.score || 10
         },
-        speed: template.speed?.walk || 30,
-        source: template.source
+        speed: template.speed?.walk || template.speed || 30,
+        source: template.source,
+        // Combat data for AI (CRITICAL - without these, AI falls back to generic "Strike")
+        actions: template.actions || template.action || [],
+        action: template.action || template.actions || [], // 5etools format
+        traits: template.traits || template.trait || [],
+        trait: template.trait || template.traits || [],
+        bonusActions: template.bonusActions || template.bonus || [],
+        bonus: template.bonus || template.bonusActions || [],
+        reactions: template.reactions || template.reaction || [],
+        reaction: template.reaction || template.reactions || [],
+        legendaryActions: template.legendaryActions || template.legendary || [],
+        legendary: template.legendary || template.legendaryActions || [],
+        spellcasting: template.spellcasting || [],
+        // Full ability scores object for AI calculations
+        abilityScores: template.abilityScores || {
+          str: { score: template.str || 10 },
+          dex: { score: template.dex || 10 },
+          con: { score: template.con || 10 },
+          int: { score: template.int || 10 },
+          wis: { score: template.wis || 10 },
+          cha: { score: template.cha || 10 }
+        },
+        abilities: template.abilities || template.abilityScores,
+        // Senses for perception/vision calculations
+        senses: template.senses || {}
       }
     };
     
@@ -284,6 +308,12 @@ const SheetHeader = ({ template, instance, displayName, onClose, onMinimize, onM
             draggable="true"
             onDragStart={handleDragStart}
             onDragEnd={handleDragEnd}
+            onTouchStart={(e) => {
+              // For touch devices, we'll use a different approach
+              // This could trigger a modal or special touch interaction
+              // For now, prevent default to avoid conflicts
+              e.preventDefault();
+            }}
             style={{ cursor: 'grab' }}
             title="Drag to map to spawn token"
           >
@@ -325,6 +355,10 @@ const SheetHeader = ({ template, instance, displayName, onClose, onMinimize, onM
         <button
           className="window-btn minimize-btn"
           onClick={onMinimize}
+          onTouchEnd={(e) => {
+            e.preventDefault();
+            onMinimize();
+          }}
           title="Minimize"
         >
           ─
@@ -332,6 +366,10 @@ const SheetHeader = ({ template, instance, displayName, onClose, onMinimize, onM
         <button
           className={`window-btn maximize-btn ${isMaximized ? 'maximized' : ''}`}
           onClick={onMaximize}
+          onTouchEnd={(e) => {
+            e.preventDefault();
+            onMaximize();
+          }}
           title={isMaximized ? "Restore" : "Maximize"}
         >
           {isMaximized ? '❐' : '□'}
@@ -339,6 +377,10 @@ const SheetHeader = ({ template, instance, displayName, onClose, onMinimize, onM
         <button
           className={`window-btn pin-btn ${isPinned ? 'pinned' : ''}`}
           onClick={onPin}
+          onTouchEnd={(e) => {
+            e.preventDefault();
+            onPin();
+          }}
           title={isPinned ? "Unpin" : "Pin on top"}
         >
           📌
@@ -346,6 +388,10 @@ const SheetHeader = ({ template, instance, displayName, onClose, onMinimize, onM
         <button
           className="window-btn close-btn"
           onClick={onClose}
+          onTouchEnd={(e) => {
+            e.preventDefault();
+            onClose();
+          }}
           title="Close sheet"
         >
           ✕

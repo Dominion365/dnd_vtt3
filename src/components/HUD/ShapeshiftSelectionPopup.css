@@ -1,0 +1,406 @@
+/**
+ * ShapeshiftSelectionPopup.css
+ * Styles for the shapeshift/transformation selection popup
+ */
+
+.shapeshift-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.shapeshift-popup {
+  position: fixed;
+  width: 500px;
+  max-height: 80vh;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  border-radius: 12px;
+  border: 2px solid #4a90e2;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), 0 0 20px rgba(74, 144, 226, 0.3);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  user-select: none;
+}
+
+.shapeshift-popup.flipped {
+  transform: rotate(180deg);
+}
+
+.shapeshift-popup.flipped * {
+  /* Content inside stays readable when popup is flipped */
+}
+
+/* Header */
+.shapeshift-header {
+  background: linear-gradient(90deg, #2d3a5c 0%, #1e2a45 100%);
+  padding: 12px 16px;
+  cursor: grab;
+  position: relative;
+  border-bottom: 1px solid rgba(74, 144, 226, 0.3);
+}
+
+.shapeshift-header:active {
+  cursor: grabbing;
+}
+
+.shapeshift-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.shapeshift-title h2 {
+  margin: 0;
+  color: #fff;
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+
+.shapeshift-icon {
+  font-size: 1.5rem;
+}
+
+.shapeshift-subtitle {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.85rem;
+  margin-top: 4px;
+}
+
+.shapeshift-close-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-size: 1.2rem;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.shapeshift-close-btn:hover {
+  background: rgba(255, 100, 100, 0.5);
+}
+
+/* Filters */
+.shapeshift-filters {
+  padding: 12px 16px;
+  background: rgba(0, 0, 0, 0.2);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.shapeshift-search {
+  width: 100%;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+  color: #fff;
+  font-size: 0.9rem;
+  margin-bottom: 8px;
+}
+
+.shapeshift-search::placeholder {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.shapeshift-search:focus {
+  outline: none;
+  border-color: #4a90e2;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.shapeshift-filter-row {
+  display: flex;
+  gap: 8px;
+}
+
+.shapeshift-filter-select {
+  flex: 1;
+  padding: 6px 10px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+  color: #fff;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.shapeshift-filter-select:focus {
+  outline: none;
+  border-color: #4a90e2;
+}
+
+.shapeshift-filter-select option {
+  background: #1a1a2e;
+  color: #fff;
+}
+
+/* Form List */
+.shapeshift-form-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 200px;
+  max-height: 300px;
+}
+
+.shapeshift-form-list::-webkit-scrollbar {
+  width: 8px;
+}
+
+.shapeshift-form-list::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 4px;
+}
+
+.shapeshift-form-list::-webkit-scrollbar-thumb {
+  background: rgba(74, 144, 226, 0.5);
+  border-radius: 4px;
+}
+
+.shapeshift-form-list::-webkit-scrollbar-thumb:hover {
+  background: rgba(74, 144, 226, 0.7);
+}
+
+.shapeshift-no-forms {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: rgba(255, 255, 255, 0.5);
+  font-style: italic;
+}
+
+/* Form Card */
+.shapeshift-form-card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 10px 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.shapeshift-form-card:hover {
+  background: rgba(74, 144, 226, 0.15);
+  border-color: rgba(74, 144, 226, 0.4);
+}
+
+.shapeshift-form-card.selected {
+  background: rgba(74, 144, 226, 0.25);
+  border-color: #4a90e2;
+  box-shadow: 0 0 12px rgba(74, 144, 226, 0.3);
+}
+
+.form-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.form-name {
+  font-weight: 600;
+  color: #fff;
+  font-size: 0.95rem;
+}
+
+.form-cr {
+  background: rgba(255, 200, 0, 0.2);
+  color: #ffc800;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.form-card-stats {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.form-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.form-stat .stat-label {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+}
+
+.form-stat .stat-value {
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.form-stat .stat-value.stat-better {
+  color: #4caf50;
+}
+
+.form-stat .stat-value.stat-worse {
+  color: #f44336;
+}
+
+.form-card-speed {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.8rem;
+}
+
+.speed-icon {
+  font-size: 0.9rem;
+}
+
+/* Preview Section */
+.shapeshift-preview {
+  padding: 12px 16px;
+  background: rgba(0, 0, 0, 0.3);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.shapeshift-preview h3 {
+  margin: 0 0 8px 0;
+  color: #4a90e2;
+  font-size: 1rem;
+}
+
+.preview-stats {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 10px;
+}
+
+.preview-stat-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.preview-label {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.85rem;
+}
+
+.preview-value {
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.preview-abilities {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ability-score {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.8);
+  font-weight: 500;
+}
+
+/* Action Buttons */
+.shapeshift-actions {
+  display: flex;
+  gap: 12px;
+  padding: 12px 16px;
+  background: rgba(0, 0, 0, 0.2);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.shapeshift-cancel-btn,
+.shapeshift-confirm-btn {
+  flex: 1;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.shapeshift-cancel-btn {
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.shapeshift-cancel-btn:hover {
+  background: rgba(255, 100, 100, 0.2);
+  border-color: rgba(255, 100, 100, 0.4);
+  color: #ff6b6b;
+}
+
+.shapeshift-confirm-btn {
+  background: linear-gradient(135deg, #4a90e2 0%, #357abd 100%);
+  color: #fff;
+  border: 1px solid rgba(74, 144, 226, 0.5);
+}
+
+.shapeshift-confirm-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, #5a9fe8 0%, #4589cc 100%);
+  box-shadow: 0 0 15px rgba(74, 144, 226, 0.4);
+}
+
+.shapeshift-confirm-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Footer */
+.shapeshift-footer {
+  padding: 8px 16px;
+  background: rgba(0, 0, 0, 0.3);
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.footer-info {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.75rem;
+  font-style: italic;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .shapeshift-popup {
+    width: 95%;
+    max-width: 400px;
+  }
+  
+  .shapeshift-filter-row {
+    flex-wrap: wrap;
+  }
+  
+  .shapeshift-filter-select {
+    flex: 1 1 45%;
+  }
+}

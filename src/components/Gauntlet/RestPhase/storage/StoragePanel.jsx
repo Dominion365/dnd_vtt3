@@ -6,6 +6,7 @@
  */
 
 import React, { useState, useRef } from 'react';
+import { useGame } from '../../../../context/GameContext';
 import { useGauntletOptional } from '../../../../context/GauntletContext';
 import {
   getStorageStats,
@@ -100,9 +101,13 @@ const StoragePanel = ({
   onClose,
   onPurchaseComplete
 }) => {
+  const { state: gameState, dispatch: gameDispatch } = useGame();
   const gauntlet = useGauntletOptional();
-  const { state, dispatch } = gauntlet || {};
   const [notification, setNotification] = useState(null);
+  
+  // Use gauntlet context if available, otherwise fall back to game context
+  const state = gauntlet?.state || gameState.gauntletState || {};
+  const dispatch = gauntlet?.dispatch || gameDispatch;
   
   // Get player storage
   const storage = state.playerStorage?.[characterId] || [];

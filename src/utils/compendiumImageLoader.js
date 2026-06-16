@@ -63,64 +63,64 @@ const loadImageIndex = async (category) => {
  */
 const generateFilenameVariations = (name) => {
   if (!name) return [''];
-  
+
   const variations = [];
-  
+
   // 1. Exact match (preserve original spacing and characters)
   variations.push(name);
-  
+
   // 1.1. Lowercase version for case-insensitive matching
   variations.push(name.toLowerCase());
-  
+
   // 2. Remove all spaces (e.g., "Holy Avenger" → "HolyAvenger")
   const noSpaces = name.replace(/\s/g, '');
   variations.push(noSpaces);
-  
+
   // 3. Remove apostrophes and quotes but keep spaces
   variations.push(name.replace(/['"`]/g, ''));
-  
+
   // 4. Remove all spaces, apostrophes, and quotes
   variations.push(name.replace(/['"`\s]/g, ''));
-  
+
   // 5. Handle " of " to "of" conversion (e.g., "Cloak of Invisibility" → "CloakofInvisibility")
   if (name.includes(' of ')) {
     variations.push(name.replace(/\s+of\s+/g, 'of').replace(/\s/g, ''));
   }
-  
+
   // 6. Handle special characters commonly found in D&D items
   const normalized = name
     .replace(/'/g, "'")  // Normalize apostrophes
     .replace(/"/g, '"')  // Normalize quotes
     .replace(/–/g, '-')  // Normalize dashes
     .replace(/—/g, '-');
-  
+
   if (normalized !== name) {
     variations.push(normalized);
     variations.push(normalized.replace(/\s/g, ''));
     variations.push(normalized.replace(/['"`\s]/g, ''));
   }
-  
+
   // 7. Handle parentheses - remove content in parentheses
   if (name.includes('(')) {
     const withoutParens = name.replace(/\s*\([^)]*\)/g, '').trim();
     variations.push(withoutParens);
     variations.push(withoutParens.replace(/\s/g, ''));
   }
-  
+
   // 8. Handle special suffixes (e.g., "+1", "+2", "+3")
   const withoutPlus = name.replace(/\s*\+\d+/g, '');
   if (withoutPlus !== name) {
     variations.push(withoutPlus);
     variations.push(withoutPlus.replace(/\s/g, ''));
   }
-  
+
   // 9. Preserve hyphens for names that contain them (fix for Shadar-kai, Yuan-ti, etc.)
   if (name.includes('-')) {
     // For names with hyphens, also add variation without character replacements
     // This preserves the original hyphenated name
     variations.push(name.replace(/['"`]/g, '').replace(/'/g, '').replace(/"/g, ''));
   }
-  
+
   // Remove duplicates while preserving order
   return [...new Set(variations)];
 };
@@ -134,10 +134,10 @@ const generateFilenameVariations = (name) => {
  */
 export const getCompendiumImageBySource = (itemName, sourceCode, category) => {
   if (!itemName || !sourceCode || !category) return null;
-  
+
   const variations = generateFilenameVariations(itemName);
   const firstVariation = variations[0];
-  
+
   return `${COMPENDIUM_IMAGE_BASE_PATH}/${category}/${sourceCode}/${firstVariation}.webp`;
 };
 
@@ -150,7 +150,7 @@ export const getCompendiumImageBySource = (itemName, sourceCode, category) => {
  */
 export const getCompendiumImageVariations = (itemName, sourceCode, category) => {
   if (!itemName || !sourceCode || !category) return [];
-  
+
   const variations = generateFilenameVariations(itemName);
   return variations.map(variation =>
     `${COMPENDIUM_IMAGE_BASE_PATH}/${category}/${sourceCode}/${variation}.webp`
@@ -165,10 +165,10 @@ export const getCompendiumImageVariations = (itemName, sourceCode, category) => 
  */
 export const getCompendiumImageFromIndex = async (itemName, category) => {
   if (!itemName || !category) return null;
-  
+
   const index = await loadImageIndex(category);
   const variations = generateFilenameVariations(itemName);
-  
+
   // Try each variation in the index
   for (const variation of variations) {
     if (index[variation] && index[variation].length > 0) {
@@ -177,7 +177,7 @@ export const getCompendiumImageFromIndex = async (itemName, category) => {
       return `${COMPENDIUM_IMAGE_BASE_PATH}/${category}/${index[variation][0]}`;
     }
   }
-  
+
   return null;
 };
 
@@ -208,18 +208,18 @@ const imageExists = async (url) => {
         'Expires': '0'
       }
     });
-    
+
     // Check if response is OK and content-type is an image
     const exists = response.ok && response.status >= 200 && response.status < 300;
-    
+
     // Cache the result (valid for a short time to prevent excessive requests)
     imageExistenceCache.set(url, exists);
-    
+
     // Set a timeout to remove the cache entry after 5 minutes to keep the cache fresh
     setTimeout(() => {
       imageExistenceCache.delete(url);
     }, 5 * 60 * 1000); // 5 minutes in milliseconds
-    
+
     return exists;
   } catch (error) {
     // Cache the failure result too to prevent repeated attempts
@@ -227,7 +227,7 @@ const imageExists = async (url) => {
     setTimeout(() => {
       imageExistenceCache.delete(url);
     }, 5 * 60 * 1000); // 5 minutes in milliseconds
-    
+
     // Silently handle network errors, 404s, etc.
     return false;
   }
@@ -242,14 +242,14 @@ const imageExists = async (url) => {
  */
 export const getCompendiumImageWithValidation = async (itemName, sourceCode, category) => {
   const variations = getCompendiumImageVariations(itemName, sourceCode, category);
-  
+
   for (const imagePath of variations) {
     const exists = await imageExists(imagePath);
     if (exists) {
       return imagePath;
     }
   }
-  
+
   return null;
 };
 
@@ -261,29 +261,30 @@ export const getCompendiumImageWithValidation = async (itemName, sourceCode, cat
  */
 export const getCompendiumImageWithFallback = async (item, category) => {
   if (!item || !category) return null;
-  
+
   try {
+    const lookupName = item.originalName || item.name;
     // Try getting image from index first (fastest and most reliable)
     // Return path directly without validation - let browser handle loading
-    const indexImage = await getCompendiumImageFromIndex(item.name, category);
+    const indexImage = await getCompendiumImageFromIndex(lookupName, category);
     if (indexImage) {
       return indexImage;
     }
-    
+
     // Try specific source if available (also without validation)
     if (item.source) {
-      const firstVariation = generateFilenameVariations(item.name)[0];
+      const firstVariation = generateFilenameVariations(lookupName)[0];
       if (firstVariation) {
         return `${COMPENDIUM_IMAGE_BASE_PATH}/${category}/${item.source}/${firstVariation}.webp`;
       }
     }
-    
+
     // For spells, try fallback icons only if no image index entry exists
     if (category === 'spells' && item.school) {
       const schoolImage = getMagicSchoolImage(item.school);
       if (schoolImage) return schoolImage;
     }
-    
+
     if (category === 'spells' && item.level !== undefined) {
       const tierImage = getSpellTierImage(item.level);
       if (tierImage) return tierImage;
@@ -291,7 +292,7 @@ export const getCompendiumImageWithFallback = async (item, category) => {
   } catch (error) {
     // Silently handle errors - image loading failures should not break the UI
   }
-  
+
   // No image found
   return null;
 };
@@ -369,14 +370,14 @@ const MAGIC_SCHOOL_IMAGES = {
  */
 export const getMagicSchoolImage = (school) => {
   if (!school) return null;
-  
+
   const schoolKey = school.toLowerCase();
   const imageFile = MAGIC_SCHOOL_IMAGES[schoolKey];
-  
+
   if (imageFile) {
     return `${ICON_BASE_PATH}/schools/${imageFile}`;
   }
-  
+
   return null;
 };
 
@@ -387,11 +388,11 @@ export const getMagicSchoolImage = (school) => {
  */
 export const getSpellTierImage = (level) => {
   if (level === undefined || level === null || level < 0 || level > 9) return null;
-  
+
   // Ensure level is within valid range and convert to appropriate filename
   const tierLevel = Math.min(9, Math.max(0, Math.floor(level)));
   const imageFile = `spell${tierLevel}.webp`;
-  
+
   return `${ICON_BASE_PATH}/spell-tiers/${imageFile}`;
 };
 
@@ -402,12 +403,12 @@ export const getSpellTierImage = (level) => {
  */
 export const getMagicIconImage = async (spell) => {
   if (!spell || !spell.name) return null;
-  
+
   // Create a combined search string from spell name and description
   const searchName = spell.name.toLowerCase();
   const searchDescription = (spell.description || spell.desc || '').toLowerCase();
   const combinedSearch = `${searchName} ${searchDescription}`;
-  
+
   // Define keyword mappings to magic icon categories
   const keywordMappings = [
     // Fire-related keywords
@@ -443,7 +444,7 @@ export const getMagicIconImage = async (spell) => {
     // Earth keywords
     { keywords: ['earth', 'stone', 'rock', 'mountain', 'crystal', 'gem', 'cave', 'ground', 'terrain', 'dirt'], category: 'earth' },
   ];
-  
+
   // Try to match keywords to find appropriate category
   for (const mapping of keywordMappings) {
     for (const keyword of mapping.keywords) {
@@ -456,7 +457,7 @@ export const getMagicIconImage = async (spell) => {
       }
     }
   }
-  
+
   // If no keyword matches, try to match based on school if available
   if (spell.school) {
     const schoolCategory = getSchoolBasedCategory(spell.school);
@@ -467,7 +468,7 @@ export const getMagicIconImage = async (spell) => {
       }
     }
   }
-  
+
   return null;
 };
 
@@ -481,14 +482,14 @@ const findMagicIconInCategory = async (category, spellName) => {
   // For now, we'll try to find a relevant image in the category by looking for files that might match
   // In a more advanced implementation, we might have an index of images per category
   // For now, we'll just return the first available image in the category that exists
-  
+
   try {
     // This would require a more sophisticated approach to actually check what files exist in each category
     // For now, we'll create a potential path and check if any image exists in that category
     // We'll try different image extensions to find what's available in the category
     const extensions = ['.webp', '.png', '.jpg', '.svg'];
     const categoryPath = `${ICON_BASE_PATH}/magic/${category}`;
-    
+
     // We'll try to fetch the directory contents to see what files exist
     // For now, we'll just try to find a common pattern or return a default approach
     // In a real implementation, we might have a manifest of available files per category
@@ -502,7 +503,7 @@ const findMagicIconInCategory = async (category, spellName) => {
       'effect',
       'icon'
     ];
-    
+
     for (const name of commonNames) {
       for (const ext of extensions) {
         const imagePath = `${categoryPath}/${name}${ext}`;
@@ -512,7 +513,7 @@ const findMagicIconInCategory = async (category, spellName) => {
         }
       }
     }
-    
+
     // If we can't find a specific match, try to get a generic image from the category
     // Since we can't easily list directory contents, we'll try a few common generic names
     const genericNames = ['effect', 'symbol', 'orb', 'icon', 'spell', 'magic'];
@@ -528,7 +529,7 @@ const findMagicIconInCategory = async (category, spellName) => {
   } catch (error) {
     // Silently handle errors
   }
-  
+
   return null;
 };
 
@@ -539,7 +540,7 @@ const findMagicIconInCategory = async (category, spellName) => {
  */
 const getSchoolBasedCategory = (school) => {
   if (!school) return null;
-  
+
   const schoolCategoryMap = {
     'evocation': 'fire',      // Evocation often involves fire/energy
     'abjuration': 'defensive', // Abjuration for protection
@@ -550,7 +551,7 @@ const getSchoolBasedCategory = (school) => {
     'divination': 'perception', // Divination for perception
     'transmutation': 'nature'   // Transmutation for nature/elemental changes
   };
-  
+
   const schoolKey = school.toLowerCase();
   return schoolCategoryMap[schoolKey] || null;
 };

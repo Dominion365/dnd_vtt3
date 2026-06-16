@@ -1,0 +1,314 @@
+/**
+ * SaveLoadMenu.css
+ * 
+ * Styles for the save/load modal in Gauntlet mode
+ */
+
+/* Overlay */
+.save-load-menu-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  animation: fadeIn 0.2s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Main Menu Container */
+.save-load-menu {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  border: 2px solid #4a4a6a;
+  border-radius: 12px;
+  padding: 24px;
+  min-width: 500px;
+  max-width: 700px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), 0 0 60px rgba(100, 100, 200, 0.1);
+  animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+  from { 
+    opacity: 0; 
+    transform: translateY(-20px) scale(0.95); 
+  }
+  to { 
+    opacity: 1; 
+    transform: translateY(0) scale(1); 
+  }
+}
+
+/* Header */
+.save-load-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.save-load-header h2 {
+  margin: 0;
+  color: #e0e0ff;
+  font-size: 1.5rem;
+  font-weight: 600;
+  text-shadow: 0 0 10px rgba(100, 100, 255, 0.3);
+}
+
+.save-load-header .close-btn {
+  background: rgba(255, 100, 100, 0.2);
+  border: 1px solid rgba(255, 100, 100, 0.3);
+  color: #ff8888;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 1.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.save-load-header .close-btn:hover {
+  background: rgba(255, 100, 100, 0.4);
+  transform: scale(1.1);
+}
+
+/* Error Display */
+.save-load-error {
+  background: rgba(255, 80, 80, 0.2);
+  border: 1px solid rgba(255, 80, 80, 0.4);
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  color: #ff9999;
+  font-size: 0.9rem;
+}
+
+/* Loading State */
+.save-load-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px;
+  color: #aaa;
+}
+
+.loading-spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid rgba(100, 100, 255, 0.2);
+  border-top-color: #6666ff;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 16px;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Save Slots Section */
+.save-slots-section {
+  margin-bottom: 16px;
+}
+
+.section-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #aabbcc;
+  margin: 0 0 10px 0;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Save Slots Container */
+.save-slots-container {
+  display: grid;
+  gap: 10px;
+}
+
+.save-slots-container.autosaves {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.save-slots-container.manual-saves {
+  grid-template-columns: repeat(2, 1fr);
+  max-height: 400px;
+  overflow-y: auto;
+  padding-right: 8px;
+}
+
+/* Scrollbar styling for manual saves */
+.save-slots-container.manual-saves::-webkit-scrollbar {
+  width: 6px;
+}
+
+.save-slots-container.manual-saves::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 3px;
+}
+
+.save-slots-container.manual-saves::-webkit-scrollbar-thumb {
+  background: rgba(100, 100, 150, 0.4);
+  border-radius: 3px;
+}
+
+.save-slots-container.manual-saves::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 100, 150, 0.6);
+}
+
+/* Save Name Input */
+.save-name-input-container {
+  margin-bottom: 20px;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.save-name-input-container label {
+  display: block;
+  color: #aaa;
+  font-size: 0.85rem;
+  margin-bottom: 8px;
+}
+
+.save-name-input-container input {
+  width: 100%;
+  padding: 10px 14px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+  color: #fff;
+  font-size: 1rem;
+  transition: all 0.2s ease;
+}
+
+.save-name-input-container input:focus {
+  outline: none;
+  border-color: #6666ff;
+  box-shadow: 0 0 8px rgba(100, 100, 255, 0.3);
+}
+
+.save-name-input-container input::placeholder {
+  color: #666;
+}
+
+/* Action Buttons */
+.save-load-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.save-load-actions button {
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-width: 120px;
+}
+
+.save-load-actions .cancel-btn {
+  background: rgba(100, 100, 100, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #ccc;
+}
+
+.save-load-actions .cancel-btn:hover {
+  background: rgba(100, 100, 100, 0.5);
+}
+
+.save-load-actions .save-btn {
+  background: linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%);
+  border: 1px solid rgba(76, 175, 80, 0.5);
+  color: white;
+  box-shadow: 0 2px 8px rgba(76, 175, 80, 0.3);
+}
+
+.save-load-actions .save-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(76, 175, 80, 0.4);
+}
+
+.save-load-actions .save-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.save-load-actions .load-btn {
+  background: linear-gradient(135deg, #2196F3 0%, #1565C0 100%);
+  border: 1px solid rgba(33, 150, 243, 0.5);
+  color: white;
+  box-shadow: 0 2px 8px rgba(33, 150, 243, 0.3);
+}
+
+.save-load-actions .load-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(33, 150, 243, 0.4);
+}
+
+.save-load-actions .load-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Warnings and Notices */
+.overwrite-warning {
+  text-align: center;
+  color: #ffaa00;
+  font-size: 0.85rem;
+  padding: 8px;
+  margin-top: 12px;
+  background: rgba(255, 170, 0, 0.1);
+  border-radius: 6px;
+}
+
+.autosave-notice {
+  text-align: center;
+  color: #88aaff;
+  font-size: 0.85rem;
+  padding: 8px;
+  margin-top: 12px;
+  background: rgba(100, 150, 255, 0.1);
+  border-radius: 6px;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .save-load-menu {
+    min-width: unset;
+    width: 95%;
+    padding: 16px;
+  }
+  
+  .save-load-header h2 {
+    font-size: 1.2rem;
+  }
+  
+  .save-load-actions {
+    flex-direction: column;
+  }
+  
+  .save-load-actions button {
+    width: 100%;
+  }
+}

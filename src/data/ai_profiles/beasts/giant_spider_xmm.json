@@ -1,0 +1,30 @@
+{
+  "id": "giant_spider_xmm",
+  "name": "Giant Spider",
+  "source": "XMM",
+  "type": "beast",
+  "role": "skirmisher",
+  "behavior_tree": "goblin_br_follow_attack_bt",
+  "weights": {
+    "damage": 1.2,
+    "survivability": 1.0,
+    "tactical": 1.4,
+    "risk": 1.0,
+    "resource": 1.0,
+    "positioning": 1.5,
+    "cohesion": 0.6,
+    "crowding": 0.4,
+    "control": 1.8
+  },
+  "tactics": {
+    "target_priorities": ["low_hp", "isolated", "closest"],
+    "retreat_threshold": 0.2,
+    "preferred_distance": 2,
+    "avoid_oas": true,
+    "grapple_focus": true,
+    "seek_flanking": false
+  },
+  "triggers": [
+    { "condition": "low_hp", "response": "retreat_and_hide" }
+  ]
+}

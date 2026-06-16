@@ -324,6 +324,7 @@
     0 0 20px rgba(255, 215, 0, 0.2);
   animation: slideInUp 0.4s ease-out;
   z-index: 8000;
+  pointer-events: auto; /* IMPORTANT: Enable clicks despite parent having pointer-events: none */
 }
 
 .tip-icon {
@@ -348,17 +349,109 @@
 }
 
 .tip-dismiss {
-  background: none;
-  border: none;
-  color: rgba(255, 255, 255, 0.5);
-  font-size: 1.2rem;
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: #fff;
+  font-size: 1rem;
   cursor: pointer;
-  padding: 5px;
-  transition: color 0.2s ease;
+  padding: 8px 12px;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+  margin-left: 10px;
+  flex-shrink: 0;
 }
 
 .tip-dismiss:hover {
+  background: rgba(255, 255, 255, 0.25);
+  border-color: rgba(255, 255, 255, 0.5);
+  transform: scale(1.05);
+}
+
+/* Enhanced close button for favor tips */
+.tutorial-contextual-tip.with-favor .tip-dismiss {
+  background: linear-gradient(135deg, rgba(255, 180, 0, 0.3), rgba(255, 140, 0, 0.2));
+  border-color: rgba(255, 180, 0, 0.5);
+  color: #ffd700;
+}
+
+.tutorial-contextual-tip.with-favor .tip-dismiss:hover {
+  background: linear-gradient(135deg, rgba(255, 180, 0, 0.5), rgba(255, 140, 0, 0.3));
+  border-color: rgba(255, 180, 0, 0.7);
+}
+
+/* Enhanced First Blood / Favor Tips */
+.tutorial-contextual-tip.with-favor {
+  max-width: 450px;
+  border-color: rgba(255, 180, 0, 0.7);
+  background: linear-gradient(135deg, rgba(40, 25, 10, 0.98), rgba(30, 20, 15, 0.98));
+  animation: slideInUp 0.4s ease-out, favorGlow 2s ease-in-out infinite;
+}
+
+.tip-character {
+  margin: 6px 0;
+}
+
+.tip-character-name {
   color: #fff;
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.tip-favor-section {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 180, 0, 0.3);
+}
+
+.tip-favor-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, rgba(255, 180, 0, 0.3), rgba(255, 140, 0, 0.2));
+  border: 1px solid rgba(255, 180, 0, 0.5);
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin-bottom: 8px;
+}
+
+.tip-favor-icon {
+  font-size: 1.4rem;
+}
+
+.tip-favor-dice {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #ffd700;
+  text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+}
+
+.tip-favor-result {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #4ade80;
+  margin-left: auto;
+  text-shadow: 0 0 8px rgba(74, 222, 128, 0.5);
+}
+
+.tip-favor-desc {
+  color: #b0a080;
+  font-size: 0.85rem;
+  font-style: italic;
+  margin: 0;
+}
+
+@keyframes favorGlow {
+  0%, 100% {
+    box-shadow: 
+      0 8px 32px rgba(0, 0, 0, 0.5),
+      0 0 20px rgba(255, 180, 0, 0.3);
+  }
+  50% {
+    box-shadow: 
+      0 8px 32px rgba(0, 0, 0, 0.5),
+      0 0 35px rgba(255, 180, 0, 0.5);
+  }
 }
 
 /* ========================================

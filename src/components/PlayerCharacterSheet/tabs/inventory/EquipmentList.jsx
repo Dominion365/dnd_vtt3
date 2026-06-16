@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useGame } from '../../../../context/GameContext';
 import CompendiumItemWindow from '../../../../components/Compendium/CompendiumItemWindow';
 import CharacterSelectionModal from '../../../shared/CharacterSelectionModal';
+import { getItemType, getEquipSlotForItem } from '../../../../utils/itemUtils';
 import '../../PCSheet.css';
 
 /**
@@ -41,7 +42,7 @@ const EquipmentList = ({ character, equipment, onEditItem }) => {
 
   const handleQuantityChange = (item, newQuantity) => {
     const quantity = Math.max(0, parseInt(newQuantity) || 0);
-    
+
     if (quantity === 0) {
       handleRemoveItem(item);
       return;
@@ -57,45 +58,14 @@ const EquipmentList = ({ character, equipment, onEditItem }) => {
     });
   };
 
-  // Equipment validation - matches requirements exactly
+  // Equipment validation - use shared utility logic
   const isEquippable = (item) => {
-    const equippableTypes = ['weapon', 'armor'];
-    const equippableSubtypes = ['ring', 'necklace', 'cloak', 'shield'];
-    const clothingTypes = ['clothing']; // Added clothing category
-    
-    return equippableTypes.includes(item.type) ||
-           equippableSubtypes.includes(item.subtype) ||
-           ['LA', 'MA', 'HA', 'S'].includes(item.type) || // Armor types
-           clothingTypes.includes(item.type) || // Clothing items
-           clothingTypes.includes(item.subtype); // Clothing subtypes
+    const type = getItemType(item);
+    return ['weapon', 'armor', 'shield', 'ring', 'wondrous'].includes(type);
   };
 
   const getEquipmentSlot = (item) => {
-    if (item.type === 'weapon' || ['LA', 'MA', 'HA', 'S'].includes(item.type)) {
-      // Determine weapon slot or armor type
-      if (item.properties && item.properties.includes('two-handed')) {
-        return 'mainHand';
-      }
-      return 'mainHand'; // Default to main hand for single weapons
-    }
-    
-    if (item.subtype === 'shield' || item.type === 'shield') {
-      return 'shield';
-    }
-    
-    if (item.subtype === 'ring') {
-      return character.equipment?.ring1 ? 'ring2' : 'ring1';
-    }
-    
-    if (item.subtype === 'necklace') {
-      return 'necklace';
-    }
-    
-    if (item.subtype === 'cloak') {
-      return 'cloak';
-    }
-    
-    return null;
+    return getEquipSlotForItem(item);
   };
 
   const handleEquipItem = (item) => {
@@ -134,29 +104,22 @@ const EquipmentList = ({ character, equipment, onEditItem }) => {
     setShowCharacterModal(true);
   };
 
-  const handleCharacterSelect = (targetCharacter) => {
+  const handleCharacterSelect = (targetCharacter, quantity) => {
     if (!itemToGive) return;
 
-    // Remove from current character
+    // Use TRANSFER_ITEM action for consistency and partial quantity support
     dispatch({
-      type: 'REMOVE_INVENTORY_ITEM',
+      type: 'TRANSFER_ITEM',
       payload: {
-        characterId: character.id,
-        itemId: itemToGive.id
+        fromId: character.id,
+        toId: targetCharacter.id,
+        itemId: itemToGive.id,
+        quantity: quantity
       }
     });
 
-    // Add to target character
-    dispatch({
-      type: 'ADD_INVENTORY_ITEM',
-      payload: {
-        characterId: targetCharacter.id,
-        item: itemToGive
-      }
-    });
+    console.log(`Gave ${quantity > 1 ? `x${quantity} ` : ''}${itemToGive.name} from ${character.name} to ${targetCharacter.name}`);
 
-    console.log(`Gave ${itemToGive.name} from ${character.name} to ${targetCharacter.name}`);
-    
     setShowCharacterModal(false);
     setItemToGive(null);
   };
@@ -183,7 +146,7 @@ const EquipmentList = ({ character, equipment, onEditItem }) => {
   const handleViewInfo = (item) => {
     // Use original compendium data if available for full information display
     let itemData = item;
-    
+
     // For aggregated items in non-edit mode, get the original data from the first instance
     if (item.instances && item.instances.length > 0) {
       itemData = item.instances[0]._compendiumSource?.original || item.instances[0];
@@ -191,13 +154,13 @@ const EquipmentList = ({ character, equipment, onEditItem }) => {
       // For individual items, use the original compendium data if available
       itemData = item._compendiumSource?.original || item;
     }
-    
+
     setSelectedItem(itemData);
   };
 
   const aggregateEquipmentByName = (equipment) => {
     const aggregated = {};
-    
+
     equipment.forEach(item => {
       const key = `${item.name}-${item.type}-${item.subtype || ''}`;
       if (!aggregated[key]) {
@@ -213,7 +176,7 @@ const EquipmentList = ({ character, equipment, onEditItem }) => {
         aggregated[key].totalWeight += (item.weight || 0) * (item.quantity || 1);
       }
     });
-    
+
     return Object.values(aggregated);
   };
 
@@ -225,18 +188,21 @@ const EquipmentList = ({ character, equipment, onEditItem }) => {
     );
   }
 
-  const displayItems = isEditMode ? equipment : aggregateEquipmentByName(equipment);
+  const inventoryEquipment = equipment.filter(item => !item.equipped);
+  const displayItems = isEditMode ? inventoryEquipment : aggregateEquipmentByName(inventoryEquipment);
 
   const handleDragStart = (e, item) => {
-    let dragItem;
-    if (isEditMode) {
-      dragItem = item;
-    } else {
-      // For aggregated items, drag the first instance
-      dragItem = item.instances && item.instances.length > 0 ? item.instances[0] : item;
-    }
-    e.dataTransfer.setData('application/json', JSON.stringify(dragItem));
-    e.dataTransfer.effectAllowed = 'move';
+    // If it's an aggregated item, use the first instance for the drag data
+    const dragItem = item.isAggregated ? item.instances[0] : item;
+
+    const payload = {
+      type: 'INVENTORY_ITEM',
+      data: dragItem
+    };
+    const payloadString = JSON.stringify(payload);
+
+    // Set global data for robustness
+    window.globalDragData = payloadString;
   };
 
   return (
@@ -273,22 +239,30 @@ const EquipmentList = ({ character, equipment, onEditItem }) => {
               <div className="pc-equipment-expand-icon">
                 {isExpanded ? '▼' : '▶'}
               </div>
-              
-              {isEditMode && (
-                <div className="pc-equipment-stats">
-                  <span className="pc-equipment-quantity">
-                    Qty:
-                    <input
-                      type="number"
-                      className="pc-equipment-quantity-input"
-                      value={quantity}
-                      onChange={(e) => handleQuantityChange(item, e.target.value)}
-                      min="0"
-                      onClick={(e) => e.stopPropagation()}
-                    />
-                  </span>
+
+              <div className="pc-equipment-stats">
+                <div className="pc-item-quantity-controls">
+                  <button
+                    className="pc-quantity-btn"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleQuantityChange(item, quantity - 1);
+                    }}
+                  >
+                    -
+                  </button>
+                  <span className="pc-quantity-display">x{quantity}</span>
+                  <button
+                    className="pc-quantity-btn"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleQuantityChange(item, quantity + 1);
+                    }}
+                  >
+                    +
+                  </button>
                 </div>
-              )}
+              </div>
             </div>
 
             {isExpanded && (
@@ -372,6 +346,7 @@ const EquipmentList = ({ character, equipment, onEditItem }) => {
           onClose={handleCloseCharacterModal}
           title="Give Item"
           message="Choose which character should receive this item:"
+          maxQuantity={itemToGive?.quantity || 1}
         />
       )}
 
@@ -387,14 +362,14 @@ const EquipmentList = ({ character, equipment, onEditItem }) => {
               <p className="pc-confirm-warning">This action cannot be undone.</p>
             </div>
             <div className="pc-dialog-footer">
-              <button 
-                className="pc-dialog-btn pc-dialog-btn-secondary" 
+              <button
+                className="pc-dialog-btn pc-dialog-btn-secondary"
                 onClick={() => setShowDeleteConfirm(null)}
               >
                 Cancel
               </button>
-              <button 
-                className="pc-dialog-btn pc-dialog-btn-danger" 
+              <button
+                className="pc-dialog-btn pc-dialog-btn-danger"
                 onClick={() => {
                   handleRemoveItem(showDeleteConfirm);
                   setShowDeleteConfirm(null);

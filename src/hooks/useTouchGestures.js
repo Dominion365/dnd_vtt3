@@ -46,8 +46,18 @@ export const useTouchGestures = ({
   doubleTapDelay = 300,
   swipeThreshold = 50,
   tapThreshold = 10,
-  hapticFeedback = true
+  hapticFeedback = true,
+  settings = {}
 }) => {
+  // Apply sensitivity scaling (higher sensitivity = lower thresholds)
+  const sensitivity = settings?.touchSensitivity ?? 1.0;
+  const actualTapThreshold = tapThreshold / sensitivity;
+  const actualSwipeThreshold = swipeThreshold / sensitivity;
+  const actualTapDuration = 300 * sensitivity; // Higher sensitivity allows for slightly longer taps? Or shorter? 
+  // Let's stick to distance thresholds mostly.
+
+  const isHapticEnabled = hapticFeedback && (settings?.hapticFeedbackEnabled !== false);
+  const globalHapticIntensity = settings?.hapticIntensity ?? 0.5;
   // Refs for tracking touch state
   const touchStateRef = useRef({
     isActive: false,
@@ -62,7 +72,7 @@ export const useTouchGestures = ({
     longPressTriggered: false,
     touchHistory: []
   });
-  
+
   const longPressTimerRef = useRef(null);
   const doubleTapTimerRef = useRef(null);
 
@@ -99,13 +109,13 @@ export const useTouchGestures = ({
   // Handle touch start
   const handleTouchStart = useCallback((e) => {
     if (!enabled) return;
-    
+
     const touches = getTouchPoints(e);
     if (touches.length === 0) return;
-    
+
     const primaryTouch = touches[0];
     const now = Date.now();
-    
+
     touchStateRef.current.isActive = true;
     touchStateRef.current.startTime = now;
     touchStateRef.current.startPoint = {
@@ -117,7 +127,7 @@ export const useTouchGestures = ({
     touchStateRef.current.hasMoved = false;
     touchStateRef.current.longPressTriggered = false;
     touchStateRef.current.touchHistory = [touchStateRef.current.startPoint];
-    
+
     // Handle pinch start (2+ touches)
     if (touches.length >= 2) {
       touchStateRef.current.isPinching = true;
@@ -125,15 +135,15 @@ export const useTouchGestures = ({
       clearTimers(); // Cancel long press during pinch
     } else {
       touchStateRef.current.isPinching = false;
-      
+
       // Start long press timer
       longPressTimerRef.current = setTimeout(() => {
         if (touchStateRef.current.isActive && !touchStateRef.current.hasMoved) {
           touchStateRef.current.longPressTriggered = true;
-          if (hapticFeedback) {
+          if (isHapticEnabled && settings?.gestureLongPressEnabled !== false) {
             triggerHaptic('medium');
           }
-          if (onLongPress) {
+          if (onLongPress && settings?.gestureLongPressEnabled !== false) {
             onLongPress({
               x: touchStateRef.current.startPoint.x,
               y: touchStateRef.current.startPoint.y,
@@ -144,7 +154,7 @@ export const useTouchGestures = ({
         }
       }, longPressDelay);
     }
-    
+
     if (onTouchStart) {
       onTouchStart({
         touches,
@@ -157,43 +167,43 @@ export const useTouchGestures = ({
   // Handle touch move
   const handleTouchMove = useCallback((e) => {
     if (!enabled || !touchStateRef.current.isActive) return;
-    
+
     const touches = getTouchPoints(e);
     if (touches.length === 0) return;
-    
+
     const primaryTouch = touches[0];
     const state = touchStateRef.current;
     const now = Date.now();
-    
+
     // Update current point
     state.currentPoint = {
       x: primaryTouch.x,
       y: primaryTouch.y,
       timestamp: now
     };
-    
+
     // Add to touch history for velocity calculation
     state.touchHistory.push(state.currentPoint);
     if (state.touchHistory.length > 10) {
       state.touchHistory.shift();
     }
-    
+
     // Check if moved beyond tap threshold
     if (!state.hasMoved && state.startPoint) {
       const deltaX = Math.abs(primaryTouch.x - state.startPoint.x);
       const deltaY = Math.abs(primaryTouch.y - state.startPoint.y);
-      if (deltaX > tapThreshold || deltaY > tapThreshold) {
+      if (deltaX > actualTapThreshold || deltaY > actualTapThreshold) {
         state.hasMoved = true;
         clearTimers(); // Cancel long press if moved
       }
     }
-    
+
     // Handle pinch gesture
-    if (touches.length >= 2 && state.initialPinchData) {
+    if (touches.length >= 2 && state.initialPinchData && settings?.gesturePinchEnabled !== false) {
       state.isPinching = true;
       const currentPinchData = calculatePinchData(touches);
       const scale = calculatePinchScale(state.initialPinchData, currentPinchData);
-      
+
       if (onPinch) {
         onPinch({
           scale,
@@ -207,7 +217,7 @@ export const useTouchGestures = ({
       // Handle pan gesture
       const deltaX = primaryTouch.x - state.startPoint.x;
       const deltaY = primaryTouch.y - state.startPoint.y;
-      
+
       onPan({
         deltaX,
         deltaY,
@@ -223,13 +233,13 @@ export const useTouchGestures = ({
   // Handle touch end
   const handleTouchEnd = useCallback((e) => {
     if (!enabled || !touchStateRef.current.isActive) return;
-    
+
     const state = touchStateRef.current;
     const now = Date.now();
     const duration = now - state.startTime;
-    
+
     clearTimers();
-    
+
     // Get the end point from changedTouches
     let endPoint = state.currentPoint;
     if (e.changedTouches && e.changedTouches.length > 0) {
@@ -240,7 +250,7 @@ export const useTouchGestures = ({
         timestamp: now
       };
     }
-    
+
     // Skip gesture detection if long press was triggered
     if (state.longPressTriggered) {
       resetTouchState();
@@ -249,7 +259,7 @@ export const useTouchGestures = ({
       }
       return;
     }
-    
+
     // Skip gesture detection if was pinching
     if (state.isPinching) {
       resetTouchState();
@@ -258,16 +268,16 @@ export const useTouchGestures = ({
       }
       return;
     }
-    
+
     // Check for swipe
     if (state.hasMoved && state.startPoint && endPoint) {
       const swipeData = calculateSwipeData(state.startPoint, endPoint, duration);
-      
-      if (swipeData.distance >= swipeThreshold && swipeData.velocity > 0.3) {
-        if (hapticFeedback) {
+
+      if (swipeData.distance >= actualSwipeThreshold && swipeData.velocity > 0.3) {
+        if (isHapticEnabled && settings?.gestureSwipeEnabled !== false) {
           triggerHaptic('light');
         }
-        if (onSwipe) {
+        if (onSwipe && settings?.gestureSwipeEnabled !== false) {
           onSwipe({
             direction: swipeData.direction,
             distance: swipeData.distance,
@@ -285,22 +295,22 @@ export const useTouchGestures = ({
         return;
       }
     }
-    
+
     // Check for tap
     if (!state.hasMoved && duration < 300) {
       const timeSinceLastTap = now - state.lastTapTime;
       const lastTapPoint = state.lastTapPoint;
-      
+
       // Check for double tap
       if (lastTapPoint && timeSinceLastTap < doubleTapDelay) {
         const distanceFromLastTap = Math.sqrt(
           Math.pow(endPoint.x - lastTapPoint.x, 2) +
           Math.pow(endPoint.y - lastTapPoint.y, 2)
         );
-        
-        if (distanceFromLastTap < 30) {
+
+        if (distanceFromLastTap < 30 && settings?.gestureDoubleTapEnabled !== false) {
           // Double tap detected
-          if (hapticFeedback) {
+          if (isHapticEnabled) {
             triggerHaptic('light');
           }
           if (onDoubleTap) {
@@ -320,15 +330,15 @@ export const useTouchGestures = ({
           return;
         }
       }
-      
+
       // Single tap - wait for potential double tap
       state.lastTapTime = now;
       state.lastTapPoint = endPoint;
-      
+
       if (onDoubleTap) {
         // If double tap handler exists, delay single tap
         doubleTapTimerRef.current = setTimeout(() => {
-          if (hapticFeedback) {
+          if (isHapticEnabled) {
             triggerHaptic('selection');
           }
           if (onTap) {
@@ -342,7 +352,7 @@ export const useTouchGestures = ({
         }, doubleTapDelay);
       } else {
         // No double tap handler, trigger single tap immediately
-        if (hapticFeedback) {
+        if (isHapticEnabled) {
           triggerHaptic('selection');
         }
         if (onTap) {
@@ -355,11 +365,11 @@ export const useTouchGestures = ({
         }
       }
     }
-    
+
     if (onTouchEnd) {
       onTouchEnd({ wasTap: !state.hasMoved, originalEvent: e });
     }
-    
+
     // Reset state but preserve tap timing for double tap detection
     touchStateRef.current.isActive = false;
     touchStateRef.current.hasMoved = false;
@@ -380,14 +390,14 @@ export const useTouchGestures = ({
   useEffect(() => {
     const element = containerRef?.current;
     if (!element || !enabled) return;
-    
+
     const passiveOptions = getPassiveOptions(false);
-    
+
     element.addEventListener('touchstart', handleTouchStart, passiveOptions);
     element.addEventListener('touchmove', handleTouchMove, passiveOptions);
     element.addEventListener('touchend', handleTouchEnd, passiveOptions);
     element.addEventListener('touchcancel', handleTouchCancel, passiveOptions);
-    
+
     return () => {
       element.removeEventListener('touchstart', handleTouchStart);
       element.removeEventListener('touchmove', handleTouchMove);
@@ -422,26 +432,26 @@ export const useSwipeNavigation = ({
 }) => {
   const startX = useRef(null);
   const currentX = useRef(null);
-  
+
   const onTouchStart = useCallback((e) => {
     if (!enabled) return;
     const touch = e.touches[0];
     startX.current = touch.clientX;
     currentX.current = touch.clientX;
   }, [enabled]);
-  
+
   const onTouchMove = useCallback((e) => {
     if (!enabled || startX.current === null) return;
     const touch = e.touches[0];
     currentX.current = touch.clientX;
   }, [enabled]);
-  
+
   const onTouchEnd = useCallback((e) => {
     if (!enabled || startX.current === null) return;
-    
+
     const deltaX = currentX.current - startX.current;
     const absDelta = Math.abs(deltaX);
-    
+
     if (absDelta >= threshold) {
       if (deltaX > 0 && currentIndex > 0) {
         // Swipe right - go to previous
@@ -453,11 +463,11 @@ export const useSwipeNavigation = ({
         onIndexChange(currentIndex + 1);
       }
     }
-    
+
     startX.current = null;
     currentX.current = null;
   }, [enabled, threshold, currentIndex, items.length, hapticFeedback, onIndexChange]);
-  
+
   return {
     onTouchStart,
     onTouchMove,
@@ -478,11 +488,11 @@ export const useSwipeToClose = ({
 }) => {
   const startPoint = useRef(null);
   const currentOffset = useRef(0);
-  
+
   const getRelevantCoord = useCallback((touch, dir) => {
     return (dir === 'up' || dir === 'down') ? touch.clientY : touch.clientX;
   }, []);
-  
+
   const onTouchStart = useCallback((e) => {
     if (!enabled) return;
     const touch = e.touches[0];
@@ -492,17 +502,17 @@ export const useSwipeToClose = ({
     };
     currentOffset.current = 0;
   }, [enabled]);
-  
+
   const onTouchMove = useCallback((e) => {
     if (!enabled || !startPoint.current) return;
-    
+
     const touch = e.touches[0];
     const deltaX = touch.clientX - startPoint.current.x;
     const deltaY = touch.clientY - startPoint.current.y;
-    
+
     let offset = 0;
     let isCorrectDirection = false;
-    
+
     switch (direction) {
       case 'down':
         offset = Math.max(0, deltaY);
@@ -521,7 +531,7 @@ export const useSwipeToClose = ({
         isCorrectDirection = deltaX < 0;
         break;
     }
-    
+
     if (isCorrectDirection) {
       currentOffset.current = offset;
       if (onSwipeProgress) {
@@ -529,10 +539,10 @@ export const useSwipeToClose = ({
       }
     }
   }, [enabled, direction, threshold, onSwipeProgress]);
-  
+
   const onTouchEnd = useCallback((e) => {
     if (!enabled || !startPoint.current) return;
-    
+
     if (currentOffset.current >= threshold) {
       if (hapticFeedback) triggerHaptic('light');
       if (onClose) onClose();
@@ -540,11 +550,11 @@ export const useSwipeToClose = ({
       // Reset progress
       onSwipeProgress(0, 0);
     }
-    
+
     startPoint.current = null;
     currentOffset.current = 0;
   }, [enabled, threshold, hapticFeedback, onClose, onSwipeProgress]);
-  
+
   return {
     onTouchStart,
     onTouchMove,

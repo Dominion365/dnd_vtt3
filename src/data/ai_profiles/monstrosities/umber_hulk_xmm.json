@@ -1,0 +1,29 @@
+{
+  "id": "umber_hulk_xmm",
+  "name": "Umber Hulk",
+  "source": "XMM",
+  "type": "monstrosity",
+  "role": "brute",
+  "behavior_tree": "goblin_br_follow_attack_bt",
+  "weights": {
+    "damage": 1.8,
+    "survivability": 1.2,
+    "tactical": 1.6,
+    "risk": 0.8,
+    "resource": 1.2,
+    "positioning": 1.4,
+    "cohesion": 0.5,
+    "crowding": 0.4,
+    "control": 2.0
+  },
+  "tactics": {
+    "target_priorities": ["isolated", "closest", "low_hp"],
+    "retreat_threshold": 0.1,
+    "preferred_distance": 1,
+    "avoid_oas": false,
+    "seek_flanking": true
+  },
+  "triggers": [
+    { "condition": "attacked_melee", "response": "increase_aggression" }
+  ]
+}
