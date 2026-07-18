@@ -248,7 +248,10 @@ export const combatCoreReducer = (state, action) => {
       // Set initiative order from initiative rolls
       const firstEntity = action.payload[0];
       // Use effective speed accounting for encumbrance
-      const firstMovementMax = calculateEffectiveSpeed(firstEntity) || 30;
+      const firstSpeedEntity = state.playerCharacters?.get?.(firstEntity?.id) || firstEntity;
+      const firstSpeedBonus = (firstSpeedEntity?.statusEffects || [])
+        .reduce((total, effect) => total + (Number(effect?.modifiers?.speedBonus) || 0), 0);
+      const firstMovementMax = (calculateEffectiveSpeed(firstEntity) || 30) + firstSpeedBonus;
 
       return {
         ...state,
@@ -288,7 +291,10 @@ export const combatCoreReducer = (state, action) => {
       const targetEntity = state.turnOrder[targetIndex];
       const autoSelectChar = targetEntity?.isPlayer ? targetEntity : state.selectedChar;
       // Use effective speed accounting for encumbrance
-      const targetMovementMax = calculateEffectiveSpeed(targetEntity) || 30;
+      const targetSpeedEntity = state.playerCharacters?.get?.(targetEntity?.id) || targetEntity;
+      const targetSpeedBonus = (targetSpeedEntity?.statusEffects || [])
+        .reduce((total, effect) => total + (Number(effect?.modifiers?.speedBonus) || 0), 0);
+      const targetMovementMax = (calculateEffectiveSpeed(targetEntity) || 30) + targetSpeedBonus;
 
       return {
         ...state,
@@ -336,17 +342,32 @@ export const combatCoreReducer = (state, action) => {
     case 'ADVANCE_TURN': {
       const currentEntity = state.turnOrder[state.currentTurnIndex];
       const nextIndex = (state.currentTurnIndex + 1) % state.turnOrder.length;
-      const nextEntity = state.turnOrder[nextIndex];
+      let nextEntity = state.turnOrder[nextIndex];
+      const pendingStrongholdRevive = nextEntity?.pendingStrongholdRevive;
+      if (pendingStrongholdRevive) {
+        const maxHp = nextEntity.maxHp ?? nextEntity.hitPoints?.max ?? 1;
+        const revivedHp = Math.max(1, Math.ceil(maxHp * pendingStrongholdRevive.hpPercent));
+        nextEntity = {
+          ...nextEntity,
+          hp: revivedHp,
+          hitPoints: nextEntity.hitPoints ? { ...nextEntity.hitPoints, current: revivedHp } : undefined,
+          deathSaves: { successes: 0, failures: 0 },
+          pendingStrongholdRevive: null
+        };
+      }
 
       // Auto-select player characters when their turn starts
       const selectedChar = nextEntity?.isPlayer ? nextEntity : state.selectedChar;
 
       // Calculate movement max for the next entity, accounting for encumbrance
-      const movementMax = calculateEffectiveSpeed(nextEntity) || 30;
+      const nextSpeedEntity = state.playerCharacters?.get?.(nextEntity?.id) || nextEntity;
+      const nextSpeedBonus = (nextSpeedEntity?.statusEffects || [])
+        .reduce((total, effect) => total + (Number(effect?.modifiers?.speedBonus) || 0), 0);
+      const movementMax = (calculateEffectiveSpeed(nextEntity) || 30) + nextSpeedBonus;
 
       // Check if the next entity is a dying player character who needs to make a death save
       // Death saves are made at the START of the dying creature's turn
-      let pendingDeathSave = state.pendingDeathSave;
+      let pendingDeathSave = pendingStrongholdRevive ? null : state.pendingDeathSave;
       if (nextEntity?.isPlayer) {
         const entityHp = nextEntity.hp ?? nextEntity.hitPoints?.current ?? 1;
         const deathSaves = nextEntity.deathSaves || { successes: 0, failures: 0 };
@@ -418,6 +439,12 @@ export const combatCoreReducer = (state, action) => {
       let updatedCharacters = [...state.characters];
       let updatedEnemies = [...state.enemies];
       let updatedTurnOrder = [...state.turnOrder];
+
+      if (pendingStrongholdRevive) {
+        const applyRevive = entity => entity.id === nextEntity.id ? nextEntity : entity;
+        updatedCharacters = updatedCharacters.map(applyRevive);
+        updatedTurnOrder = updatedTurnOrder.map(applyRevive);
+      }
 
       if (currentEntity) {
         const entityConditions = currentEntity.conditions || [];
@@ -750,8 +777,46 @@ export const combatCoreReducer = (state, action) => {
         return state;
       }
 
+      const targetIsPlayer = Boolean(
+        targetForResist?.isPlayer ||
+        targetForResist?.type === 'PC' ||
+        state.playerCharacters?.has?.(action.payload.entityId)
+      );
+      const lastOathTriggers = Boolean(
+        targetIsPlayer &&
+        targetForResist?.strongholdCombat?.lastOathEligible &&
+        !state.gauntletState?.strongholdLastOathUsed &&
+        (targetForResist.hp ?? targetForResist.hitPoints?.current ?? 0) > 0 &&
+        newHpValue <= 0
+      );
+      if (lastOathTriggers) newHpValue = 1;
+
+      const sanctum = targetForResist?.strongholdCombat?.sanctum;
+      const sanctumUses = state.gauntletState?.strongholdSanctumRevivesUsed || 0;
+      const sanctumRevivedIds = state.gauntletState?.strongholdSanctumRevivedIds || [];
+      const scheduleSanctumRevive = Boolean(
+        !lastOathTriggers &&
+        targetIsPlayer &&
+        sanctum?.revives > sanctumUses &&
+        !sanctumRevivedIds.includes(action.payload.entityId) &&
+        (targetForResist.hp ?? targetForResist.hitPoints?.current ?? 0) > 0 &&
+        newHpValue <= 0
+      );
+      const reviveHpPercent = sanctumUses === 0
+        ? sanctum?.reviveHpPercent
+        : (sanctum?.secondReviveHpPercent || sanctum?.reviveHpPercent);
+
       // Goal Check: Damage Ally
-      let gauntletStateUpdateHP = state.gauntletState;
+      let gauntletStateUpdateHP = lastOathTriggers
+        ? { ...state.gauntletState, strongholdLastOathUsed: true }
+        : state.gauntletState;
+      if (scheduleSanctumRevive) {
+        gauntletStateUpdateHP = {
+          ...gauntletStateUpdateHP,
+          strongholdSanctumRevivesUsed: sanctumUses + 1,
+          strongholdSanctumRevivedIds: [...sanctumRevivedIds, action.payload.entityId]
+        };
+      }
       if (state.gauntletModeActive && newHpValue <= 0) {
         const killer = state.turnOrder[state.currentTurnIndex];
         if (killer && killer.isPlayer) {
@@ -779,6 +844,9 @@ export const combatCoreReducer = (state, action) => {
         return {
           ...entity,
           hp: clampedHp,
+          pendingStrongholdRevive: scheduleSanctumRevive
+            ? { hpPercent: reviveHpPercent, source: 'Sanctum of Shared Fate' }
+            : entity.pendingStrongholdRevive,
           hitPoints: entity.hitPoints ? {
             ...entity.hitPoints,
             current: clampedHp
@@ -789,7 +857,7 @@ export const combatCoreReducer = (state, action) => {
       // Check if this is a player character dropping to 0 HP (triggers death save)
       const targetEntity = state.characters.find(c => c.id === action.payload.entityId) ||
         state.turnOrder.find(t => t.id === action.payload.entityId);
-      const isPlayerDroppingTo0 = targetEntity?.isPlayer && action.payload.newHp <= 0;
+      const isPlayerDroppingTo0 = targetIsPlayer && newHpValue <= 0;
       const currentHp = targetEntity?.hp ?? targetEntity?.hitPoints?.current ?? 1;
       const wasAbove0 = currentHp > 0;
 

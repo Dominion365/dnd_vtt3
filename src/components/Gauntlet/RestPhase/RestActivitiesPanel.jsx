@@ -7,7 +7,7 @@
  * Enhanced with sound effects and memoization for performance.
  */
 
-import React, { useState, memo, useCallback } from 'react';
+import React, { useState, memo, useCallback, useEffect } from 'react';
 import { useGame } from '../../../context/GameContext';
 import { useGauntletOptional } from '../../../context/GauntletContext';
 import HudPopup from './HudPopup';
@@ -17,6 +17,7 @@ import PersonalMissionSelectionPanel from './sponsors/PersonalMissionSelectionPa
 import { getMissionById } from './sponsors/MissionData';
 import { getPersonalMissionById } from './sponsors/PersonalMissionData';
 import './RestActivitiesPanel.css';
+import { createRestTimeEntry, REST_TIME_CONFIG } from '../../../systems/RestTimeSystem';
 
 /**
  * Activity Card - A clickable card for each rest activity
@@ -79,14 +80,33 @@ const RestActivitiesPanel = memo(({
   onOpenTavern,
   onOpenWalkGrounds,
   onOpenSponsors,
-  onOpenStorage
+  onOpenStorage,
+  hudRef
 }) => {
   const { state } = useGame();
   const [showMissionPanel, setShowMissionPanel] = useState(false);
   const [showPersonalMissionPanel, setShowPersonalMissionPanel] = useState(false);
   const gauntlet = useGauntletOptional();
   const sfx = useRestPhaseSFX();
-  const uiScale = state?.settings?.uiScale ?? 1;
+  const restTime = gauntlet?.state?.restTime?.[character?.id];
+
+  useEffect(() => {
+    if (!gauntlet || !character?.id || restTime) return;
+    gauntlet.dispatch({
+      type: 'INITIALIZE_REST_TIME',
+      payload: {
+        ...gauntlet.state.restTime,
+        [character.id]: createRestTimeEntry(
+          state.playerCharacters?.get?.(character.id) || character,
+          gauntlet.state.restTimeCarryover?.[character.id],
+          gauntlet.state.restRecoveryFlags?.[character.id]
+        )
+      }
+    });
+  }, [gauntlet, character, restTime, state.playerCharacters]);
+
+  const availableTime = restTime?.available ?? REST_TIME_CONFIG.base;
+  const maximumTime = restTime?.maximum ?? REST_TIME_CONFIG.base;
   
   // Get rest phase state
   const isRestPhase = gauntlet?.state?.phase === 'hub' || 
@@ -176,20 +196,18 @@ const RestActivitiesPanel = memo(({
       id: 'tavern',
       icon: '🍺',
       title: 'The Arena Tavern',
-      description: 'Perform for tips, gamble, or gather rumors about your foes.',
-      variant: activitiesUsed.tavern ? 'locked' : 'normal',
-      disabled: activitiesUsed.tavern,
-      disabledText: 'Already visited',
+      description: 'Browse freely. Performing, gambling, and other commitments cost time.',
+      variant: 'normal',
+      disabled: false,
       onClick: handleOpenTavern
     },
     {
       id: 'walk',
       icon: '🚶',
       title: 'Walk the Grounds',
-      description: 'Explore the arena. Risk encounters for potential rewards.',
-      variant: activitiesUsed.walk ? 'locked' : 'risky',
-      disabled: activitiesUsed.walk,
-      disabledText: 'Already explored',
+      description: 'See the available locations freely; exploring one costs time.',
+      variant: 'risky',
+      disabled: false,
       onClick: handleOpenWalkGrounds
     },
     {
@@ -231,19 +249,43 @@ const RestActivitiesPanel = memo(({
       onClick: handleOpenStorage
     }
   ];
-  
+
   return (
       <HudPopup
-        title="⚔️ Rest Activities"
+        title={(
+          <span className="rest-title-time">
+            <span>⚔️ Rest Activities</span>
+            <span className="rest-time-dots" title={`${availableTime} of ${maximumTime} time available; up to 2 unused time carries over`}>
+              {Array.from({ length: maximumTime }, (_, index) => (
+                <i key={index} className={index < availableTime ? 'available' : 'spent'} />
+              ))}
+            </span>
+          </span>
+        )}
         corner={corner}
         onClose={onClose}
-        width={380}
+        className="rest-activities-popup rest-activity-hud-popup"
         enableSounds={false}
-        uiScale={uiScale}
+        uiScale={1}
+        followHudScale={false}
+        anchorRef={hudRef}
+        matchAnchorSize
+        popupId={`rest-activities-${character?.id || corner}`}
         // Ensure proper rendering quality
         animationDuration={250}
       >
-      <div className="rest-activities-panel">
+      {showPersonalMissionPanel ? (
+        <PersonalMissionSelectionPanel
+          characterId={character?.id}
+          characterName={character?.name}
+          onClose={handleClosePersonalMissions}
+          onMissionSelected={(mission) => {
+            console.log('[RestActivitiesPanel] Personal mission selected:', mission?.name);
+          }}
+          embedded
+        />
+      ) : (
+        <div className="rest-activities-panel">
         {/* Character Info Header */}
         <div className={`activities-header ${(() => {
           const name = character?.name || 'Champion';
@@ -303,7 +345,8 @@ const RestActivitiesPanel = memo(({
           ))}
         </div>
         
-      </div>
+        </div>
+      )}
       
       {/* Group Mission Selection Panel */}
       {showMissionPanel && (
@@ -312,24 +355,10 @@ const RestActivitiesPanel = memo(({
           character={character}
           onClose={handleCloseMissions}
           isGroup={true}
+          hudRef={hudRef}
         />
       )}
       
-      {/* Personal Mission Selection Panel (New 8-choice system) */}
-      {showPersonalMissionPanel && (
-        <div className="personal-mission-modal-overlay" onClick={handleClosePersonalMissions}>
-          <div onClick={(e) => e.stopPropagation()}>
-            <PersonalMissionSelectionPanel
-              characterId={character?.id}
-              characterName={character?.name}
-              onClose={handleClosePersonalMissions}
-              onMissionSelected={(mission) => {
-                console.log('[RestActivitiesPanel] Personal mission selected:', mission?.name);
-              }}
-            />
-          </div>
-        </div>
-      )}
     </HudPopup>
   );
 });

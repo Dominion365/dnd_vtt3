@@ -23,7 +23,7 @@
   animation: uncannyDodgeEnter 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
   
   max-width: 260px;
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--hud-font-scale, 1));
 }
 
 /* Position classes */
@@ -86,11 +86,11 @@
 }
 
 .uncanny-dodge-icon {
-  font-size: 1.3rem;
+  font-size: calc(1.3rem * var(--hud-font-scale, 1));
 }
 
 .uncanny-dodge-title {
-  font-size: 1rem;
+  font-size: calc(1rem * var(--hud-font-scale, 1));
   font-weight: bold;
   color: rgba(255, 200, 100, 0.95);
   text-shadow: 0 0 10px rgba(255, 165, 0, 0.6);
@@ -101,7 +101,7 @@
   background: rgba(255, 165, 0, 0.3);
   padding: 3px 8px;
   border-radius: 4px;
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   font-weight: bold;
   color: #ffcc66;
   text-transform: uppercase;
@@ -116,7 +116,7 @@
 }
 
 .attacker-name {
-  font-size: 0.85rem;
+  font-size: calc(0.85rem * var(--hud-font-scale, 1));
   font-weight: 600;
   color: rgba(255, 100, 100, 0.95);
   margin-bottom: 6px;
@@ -130,14 +130,14 @@
 }
 
 .damage-amount {
-  font-size: 1.5rem;
+  font-size: calc(1.5rem * var(--hud-font-scale, 1));
   font-weight: bold;
   color: #ff6666;
   text-shadow: 0 0 10px rgba(255, 0, 0, 0.5);
 }
 
 .damage-type {
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
   color: rgba(255, 255, 255, 0.6);
 }
 
@@ -151,7 +151,7 @@
 }
 
 .effect-label {
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   color: rgba(255, 255, 255, 0.6);
   margin-bottom: 4px;
 }
@@ -163,19 +163,19 @@
 }
 
 .reduced-damage {
-  font-size: 0.9rem;
+  font-size: calc(0.9rem * var(--hud-font-scale, 1));
   font-weight: bold;
   color: #66ff66;
   text-shadow: 0 0 8px rgba(100, 200, 100, 0.5);
 }
 
 .damage-saved {
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
   color: rgba(100, 255, 100, 0.7);
 }
 
 .effect-cost {
-  font-size: 0.65rem;
+  font-size: calc(0.65rem * var(--hud-font-scale, 1));
   color: rgba(255, 215, 0, 0.7);
   margin-top: 4px;
   font-style: italic;
@@ -188,7 +188,7 @@
 }
 
 .uncanny-dodge-timer .timer-value {
-  font-size: 0.9rem;
+  font-size: calc(0.9rem * var(--hud-font-scale, 1));
   font-weight: bold;
   color: rgba(255, 200, 100, 0.9);
   text-shadow: 0 0 8px rgba(255, 165, 0, 0.5);
@@ -221,7 +221,7 @@
   padding: 8px 12px;
   border: none;
   border-radius: 6px;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
   font-weight: 600;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -258,7 +258,7 @@
 @media (pointer: coarse) {
   .uncanny-dodge-btn {
     padding: 10px 14px;
-    font-size: 0.8rem;
+    font-size: calc(0.8rem * var(--hud-font-scale, 1));
   }
 }
 

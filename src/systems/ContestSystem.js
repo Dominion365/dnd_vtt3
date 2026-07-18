@@ -16,6 +16,7 @@
 
 import { rollDice } from '../utils/dice';
 import { calculateAbilityModifier } from '../models/PlayerCharacter';
+import { getEffectiveArmorClass } from '../utils/combatStats';
 
 // ============================================================================
 // CONSTANTS
@@ -500,10 +501,7 @@ export function resolveAttackRoll(attacker, target, options = {}) {
  * @returns {number} AC value
  */
 function getTargetAC(target) {
-  if (typeof target.ac === 'object') {
-    return target.ac.ac || target.ac.value || 10;
-  }
-  return target.ac || 10;
+  return getEffectiveArmorClass(target);
 }
 
 /**

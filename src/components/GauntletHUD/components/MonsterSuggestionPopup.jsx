@@ -93,10 +93,10 @@ const MonsterSuggestionPopup = () => {
                     justifyContent: 'space-between',
                     alignItems: 'center'
                 }}>
-                    <h3 style={{ margin: 0, fontSize: '1rem', color: '#eeddcc', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <h3 style={{ margin: 0, fontSize: 'calc(1rem * var(--hud-font-scale, 1))', color: '#eeddcc', display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <span>🧠</span> AI Actions: {enemy.name}
                     </h3>
-                    <div style={{ fontSize: '0.8rem', color: '#aaa' }}>
+                    <div style={{ fontSize: 'calc(0.8rem * var(--hud-font-scale, 1))', color: '#aaa' }}>
                         {enemy.hp} HP
                     </div>
                 </div>
@@ -128,11 +128,11 @@ const MonsterSuggestionPopup = () => {
                                     onClick={() => handleExecute(suggestion)}
                                 >
                                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '6px' }}>
-                                        <strong style={{ color: '#fff', fontSize: '1.05rem' }}>
+                                        <strong style={{ color: '#fff', fontSize: 'calc(1.05rem * var(--hud-font-scale, 1))' }}>
                                             {suggestion.actionDef.name}
                                         </strong>
                                         <span style={{
-                                            fontSize: '0.8rem',
+                                            fontSize: 'calc(0.8rem * var(--hud-font-scale, 1))',
                                             background: '#333',
                                             padding: '2px 6px',
                                             borderRadius: '10px',
@@ -142,18 +142,18 @@ const MonsterSuggestionPopup = () => {
                                         </span>
                                     </div>
 
-                                    <div style={{ fontSize: '0.9rem', color: '#ccc', marginBottom: '8px' }}>
+                                    <div style={{ fontSize: 'calc(0.9rem * var(--hud-font-scale, 1))', color: '#ccc', marginBottom: '8px' }}>
                                         {suggestion.description}
                                     </div>
 
                                     {suggestion.target && (
-                                        <div style={{ fontSize: '0.85rem', color: '#aaa', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                                        <div style={{ fontSize: 'calc(0.85rem * var(--hud-font-scale, 1))', color: '#aaa', display: 'flex', alignItems: 'center', gap: '5px' }}>
                                             <span>🎯</span> Target: {suggestion.target.name || 'Group'}
                                         </div>
                                     )}
 
                                     {suggestion.destination && (
-                                        <div style={{ fontSize: '0.85rem', color: '#aaa', display: 'flex', alignItems: 'center', gap: '5px', marginTop: '4px' }}>
+                                        <div style={{ fontSize: 'calc(0.85rem * var(--hud-font-scale, 1))', color: '#aaa', display: 'flex', alignItems: 'center', gap: '5px', marginTop: '4px' }}>
                                             <span>👣</span> Move to: ({suggestion.destination.x}, {suggestion.destination.y})
                                         </div>
                                     )}
@@ -165,7 +165,7 @@ const MonsterSuggestionPopup = () => {
                                             background: 'rgba(255, 68, 68, 0.15)',
                                             border: '1px solid rgba(255, 68, 68, 0.4)',
                                             borderRadius: '4px',
-                                            fontSize: '0.85rem',
+                                            fontSize: 'calc(0.85rem * var(--hud-font-scale, 1))',
                                             color: '#ff6666',
                                             display: 'flex',
                                             alignItems: 'center',

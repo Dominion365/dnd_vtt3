@@ -1,10 +1,12 @@
 import React, { useCallback, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useGame } from '../../../context/GameContext';
+import { useGauntletOptional } from '../../../context/GauntletContext';
 import './DeathSavePopup.css';
 
 const DeathSavePopup = ({ characterId, onResult }) => {
   const { state, dispatch } = useGame();
+  const gauntlet = useGauntletOptional();
   const [isRolling, setIsRolling] = useState(false);
   const [animatingPip, setAnimatingPip] = useState(null); // { type: 'success'|'failure', index: number }
   const [isShaking, setIsShaking] = useState(false);
@@ -50,8 +52,10 @@ const DeathSavePopup = ({ characterId, onResult }) => {
 
   // Get death save modifier
   const deathSaveMod = character?.deathSaveModifier || 0;
+  const hasStrongholdAdvantage = Boolean(character?.strongholdCombat?.deathSaveAdvantage);
 
   const processDeathSaveResult = useCallback((d20Roll) => {
+    gauntlet?.recordRestRecoveryFlag?.(characterId, 'madeDeathSaves');
     const total = d20Roll + deathSaveMod;
     const isNat20 = d20Roll === 20;
     const isNat1 = d20Roll === 1;
@@ -152,7 +156,7 @@ const DeathSavePopup = ({ characterId, onResult }) => {
     }, 1200);
 
     setIsRolling(false);
-  }, [dispatch, characterId, character, deathSaves, deathSaveMod, onResult]);
+  }, [dispatch, characterId, character, deathSaves, deathSaveMod, onResult, gauntlet]);
 
   const performRoll = useCallback(() => {
     if (isRolling) return;
@@ -162,7 +166,8 @@ const DeathSavePopup = ({ characterId, onResult }) => {
       dispatch({
         type: 'SHOW_3D_DICE',
         payload: {
-          notation: '1d20',
+          notation: hasStrongholdAdvantage ? '2d20' : '1d20',
+          selectionMode: hasStrongholdAdvantage ? 'highest' : null,
           autoRoll: true,
           position: 'center',
           rollerId: characterId,
@@ -174,16 +179,22 @@ const DeathSavePopup = ({ characterId, onResult }) => {
           showPopup: true,
           popupDuration: 3000,
           onComplete: (diceResult) => {
-            const d20Roll = diceResult.rolls?.[0] || diceResult.value || Math.floor(Math.random() * 20) + 1;
+            const rolls = diceResult.rolls || [];
+            const d20Roll = hasStrongholdAdvantage
+              ? Math.max(...(rolls.length ? rolls : [diceResult.value || 0, Math.floor(Math.random() * 20) + 1]))
+              : (rolls[0] || diceResult.value || Math.floor(Math.random() * 20) + 1);
             processDeathSaveResult(d20Roll);
           }
         }
       });
     } else {
-      const d20Roll = Math.floor(Math.random() * 20) + 1;
+      const firstRoll = Math.floor(Math.random() * 20) + 1;
+      const d20Roll = hasStrongholdAdvantage
+        ? Math.max(firstRoll, Math.floor(Math.random() * 20) + 1)
+        : firstRoll;
       processDeathSaveResult(d20Roll);
     }
-  }, [dispatch, characterId, character, use3DDice, diceColor, isRolling, processDeathSaveResult]);
+  }, [dispatch, characterId, character, use3DDice, diceColor, isRolling, processDeathSaveResult, hasStrongholdAdvantage]);
 
   if (!character) return null;
   // Only hide if we're not in the closing animation phase

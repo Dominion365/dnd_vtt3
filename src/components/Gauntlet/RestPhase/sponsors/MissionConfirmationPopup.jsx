@@ -11,6 +11,7 @@
 import React, { memo, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { FACTION_DATA } from './SponsorDialogueData';
+import SponsorIcon from './SponsorIcon';
 import { getMissionById, getDifficultyColor, getDifficultyLabel } from './SponsorMissionData';
 import './MissionConfirmationPopup.css';
 
@@ -68,7 +69,7 @@ const MissionSummaryCard = memo(({
       
       <div className="mission-info">
         <div className="faction-indicator">
-          <span className="faction-icon">{faction?.icon || '🏛️'}</span>
+          <SponsorIcon faction={faction} className="faction-icon" />
           <span className="faction-name">{faction?.shortName || 'Unknown'}</span>
         </div>
         
@@ -164,7 +165,7 @@ const MissionConfirmationPopup = memo(({
               
               <div className="group-mission-card">
                 <div className="group-mission-header">
-                  <span className="group-icon">{FACTION_DATA[groupMission.factionId]?.icon}</span>
+                  <SponsorIcon faction={FACTION_DATA[groupMission.factionId]} factionId={groupMission.factionId} className="group-icon" />
                   <div className="group-mission-info">
                     <h4 className="group-mission-name">{groupMission.name}</h4>
                     <span className="group-faction-name">

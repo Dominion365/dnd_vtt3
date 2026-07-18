@@ -8,6 +8,8 @@ import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { useGame } from '../../context/GameContext';
 import { useGauntletOptional } from '../../context/GauntletContext';
 import { calculateAC, calculateSkillModifier } from '../../models/PlayerCharacter';
+import { enableInvertedTouchScroll } from '../../utils/invertedTouchScroll';
+import { rollHudEventD20 } from '../../utils/hudEventDice';
 import TouchKeyboard from './components/TouchKeyboard';
 import SlideOutPanel from './components/SlideOutPanel';
 import FocusPointsDisplay from './components/FocusPointsDisplay';
@@ -28,7 +30,6 @@ import EquipmentManagementPanel from './panels/EquipmentManagementPanel';
 import SpellPreparationPanel from './panels/SpellPreparationPanel';
 import MerchantPanel from './panels/MerchantPanel';
 import ShowboatPanel from './panels/ShowboatPanel';
-import SpellCastingInfo from './components/SpellCastingInfo';
 import RestActivitiesPanel from '../Gauntlet/RestPhase/RestActivitiesPanel';
 import TavernPanel from '../Gauntlet/RestPhase/tavern/TavernPanel';
 import WalkTheGroundsPanel from '../Gauntlet/RestPhase/encounters/WalkTheGroundsPanel';
@@ -41,6 +42,8 @@ import ContributionPopup from '../Gauntlet/Stronghold/ContributionPopup';
 import PotionOfferPopup from './components/PotionOfferPopup';
 import GroupMissionVotePopup from './components/GroupMissionVotePopup';
 import PersonalMissionProgressPopup from './components/PersonalMissionProgressPopup';
+import HudTutorialPrompt from './components/HudTutorialPrompt';
+import { getHudTutorialStepsForCharacter } from '../Gauntlet/TutorialFight/HudTutorialSteps';
 
 // Import tab components from separate files
 import ChatTab from './tabs/ChatTab';
@@ -51,14 +54,236 @@ import SpellsTab, { EquipmentTab } from './tabs/SpellsTab';
 import ActionsTab, { ManualRollPrompt } from './tabs/ActionsTab';
 
 // Import shared constants
-import { TabIcons, getSlideDirection } from './hudConstants';
+import { TabIcons, TabLabels, getSlideDirection } from './hudConstants';
 
 import './GauntletPlayerHUD.css';
+
+const HUD_BASE_WIDTH = 340;
+const HUD_DEFAULT_HEIGHT = 500;
+const HUD_MINIMIZED_HEIGHT = 128;
+const HUD_SAFE_MARGIN = 8;
+const HUD_ACTIVITY_COMBAT_TYPES = ['combat', 'system', 'narrative', 'warning', 'damage', 'effect_expired', 'condition_save', 'regeneration', 'feature_use', 'network'];
+const HUD_ACTIVITY_DICE_TYPES = ['roll', 'dice'];
+
+const clampValue = (value, min, max) => Math.max(min, Math.min(max, value));
+
+const legacyHudFontSizeToScale = (fontSize) => {
+  if (fontSize === 'small') return 0.92;
+  if (fontSize === 'large') return 1.12;
+  return 1;
+};
+
+const normalizeHudFontScale = (value, fontSize) => {
+  const numericValue = Number(value);
+  if (!Number.isFinite(numericValue)) return legacyHudFontSizeToScale(fontSize);
+  return clampValue(numericValue, 0.85, 1.25);
+};
+
+const getScaleOffsets = (scale, hudHeight) => ({
+  x: HUD_BASE_WIDTH * (1 - scale) / 2,
+  y: hudHeight * (1 - scale) / 2
+});
+
+const visualToCssPosition = ({ left, top }, scale, hudHeight) => {
+  const scaleOffset = getScaleOffsets(scale, hudHeight);
+  return {
+    x: left - scaleOffset.x,
+    y: top - scaleOffset.y
+  };
+};
+
+const clampHudCssPosition = (position, scale, hudHeight = HUD_DEFAULT_HEIGHT) => {
+  if (typeof window === 'undefined') return position;
+
+  const safeScale = Math.max(scale || 0.7, 0.2);
+  const scaleOffset = getScaleOffsets(safeScale, hudHeight);
+  const visualWidth = HUD_BASE_WIDTH * safeScale;
+  const visualHeight = hudHeight * safeScale;
+  const minX = HUD_SAFE_MARGIN - scaleOffset.x;
+  const minY = HUD_SAFE_MARGIN - scaleOffset.y;
+  const maxX = Math.max(minX, window.innerWidth - visualWidth - HUD_SAFE_MARGIN - scaleOffset.x);
+  const maxY = Math.max(minY, window.innerHeight - visualHeight - HUD_SAFE_MARGIN - scaleOffset.y);
+
+  return {
+    x: clampValue(Number.isFinite(position.x) ? position.x : minX, minX, maxX),
+    y: clampValue(Number.isFinite(position.y) ? position.y : minY, minY, maxY)
+  };
+};
+
+const getCornerAnchoredHudPosition = (corner, scale, hudHeight, rightVisualMargin = HUD_SAFE_MARGIN) => {
+  const offset = getScaleOffsets(scale, hudHeight);
+  const horizontalAnchor = HUD_SAFE_MARGIN - offset.x;
+  const verticalAnchor = HUD_SAFE_MARGIN - offset.y;
+
+  const position = {};
+  if (corner === 'topLeft' || corner === 'bottomLeft') {
+    position.left = `${horizontalAnchor}px`;
+    position.right = 'auto';
+  } else {
+    position.right = `${rightVisualMargin - offset.x}px`;
+    position.left = 'auto';
+  }
+
+  if (corner === 'topLeft' || corner === 'topRight') {
+    position.top = `${verticalAnchor}px`;
+    position.bottom = 'auto';
+  } else {
+    position.bottom = `${verticalAnchor}px`;
+    position.top = 'auto';
+  }
+
+  return position;
+};
+
+const cleanHudActivityText = (value) => String(value ?? '').replace(/\s+/g, ' ').trim();
+
+const formatHudActivityKey = (value) => {
+  const cleaned = cleanHudActivityText(value).replace(/[_-]+/g, ' ');
+  if (!cleaned) return '';
+  return cleaned.replace(/\b\w/g, (match) => match.toUpperCase());
+};
+
+const getHudActivityTimestamp = (value) => {
+  const numericValue = Number(value);
+  if (Number.isFinite(numericValue) && numericValue > 0) return numericValue;
+
+  const parsedValue = Date.parse(value);
+  return Number.isFinite(parsedValue) ? parsedValue : 0;
+};
+
+const withHudActivitySender = (sender, text) => {
+  const senderText = cleanHudActivityText(sender);
+  const activityText = cleanHudActivityText(text);
+  if (!senderText) return activityText;
+  if (!activityText) return senderText;
+  return `${senderText}: ${activityText}`;
+};
+
+const formatHudRollText = (entry) => {
+  const rollData = entry?.rollData || entry?.result || {};
+  const content = cleanHudActivityText(entry?.content || entry?.purpose || entry?.rollType || 'Roll');
+  const total = entry?.total ?? rollData?.total ?? (typeof entry?.result === 'number' ? entry.result : undefined);
+  const damage = rollData?.damage;
+
+  if (total !== undefined && damage !== undefined) {
+    return `${content}: ${total}, ${damage} damage`;
+  }
+  if (total !== undefined) {
+    return `${content}: ${total}`;
+  }
+  return content;
+};
+
+const formatHudDiceLogEntry = (roll) => {
+  const rollSource = roll?.result || roll?.rollData || {};
+  const sender = roll?.user || roll?.roller || roll?.character?.name || roll?.sender || 'Dice';
+  const purpose = roll?.purpose || roll?.rollType || rollSource?.rollType || roll?.content || 'Roll';
+  const targetName = roll?.target || rollSource?.target || roll?.rollData?.target || '';
+  const content = targetName ? `${purpose} vs ${targetName}` : purpose;
+  const total = roll?.total ?? rollSource?.total ?? (typeof roll?.result === 'number' ? roll.result : undefined);
+  const rollData = {
+    ...rollSource,
+    total
+  };
+
+  return {
+    sender,
+    content,
+    rollData,
+    timestamp: roll?.timestamp || roll?.id
+  };
+};
+
+const formatHudCombatLogText = (entry) => {
+  const content = cleanHudActivityText(
+    entry?.description ||
+    entry?.result ||
+    entry?.actionName ||
+    entry?.message ||
+    entry?.content ||
+    formatHudActivityKey(entry?.eventType || entry?.type) ||
+    'Combat update'
+  );
+  const sender = entry?.characterName || entry?.actorName || entry?.sourceName || entry?.name;
+  return withHudActivitySender(sender, content);
+};
+
+const getHudMessageKind = (message) => {
+  if (message?.rollData || HUD_ACTIVITY_DICE_TYPES.includes(message?.type)) {
+    return { label: 'Roll', tone: 'roll' };
+  }
+  if (HUD_ACTIVITY_COMBAT_TYPES.includes(message?.type)) {
+    return { label: 'Combat', tone: 'combat' };
+  }
+  if (message?.type === 'chat' || !message?.type) {
+    return { label: 'Chat', tone: 'chat' };
+  }
+  return { label: 'Log', tone: 'log' };
+};
+
+const getLatestHudActivity = (state) => {
+  const candidates = [];
+
+  const addCandidate = ({ label, tone, text, timestamp, order }) => {
+    const cleanText = cleanHudActivityText(text);
+    if (!cleanText) return;
+    candidates.push({
+      label,
+      tone,
+      text: cleanText,
+      title: `${label}: ${cleanText}`,
+      timestamp: getHudActivityTimestamp(timestamp),
+      order
+    });
+  };
+
+  (state.rightPanel?.chatLogs || []).forEach((message, index) => {
+    const kind = getHudMessageKind(message);
+    const text = kind.tone === 'roll'
+      ? withHudActivitySender(message?.sender, formatHudRollText(message))
+      : withHudActivitySender(message?.sender, message?.content || message?.message || message?.text);
+
+    addCandidate({
+      ...kind,
+      text,
+      timestamp: message?.timestamp || message?.id,
+      order: index
+    });
+  });
+
+  (state.rightPanel?.diceRolls || []).forEach((roll, index) => {
+    const formattedRoll = formatHudDiceLogEntry(roll);
+    addCandidate({
+      label: 'Roll',
+      tone: 'roll',
+      text: withHudActivitySender(formattedRoll.sender, formatHudRollText(formattedRoll)),
+      timestamp: formattedRoll.timestamp,
+      order: 10000 + index
+    });
+  });
+
+  (state.combatLog || []).forEach((entry, index) => {
+    addCandidate({
+      label: 'Combat',
+      tone: 'combat',
+      text: formatHudCombatLogText(entry),
+      timestamp: entry?.timestamp,
+      order: 20000 + index
+    });
+  });
+
+  return candidates.sort((a, b) => {
+    const timestampDelta = (b.timestamp || 0) - (a.timestamp || 0);
+    if (timestampDelta !== 0) return timestampDelta;
+    return (b.order || 0) - (a.order || 0);
+  })[0] || null;
+};
 
 const GauntletPlayerHUD = ({ corner, characterId }) => {
   const { state, dispatch } = useGame();
   const gauntlet = useGauntletOptional();
   const hudRef = useRef(null);
+  const hudContentRef = useRef(null);
 
   // HUD state
   const [activeTab, setActiveTab] = useState('actions');
@@ -79,35 +304,56 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
   const [showFactionInquiry, setShowFactionInquiry] = useState(null);
   const [showStorage, setShowStorage] = useState(false);
   const [showPersonalMissionProgress, setShowPersonalMissionProgress] = useState(false);
+  const previousPersonalMissionStatusRef = useRef(null);
   const [chatSubTab, setChatSubTab] = useState('chat');
   const [manualRoll, setManualRoll] = useState(null);
+  const [showFavorTutorialGoal, setShowFavorTutorialGoal] = useState(false);
+
+  useEffect(() => {
+    const handleFavorTutorialStep = (event) => {
+      const { stepId, showMission = false } = event.detail || {};
+      if (
+        stepId === 'player-favor-highlight' ||
+        stepId === 'heat-starting-score' ||
+        stepId === 'arena-remembers' ||
+        stepId === 'player-goals-highlight'
+      ) {
+        setActiveTab('equipment');
+        setIsMinimized(false);
+        setShowRestActivities(false);
+      }
+      setShowFavorTutorialGoal(showMission);
+    };
+
+    window.addEventListener('gauntlet-favor-tutorial-step', handleFavorTutorialStep);
+    return () => window.removeEventListener('gauntlet-favor-tutorial-step', handleFavorTutorialStep);
+  }, []);
 
   // Long-press state for settings button
   const [settingsLongPressTimer, setSettingsLongPressTimer] = useState(null);
   const [isSettingsLongPress, setIsSettingsLongPress] = useState(false);
 
   // Get HUD settings from state - use appropriate settings based on game mode
-  const hudSettings = state.gauntletModeActive
-    ? state.gauntletHudSettings?.[corner] || {
-      fontSize: 'medium',
-      colorTint: 'purple',
-      diceMode: 'digital',
-      assignedCharacterId: characterId
-    }
-    : state.adventureModeActive
-      ? state.gauntletHudSettings?.[corner] || {
-        fontSize: 'medium',
-        colorTint: 'gold', // Default to gold for Adventure Mode
-        diceMode: 'digital',
-        assignedCharacterId: characterId
-      }
-      : state.hudSettings?.[corner] || {
-        fontSize: 'medium',
-        colorTint: 'purple',
-        diceMode: 'digital',
-        assignedCharacterId: characterId
-      };
-
+  const defaultHudSettings = {
+    fontSize: 'medium',
+    fontScale: 1,
+    colorTint: state.adventureModeActive ? 'gold' : 'purple',
+    diceMode: 'digital',
+    diceColor: '#9b59b6',
+    diceTextColor: '#ffffff',
+    diceScale: 6,
+    diceRollLocation: 'inward',
+    tokenRingSync: true,
+    requireMoveConfirmation: true,
+    assignedCharacterId: characterId
+  };
+  const storedHudSettings = state.gauntletModeActive || state.adventureModeActive
+    ? state.gauntletHudSettings?.[corner]
+    : state.hudSettings?.[corner];
+  const hudSettings = {
+    ...defaultHudSettings,
+    ...(storedHudSettings || {})
+  };
   // Get character - try multiple sources for character ID
   const assignedId = hudSettings.assignedCharacterId || characterId;
 
@@ -226,16 +472,33 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
 
   // Check if combat is active
   const inCombat = state.combatState === 'active' || state.combatState === 'rolling_initiative';
+  const deployment = state.gauntletState?.deployment;
+  const deploymentActive = Boolean(deployment?.active);
+  const hasUsedDeploymentMove = Boolean(character?.id && deployment?.moved?.[character.id]);
+  const isAdventureExploration = state.adventureModeActive && state.adventureState?.step === 'active' && !inCombat;
+  const adventureExploration = state.adventureState?.exploration || {};
+  const adventureCurrentCharacterId = adventureExploration.currentCharacterId;
 
   // Check if it's this character's turn
   const isCurrentTurn = character &&
-    state.turnOrder?.[state.currentTurnIndex]?.id === character.id;
+    (inCombat
+      ? state.turnOrder?.[state.currentTurnIndex]?.id === character.id
+      : isAdventureExploration && (!adventureCurrentCharacterId || adventureCurrentCharacterId === character.id));
 
-  // Can act: outside combat (always) OR in combat AND it's your turn
-  const canAct = character && (!inCombat || isCurrentTurn);
+  // Can act: normal VTT outside combat, active explorer in Adventure, or own turn in combat.
+  const canAct = character && (
+    isAdventureExploration
+      ? isCurrentTurn
+      : (!inCombat || isCurrentTurn)
+  );
 
   // Check if HUD should be rotated (top corners)
   const isRotated = corner === 'topLeft' || corner === 'topRight';
+
+  useEffect(() => {
+    if (!isRotated || !hudRef.current) return undefined;
+    return enableInvertedTouchScroll(hudRef.current);
+  }, [isRotated]);
 
   // Get custom position if set
   const customPosition = character ? state.hudPositions?.[character.id] : null;
@@ -245,6 +508,7 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
   // visual coordinates (getBoundingClientRect) and CSS position values
   const handleDragStart = useCallback((e) => {
     e.preventDefault();
+
     if (hudRef.current) {
       const rect = hudRef.current.getBoundingClientRect();
       // Calculate scale here since hudScale is defined later in component
@@ -254,18 +518,16 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
       // For scaled elements with transform-origin: center,
       // visual position differs from CSS position
       // visualLeft = cssLeft + width * (1 - scale) / 2
-      const hudWidth = 340;
       const hudHeight = hudRef.current.offsetHeight || 420;
-      const scaleOffsetX = hudWidth * (1 - scale) / 2;
-      const scaleOffsetY = hudHeight * (1 - scale) / 2;
-
-      // Convert current visual rect to CSS position
-      const cssLeft = rect.left - scaleOffsetX;
-      const cssTop = rect.top - scaleOffsetY;
+      const cssPosition = clampHudCssPosition(
+        visualToCssPosition({ left: rect.left, top: rect.top }, scale, hudHeight),
+        scale,
+        hudHeight
+      );
 
       // Immediately switch to left/top positioning to avoid jump
-      hudRef.current.style.left = `${cssLeft}px`;
-      hudRef.current.style.top = `${cssTop}px`;
+      hudRef.current.style.left = `${cssPosition.x}px`;
+      hudRef.current.style.top = `${cssPosition.y}px`;
       hudRef.current.style.right = 'auto';
       hudRef.current.style.bottom = 'auto';
 
@@ -288,21 +550,22 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
     // Calculate scale here since hudScale is defined later in component
     const hudScaleSetting = state.settings?.hudScale || 1;
     const scale = hudScaleSetting * 0.7;
-    const hudWidth = 340;
-    const scaleOffsetX = hudWidth * (1 - scale) / 2;
-
     const handleMouseMove = (e) => {
       if (hudRef.current) {
         const hudHeight = hudRef.current.offsetHeight || 420;
-        const scaleOffsetY = hudHeight * (1 - scale) / 2;
 
         // Calculate new visual position
         const newVisualLeft = e.clientX - dragOffset.x;
         const newVisualTop = e.clientY - dragOffset.y;
+        const cssPosition = clampHudCssPosition(
+          visualToCssPosition({ left: newVisualLeft, top: newVisualTop }, scale, hudHeight),
+          scale,
+          hudHeight
+        );
 
         // Convert to CSS position (accounting for center scaling)
-        hudRef.current.style.left = `${newVisualLeft - scaleOffsetX}px`;
-        hudRef.current.style.top = `${newVisualTop - scaleOffsetY}px`;
+        hudRef.current.style.left = `${cssPosition.x}px`;
+        hudRef.current.style.top = `${cssPosition.y}px`;
         hudRef.current.style.right = 'auto';
         hudRef.current.style.bottom = 'auto';
       }
@@ -312,15 +575,19 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
       if (hudRef.current && e.touches[0]) {
         const touch = e.touches[0];
         const hudHeight = hudRef.current.offsetHeight || 420;
-        const scaleOffsetY = hudHeight * (1 - scale) / 2;
 
         // Calculate new visual position
         const newVisualLeft = touch.clientX - dragOffset.x;
         const newVisualTop = touch.clientY - dragOffset.y;
+        const cssPosition = clampHudCssPosition(
+          visualToCssPosition({ left: newVisualLeft, top: newVisualTop }, scale, hudHeight),
+          scale,
+          hudHeight
+        );
 
         // Convert to CSS position (accounting for center scaling)
-        hudRef.current.style.left = `${newVisualLeft - scaleOffsetX}px`;
-        hudRef.current.style.top = `${newVisualTop - scaleOffsetY}px`;
+        hudRef.current.style.left = `${cssPosition.x}px`;
+        hudRef.current.style.top = `${cssPosition.y}px`;
         hudRef.current.style.right = 'auto';
         hudRef.current.style.bottom = 'auto';
       }
@@ -328,10 +595,14 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
 
     const handleMouseUp = (e) => {
       if (hudRef.current && character) {
-        const rect = hudRef.current.getBoundingClientRect();
+        const hudHeight = hudRef.current.offsetHeight || 420;
+        const cssPosition = clampHudCssPosition({
+          x: parseFloat(hudRef.current.style.left),
+          y: parseFloat(hudRef.current.style.top)
+        }, scale, hudHeight);
         dispatch({
           type: 'UPDATE_HUD_POSITION',
-          payload: { characterId: character.id, x: rect.left, y: rect.top }
+          payload: { charId: character.id, characterId: character.id, x: cssPosition.x, y: cssPosition.y }
         });
       }
       setIsDragging(false);
@@ -339,10 +610,14 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
 
     const handleTouchEnd = (e) => {
       if (hudRef.current && character) {
-        const rect = hudRef.current.getBoundingClientRect();
+        const hudHeight = hudRef.current.offsetHeight || 420;
+        const cssPosition = clampHudCssPosition({
+          x: parseFloat(hudRef.current.style.left),
+          y: parseFloat(hudRef.current.style.top)
+        }, scale, hudHeight);
         dispatch({
           type: 'UPDATE_HUD_POSITION',
-          payload: { characterId: character.id, x: rect.left, y: rect.top }
+          payload: { charId: character.id, characterId: character.id, x: cssPosition.x, y: cssPosition.y }
         });
       }
       setIsDragging(false);
@@ -474,10 +749,12 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
 
   // Handle skill roll
   const handleSkillRoll = (skillKey, bonus) => {
+    const rollLabel = /\b(Check|Save)$/i.test(skillKey) ? skillKey : `${skillKey} Check`;
+
     if (hudSettings.diceMode === 'manual-raw' || hudSettings.diceMode === 'manual-total') {
       setManualRoll({
-        type: `${skillKey} Check`,
-        dice: '1d20',
+        type: rollLabel,
+        dice: hudSettings.diceMode === 'manual-total' ? 'Final Total' : '1d20',
         bonus,
         mode: hudSettings.diceMode
       });
@@ -493,12 +770,14 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
           rollerName: character?.name || 'Unknown',
           rollerToken: character?.images?.token || character?.tokenPath || null,
           rollType: 'skill',
-          rollLabel: `${skillKey} Check`,
+          rollLabel,
           modifier: bonus,
           diceColor: hudSettings.diceColor || '#9b59b6',
+          diceTextColor: hudSettings.diceTextColor || null,
           diceScale: hudSettings.diceScale || 6,
+          diceRollLocation: hudSettings.diceRollLocation || 'inward',
           showPopup: true,
-          popupDuration: 3000,
+          popupDuration: 8000,
           onComplete: (result) => {
             // Log to chat after dice animation completes
             const total = result.total + bonus;
@@ -506,8 +785,15 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
               type: 'ADD_CHAT_MESSAGE',
               payload: {
                 sender: character?.name || 'Unknown',
-                content: `${skillKey}: [${result.rolls.join(', ')}] + ${bonus} = ${total}`,
-                type: 'roll'
+                content: `${rollLabel}: [${result.rolls.join(', ')}] + ${bonus} = ${total}`,
+                type: 'roll',
+                rollData: {
+                  dice: '1d20',
+                  rolls: result.rolls,
+                  modifier: bonus,
+                  total
+                },
+                timestamp: Date.now()
               }
             });
           }
@@ -521,8 +807,15 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
         type: 'ADD_CHAT_MESSAGE',
         payload: {
           sender: character?.name || 'Unknown',
-          content: `${skillKey}: [${roll}] + ${bonus} = ${total}`,
-          type: 'system'
+          content: `${rollLabel}: [${roll}] + ${bonus} = ${total}`,
+          type: 'roll',
+          rollData: {
+            dice: '1d20',
+            rolls: [roll],
+            modifier: bonus,
+            total
+          },
+          timestamp: Date.now()
         }
       });
     }
@@ -532,13 +825,24 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
   const confirmManualRoll = (value) => {
     const bonus = manualRoll.bonus || 0;
     const total = manualRoll.mode === 'manual-raw' ? value + bonus : value;
+    const bonusText = bonus >= 0 ? `+ ${bonus}` : `- ${Math.abs(bonus)}`;
+    const resultText = manualRoll.mode === 'manual-raw'
+      ? ` (${value} ${bonusText})`
+      : ' (manual total)';
 
     dispatch({
       type: 'ADD_CHAT_MESSAGE',
       payload: {
         sender: character?.name || 'Unknown',
-        content: `${manualRoll.type}: ${total}${manualRoll.mode === 'manual-raw' ? ` (${value} + ${bonus})` : ' (manual)'}`,
-        type: 'system'
+        content: `${manualRoll.type}: ${total}${resultText}`,
+        type: 'roll',
+        rollData: {
+          dice: manualRoll.mode === 'manual-raw' ? '1d20' : 'Manual Total',
+          rolls: manualRoll.mode === 'manual-raw' ? [value] : [],
+          modifier: manualRoll.mode === 'manual-raw' ? bonus : 0,
+          total
+        },
+        timestamp: Date.now()
       }
     });
 
@@ -554,16 +858,26 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
         Math.abs(state.pendingMovement.toY - state.pendingMovement.fromY)
       ) * 5 : 0;
 
-    dispatch({ type: 'CONFIRM_MOVEMENT' });
+    dispatch({ type: 'CONFIRM_MOVEMENT', payload: { movementDistance } });
     dispatch({ type: 'CANCEL_ALL_MODES' });
 
-    // Update movement used in turn state (movement is free but limited per turn)
-    if (movementDistance > 0) {
+    if (deploymentActive && movementDistance > 0 && character?.id) {
       dispatch({
-        type: 'USE_MOVEMENT',
-        payload: { amount: movementDistance }
+        type: 'UPDATE_GAUNTLET_STATE',
+        payload: {
+          deployment: {
+            ...deployment,
+            moved: {
+              ...(deployment.moved || {}),
+              [character.id]: true
+            }
+          }
+        }
       });
+    }
 
+    // Track movement-related stats and missions after the reducer spends turn movement.
+    if (movementDistance > 0 && !deploymentActive) {
       if (character) {
         dispatch({
           type: 'RECORD_COMBAT_MOVEMENT',
@@ -610,8 +924,64 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
       return;
     }
 
+    if (deploymentActive && actionType !== 'MOVE') {
+      dispatch({
+        type: 'ADD_CHAT_MESSAGE',
+        payload: {
+          sender: 'War Table',
+          content: 'Only deployment movement is available before initiative.',
+          type: 'system',
+          timestamp: Date.now()
+        }
+      });
+      return;
+    }
+
     // END_TURN special handling - only allow if it's this character's turn in combat
     if (actionType === 'END_TURN') {
+      if (isAdventureExploration) {
+        if (adventureCurrentCharacterId && character?.id !== adventureCurrentCharacterId) {
+          dispatch({
+            type: 'ADD_CHAT_MESSAGE',
+            payload: {
+              sender: 'System',
+              content: `It's not ${character?.name || 'your'}'s exploration turn.`,
+              type: 'system',
+              timestamp: Date.now()
+            }
+          });
+          return;
+        }
+
+        const partyOrder = adventureExploration.partyOrder?.length
+          ? adventureExploration.partyOrder
+          : (state.characters || []).filter(entity => entity?.isPlayer).map(entity => entity.id);
+        const currentIndex = Math.max(0, partyOrder.indexOf(character?.id));
+        const nextIndex = partyOrder.length ? (currentIndex + 1) % partyOrder.length : 0;
+        const nextCharacterId = partyOrder[nextIndex] || character?.id;
+        const nextCharacter = (state.characters || []).find(entity => entity.id === nextCharacterId);
+        const wrappedRound = partyOrder.length > 0 && nextIndex === 0;
+
+        dispatch({
+          type: 'UPDATE_ADVENTURE_STATE',
+          payload: {
+            exploration: {
+              ...adventureExploration,
+              partyOrder,
+              currentCharacterId: nextCharacterId,
+              turnCount: (adventureExploration.turnCount || 1) + 1,
+              round: (adventureExploration.round || 1) + (wrappedRound ? 1 : 0),
+              orderSource: adventureExploration.orderSource || 'table-choice'
+            }
+          }
+        });
+        if (nextCharacter) {
+          dispatch({ type: 'SELECT_CHARACTER', payload: nextCharacter });
+          dispatch({ type: 'RESET_TURN_STATE', payload: { characterId: nextCharacter.id } });
+        }
+        return;
+      }
+
       if (inCombat && !isCurrentTurn) {
         console.log('Cannot end turn - not this character\'s turn!');
         dispatch({
@@ -674,6 +1044,19 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
           return;
         }
 
+        if (deploymentActive && hasUsedDeploymentMove) {
+          dispatch({
+            type: 'ADD_CHAT_MESSAGE',
+            payload: {
+              sender: 'War Table',
+              content: `${character.name} has already completed their deployment move.`,
+              type: 'system',
+              timestamp: Date.now()
+            }
+          });
+          return;
+        }
+
         // Verify character has grid position before entering movement mode
         if (character?.gridX === undefined || character?.gridY === undefined) {
           console.error('[HUD] Character missing gridX/gridY - cannot enter movement mode:', character?.id, character);
@@ -689,8 +1072,8 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
           return;
         }
 
-        // In gauntlet mode, check if character has used all their movement this turn
-        if (state.gauntletModeActive) {
+        // In gauntlet/adventure turn modes, check if character has used all movement this turn
+        if ((state.gauntletModeActive || isAdventureExploration) && !deploymentActive) {
           const charSpeed = typeof character.speed === 'object' ? (character.speed?.walk || 30) : (character.speed || 30);
           const currentMovementMax = state.turnState?.movementMax || charSpeed;
           const movementUsed = state.turnState?.movementUsed || 0;
@@ -826,7 +1209,8 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
               spell: actionData.spell,
               slotLevel: actionData.spellLevel || 0,
               casterId: character?.id,
-              casterName: character?.name
+              casterName: character?.name,
+              hudCorner: corner
             }
           });
           dispatch({
@@ -1201,6 +1585,18 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
 
   // Get the theme color (colorTint from settings)
   const hudTheme = hudSettings.colorTint || 'purple';
+  const hudTokenRingColors = {
+    dark: '#666666',
+    red: '#ff4a4a',
+    green: '#4aff7a',
+    blue: '#4a9eff',
+    gold: '#ffd700',
+    purple: '#9b59b6'
+  };
+  const standardTokenRingColor = '#9b59b6';
+  const syncedTokenRingColor = hudSettings.tokenRingSync !== false
+    ? (hudTokenRingColors[hudTheme] || standardTokenRingColor)
+    : standardTokenRingColor;
 
   // Build HUD style - apply global HUD scale via CSS variable
   // The CSS handles rotation and scaling via .rotated class with var(--hud-scale)
@@ -1211,6 +1607,14 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
   // Apply HUD transparency from settings
   const hudTransparency = state.settings?.hudTransparency || 0;
 
+  // Get gauntlet state (only relevant in gauntlet mode)
+  const gauntletState = state.gauntletState || {};
+  const isGauntletMode = state.gauntletModeActive || false;
+  const isStrongholdTestMode = import.meta.env.DEV &&
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('strongholdTest') === '1';
+  const hudTutorial = gauntletState.hudTutorial;
+
   // Check if right panel is open to adjust positioning
   const rightPanelOpen = state.rightPanel?.isOpen || false;
   const sidebarWidth = 400; // Width of the right sidebar
@@ -1218,35 +1622,158 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
 
   const hudStyle = {
     '--hud-scale': hudScale,
+    '--hud-font-scale': normalizeHudFontScale(hudSettings.fontScale, hudSettings.fontSize),
+    '--hud-tint-ring': syncedTokenRingColor,
+    '--hud-tint-glow': `${syncedTokenRingColor}80`,
     opacity: 1 - hudTransparency
   };
 
-  if (customPosition) {
-    hudStyle.left = `${customPosition.x}px`;
-    hudStyle.top = `${customPosition.y}px`;
+  if (isMinimized) {
+    Object.assign(
+      hudStyle,
+      getCornerAnchoredHudPosition(corner, hudScale, HUD_MINIMIZED_HEIGHT)
+    );
+  } else if (customPosition) {
+    const hudHeight = hudRef.current?.offsetHeight || HUD_DEFAULT_HEIGHT;
+    const clampedPosition = clampHudCssPosition(customPosition, hudScale, hudHeight);
+    hudStyle.left = `${clampedPosition.x}px`;
+    hudStyle.top = `${clampedPosition.y}px`;
     hudStyle.right = 'auto';
     hudStyle.bottom = 'auto';
-  } else if (rightPanelOpen && (corner === 'topRight' || corner === 'bottomRight')) {
-    // When right sidebar is open, move right-side HUDs to the left
-    // Calculate new right position: sidebar width + offset
-    const adjustedRight = sidebarWidth + sidebarOffset;
-    hudStyle.right = `${adjustedRight}px`;
-    hudStyle.left = 'auto';
+  } else {
+    const rightVisualMargin = rightPanelOpen ? sidebarWidth + sidebarOffset : HUD_SAFE_MARGIN;
+    Object.assign(
+      hudStyle,
+      getCornerAnchoredHudPosition(corner, hudScale, HUD_DEFAULT_HEIGHT, rightVisualMargin)
+    );
   }
 
-  // Get gauntlet state (only relevant in gauntlet mode)
-  const gauntletState = state.gauntletState || {};
-  const isGauntletMode = state.gauntletModeActive || false;
+  const hudTutorialPlayer = character?.id ? hudTutorial?.players?.[character.id] : null;
+  const hudTutorialSteps = useMemo(
+    () => getHudTutorialStepsForCharacter(character),
+    [character?.id, character?.class, character?.spellcasting?.knownSpells?.length, character?.spellcasting?.ability]
+  );
+  const hudTutorialStepIndex = Math.min(
+    hudTutorialPlayer?.stepIndex || 0,
+    Math.max(0, hudTutorialSteps.length - 1)
+  );
+  const hudTutorialStep = hudTutorial?.active && hudTutorialPlayer && !hudTutorialPlayer.completed
+    ? hudTutorialSteps[hudTutorialStepIndex]
+    : null;
+  const hudTutorialPendingCount = hudTutorial?.active
+    ? (hudTutorial.playerIds || []).filter((id) => !hudTutorial.players?.[id]?.completed).length
+    : 0;
+
+  useEffect(() => {
+    if (!hudTutorialStep) return;
+    if (hudTutorialStep.tab && activeTab !== hudTutorialStep.tab) {
+      setActiveTab(hudTutorialStep.tab);
+    }
+    if (isMinimized) {
+      setIsMinimized(false);
+    }
+    if (showSettings) {
+      setShowSettings(false);
+    }
+  }, [hudTutorialStep?.id, hudTutorialStep?.tab, activeTab, isMinimized, showSettings]);
+
+  useEffect(() => {
+    if (!hudTutorialStep || !hudRef.current) return;
+    if (hudTutorialStep.tab && activeTab !== hudTutorialStep.tab) return;
+
+    const timer = window.setTimeout(() => {
+      const target = hudRef.current?.querySelector(`[data-tutorial-id="${hudTutorialStep.target}"]`);
+      const scroller = hudContentRef.current;
+
+      if (!target || !scroller) return;
+
+      if (!scroller.contains(target)) {
+        if (hudTutorialStep.target === 'hud-root' || hudTutorialStep.target === 'character-info' || hudTutorialStep.target === 'header-controls') {
+          scroller.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        return;
+      }
+
+      const targetRect = target.getBoundingClientRect();
+      const scrollerRect = scroller.getBoundingClientRect();
+      const targetCenter = targetRect.top + (targetRect.height / 2);
+      const scrollerCenter = scrollerRect.top + (scrollerRect.height / 2);
+      const nextScrollTop = scroller.scrollTop + targetCenter - scrollerCenter;
+
+      scroller.scrollTo({
+        top: Math.max(0, nextScrollTop),
+        behavior: 'smooth'
+      });
+    }, 120);
+
+    return () => window.clearTimeout(timer);
+  }, [hudTutorialStep?.id, hudTutorialStep?.target, hudTutorialStep?.tab, activeTab]);
+
+  const updateHudTutorialProgress = useCallback((patch) => {
+    if (!character?.id || !hudTutorial || !hudTutorialPlayer) return;
+
+    dispatch({
+      type: 'UPDATE_GAUNTLET_STATE',
+      payload: {
+        hudTutorial: {
+          ...hudTutorial,
+          players: {
+            ...hudTutorial.players,
+            [character.id]: {
+              ...hudTutorialPlayer,
+              ...patch
+            }
+          }
+        }
+      }
+    });
+  }, [character?.id, dispatch, hudTutorial, hudTutorialPlayer]);
+
+  const handleHudTutorialNext = useCallback(() => {
+    if (!hudTutorialStep) return;
+    const nextIndex = hudTutorialStepIndex + 1;
+
+    if (nextIndex >= hudTutorialSteps.length) {
+      updateHudTutorialProgress({
+        completed: true,
+        completedAt: Date.now(),
+        stepIndex: hudTutorialStepIndex
+      });
+      return;
+    }
+
+    updateHudTutorialProgress({ stepIndex: nextIndex });
+  }, [hudTutorialStep, hudTutorialStepIndex, hudTutorialSteps.length, updateHudTutorialProgress]);
+
+  const handleHudTutorialBack = useCallback(() => {
+    updateHudTutorialProgress({ stepIndex: Math.max(0, hudTutorialStepIndex - 1) });
+  }, [hudTutorialStepIndex, updateHudTutorialProgress]);
+
   // Get character's individual crowd favor from state.crowdFavor[characterId]
   const characterCrowdFavor = character?.id ? state.crowdFavor?.[character.id]?.current : 0;
   const crowdFavor = characterCrowdFavor || 0;
-  const secretGoal = character ? gauntletState.goals?.[character.id] : null;
+  const crowdFavorState = character?.id ? state.crowdFavor?.[character.id] : null;
+  const nextFightHeatBonuses = character?.id
+    ? gauntletState.nextFightHeatBonuses?.[character.id] || []
+    : [];
+  const secretGoal = character && (state.combatState === 'active' || showFavorTutorialGoal)
+    ? gauntletState.goals?.[character.id]
+    : null;
 
   // Get personal mission for this character
   const personalMission = character?.id
     ? gauntletState.missionState?.personalMissions?.[character.id]
     : null;
   const hasActiveMission = personalMission && personalMission.status === 'active';
+
+  useEffect(() => {
+    const previousStatus = previousPersonalMissionStatusRef.current;
+    const nextStatus = personalMission?.status || null;
+    if (previousStatus === 'active' && (nextStatus === 'completed' || nextStatus === 'failed')) {
+      setShowPersonalMissionProgress(true);
+    }
+    previousPersonalMissionStatusRef.current = nextStatus;
+  }, [personalMission?.status]);
 
   // Custom Level 4 Level Up Rule (after 5 combats)
   const completedEncountersCount = gauntletState.completedEncounters?.length || 0;
@@ -1735,39 +2262,95 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
     });
   };
 
+  const adventurePrompts = character?.id
+    ? (state.adventureState?.privatePrompts?.[character.id] || [])
+    : [];
+  const adventurePrompt = adventurePrompts[0] || null;
+  const latestHudActivity = useMemo(
+    () => getLatestHudActivity(state),
+    [state.rightPanel?.chatLogs, state.rightPanel?.diceRolls, state.combatLog]
+  );
+  const canClaimAdventureTurn = isAdventureExploration &&
+    character?.id &&
+    adventureCurrentCharacterId !== character.id;
+
+  const handleDismissAdventurePrompt = () => {
+    if (!character?.id) return;
+
+    dispatch({
+      type: 'UPDATE_ADVENTURE_STATE',
+      payload: {
+        privatePrompts: {
+          ...(state.adventureState?.privatePrompts || {}),
+          [character.id]: adventurePrompts.slice(1)
+        }
+      }
+    });
+  };
+
+  const handleClaimAdventureTurn = () => {
+    if (!character?.id) return;
+
+    const partyOrder = adventureExploration.partyOrder?.length
+      ? adventureExploration.partyOrder
+      : (state.characters || []).filter(entity => entity?.isPlayer).map(entity => entity.id);
+    const nextPartyOrder = partyOrder.includes(character.id)
+      ? partyOrder
+      : [...partyOrder, character.id];
+
+    dispatch({
+      type: 'UPDATE_ADVENTURE_STATE',
+      payload: {
+        exploration: {
+          ...adventureExploration,
+          partyOrder: nextPartyOrder,
+          currentCharacterId: character.id,
+          orderSource: 'table-choice'
+        }
+      }
+    });
+    dispatch({ type: 'SELECT_CHARACTER', payload: character });
+    dispatch({ type: 'RESET_TURN_STATE', payload: { characterId: character.id } });
+  };
+
   return (
     <>
-      {/* Spell Casting Info - Shows next to HUD during spell targeting (Gauntlet mode only - normal VTT uses SpellCastingOverlay) */}
-      {state.gauntletModeActive && (
-        <SpellCastingInfo corner={corner} isRotated={isRotated} characterId={character?.id} />
-      )}
-
       {/* Settings Slide-out - OUTSIDE HUD */}
       {showSettings && (
-        <SlideOutPanel
-          title="HUD Settings"
-          direction={getSlideDirection(corner)}
+        <HudPopup
+          title="⚙ HUD Settings"
           corner={corner}
-          isRotated={isRotated}
-          hudRef={hudRef}
           onClose={() => setShowSettings(false)}
-          draggable={false}
-          swipeToClose={false}
-          rightPanelOpen={rightPanelOpen}
+          uiScale={1}
+          followHudScale={false}
+          anchorRef={hudRef}
+          matchAnchorSize
+          className="settings-hud-popup rest-activities-popup rest-activity-hud-popup"
+          popupId={`hud-settings-${character?.id || corner}`}
         >
           <SettingsPanel
             settings={hudSettings}
             onUpdate={updateSettings}
             characters={Array.from(state.playerCharacters?.values() || [])}
+            corner={corner}
+            character={character}
             onClose={() => setShowSettings(false)}
           />
-        </SlideOutPanel>
+        </HudPopup>
       )}
 
-      <div ref={hudRef} className={hudClasses} style={hudStyle} data-theme={hudTheme}>
+      <div
+        ref={hudRef}
+        className={`${hudClasses} ${hudTutorial?.active ? 'hud-tutorial-active' : ''} ${hudTutorialStep ? 'hud-tutorial-current' : ''}`}
+        style={hudStyle}
+        data-theme={hudTheme}
+        data-character-id={character?.id || undefined}
+        data-tutorial-id="hud-root"
+        data-active-tutorial-target={hudTutorialStep?.target || undefined}
+      >
         {/* Header */}
         <div className="hud-header">
-          <div className="hud-header-controls">
+          <div className="hud-header-controls" data-tutorial-id="header-controls">
             <div className="hud-control-buttons">
               <button
                 className="hud-control-btn"
@@ -1821,13 +2404,14 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
                 onTouchStart={handleSettingsTouchStart}
                 onTouchEnd={handleSettingsTouchEnd}
                 title="HUD Settings (Hold for M Menu)"
+                data-tutorial-id="settings-button"
               >
                 ⚙
               </button>
             </div>
           </div>
 
-          <div className="hud-character-info">
+          <div className="hud-character-info" data-tutorial-id="character-info">
             <div className={`hud-character-token ${isCurrentTurn ? 'active-turn' : ''}`}
               title="Drag character to the game board"
             >
@@ -1870,6 +2454,16 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
                       <span className="hud-ac-value">{calculateAC(character)}</span>
                     </div>
                   </div>
+                  {latestHudActivity && (
+                    <div
+                      className={`hud-latest-activity ${latestHudActivity.tone}`}
+                      title={latestHudActivity.title}
+                      aria-label={latestHudActivity.title}
+                    >
+                      <span className="hud-latest-activity-label">{latestHudActivity.label}</span>
+                      <span className="hud-latest-activity-text">{latestHudActivity.text}</span>
+                    </div>
+                  )}
                   {/* Focus Points Display for Monks */}
                   <FocusPointsDisplay
                     character={character}
@@ -2571,6 +3165,49 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
           </div>
         </div>
 
+        {isAdventureExploration && character && (
+          <div className={`adventure-exploration-chip ${isCurrentTurn ? 'active' : 'waiting'}`}>
+            <div className="adventure-exploration-copy">
+              <span className="adventure-exploration-label">Exploration Turn</span>
+              <strong>{isCurrentTurn ? 'Your move' : 'Waiting'}</strong>
+            </div>
+            {canClaimAdventureTurn && (
+              <button
+                type="button"
+                className="adventure-take-turn-btn"
+                onClick={handleClaimAdventureTurn}
+                title="Take the next exploration turn"
+              >
+                Take Turn
+              </button>
+            )}
+          </div>
+        )}
+
+        {adventurePrompt && (
+          <div className="adventure-private-prompt">
+            <div className="adventure-private-header">
+              <img
+                src={adventurePrompt.portraitPath || character?.images?.portrait || character?.portraitPath || '/assets/characterportraits/default_character_token.webp'}
+                alt={adventurePrompt.speakerName || character?.name || 'Character'}
+                onError={(e) => {
+                  e.target.src = '/assets/characterportraits/default_character_token.webp';
+                }}
+              />
+              <div>
+                <span>Private Thought</span>
+                <strong>{adventurePrompt.speakerName || character?.name}</strong>
+                {adventurePrompt.speakerRole && <small>{adventurePrompt.speakerRole}</small>}
+              </div>
+            </div>
+            <div className="adventure-private-title">{adventurePrompt.title}</div>
+            <p>{adventurePrompt.text}</p>
+            <button type="button" onClick={handleDismissAdventurePrompt}>
+              Got it
+            </button>
+          </div>
+        )}
+
         {/* Tab Bar */}
         <div className="hud-tab-bar">
           {Object.entries(TabIcons).map(([tab, icon]) => (
@@ -2578,34 +3215,28 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
               key={tab}
               className={`hud-tab-btn ${activeTab === tab ? 'active' : ''}`}
               onClick={() => setActiveTab(tab)}
-              title={tab.charAt(0).toUpperCase() + tab.slice(1)}
+              title={TabLabels[tab] || tab.charAt(0).toUpperCase() + tab.slice(1)}
+              data-tab={tab}
+              data-tutorial-id={`tab-${tab}`}
             >
               <span>{icon}</span>
-              <span className="hud-tab-label">{tab.slice(0, 4)}</span>
+              <span className="hud-tab-label">{(TabLabels[tab] || tab).slice(0, 4)}</span>
             </button>
           ))}
         </div>
 
         {/* Content Area */}
-        <div className="hud-content-area">
-          {/* Gauntlet Widgets - Secret Goal and Personal Mission */}
-          {state.gauntletModeActive && (secretGoal || hasActiveMission) && (
+        <div
+          className={`hud-content-area ${activeTab === 'chat' ? 'chat-content-active' : ''}`}
+          ref={hudContentRef}
+        >
+          {/* Personal missions remain visible across the player HUD. */}
+          {state.gauntletModeActive && personalMission && (
             <div className="gauntlet-widgets">
-              {/* Secret Goal Widget */}
-              {secretGoal && (
-                <div className="secret-goal-widget">
-                  <div className="secret-goal-title">🎯 Secret Goal</div>
-                  <div className="secret-goal-text">{secretGoal.text}</div>
-                  <div className={`secret-goal-status ${secretGoal.completed ? 'completed' : ''}`}>
-                    {secretGoal.completed ? '✓ Completed!' : 'In Progress'}
-                  </div>
-                </div>
-              )}
-
               {/* Personal Mission Widget */}
-              {hasActiveMission && (
+              {personalMission && (
                 <div
-                  className={`personal-mission-widget ${personalMission.progress?.completed ? 'completed' : ''}`}
+                  className={`personal-mission-widget ${personalMission.status || ''}`}
                   onClick={() => setShowPersonalMissionProgress(true)}
                   title="Click for mission details"
                 >
@@ -2624,7 +3255,11 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
                       }}
                     />
                     <span className="personal-mission-progress-text">
-                      {personalMission.progress?.current || 0}/{personalMission.progress?.target || '?'}
+                      {personalMission.status === 'completed'
+                        ? 'Complete'
+                        : personalMission.status === 'failed'
+                          ? 'Failed'
+                          : `${personalMission.progress?.current || 0}/${personalMission.progress?.target || '?'}`}
                     </span>
                   </div>
                 </div>
@@ -2672,6 +3307,7 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
               dispatch={dispatch}
               corner={corner}
               isRotated={isRotated}
+              hudRef={hudRef}
             />
           )}
 
@@ -2680,7 +3316,10 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
               character={character}
               onOpenManagement={() => setShowEquipment(true)}
               crowdFavor={crowdFavor}
+              crowdFavorState={crowdFavorState}
+              nextFightHeatBonuses={nextFightHeatBonuses}
               gauntletMode={state.gauntletModeActive}
+              secretGoal={secretGoal}
               corner={corner}
               isRotated={isRotated}
             />
@@ -2693,6 +3332,7 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
               isRestPhase={isRestPhase}
               corner={corner}
               isRotated={isRotated}
+              hudRef={hudRef}
             />
           )}
 
@@ -2707,10 +3347,30 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
               dispatch={dispatch}
               corner={corner}
               isRotated={isRotated}
-              turnState={state.turnState}
+              turnState={deploymentActive ? {
+                characterId: character?.id,
+                movementMax: deployment?.maxFeet || 30,
+                movementUsed: hasUsedDeploymentMove ? (deployment?.maxFeet || 30) : 0
+              } : state.turnState}
+              hudRef={hudRef}
+              strongholdBattleUsage={gauntlet?.state?.strongholdBattleUsage || {}}
+              strongholdActivities={gauntlet?.state?.strongholdActivities || {}}
+              gauntletDispatch={gauntlet?.dispatch}
             />
           )}
         </div>
+
+        {hudTutorialStep && !isStrongholdTestMode && (
+          <HudTutorialPrompt
+            step={hudTutorialStep}
+            stepIndex={hudTutorialStepIndex}
+            totalSteps={hudTutorialSteps.length}
+            playerName={character?.name}
+            pendingCount={Math.max(0, hudTutorialPendingCount - 1)}
+            onBack={handleHudTutorialBack}
+            onNext={handleHudTutorialNext}
+          />
+        )}
 
         {/* Level Up Slide-out */}
         {showLevelUp && pendingLevelUp && (
@@ -2718,6 +3378,7 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
             title="Level Up!"
             direction={getSlideDirection(corner)}
             corner={corner === 'topLeft' ? 'topRight' : corner === 'topRight' ? 'topLeft' : corner}
+            ownerCorner={corner}
             isRotated={isRotated}
             onClose={() => setShowLevelUp(false)}
             className="level-up-slideout"
@@ -2742,6 +3403,7 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
             isRotated={isRotated}
             onClose={() => setShowEquipment(false)}
             uiScale={state?.settings?.uiScale ?? 1}
+            anchorRef={hudRef}
             popupId="equipment-management"
           >
             <EquipmentManagementPanel
@@ -2759,6 +3421,7 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
             title="Spell Preparation"
             direction={getSlideDirection(corner)}
             corner={corner === 'topLeft' ? 'topRight' : corner === 'topRight' ? 'topLeft' : corner}
+            ownerCorner={corner}
             isRotated={isRotated}
             onClose={() => setShowSpellPrep(false)}
             className="spell-prep-slideout"
@@ -2782,7 +3445,12 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
             corner={corner}
             isRotated={isRotated}
             onClose={() => setShowMerchant(false)}
-            uiScale={state?.settings?.uiScale ?? 1}
+            className="merchant-hud-popup rest-activity-hud-popup"
+            popupId={`merchant-${character?.id || corner}`}
+            uiScale={1}
+            followHudScale={false}
+            anchorRef={hudRef}
+            matchAnchorSize
           >
             <MerchantPanel
               character={character}
@@ -2790,6 +3458,9 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
               merchantId={selectedMerchantId}
               merchantData={merchantInventories?.[selectedMerchantId] || null}
               hudSettings={hudSettings}
+              corner={corner}
+              isRotated={isRotated}
+              anchorRef={hudRef}
               onBuyItem={handleBuyItem}
               onSellItem={handleSellItem}
               onClose={() => setShowMerchant(false)}
@@ -2803,6 +3474,7 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
             title="Showboat"
             direction={getSlideDirection(corner)}
             corner={corner === 'topLeft' ? 'topRight' : corner === 'topRight' ? 'topLeft' : corner}
+            ownerCorner={corner}
             isRotated={isRotated}
             hudRef={hudRef}
             onClose={() => setShowShowboat(false)}
@@ -2893,7 +3565,7 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
       )}
 
       {/* Rest Activities Panel - Shows during rest phase next to HUD */}
-      {isRestPhase && showRestActivities && character && (
+      {isRestPhase && showRestActivities && character && !isStrongholdTestMode && (
         <RestActivitiesPanel
           corner={corner}
           character={character}
@@ -2903,6 +3575,7 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
           onOpenWalkGrounds={() => setShowWalkGrounds(true)}
           onOpenSponsors={() => setShowSponsors(true)}
           onOpenStorage={() => setShowStorage(true)}
+          hudRef={hudRef}
         />
       )}
 
@@ -2911,7 +3584,9 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
         <TavernPanel
           corner={corner}
           character={character}
+          hudSettings={hudSettings}
           onClose={() => setShowTavern(false)}
+          hudRef={hudRef}
         />
       )}
 
@@ -2921,6 +3596,7 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
           corner={corner}
           character={character}
           onClose={() => setShowWalkGrounds(false)}
+          hudRef={hudRef}
         />
       )}
 
@@ -2931,16 +3607,21 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
           corner={corner}
           isRotated={isRotated}
           onClose={() => setShowSponsors(false)}
-          uiScale={state?.settings?.uiScale ?? 1}
-          width={420}
+          uiScale={1}
+          followHudScale={false}
+          anchorRef={hudRef}
+          matchAnchorSize
+          className="rest-activity-hud-popup"
+          popupId={`sponsor-hub-${character?.id || corner}`}
         >
           <SponsorHubPanel
             factionStandings={gauntletState.groupFactionStandings || state.gauntletState?.groupFactionStandings || {}}
             playerMissions={gauntletState.playerMissions || state.gauntletState?.missionState?.personalMissions || {}}
             characterId={character.id}
             playerGold={character.inventory?.gold || character.inventory?.gp || character.gold || 0}
+            availableTime={gauntlet?.state?.restTime?.[character.id]?.available ?? 4}
             onSelectSponsor={(factionId) => setSelectedSponsorFaction(factionId)}
-            onAttemptEvent={(event, factionId) => {
+            onAttemptEvent={async (event, factionId) => {
               // Handle sponsor activity event (offering, challenge, research, contacts)
               console.log('[HUD] Attempting sponsor event:', event.name, 'for faction:', factionId);
 
@@ -2958,10 +3639,32 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
                     timestamp: Date.now()
                   }
                 });
-                return;
+                return { blocked: true };
               }
 
-              // Deduct gold cost if any - use UPDATE_PC_CURRENCY action
+              if (!gauntlet?.spendRestTime?.(character.id, 1, event.name)) {
+                return { blocked: true };
+              }
+
+              // Resolve any listed skill check before applying the reward.
+              const modifier = event.skillCheck
+                ? calculateSkillModifier(character, event.skillCheck.skill)
+                : 0;
+              const roll = event.skillCheck
+                ? await rollHudEventD20({
+                    dispatch,
+                    hudSettings,
+                    corner,
+                    character,
+                    modifier,
+                    label: `${event.skillCheck.skill.replace(/_/g, ' ')} ${event.skillCheck.savingThrow ? 'save' : 'check'} (DC ${event.skillCheck.dc})`,
+                    rollType: event.skillCheck.savingThrow ? 'save' : 'skill'
+                  })
+                : null;
+              const total = roll === null ? null : roll + modifier;
+              const success = !event.skillCheck || total >= event.skillCheck.dc;
+
+              // Deduct gold cost if any - the cost is paid for the attempt.
               if (goldCost > 0) {
                 dispatch({
                   type: 'UPDATE_PC_CURRENCY',
@@ -2976,13 +3679,19 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
 
               // Update faction standing using DUAL STANDING SYSTEM
               // Individual gets full standing gain, group gets a fraction (INDIVIDUAL_TO_GROUP_RATIO)
-              if (event.standingGain > 0 && gauntlet?.updateDualStanding) {
+              let personalStandingGain = 0;
+              let groupStandingGain = 0;
+              if (success && event.standingGain > 0 && gauntlet?.updateDualStanding) {
                 gauntlet.updateDualStanding(character.id, factionId, event.standingGain);
+                personalStandingGain = event.standingGain;
+                groupStandingGain = Math.floor(event.standingGain * 0.5);
                 console.log('[HUD] Updated dual faction standing via GauntletContext:', factionId,
                   'Individual +', event.standingGain, 'Group +', Math.floor(event.standingGain * 0.5));
-              } else if (event.standingGain > 0 && gauntlet?.updateFactionStanding) {
+              } else if (success && event.standingGain > 0 && gauntlet?.updateFactionStanding) {
                 // Fallback to legacy method if updateDualStanding not available
                 gauntlet.updateFactionStanding(factionId, event.standingGain);
+                personalStandingGain = event.standingGain;
+                groupStandingGain = event.standingGain;
                 console.log('[HUD] Updated faction standing via GauntletContext (legacy):', factionId, '+', event.standingGain);
               }
 
@@ -2991,11 +3700,27 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
                 type: 'ADD_CHAT_MESSAGE',
                 payload: {
                   sender: character.name,
-                  content: `completed "${event.name}" for faction standing (+${event.standingGain})${goldCost > 0 ? ` (-${goldCost} gp)` : ''}`,
+                  content: success
+                    ? `completed "${event.name}" for personal faction Favor (+${personalStandingGain})${groupStandingGain > 0 ? ` and party Favor (+${groupStandingGain})` : ''}${goldCost > 0 ? ` (-${goldCost} gp)` : ''}`
+                    : `failed the ${event.skillCheck.skill} check for "${event.name}" (${roll} ${modifier >= 0 ? '+' : '-'} ${Math.abs(modifier)} = ${total} vs DC ${event.skillCheck.dc})${goldCost > 0 ? ` (-${goldCost} gp)` : ''}`,
                   type: 'system',
                   timestamp: Date.now()
                 }
               });
+
+              return {
+                success,
+                goldSpent: goldCost,
+                personalStandingGain,
+                groupStandingGain,
+                rollResult: event.skillCheck ? {
+                  skill: event.skillCheck.skill.charAt(0).toUpperCase() + event.skillCheck.skill.slice(1),
+                  roll,
+                  modifier,
+                  total,
+                  dc: event.skillCheck.dc
+                } : null
+              };
             }}
             onClose={() => setShowSponsors(false)}
             isRotated={isRotated}
@@ -3011,8 +3736,12 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
           corner={corner}
           isRotated={isRotated}
           onClose={() => setSelectedSponsorFaction(null)}
-          uiScale={state?.settings?.uiScale ?? 1}
-          width={420}
+          uiScale={1}
+          followHudScale={false}
+          anchorRef={hudRef}
+          matchAnchorSize
+          className="rest-activity-hud-popup"
+          popupId={`sponsor-dialogue-${character?.id || corner}`}
         >
           <SponsorDialoguePanel
             factionId={selectedSponsorFaction}
@@ -3046,12 +3775,20 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
           corner={corner}
           isRotated={isRotated}
           onClose={() => setShowStorage(false)}
-          uiScale={state?.settings?.uiScale ?? 1}
+          uiScale={1}
+          followHudScale={false}
+          anchorRef={hudRef}
+          matchAnchorSize
+          className="rest-activity-hud-popup"
+          popupId={`personal-storage-${character?.id || corner}`}
         >
           <StoragePanel
             characterId={character.id}
             character={character}
             onClose={() => setShowStorage(false)}
+            corner={corner}
+            isRotated={isRotated}
+            anchorRef={hudRef}
           />
         </HudPopup>
       )}
@@ -3109,7 +3846,7 @@ const GauntletPlayerHUD = ({ corner, characterId }) => {
       />
 
       {/* Personal Mission Progress Popup - Shows when clicking mission badge */}
-      {showPersonalMissionProgress && hasActiveMission && (
+      {showPersonalMissionProgress && personalMission && (
         <PersonalMissionProgressPopup
           characterId={character?.id}
           characterName={character?.name}

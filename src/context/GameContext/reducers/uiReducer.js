@@ -5,6 +5,222 @@
 import { wallBlocksSight } from '../../../utils/mapLoader';
 import { calculatePhysicalGridSize } from '../coordinateUtils';
 
+const HUD_CORNERS = ['topLeft', 'topRight', 'bottomLeft', 'bottomRight'];
+
+const DEFAULT_PLAYER_HUD_SETTINGS = Object.freeze({
+  diceMode: 'digital',
+  diceColor: '#9b59b6',
+  diceTextColor: '#ffffff',
+  diceScale: 6,
+  diceRollLocation: 'inward',
+  tokenRingSync: true
+});
+
+const withDefaultPlayerHudSettings = (settings = {}) => ({
+  ...DEFAULT_PLAYER_HUD_SETTINGS,
+  ...settings
+});
+
+const normalizeHudCorner = (corner) => ({
+  'top-left': 'topLeft',
+  'top-right': 'topRight',
+  'bottom-left': 'bottomLeft',
+  'bottom-right': 'bottomRight'
+}[corner] || corner);
+
+const findAssignedHudCorner = (settingsByCorner = {}, characterId, currentCorner, playerCharacters) => {
+  if (!characterId) return null;
+
+  const assignedCorner = HUD_CORNERS.find((candidateCorner) =>
+    candidateCorner !== currentCorner &&
+    settingsByCorner[candidateCorner]?.assignedCharacterId === characterId
+  );
+  if (assignedCorner) return assignedCorner;
+
+  const character = playerCharacters instanceof Map ? playerCharacters.get(characterId) : null;
+  const characterCorner = normalizeHudCorner(character?.hudCorner);
+  return characterCorner && characterCorner !== currentCorner ? characterCorner : null;
+};
+
+const setHudPositionForCharacter = (positions, characterId, position) => {
+  if (!characterId) return;
+  if (position) {
+    positions[characterId] = position;
+  } else {
+    delete positions[characterId];
+  }
+};
+
+const applyHudAssignmentSwap = (state, settingsByCorner = {}, corner, settingsForCorner) => {
+  const currentCorner = normalizeHudCorner(corner);
+  const previousCharacterId = settingsByCorner[currentCorner]?.assignedCharacterId || '';
+  const nextCharacterId = settingsForCorner?.assignedCharacterId || '';
+  let nextSettingsByCorner = {
+    ...settingsByCorner,
+    [currentCorner]: settingsForCorner
+  };
+  let nextHudPositions = state.hudPositions;
+  const hudCornerUpdates = {};
+
+  if (nextCharacterId && nextCharacterId !== previousCharacterId) {
+    const otherCorner = findAssignedHudCorner(
+      settingsByCorner,
+      nextCharacterId,
+      currentCorner,
+      state.playerCharacters
+    );
+
+    hudCornerUpdates[nextCharacterId] = currentCorner;
+
+    if (otherCorner) {
+      nextSettingsByCorner = {
+        ...nextSettingsByCorner,
+        [otherCorner]: {
+          ...settingsByCorner[otherCorner],
+          assignedCharacterId: previousCharacterId
+        }
+      };
+
+      if (previousCharacterId) {
+        hudCornerUpdates[previousCharacterId] = otherCorner;
+      }
+
+      const currentSlotPosition = state.hudPositions?.[previousCharacterId];
+      const otherSlotPosition = state.hudPositions?.[nextCharacterId];
+      nextHudPositions = { ...(state.hudPositions || {}) };
+      setHudPositionForCharacter(nextHudPositions, nextCharacterId, currentSlotPosition);
+      setHudPositionForCharacter(nextHudPositions, previousCharacterId, otherSlotPosition);
+    }
+  }
+
+  const hasHudCornerUpdates = Object.keys(hudCornerUpdates).length > 0;
+  const nextPlayerCharacters = hasHudCornerUpdates && state.playerCharacters instanceof Map
+    ? new Map(Array.from(state.playerCharacters.entries()).map(([id, character]) => [
+        id,
+        hudCornerUpdates[id]
+          ? { ...character, hudCorner: hudCornerUpdates[id], updatedAt: Date.now() }
+          : character
+      ]))
+    : state.playerCharacters;
+  const nextCharacters = hasHudCornerUpdates && Array.isArray(state.characters)
+    ? state.characters.map((character) => hudCornerUpdates[character.id]
+        ? { ...character, hudCorner: hudCornerUpdates[character.id] }
+        : character)
+    : state.characters;
+
+  return {
+    settingsByCorner: nextSettingsByCorner,
+    hudPositions: nextHudPositions,
+    playerCharacters: nextPlayerCharacters,
+    characters: nextCharacters
+  };
+};
+
+const repairDuplicateHudAssignments = (state) => {
+  const storedSettingsByCorner = state.gauntletHudSettings || {};
+  let changed = false;
+  const settingsByCorner = HUD_CORNERS.reduce((settings, corner) => {
+    const storedCornerSettings = storedSettingsByCorner[corner] || {};
+    const repairedCornerSettings = withDefaultPlayerHudSettings(storedCornerSettings);
+    if (
+      storedCornerSettings.diceMode === undefined ||
+      storedCornerSettings.diceColor === undefined ||
+      storedCornerSettings.diceTextColor === undefined ||
+      storedCornerSettings.diceScale === undefined ||
+      storedCornerSettings.diceRollLocation === undefined ||
+      storedCornerSettings.tokenRingSync === undefined
+    ) {
+      changed = true;
+    }
+    settings[corner] = repairedCornerSettings;
+    return settings;
+  }, {});
+  const playerCharacters = state.playerCharacters instanceof Map
+    ? state.playerCharacters
+    : new Map();
+  const characterCornerById = new Map();
+  const characterIdByCorner = new Map();
+
+  playerCharacters.forEach((character, id) => {
+    const normalizedCorner = normalizeHudCorner(character?.hudCorner);
+    if (HUD_CORNERS.includes(normalizedCorner)) {
+      characterCornerById.set(id, normalizedCorner);
+      if (!characterIdByCorner.has(normalizedCorner)) {
+        characterIdByCorner.set(normalizedCorner, id);
+      }
+    }
+  });
+
+  const assignedCornersByCharacter = new Map();
+  HUD_CORNERS.forEach((corner) => {
+    const assignedCharacterId = settingsByCorner[corner]?.assignedCharacterId;
+    if (!assignedCharacterId) return;
+    if (!assignedCornersByCharacter.has(assignedCharacterId)) {
+      assignedCornersByCharacter.set(assignedCharacterId, []);
+    }
+    assignedCornersByCharacter.get(assignedCharacterId).push(corner);
+  });
+
+  const keepCornerByDuplicatedCharacter = new Map();
+  assignedCornersByCharacter.forEach((corners, characterId) => {
+    if (corners.length <= 1) return;
+    const preferredCorner = characterCornerById.get(characterId);
+    keepCornerByDuplicatedCharacter.set(
+      characterId,
+      corners.includes(preferredCorner) ? preferredCorner : corners[0]
+    );
+  });
+
+  const usedCharacterIds = new Set();
+  let repairedSettings = settingsByCorner;
+
+  const setCornerAssignment = (corner, characterId) => {
+    const currentAssignedCharacterId = settingsByCorner[corner]?.assignedCharacterId || '';
+    if (currentAssignedCharacterId === (characterId || '')) return;
+
+    repairedSettings = {
+      ...repairedSettings,
+      [corner]: {
+        ...settingsByCorner[corner],
+        assignedCharacterId: characterId || ''
+      }
+    };
+    changed = true;
+  };
+
+  HUD_CORNERS.forEach((corner) => {
+    let assignedCharacterId = settingsByCorner[corner]?.assignedCharacterId || '';
+    const duplicatedKeepCorner = keepCornerByDuplicatedCharacter.get(assignedCharacterId);
+
+    if (duplicatedKeepCorner && duplicatedKeepCorner !== corner) {
+      assignedCharacterId = '';
+    }
+
+    if (assignedCharacterId && usedCharacterIds.has(assignedCharacterId)) {
+      assignedCharacterId = '';
+    }
+
+    if (!assignedCharacterId) {
+      const fallbackCharacterId = characterIdByCorner.get(corner);
+      if (fallbackCharacterId && !usedCharacterIds.has(fallbackCharacterId)) {
+        assignedCharacterId = fallbackCharacterId;
+      }
+    }
+
+    if (assignedCharacterId) {
+      usedCharacterIds.add(assignedCharacterId);
+    }
+    setCornerAssignment(corner, assignedCharacterId);
+  });
+
+  return changed
+    ? {
+        ...state,
+        gauntletHudSettings: repairedSettings
+      }
+    : state;
+};
+
 /**
  * UI action types handled by this reducer:
  * - UPDATE_SETTINGS
@@ -271,11 +487,14 @@ export const uiReducer = (state, action) => {
       };
 
     case 'UPDATE_HUD_POSITION':
+      const hudPositionCharacterId = action.payload.charId || action.payload.characterId;
+      if (!hudPositionCharacterId) return state;
+
       return {
         ...state,
         hudPositions: {
           ...state.hudPositions,
-          [action.payload.charId]: {
+          [hudPositionCharacterId]: {
             x: action.payload.x,
             y: action.payload.y
           }
@@ -298,26 +517,44 @@ export const uiReducer = (state, action) => {
         hudFlipped: {}
       };
 
-    case 'UPDATE_HUD_SETTINGS':
+    case 'UPDATE_HUD_SETTINGS': {
+      const currentCorner = normalizeHudCorner(action.payload.corner);
+      const nextCornerSettings = {
+        ...DEFAULT_PLAYER_HUD_SETTINGS,
+        ...state.hudSettings[currentCorner],
+        ...action.payload.settings,
+      };
+      const hudAssignment = applyHudAssignmentSwap(
+        state,
+        state.hudSettings,
+        currentCorner,
+        nextCornerSettings
+      );
+
       return {
         ...state,
-        hudSettings: {
-          ...state.hudSettings,
-          [action.payload.corner]: {
-            ...state.hudSettings[action.payload.corner],
-            ...action.payload.settings,
-          },
-        },
+        hudSettings: hudAssignment.settingsByCorner,
+        hudPositions: hudAssignment.hudPositions,
+        playerCharacters: hudAssignment.playerCharacters,
+        characters: hudAssignment.characters,
       };
+    }
 
     case 'UPDATE_GAUNTLET_HUD_SETTINGS': {
-      const newSettings = {
-        ...state.gauntletHudSettings,
-        [action.payload.corner]: {
-          ...state.gauntletHudSettings[action.payload.corner],
-          ...action.payload.settings,
-        },
+      const currentCorner = normalizeHudCorner(action.payload.corner);
+      const nextCornerSettings = {
+        ...DEFAULT_PLAYER_HUD_SETTINGS,
+        ...state.gauntletHudSettings[currentCorner],
+        ...action.payload.settings,
       };
+      const hudAssignment = applyHudAssignmentSwap(
+        state,
+        state.gauntletHudSettings,
+        currentCorner,
+        nextCornerSettings
+      );
+      const newSettings = hudAssignment.settingsByCorner;
+      let updatedPlayerCharacters = hudAssignment.playerCharacters;
 
       // Check if this is gauntlet/adventure mode and a character is being assigned
       const assignedCharacterId = action.payload.settings.assignedCharacterId;
@@ -330,7 +567,7 @@ export const uiReducer = (state, action) => {
 
       if ((state.gauntletModeActive || state.adventureModeActive) && assignedCharacterId && isBeforeCombat) {
         // Get the character from playerCharacters
-        const character = state.playerCharacters?.get(assignedCharacterId);
+        const character = updatedPlayerCharacters?.get(assignedCharacterId);
         if (character) {
           // Check if character needs gold initialization (no gold or undefined)
           const currentGold = character.inventory?.gold || character.inventory?.gp || character.gold || 0;
@@ -348,7 +585,7 @@ export const uiReducer = (state, action) => {
             };
 
             // Update the character in playerCharacters Map
-            const updatedPlayerCharacters = new Map(state.playerCharacters);
+            updatedPlayerCharacters = new Map(updatedPlayerCharacters);
             updatedPlayerCharacters.set(assignedCharacterId, updatedCharacter);
 
             console.log(`[UPDATE_GAUNTLET_HUD_SETTINGS] Initialized 50 gold for ${character.name} in ${state.adventureModeActive ? 'adventure' : 'gauntlet'} mode`);
@@ -356,6 +593,8 @@ export const uiReducer = (state, action) => {
             return {
               ...state,
               gauntletHudSettings: newSettings,
+              hudPositions: hudAssignment.hudPositions,
+              characters: hudAssignment.characters,
               playerCharacters: updatedPlayerCharacters
             };
           }
@@ -365,8 +604,14 @@ export const uiReducer = (state, action) => {
       return {
         ...state,
         gauntletHudSettings: newSettings,
+        hudPositions: hudAssignment.hudPositions,
+        playerCharacters: updatedPlayerCharacters,
+        characters: hudAssignment.characters,
       };
     }
+
+    case 'REPAIR_HUD_ASSIGNMENTS':
+      return repairDuplicateHudAssignments(state);
 
     case 'START_ADVENTURE_MODE':
       return {
@@ -700,14 +945,24 @@ export const uiReducer = (state, action) => {
         }
       };
 
-    case 'ADD_CHAT_MESSAGE':
+    case 'ADD_CHAT_MESSAGE': {
+      const message = action.payload || {};
+      const normalizedText = String(message.text ?? message.content ?? message.message ?? '');
       return {
         ...state,
         rightPanel: {
           ...state.rightPanel,
-          chatLogs: [...state.rightPanel.chatLogs, action.payload]
+          chatLogs: [
+            ...(state.rightPanel?.chatLogs || []),
+            {
+              ...message,
+              text: normalizedText,
+              content: message.content ?? normalizedText
+            }
+          ]
         }
       };
+    }
 
     case 'CLEAR_CHAT_LOGS':
       return {
@@ -988,9 +1243,37 @@ export const uiReducer = (state, action) => {
       };
 
     case 'ADD_CHARACTER_TOKEN':
+      // A Gauntlet encounter can be restarted without remounting the app. Keep
+      // the board to one token per character when its setup runs again.
+      if (state.characters.some(character => character.id === action.payload.id)) {
+        return {
+          ...state,
+          characters: state.characters.map(character =>
+            character.id === action.payload.id ? { ...character, ...action.payload } : character
+          )
+        };
+      }
       return {
         ...state,
         characters: [...state.characters, action.payload]
+      };
+
+    case 'CLEAR_GAUNTLET_ENCOUNTER':
+      // Starting a new Gauntlet fight must not inherit tokens, combat order,
+      // or battlefield loot from the previous live-session snapshot.
+      return {
+        ...state,
+        characters: [],
+        enemies: [],
+        turnOrder: [],
+        currentTurnIndex: 0,
+        selectedChar: null,
+        combatState: 'inactive',
+        floorItems: [],
+        floorItemCaches: [],
+        pendingFloorItemPickup: null,
+        activeAttackAnimation: { ...state.activeAttackAnimation, active: false },
+        activeHitAnimation: { ...state.activeHitAnimation, active: false }
       };
 
     case 'REMOVE_CHARACTER':
@@ -1334,7 +1617,11 @@ export const uiReducer = (state, action) => {
       };
 
     // Dice system actions
-    case 'SHOW_3D_DICE':
+    case 'SHOW_3D_DICE': {
+      const rollerHudSettings = state.gauntletHudSettings?.[action.payload.position]
+        || Object.values(state.gauntletHudSettings || {}).find(
+          (hudSettings) => hudSettings?.assignedCharacterId === action.payload.rollerId
+        );
       return {
         ...state,
         diceState: {
@@ -1346,6 +1633,7 @@ export const uiReducer = (state, action) => {
           rollTrigger: state.diceState.rollTrigger + 1,
           // Enhanced properties for Gauntlet mode
           position: action.payload.position || 'center',
+          diceRollLocation: action.payload.diceRollLocation || rollerHudSettings?.diceRollLocation || 'inward',
           rollerId: action.payload.rollerId || null,
           rollerName: action.payload.rollerName || null,
           rollerToken: action.payload.rollerToken || null,
@@ -1353,11 +1641,14 @@ export const uiReducer = (state, action) => {
           rollLabel: action.payload.rollLabel || null,
           modifier: action.payload.modifier || 0,
           diceColor: action.payload.diceColor || null,
+          diceTextColor: action.payload.diceTextColor || rollerHudSettings?.diceTextColor || null,
           diceScale: action.payload.diceScale || null, // Individual player dice scale
           showPopup: action.payload.showPopup ?? true,
           popupDuration: action.payload.popupDuration || 3000,
+          selectionMode: action.payload.selectionMode || null,
         }
       };
+    }
 
     case 'HIDE_3D_DICE':
       return {
@@ -1417,6 +1708,7 @@ export const uiReducer = (state, action) => {
           attackType: action.payload.attackType, // 'melee', 'ranged', 'bite', 'claw', etc.
           attacker: action.payload.attacker,
           target: action.payload.target,
+          options: action.payload.options || {},
           timestamp: Date.now()
         }
       };
@@ -1429,6 +1721,7 @@ export const uiReducer = (state, action) => {
           attackType: null,
           attacker: null,
           target: null,
+          options: {},
           timestamp: null
         }
       };
@@ -1517,10 +1810,22 @@ export const uiReducer = (state, action) => {
     case 'TOGGLE_EDIT_MODE':
       return { ...state, editMode: !state.editMode };
 
+    case 'ENTER_VIRTUAL_TABLETOP':
+      return {
+        ...state,
+        // Normal tabletop does not run the guided demo flow or any campaign
+        // overlay. Keep the existing board state intact for free play.
+        demoModeActive: false,
+        gauntletModeActive: false,
+        adventureModeActive: false
+      };
+
     case 'START_DEMO_MODE':
       return {
         ...state,
-        demoModeActive: true
+        demoModeActive: true,
+        gauntletModeActive: false,
+        adventureModeActive: false
       };
 
     case 'END_DEMO_MODE':
@@ -1656,7 +1961,7 @@ export const uiReducer = (state, action) => {
 
     // Storage system for merchant layaway
     case 'ADD_TO_STORAGE': {
-      const { characterId, item, merchantId, price } = action.payload;
+      const { characterId, item, merchantId, price, depositPaid = 0, depositRate = 0, depositBreakdown = [], reservationTotal } = action.payload;
       const currentStorage = state.gauntletState?.playerStorage?.[characterId] || [];
 
       // Max 4 slots per player
@@ -1664,6 +1969,12 @@ export const uiReducer = (state, action) => {
         console.log('[uiReducer] Storage full for character:', characterId);
         return state;
       }
+
+      if (currentStorage.some(slot => slot.item?.id === item?.id && slot.merchantId === merchantId)) {
+        return state;
+      }
+
+      const reservedQuantity = Math.max(1, Math.floor(Number(item?.quantity) || 1));
 
       console.log('[uiReducer] Adding item to storage:', {
         characterId,
@@ -1678,7 +1989,42 @@ export const uiReducer = (state, action) => {
           ...state.gauntletState,
           playerStorage: {
             ...state.gauntletState?.playerStorage,
-            [characterId]: [...currentStorage, { item, merchantId, reservedPrice: price }]
+            [characterId]: [...currentStorage, {
+              item: { ...item, quantity: reservedQuantity },
+              merchantId,
+              reservedPrice: price,
+              reservedQuantity,
+              depositPaid,
+              depositRate,
+              depositBreakdown,
+              reservationTotal: reservationTotal ?? price * reservedQuantity
+            }]
+          }
+        }
+      };
+    }
+
+    case 'UPDATE_STORAGE_QUANTITY': {
+      const { characterId, slotIndex, quantity, depositPaid } = action.payload;
+      const currentStorage = state.gauntletState?.playerStorage?.[characterId] || [];
+      const remainingQuantity = Math.max(0, Math.floor(Number(quantity) || 0));
+
+      return {
+        ...state,
+        gauntletState: {
+          ...state.gauntletState,
+          playerStorage: {
+            ...state.gauntletState?.playerStorage,
+            [characterId]: remainingQuantity === 0
+              ? currentStorage.filter((_, index) => index !== slotIndex)
+              : currentStorage.map((slot, index) => index === slotIndex
+                ? {
+                    ...slot,
+                    reservedQuantity: remainingQuantity,
+                    ...(depositPaid !== undefined && { depositPaid }),
+                    item: { ...slot.item, quantity: remainingQuantity }
+                  }
+                : slot)
           }
         }
       };
@@ -1787,6 +2133,7 @@ export const uiReducer = (state, action) => {
           result: null,
           rollTrigger: 0,
           position: 'center',
+          diceRollLocation: 'inward',
           rollerId: null,
           rollerName: null,
           rollerToken: null,
@@ -1794,6 +2141,7 @@ export const uiReducer = (state, action) => {
           rollLabel: null,
           modifier: 0,
           diceColor: null,
+          diceTextColor: null,
           diceScale: null,
           showPopup: false,
           popupDuration: 3000

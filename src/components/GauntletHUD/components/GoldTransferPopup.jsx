@@ -1,12 +1,11 @@
 /**
  * GoldTransferPopup.jsx
- * HudPopup-based gold transfer component for inventory
- * Replaces custom draggable modal with HudPopup (has working rotation)
+ * HUD-anchored gold transfer component for inventory
  */
 
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useGame } from '../../../context/GameContext';
-import HudPopup from '../../Gauntlet/RestPhase/HudPopup';
 
 const GoldTransferPopup = ({ 
   character, 
@@ -15,7 +14,7 @@ const GoldTransferPopup = ({
   onTransfer,
   corner,
   isRotated = false,
-  uiScale = 1
+  anchorRef
 }) => {
   const { state } = useGame();
   const [selectedRecipient, setSelectedRecipient] = useState(null);
@@ -38,16 +37,39 @@ const GoldTransferPopup = ({
     onTransfer(selectedRecipient, amount);
     onClose();
   };
+
+  const isLeftHud = corner === 'bottomLeft' || corner === 'topLeft';
+  const isTopHud = corner === 'topLeft' || corner === 'topRight';
+  const hudRect = anchorRef?.current?.getBoundingClientRect();
+  const popupStyle = hudRect ? {
+    width: `${hudRect.width}px`,
+    maxWidth: `${hudRect.width}px`,
+    maxHeight: `${hudRect.height}px`,
+    ...(isLeftHud
+      ? { left: `${hudRect.right + 10}px`, right: 'auto' }
+      : { right: `${window.innerWidth - hudRect.left + 10}px`, left: 'auto' }),
+    ...(isTopHud
+      ? { top: `${hudRect.top}px`, bottom: 'auto' }
+      : { bottom: `${window.innerHeight - hudRect.bottom}px`, top: 'auto' })
+  } : undefined;
+
+  const popupClasses = [
+    'gold-transfer-hud-popup',
+    corner,
+    isRotated ? 'rotated' : '',
+    isLeftHud ? 'position-right' : 'position-left'
+  ].filter(Boolean).join(' ');
   
-  return (
-    <HudPopup
-      title="💰 Send Gold"
-      corner={corner}
-      isRotated={isRotated}
-      onClose={onClose}
-      uiScale={uiScale}
-      popupId={`gold-transfer-${character?.id || 'unknown'}`}
-    >
+  return createPortal(
+    <div className="gold-transfer-popup-backdrop">
+      <div className={popupClasses} style={popupStyle}>
+        <div className="gold-transfer-popup-header">
+          <span className="gold-transfer-popup-title">Send Gold</span>
+          <button className="gold-transfer-popup-close" onClick={onClose} aria-label="Close">
+            X
+          </button>
+        </div>
+        <div className="gold-transfer-popup-body">
       <div className="gold-transfer-content hudpopup-content">
         <div className="gold-transfer-balance">
           Your Gold: <strong>{currentGold} GP</strong>
@@ -148,7 +170,10 @@ const GoldTransferPopup = ({
           Send {amount} GP
         </button>
       </div>
-    </HudPopup>
+        </div>
+      </div>
+    </div>,
+    document.body
   );
 };
 

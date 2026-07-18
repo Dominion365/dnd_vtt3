@@ -1,7 +1,8 @@
 /**
  * WallDetector - OpenCV.js based wall detection for battlemaps
- * Uses Canny edge detection + Hough line transform
- * Optimized for dungeon maps and buildings
+ * Uses Canny edge detection + Hough line transform.
+ * The roofless workflow additionally pairs wall edges into wall centerlines
+ * and turns doorway-sized gaps into door walls.
  */
 
 // OpenCV.js is loaded via script tag and available as window.cv
@@ -85,8 +86,8 @@ export const isOpenCVReady = () => {
  * Generate unique wall ID
  * @returns {string}
  */
-const generateWallId = () => {
-  return `detected-wall-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+const generateWallId = (prefix = 'detected-wall') => {
+  return `${prefix}-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
 };
 
 /**
@@ -300,6 +301,234 @@ const removeDuplicateLines = (lines, threshold = 10) => {
   return unique;
 };
 
+const lineLength = (line) => Math.hypot(line.x2 - line.x1, line.y2 - line.y1);
+
+const normalizeAngle = (angle) => {
+  const normalized = ((angle % 180) + 180) % 180;
+  return normalized >= 180 ? normalized - 180 : normalized;
+};
+
+const getLineBasis = (line) => {
+  const dx = line.x2 - line.x1;
+  const dy = line.y2 - line.y1;
+  const len = Math.hypot(dx, dy) || 1;
+  const ux = dx / len;
+  const uy = dy / len;
+  const nx = -uy;
+  const ny = ux;
+  const angle = normalizeAngle(Math.atan2(dy, dx) * 180 / Math.PI);
+
+  return { ux, uy, nx, ny, angle, len };
+};
+
+const projectPoint = (x, y, ux, uy) => x * ux + y * uy;
+const normalOffset = (x, y, nx, ny) => x * nx + y * ny;
+
+const angleDelta = (a, b) => {
+  const diff = Math.abs(normalizeAngle(a) - normalizeAngle(b));
+  return Math.min(diff, 180 - diff);
+};
+
+const pointFromProjection = (axisValue, offsetValue, ux, uy, nx, ny) => ({
+  x: axisValue * ux + offsetValue * nx,
+  y: axisValue * uy + offsetValue * ny
+});
+
+const makeLineFromProjection = (start, end, offset, basis) => {
+  const p1 = pointFromProjection(start, offset, basis.ux, basis.uy, basis.nx, basis.ny);
+  const p2 = pointFromProjection(end, offset, basis.ux, basis.uy, basis.nx, basis.ny);
+  return {
+    x1: p1.x,
+    y1: p1.y,
+    x2: p2.x,
+    y2: p2.y,
+    confidence: 0.75
+  };
+};
+
+const getProjectedSegment = (line, basis) => {
+  const a = projectPoint(line.x1, line.y1, basis.ux, basis.uy);
+  const b = projectPoint(line.x2, line.y2, basis.ux, basis.uy);
+  return {
+    start: Math.min(a, b),
+    end: Math.max(a, b),
+    offset: (normalOffset(line.x1, line.y1, basis.nx, basis.ny) + normalOffset(line.x2, line.y2, basis.nx, basis.ny)) / 2
+  };
+};
+
+/**
+ * Pair opposite wall edges into one centerline. Most roofless map art draws
+ * thick walls with two strong edges; sight walls belong in the middle.
+ */
+const pairWallEdgesToCenterlines = (lines, options = {}) => {
+  const {
+    angleThreshold = 6,
+    minWallThickness = 6,
+    maxWallThickness = 72,
+    minOverlap = 20
+  } = options;
+
+  const sorted = [...lines].sort((a, b) => lineLength(b) - lineLength(a));
+  const used = new Set();
+  const centerlines = [];
+
+  for (let i = 0; i < sorted.length; i++) {
+    if (used.has(i)) continue;
+
+    const line = sorted[i];
+    const basis = getLineBasis(line);
+    const seg = getProjectedSegment(line, basis);
+    let best = null;
+
+    for (let j = i + 1; j < sorted.length; j++) {
+      if (used.has(j)) continue;
+
+      const candidate = sorted[j];
+      const candidateBasis = getLineBasis(candidate);
+      if (angleDelta(basis.angle, candidateBasis.angle) > angleThreshold) continue;
+
+      const candidateSeg = getProjectedSegment(candidate, basis);
+      const thickness = Math.abs(candidateSeg.offset - seg.offset);
+      if (thickness < minWallThickness || thickness > maxWallThickness) continue;
+
+      const overlapStart = Math.max(seg.start, candidateSeg.start);
+      const overlapEnd = Math.min(seg.end, candidateSeg.end);
+      const overlap = overlapEnd - overlapStart;
+      if (overlap < minOverlap) continue;
+
+      const score = overlap - Math.abs((minWallThickness + maxWallThickness) / 2 - thickness) * 0.2;
+      if (!best || score > best.score) {
+        best = { index: j, candidateSeg, overlapStart, overlapEnd, score };
+      }
+    }
+
+    if (best) {
+      used.add(i);
+      used.add(best.index);
+      const centerOffset = (seg.offset + best.candidateSeg.offset) / 2;
+      centerlines.push({
+        ...makeLineFromProjection(best.overlapStart, best.overlapEnd, centerOffset, basis),
+        source: 'paired-wall-edges',
+        wallThickness: Math.abs(best.candidateSeg.offset - seg.offset),
+        confidence: 0.9
+      });
+    } else {
+      used.add(i);
+      centerlines.push({
+        ...line,
+        source: 'single-edge',
+        confidence: 0.55
+      });
+    }
+  }
+
+  return centerlines;
+};
+
+const lineClusterKey = (line, angleBucketSize, offsetBucketSize) => {
+  const basis = getLineBasis(line);
+  const seg = getProjectedSegment(line, basis);
+  const angleBucket = Math.round(basis.angle / angleBucketSize);
+  const offsetBucket = Math.round(seg.offset / offsetBucketSize);
+  return `${angleBucket}:${offsetBucket}`;
+};
+
+const snapCenterlineGapsIntoDoors = (lines, options = {}) => {
+  const {
+    minDoorGap = 24,
+    maxDoorGap = 150,
+    angleBucketSize = 8,
+    offsetBucketSize = 24,
+    minSegmentForDoor = 35
+  } = options;
+
+  const groups = new Map();
+  for (const line of lines) {
+    if (lineLength(line) < minSegmentForDoor) continue;
+
+    const key = lineClusterKey(line, angleBucketSize, offsetBucketSize);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(line);
+  }
+
+  const doorLines = [];
+
+  groups.forEach(group => {
+    if (group.length < 2) return;
+
+    const referenceBasis = getLineBasis(group[0]);
+    const projected = group
+      .map(line => ({ line, seg: getProjectedSegment(line, referenceBasis) }))
+      .sort((a, b) => a.seg.start - b.seg.start);
+
+    for (let i = 0; i < projected.length - 1; i++) {
+      const current = projected[i];
+      const next = projected[i + 1];
+      const gap = next.seg.start - current.seg.end;
+
+      if (gap >= minDoorGap && gap <= maxDoorGap) {
+        const offset = (current.seg.offset + next.seg.offset) / 2;
+        doorLines.push({
+          ...makeLineFromProjection(current.seg.end, next.seg.start, offset, referenceBasis),
+          source: 'door-gap',
+          confidence: 0.65,
+          gap
+        });
+      }
+    }
+  });
+
+  return removeDuplicateLines(doorLines, Math.max(8, minDoorGap * 0.35));
+};
+
+const createWallProps = (wallType) => {
+  const wallProps = {
+    door: 0,
+    ds: 0,
+    sight: 0,
+    move: 0,
+    sound: 0,
+    light: 0,
+    dir: 0
+  };
+
+  switch (wallType) {
+    case 'sight':
+      wallProps.sight = 20;
+      wallProps.light = 20;
+      break;
+    case 'door':
+      wallProps.door = 1;
+      wallProps.ds = 0;
+      wallProps.sight = 20;
+      wallProps.move = 20;
+      wallProps.sound = 20;
+      wallProps.light = 20;
+      break;
+    case 'movement':
+    default:
+      wallProps.move = 20;
+      break;
+  }
+
+  return wallProps;
+};
+
+const linesToWalls = (lines, wallType, idPrefix = 'detected-wall') => {
+  return lines.map(line => ({
+    _id: generateWallId(idPrefix),
+    c: [
+      Math.round(line.x1),
+      Math.round(line.y1),
+      Math.round(line.x2),
+      Math.round(line.y2)
+    ],
+    ...createWallProps(wallType),
+    detectionSource: line.source || 'hough-line',
+    detectionConfidence: line.confidence
+  }));
+};
+
 /**
  * Convert video element to canvas for OpenCV processing
  * @param {HTMLVideoElement} video - Video element
@@ -431,42 +660,7 @@ export const detectWalls = async (imageSource, options = {}) => {
   console.log(`[WallDetector] After length filter: ${detectedLines.length} lines`);
   
   // Convert to Foundry VTT wall format
-  const walls = detectedLines.map(line => {
-    const wallId = generateWallId();
-    
-    // Set wall properties based on wallType
-    let wallProps = {
-      door: 0,
-      ds: 0,
-      sight: 0,
-      move: 0,
-      sound: 0,
-      light: 0
-    };
-    
-    switch (wallType) {
-      case 'sight':
-        wallProps.sight = 20;
-        wallProps.light = 20;
-        break;
-      case 'door':
-        wallProps.door = 1;
-        wallProps.sight = 20;
-        wallProps.move = 20;
-        wallProps.light = 20;
-        break;
-      case 'movement':
-      default:
-        wallProps.move = 20;
-        break;
-    }
-    
-    return {
-      _id: wallId,
-      c: [line.x1, line.y1, line.x2, line.y2],
-      ...wallProps
-    };
-  });
+  const walls = linesToWalls(detectedLines, wallType, 'detected-wall');
   
   // Clean up OpenCV matrices
   src.delete();
@@ -482,6 +676,123 @@ export const detectWalls = async (imageSource, options = {}) => {
   console.log(`[WallDetector] Detection complete in ${(endTime - startTime).toFixed(0)}ms, found ${walls.length} walls`);
   
   return walls;
+};
+
+/**
+ * Roofless battlemap detector.
+ * Produces sight walls along the middle of thick walls and door walls across
+ * doorway-sized gaps. It uses the same detected-wall review flow as the basic
+ * detector, but the defaults are tuned for roof-off building interiors.
+ *
+ * @param {HTMLImageElement|HTMLCanvasElement|HTMLVideoElement} imageSource
+ * @param {Object} options
+ * @returns {Promise<{ walls: Array, metadata: Object }>}
+ */
+export const detectRooflessBattlemapWalls = async (imageSource, options = {}) => {
+  const {
+    sensitivity = 72,
+    minLineLength = 42,
+    lineGap = 12,
+    contrastBoost = 'medium',
+    wallThicknessMin = 6,
+    wallThicknessMax = 72,
+    minDoorGap = 24,
+    maxDoorGap = 150,
+    includeDoorCandidates = true
+  } = options;
+
+  await loadOpenCV();
+
+  if (!isOpenCVReady()) {
+    throw new Error('OpenCV.js is not ready');
+  }
+
+  const cv = window.cv;
+  const startTime = performance.now();
+  const preparedSource = prepareImageSource(imageSource);
+
+  console.log('[WallDetector] Starting roofless detection with options:', options);
+
+  const src = cv.imread(preparedSource);
+  const gray = new cv.Mat();
+  cv.cvtColor(src, gray, cv.COLOR_RGBA2GRAY);
+
+  const enhanced = applyContrastBoost(gray, contrastBoost);
+  const blurred = new cv.Mat();
+  cv.GaussianBlur(enhanced, blurred, new cv.Size(5, 5), 0);
+
+  const { low, high } = calculateCannyThresholds(blurred, sensitivity);
+
+  const edges = new cv.Mat();
+  cv.Canny(blurred, edges, low, high);
+
+  const dilated = new cv.Mat();
+  const kernel = cv.getStructuringElement(cv.MORPH_RECT, new cv.Size(2, 2));
+  cv.dilate(edges, dilated, kernel);
+
+  const lines = new cv.Mat();
+  cv.HoughLinesP(
+    dilated,
+    lines,
+    1,
+    Math.PI / 180,
+    Math.floor(42 + (100 - sensitivity) * 0.45),
+    minLineLength,
+    lineGap
+  );
+
+  let detectedLines = [];
+  for (let i = 0; i < lines.rows; i++) {
+    detectedLines.push({
+      x1: lines.data32S[i * 4],
+      y1: lines.data32S[i * 4 + 1],
+      x2: lines.data32S[i * 4 + 2],
+      y2: lines.data32S[i * 4 + 3]
+    });
+  }
+
+  const rawLineCount = detectedLines.length;
+  detectedLines = mergeCollinearLines(detectedLines, 5, lineGap);
+  detectedLines = removeDuplicateLines(detectedLines, 10);
+  detectedLines = detectedLines.filter(line => lineLength(line) >= minLineLength * 0.5);
+
+  const centerlines = pairWallEdgesToCenterlines(detectedLines, {
+    maxWallThickness: wallThicknessMax,
+    minWallThickness: wallThicknessMin,
+    minOverlap: Math.max(18, minLineLength * 0.45)
+  })
+    .filter(line => lineLength(line) >= minLineLength * 0.45);
+
+  const doorLines = includeDoorCandidates
+    ? snapCenterlineGapsIntoDoors(centerlines, { minDoorGap, maxDoorGap })
+    : [];
+
+  const sightWalls = linesToWalls(centerlines, 'sight', 'roofless-sight-wall');
+  const doorWalls = linesToWalls(doorLines, 'door', 'roofless-door-wall');
+  const walls = [...sightWalls, ...doorWalls];
+
+  src.delete();
+  gray.delete();
+  enhanced.delete();
+  blurred.delete();
+  edges.delete();
+  dilated.delete();
+  kernel.delete();
+  lines.delete();
+
+  const endTime = performance.now();
+  const metadata = {
+    mode: 'roofless',
+    rawLineCount,
+    mergedLineCount: detectedLines.length,
+    sightWallCount: sightWalls.length,
+    doorWallCount: doorWalls.length,
+    durationMs: Math.round(endTime - startTime)
+  };
+
+  console.log('[WallDetector] Roofless detection complete:', metadata);
+
+  return { walls, metadata };
 };
 
 /**
@@ -540,5 +851,6 @@ export default {
   loadOpenCV,
   isOpenCVReady,
   detectWalls,
+  detectRooflessBattlemapWalls,
   getEdgePreview
 };

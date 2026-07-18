@@ -154,6 +154,14 @@
   animation: widgetSlideIn 0.4s ease-out;
 }
 
+/* Keep the tabletop-facing orientation throughout the entrance animation.
+   Without a rotation in the keyframes, transform temporarily overrides the
+   rotated class and the top widgets visibly flip only after animating. */
+.initiative-accept-widget.rotated,
+.initiative-manual-widget.rotated {
+  animation-name: widgetSlideInRotated;
+}
+
 @keyframes widgetSlideIn {
   from {
     opacity: 0;
@@ -165,28 +173,39 @@
   }
 }
 
+@keyframes widgetSlideInRotated {
+  from {
+    opacity: 0;
+    transform: rotate(180deg) scale(0.8) translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(180deg) scale(1) translateY(0);
+  }
+}
+
 /* Corner positioning - offset from HUDs */
 .initiative-accept-widget.bottomLeft,
 .initiative-manual-widget.bottomLeft {
-  bottom: 180px;
+  bottom: 20px;
   left: 20px;
 }
 
 .initiative-accept-widget.bottomRight,
 .initiative-manual-widget.bottomRight {
-  bottom: 180px;
+  bottom: 20px;
   right: 20px;
 }
 
 .initiative-accept-widget.topLeft,
 .initiative-manual-widget.topLeft {
-  top: 180px;
+  top: 20px;
   left: 20px;
 }
 
 .initiative-accept-widget.topRight,
 .initiative-manual-widget.topRight {
-  top: 180px;
+  top: 20px;
   right: 20px;
 }
 

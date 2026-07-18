@@ -80,7 +80,7 @@
 }
 
 .ds-icon {
-  font-size: 1.5rem;
+  font-size: calc(1.5rem * var(--hud-font-scale, 1));
   animation: dsPulse 2s infinite;
 }
 
@@ -104,7 +104,7 @@
 }
 
 .ds-title {
-  font-size: 0.9rem;
+  font-size: calc(0.9rem * var(--hud-font-scale, 1));
   font-weight: 800;
   text-transform: uppercase;
   color: #dc3545;
@@ -112,7 +112,7 @@
 }
 
 .ds-subtitle {
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
   color: rgba(255, 255, 255, 0.7);
 }
 
@@ -247,7 +247,7 @@
 }
 
 .ds-label {
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   color: rgba(255, 255, 255, 0.4);
   font-weight: bold;
 }
@@ -263,7 +263,7 @@
   font-weight: bold;
   cursor: pointer;
   text-transform: uppercase;
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--hud-font-scale, 1));
   transition: all 0.2s;
   box-shadow: 0 4px 10px rgba(220, 53, 69, 0.3);
 }

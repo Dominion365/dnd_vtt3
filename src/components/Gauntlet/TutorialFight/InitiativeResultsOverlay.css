@@ -55,8 +55,12 @@
     rgba(0, 0, 0, 0.6) 50%,
     transparent 100%
   );
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
   max-height: 45vh;
-  overflow-y: auto;
+  overflow: hidden;
 }
 
 .initiative-results-panel.rotated {
@@ -69,18 +73,22 @@
   );
 }
 
-/* Scrollbar styling for the panels */
-.initiative-results-panel::-webkit-scrollbar {
-  width: 6px;
+/* Scrollbar styling for the initiative list */
+.initiative-results-list::-webkit-scrollbar {
+  width: 10px;
 }
 
-.initiative-results-panel::-webkit-scrollbar-track {
+.initiative-results-list::-webkit-scrollbar-track {
   background: rgba(0, 0, 0, 0.3);
 }
 
-.initiative-results-panel::-webkit-scrollbar-thumb {
-  background: rgba(255, 215, 0, 0.3);
-  border-radius: 3px;
+.initiative-results-list::-webkit-scrollbar-thumb {
+  background: rgba(255, 215, 0, 0.5);
+  border-radius: 5px;
+}
+
+.initiative-results-list::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 215, 0, 0.8);
 }
 
 /* Header */
@@ -105,9 +113,25 @@
 .initiative-results-list {
   display: flex;
   flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
   gap: 8px;
   max-width: 600px;
   margin: 0 auto;
+  padding-right: 6px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 215, 0, 0.3) rgba(0, 0, 0, 0.3);
+  cursor: ns-resize;
+}
+
+.initiative-results-list:focus {
+  outline: 1px solid rgba(255, 215, 0, 0.35);
+  outline-offset: 2px;
 }
 
 /* Individual Entry */
@@ -262,18 +286,33 @@
 /* Footer */
 .initiative-results-footer {
   text-align: center;
-  margin-top: 16px;
+  margin-top: 10px;
+  flex: 0 0 auto;
 }
 
-.initiative-tap-hint {
-  font-size: 0.9rem;
-  color: rgba(255, 255, 255, 0.6);
-  animation: hintPulse 2s ease-in-out infinite;
+.initiative-continue-btn {
+  min-width: 150px;
+  min-height: 34px;
+  padding: 7px 18px;
+  border: 1px solid rgba(255, 215, 0, 0.65);
+  border-radius: 6px;
+  background: rgba(72, 54, 14, 0.92);
+  color: #ffe48a;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  cursor: pointer;
 }
 
-@keyframes hintPulse {
-  0%, 100% { opacity: 0.6; }
-  50% { opacity: 1; }
+.initiative-continue-btn:hover:not(:disabled) {
+  background: rgba(104, 77, 17, 0.98);
+  border-color: #ffd700;
+}
+
+.initiative-continue-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 /* Tie Breaker Popup */
@@ -437,6 +476,14 @@
 
 /* Responsive */
 @media (max-width: 768px) {
+  .initiative-results-panel {
+    padding: 10px 12px;
+  }
+
+  .initiative-results-header {
+    margin-bottom: 8px;
+  }
+
   .initiative-results-title {
     font-size: 1.4rem;
     letter-spacing: 2px;
@@ -458,6 +505,16 @@
   
   .initiative-total-value {
     font-size: 1.3rem;
+  }
+
+  .initiative-results-footer {
+    margin-top: 6px;
+  }
+
+  .initiative-continue-btn {
+    min-height: 30px;
+    padding: 5px 14px;
+    font-size: 0.7rem;
   }
   
   .tiebreaker-content {

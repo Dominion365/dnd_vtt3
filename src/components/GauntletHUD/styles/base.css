@@ -7,7 +7,8 @@
 .gauntlet-player-hud {
   position: absolute;
   width: 340px;
-  min-height: 420px;
+  height: 500px;
+  min-height: 500px;
   max-height: 500px;
   background: var(--hud-tint-bg);
   backdrop-filter: blur(20px);
@@ -98,12 +99,15 @@
 
 /* Minimized State */
 .gauntlet-player-hud.minimized {
-  min-height: auto;
-  max-height: 100px;
+  min-height: 128px;
+  max-height: 128px;
+  overflow: hidden;
 }
 
 .gauntlet-player-hud.minimized .hud-content-area,
-.gauntlet-player-hud.minimized .hud-tab-bar {
+.gauntlet-player-hud.minimized .hud-tab-bar,
+.gauntlet-player-hud.minimized .adventure-exploration-chip,
+.gauntlet-player-hud.minimized .adventure-private-prompt {
   display: none;
 }
 
@@ -118,15 +122,15 @@
 
 /* Font size adjustments */
 .gauntlet-player-hud.font-small {
-  font-size: 13px;
+  font-size: calc(13px * var(--hud-font-scale, 1));
 }
 
 .gauntlet-player-hud.font-medium {
-  font-size: 14px;
+  font-size: calc(14px * var(--hud-font-scale, 1));
 }
 
 .gauntlet-player-hud.font-large {
-  font-size: 16px;
+  font-size: calc(16px * var(--hud-font-scale, 1));
 }
 
 /* Movement Confirmation Panel - Base styles */
@@ -192,11 +196,11 @@
   gap: 8px;
   color: white;
   font-weight: 600;
-  font-size: 14px;
+  font-size: calc(14px * var(--hud-font-scale, 1));
 }
 
 .movement-confirm-icon {
-  font-size: 18px;
+  font-size: calc(18px * var(--hud-font-scale, 1));
 }
 
 .movement-confirm-distance {
@@ -207,7 +211,7 @@
   background: rgba(0, 0, 0, 0.3);
   padding: 2px 6px;
   border-radius: 4px;
-  font-size: 12px;
+  font-size: calc(12px * var(--hud-font-scale, 1));
   font-weight: bold;
 }
 
@@ -236,7 +240,7 @@
   border: none;
   border-radius: 8px;
   font-weight: 600;
-  font-size: 13px;
+  font-size: calc(13px * var(--hud-font-scale, 1));
   cursor: pointer;
   transition: all 0.2s ease;
 }

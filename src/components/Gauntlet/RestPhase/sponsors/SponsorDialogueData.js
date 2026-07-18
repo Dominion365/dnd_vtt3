@@ -31,6 +31,7 @@ export const FACTION_DATA = {
     rival: 'zauvirr',
     affiliatedMerchant: 'velindra',
     icon: '🕷️',
+    iconPath: '/assets/campaign/gauntlet/sponsors/icons/xilraen.webp',
     image: '/assets/campaign/gauntlet/story/webp/gauntlet_xilraen_1.webp',
     description: 'Masters of shadow magic and political intrigue. House Xil\'raen has ruled the underground arenas for centuries through cunning and forbidden arts.'
   },
@@ -56,6 +57,7 @@ export const FACTION_DATA = {
     rival: 'xilraen',
     affiliatedMerchant: 'zyraxis',
     icon: '⚔️',
+    iconPath: '/assets/campaign/gauntlet/sponsors/icons/zauvirr.webp',
     image: '/assets/campaign/gauntlet/story/webp/gauntlet_Zauvirr_1.webp',
     description: 'The epitome of martial perfection. House Zauvirr believes combat is an art form, and only flawless execution deserves recognition.'
   },
@@ -81,6 +83,7 @@ export const FACTION_DATA = {
     rival: 'emberbrand',
     affiliatedMerchant: 'brom',
     icon: '🔨',
+    iconPath: '/assets/campaign/gauntlet/sponsors/icons/gloomforged.webp',
     image: '/assets/campaign/gauntlet/story/webp/gauntlet_gloomforged_syndicate_1.webp',
     description: 'A merchant guild that supplies the arena. The Gloomforged care only for profit and practical results, not glory.'
   },
@@ -106,6 +109,7 @@ export const FACTION_DATA = {
     rival: 'gloomforged',
     affiliatedMerchant: null,
     icon: '🔥',
+    iconPath: '/assets/campaign/gauntlet/sponsors/icons/emberbrand.webp',
     image: '/assets/campaign/gauntlet/story/webp/gauntlet_emberbrand_legion_1.webp',
     description: 'Warriors who fight with honor and flame. The Emberbrand Legion despises underhanded tactics and respects only honorable combat.'
   },
@@ -131,6 +135,7 @@ export const FACTION_DATA = {
     rival: 'obsidian',
     affiliatedMerchant: null,
     icon: '🍄',
+    iconPath: '/assets/campaign/gauntlet/sponsors/icons/deepbloom.webp',
     image: '/assets/campaign/gauntlet/story/webp/gauntlet_deep_bloom_1.webp',
     description: 'A collective of myconid cultivators and druids. The Deep Bloom seeks harmony through the cycle of life and decay.'
   },
@@ -156,6 +161,7 @@ export const FACTION_DATA = {
     rival: 'deepbloom',
     affiliatedMerchant: null,
     icon: '💀',
+    iconPath: '/assets/campaign/gauntlet/sponsors/icons/obsidian.webp',
     image: '/assets/campaign/gauntlet/story/webp/gauntlet_obsidian_choir_1.webp',
     description: 'Death cultists who see the arena as a sacred rite. The Obsidian Choir celebrates every kill as a hymn to entropy.'
   },
@@ -181,6 +187,7 @@ export const FACTION_DATA = {
     rival: 'veins',
     affiliatedMerchant: null,
     icon: '💎',
+    iconPath: '/assets/campaign/gauntlet/sponsors/icons/crystal.webp',
     image: '/assets/campaign/gauntlet/story/webp/gauntlet_crystalcourt_1.webp',
     description: 'Psionic aristocrats who view combat as beneath them, yet sponsor gladiators for political games. The Crystal Court judges harshly.'
   },
@@ -206,6 +213,7 @@ export const FACTION_DATA = {
     rival: 'crystal',
     affiliatedMerchant: null,
     icon: '🪨',
+    iconPath: '/assets/campaign/gauntlet/sponsors/icons/veins.webp',
     image: '/assets/campaign/gauntlet/story/webp/gauntlet_veins_of_stone_1.webp',
     description: 'Ancient earth elementalists and stone giants. The Veins of Stone value endurance and resilience above all else.'
   }

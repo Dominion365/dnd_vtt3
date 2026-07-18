@@ -82,6 +82,8 @@ const SummonSelectionPopup = ({
   const spellConfig = useMemo(() => {
     return SUMMON_SPELL_CONFIG[spellName] || null;
   }, [spellName]);
+
+  const isSpectralWeapon = spellConfig?.special === 'spectralWeapon';
   
   const summonOptions = useMemo(() => {
     const level = spellLevel || spellConfig?.level || 1;
@@ -196,7 +198,8 @@ const SummonSelectionPopup = ({
         range: getSummonRange(spellName),
         concentration: spellConfig?.concentration || false,
         duration: spellConfig?.duration,
-        canDismiss: spellConfig?.canDismiss
+        canDismiss: spellConfig?.canDismiss,
+        weaponType: selectedCreature.spiritualWeaponType
       });
     }
   }, [selectedCreature, selectedOption, summonOptions, spellConfig, spellName, spellLevel, onConfirm]);
@@ -243,13 +246,13 @@ const SummonSelectionPopup = ({
           <div className={`progress-step ${step === 'select' ? 'active' : selectedOption !== null ? 'complete' : ''}`}>
             <span className="step-num">1</span>
             <span className="step-label">
-              {spellConfig.options ? 'Option' : 'Select'}
+              {isSpectralWeapon ? 'Form' : spellConfig.options ? 'Option' : 'Select'}
             </span>
           </div>
           <div className="progress-connector" />
           <div className={`progress-step ${step === 'creature' ? 'active' : selectedCreature ? 'complete' : ''}`}>
             <span className="step-num">2</span>
-            <span className="step-label">Creature</span>
+            <span className="step-label">{isSpectralWeapon ? 'Weapon' : 'Creature'}</span>
           </div>
           <div className="progress-connector" />
           <div className={`progress-step ${step === 'confirm' ? 'active' : ''}`}>
@@ -284,13 +287,15 @@ const SummonSelectionPopup = ({
           {/* Step 1 alternative: Direct creature list (for Find Familiar, etc.) */}
           {step === 'select' && !spellConfig.options && (
             <div className="summon-creature-list">
-              <input
-                type="text"
-                placeholder="Search creatures..."
-                value={filter.search}
-                onChange={(e) => setFilter(f => ({ ...f, search: e.target.value }))}
-                className="summon-search"
-              />
+              {!isSpectralWeapon && (
+                <input
+                  type="text"
+                  placeholder="Search creatures..."
+                  value={filter.search}
+                  onChange={(e) => setFilter(f => ({ ...f, search: e.target.value }))}
+                  className="summon-search"
+                />
+              )}
               
               <div className="creature-grid">
                 {sortedCreatures.map((creature, index) => {
@@ -303,11 +308,18 @@ const SummonSelectionPopup = ({
                       className={`creature-card ${selectedCreature?.name === creature.name ? 'selected' : ''}`}
                       onClick={() => handleCreatureSelect(creature)}
                     >
-                      <div className="creature-name">{creature.name}</div>
-                      <div className="creature-stats">
-                        <span className="creature-hp">HP {hp}</span>
-                        <span className="creature-ac">AC {ac}</span>
-                      </div>
+                      <div className="creature-name">{creature.displayName || creature.name}</div>
+                      {isSpectralWeapon ? (
+                        <div className="creature-stats">
+                          <span className="creature-hp">1 square</span>
+                          <span className="creature-ac">Move 20ft</span>
+                        </div>
+                      ) : (
+                        <div className="creature-stats">
+                          <span className="creature-hp">HP {hp}</span>
+                          <span className="creature-ac">AC {ac}</span>
+                        </div>
+                      )}
                     </div>
                   );
                 })}
@@ -364,27 +376,46 @@ const SummonSelectionPopup = ({
           {/* Step 3: Confirm */}
           {step === 'confirm' && selectedCreature && (
             <div className="summon-confirm">
-              <h3>Confirm Summoning</h3>
+              <h3>{isSpectralWeapon ? 'Confirm Weapon' : 'Confirm Summoning'}</h3>
               
               <div className="confirm-summary">
                 <div className="confirm-creature">
                   <span className="confirm-count">{getSelectedCount()}×</span>
-                  <span className="confirm-name">{selectedCreature.name}</span>
+                  <span className="confirm-name">{selectedCreature.displayName || selectedCreature.name}</span>
                 </div>
                 
                 <div className="confirm-stats">
-                  <div className="confirm-stat">
-                    <span className="stat-label">HP</span>
-                    <span className="stat-value">{calculateCreatureHP(selectedCreature)}</span>
-                  </div>
-                  <div className="confirm-stat">
-                    <span className="stat-label">AC</span>
-                    <span className="stat-value">{calculateCreatureAC(selectedCreature)}</span>
-                  </div>
-                  <div className="confirm-stat">
-                    <span className="stat-label">CR</span>
-                    <span className="stat-value">{formatCR(selectedCreature.cr)}</span>
-                  </div>
+                  {isSpectralWeapon ? (
+                    <>
+                      <div className="confirm-stat">
+                        <span className="stat-label">Space</span>
+                        <span className="stat-value">1 square</span>
+                      </div>
+                      <div className="confirm-stat">
+                        <span className="stat-label">Move</span>
+                        <span className="stat-value">20ft</span>
+                      </div>
+                      <div className="confirm-stat">
+                        <span className="stat-label">Attack</span>
+                        <span className="stat-value">Force</span>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="confirm-stat">
+                        <span className="stat-label">HP</span>
+                        <span className="stat-value">{calculateCreatureHP(selectedCreature)}</span>
+                      </div>
+                      <div className="confirm-stat">
+                        <span className="stat-label">AC</span>
+                        <span className="stat-value">{calculateCreatureAC(selectedCreature)}</span>
+                      </div>
+                      <div className="confirm-stat">
+                        <span className="stat-label">CR</span>
+                        <span className="stat-value">{formatCR(selectedCreature.cr)}</span>
+                      </div>
+                    </>
+                  )}
                 </div>
                 
                 <div className="confirm-info">
@@ -413,7 +444,7 @@ const SummonSelectionPopup = ({
               </div>
               
               <p className="placement-hint">
-                After confirming, click on the map to place your {getSelectedCount() > 1 ? 'creatures' : 'creature'}.
+                After confirming, click on the map to place your {isSpectralWeapon ? 'weapon' : getSelectedCount() > 1 ? 'creatures' : 'creature'}.
               </p>
               
               <button className="back-btn" onClick={handleBack}>← Back</button>

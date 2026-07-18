@@ -19,12 +19,12 @@ const COLOR_TINTS = [
 
 // Dice color options (separate from HUD color)
 const DICE_COLORS = [
+  { id: 'black', name: 'Black', color: '#000000' },
   { id: 'red', name: 'Red', color: '#ff4a4a' },
   { id: 'orange', name: 'Orange', color: '#ff8c00' },
   { id: 'gold', name: 'Gold', color: '#ffd700' },
   { id: 'green', name: 'Green', color: '#4aff7a' },
   { id: 'blue', name: 'Blue', color: '#4a9eff' },
-  { id: 'purple', name: 'Purple', color: '#9b59b6' },
   { id: 'pink', name: 'Pink', color: '#ff69b4' },
   { id: 'white', name: 'White', color: '#ffffff' }
 ];
@@ -36,16 +36,60 @@ const DICE_MODES = [
   { id: 'manual-total', name: 'Manual (Total)', description: 'Enter total, bonuses shown' }
 ];
 
-const FONT_SIZES = ['small', 'medium', 'large'];
+const DICE_ROLL_LOCATIONS = [
+  { id: 'hud', name: 'Over HUD', description: 'Roll directly over this player HUD' },
+  { id: 'inward', name: 'Beside HUD', description: 'Roll inward, between the left and right HUDs' },
+  { id: 'center', name: 'Screen Center', description: 'Roll in the center of the shared screen' }
+];
 
-const SettingsPanel = ({ settings, onUpdate, characters, onClose }) => {
+const DEFAULT_DICE_COLOR = '#9b59b6';
+const DEFAULT_DICE_TEXT_COLOR = '#ffffff';
+const DEFAULT_DICE_SCALE = 6;
+const DEFAULT_FONT_SCALE = 1;
+const FONT_SCALE_MIN = 0.85;
+const FONT_SCALE_MAX = 1.25;
+
+const normalizeHexColor = (value, fallback = DEFAULT_DICE_COLOR) => {
+  if (typeof value !== 'string') return fallback;
+  const trimmed = value.trim();
+  const withHash = trimmed.startsWith('#') ? trimmed : `#${trimmed}`;
+  return /^#[0-9a-fA-F]{6}$/.test(withHash) ? withHash.toLowerCase() : fallback;
+};
+
+const normalizeFontScale = (value, fallback = DEFAULT_FONT_SCALE) => {
+  const numericValue = Number(value);
+  if (!Number.isFinite(numericValue)) return fallback;
+  return Math.max(FONT_SCALE_MIN, Math.min(FONT_SCALE_MAX, numericValue));
+};
+
+const legacyFontSizeToScale = (fontSize) => {
+  if (fontSize === 'small') return 0.92;
+  if (fontSize === 'large') return 1.12;
+  return DEFAULT_FONT_SCALE;
+};
+
+const SettingsPanel = ({ settings, onUpdate, characters, onClose, corner = 'center', character = null }) => {
   const { dispatch } = useGame();
+  const initialDiceColor = normalizeHexColor(settings.diceColor || DEFAULT_DICE_COLOR);
+  const initialDiceTextColor = normalizeHexColor(settings.diceTextColor, DEFAULT_DICE_TEXT_COLOR);
+  const initialFontScale = normalizeFontScale(settings.fontScale, legacyFontSizeToScale(settings.fontSize));
   const [localSettings, setLocalSettings] = useState({
     ...settings,
+    diceColor: initialDiceColor,
+    diceTextColor: initialDiceTextColor,
+    diceScale: settings.diceScale || DEFAULT_DICE_SCALE,
+    diceRollLocation: settings.diceRollLocation || 'inward',
+    diceMode: settings.diceMode || 'digital',
+    fontScale: initialFontScale,
+    requireMoveConfirmation: settings.requireMoveConfirmation !== false,
     tokenRingSync: settings.tokenRingSync !== false // Default to true
   });
 
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [showCustomDiceColor, setShowCustomDiceColor] = useState(false);
+  const [customDiceColor, setCustomDiceColor] = useState(initialDiceColor);
+  const [showCustomDiceTextColor, setShowCustomDiceTextColor] = useState(false);
+  const [customDiceTextColor, setCustomDiceTextColor] = useState(initialDiceTextColor);
   const dropdownRef = useRef(null);
   const dropdownOptionsRef = useRef(null);
 
@@ -72,6 +116,87 @@ const SettingsPanel = ({ settings, onUpdate, characters, onClose }) => {
     setLocalSettings(prev => ({ ...prev, [key]: value }));
   };
 
+  const handleFontScaleChange = (value) => {
+    const nextFontScale = normalizeFontScale(value);
+    setLocalSettings(prev => ({ ...prev, fontScale: nextFontScale }));
+    onUpdate({ fontScale: nextFontScale });
+  };
+
+  const adjustFontScale = (delta) => {
+    handleFontScaleChange(fontScale + delta);
+  };
+
+  const selectedCharacter = characters.find(c => c.id === localSettings.assignedCharacterId) || character;
+  const currentDiceColor = normalizeHexColor(localSettings.diceColor || DEFAULT_DICE_COLOR);
+  const currentDiceTextColor = normalizeHexColor(localSettings.diceTextColor, DEFAULT_DICE_TEXT_COLOR);
+  const currentDiceScale = localSettings.diceScale || DEFAULT_DICE_SCALE;
+
+  const rollTestDie = (overrides = {}) => {
+    const diceColor = normalizeHexColor(overrides.diceColor || currentDiceColor);
+    const diceTextColor = normalizeHexColor(overrides.diceTextColor || currentDiceTextColor, DEFAULT_DICE_TEXT_COLOR);
+    const diceScale = overrides.diceScale || currentDiceScale;
+    const diceRollLocation = overrides.diceRollLocation || localSettings.diceRollLocation || 'inward';
+
+    dispatch({
+      type: 'SHOW_3D_DICE',
+      payload: {
+        notation: '1d20',
+        autoRoll: true,
+        position: corner,
+        rollerId: selectedCharacter?.id || null,
+        rollerName: selectedCharacter?.name || 'Test Roll',
+        rollerToken: selectedCharacter?.images?.token || selectedCharacter?.tokenPath || null,
+        rollType: 'settings',
+        rollLabel: 'Test Die Roll',
+        modifier: 0,
+        diceColor,
+        diceTextColor,
+        diceScale,
+        diceRollLocation,
+        showPopup: false,
+        popupDuration: 2500
+      }
+    });
+  };
+
+  const handleDiceModeSelect = (modeId) => {
+    handleChange('diceMode', modeId);
+    if (modeId === 'digital') {
+      rollTestDie();
+    }
+  };
+
+  const handleDiceRollLocationSelect = (locationId) => {
+    handleChange('diceRollLocation', locationId);
+    rollTestDie({ diceRollLocation: locationId });
+  };
+
+  const handleOpenCustomDiceColor = () => {
+    setCustomDiceColor(currentDiceColor);
+    setShowCustomDiceColor(true);
+  };
+
+  const handleAcceptCustomDiceColor = () => {
+    const acceptedColor = normalizeHexColor(customDiceColor);
+    handleChange('diceColor', acceptedColor);
+    setCustomDiceColor(acceptedColor);
+    setShowCustomDiceColor(false);
+    rollTestDie({ diceColor: acceptedColor });
+  };
+
+  const handleOpenCustomDiceTextColor = () => {
+    setCustomDiceTextColor(currentDiceTextColor);
+    setShowCustomDiceTextColor(true);
+  };
+
+  const handleAcceptCustomDiceTextColor = () => {
+    const acceptedColor = normalizeHexColor(customDiceTextColor, DEFAULT_DICE_TEXT_COLOR);
+    handleChange('diceTextColor', acceptedColor);
+    setCustomDiceTextColor(acceptedColor);
+    setShowCustomDiceTextColor(false);
+    rollTestDie({ diceTextColor: acceptedColor });
+  };
+
   const handleSave = () => {
     // If token ring sync is enabled and color changed, update character's themeColor
     if (localSettings.tokenRingSync && localSettings.assignedCharacterId) {
@@ -88,7 +213,14 @@ const SettingsPanel = ({ settings, onUpdate, characters, onClose }) => {
       }
     }
 
-    onUpdate(localSettings);
+    onUpdate({
+      ...localSettings,
+      diceColor: currentDiceColor,
+      diceTextColor: currentDiceTextColor,
+      diceScale: currentDiceScale,
+      fontScale: normalizeFontScale(localSettings.fontScale),
+      requireMoveConfirmation: localSettings.requireMoveConfirmation !== false
+    });
     onClose();
   };
 
@@ -109,32 +241,38 @@ const SettingsPanel = ({ settings, onUpdate, characters, onClose }) => {
     }
   }, [localSettings.colorTint, localSettings.tokenRingSync, localSettings.assignedCharacterId, dispatch]);
 
-  const fontSizeIndex = FONT_SIZES.indexOf(localSettings.fontSize || 'medium');
+  const fontScale = normalizeFontScale(localSettings.fontScale);
+  const fontScalePercent = Math.round(fontScale * 100);
 
   return (
-    <div style={{ padding: '20px', textAlign: 'left' }}>
+    <div style={{ padding: '14px', textAlign: 'left' }}>
       {/* Font Size */}
-      <div style={{ marginBottom: '20px' }}>
-        <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginBottom: '8px' }}>
-          Font Size
+      <div style={{ marginBottom: '14px' }}>
+        <div style={{ fontSize: 'calc(0.7rem * var(--hud-font-scale, 1))', color: 'var(--text-muted)', marginBottom: '8px' }}>
+          Font Scale: {fontScalePercent}%
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <span style={{ fontSize: '0.8rem' }}>A-</span>
+        <div className="font-scale-control">
+          <button type="button" className="font-scale-step" onClick={() => adjustFontScale(-0.01)} title="Smaller text">
+            A-
+          </button>
           <input
             type="range"
-            min={0}
-            max={2}
-            value={fontSizeIndex >= 0 ? fontSizeIndex : 1}
-            onChange={(e) => handleChange('fontSize', FONT_SIZES[parseInt(e.target.value)])}
+            min={FONT_SCALE_MIN * 100}
+            max={FONT_SCALE_MAX * 100}
+            step={1}
+            value={fontScalePercent}
+            onChange={(e) => handleFontScaleChange(parseInt(e.target.value, 10) / 100)}
             style={{ flex: 1 }}
           />
-          <span style={{ fontSize: '0.8rem' }}>A+</span>
+          <button type="button" className="font-scale-step" onClick={() => adjustFontScale(0.01)} title="Larger text">
+            A+
+          </button>
         </div>
       </div>
 
       {/* Color Tint */}
-      <div style={{ marginBottom: '20px' }}>
-        <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginBottom: '8px' }}>
+      <div style={{ marginBottom: '14px' }}>
+        <div style={{ fontSize: 'calc(0.7rem * var(--hud-font-scale, 1))', color: 'var(--text-muted)', marginBottom: '8px' }}>
           HUD Color
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: '8px' }}>
@@ -170,7 +308,7 @@ const SettingsPanel = ({ settings, onUpdate, characters, onClose }) => {
       </div>
 
       {/* Token Ring Sync Toggle */}
-      <div style={{ marginBottom: '20px' }}>
+      <div style={{ marginBottom: '14px' }}>
         <div style={{
           display: 'flex',
           alignItems: 'center',
@@ -180,13 +318,23 @@ const SettingsPanel = ({ settings, onUpdate, characters, onClose }) => {
           background: 'rgba(40, 40, 60, 0.3)',
           cursor: 'pointer'
         }}
+          data-testid="token-ring-sync-toggle"
+          role="button"
+          aria-pressed={localSettings.tokenRingSync}
+          tabIndex={0}
           onClick={() => handleChange('tokenRingSync', !localSettings.tokenRingSync)}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault();
+              handleChange('tokenRingSync', !localSettings.tokenRingSync);
+            }
+          }}
         >
           <div>
-            <div style={{ fontSize: '0.8rem', fontWeight: 500 }}>
+            <div style={{ fontSize: 'calc(0.8rem * var(--hud-font-scale, 1))', fontWeight: 500 }}>
               Sync Token Ring Color
             </div>
-            <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>
+            <div style={{ fontSize: 'calc(0.65rem * var(--hud-font-scale, 1))', color: 'var(--text-muted)' }}>
               Match character token ring to HUD color
             </div>
           </div>
@@ -211,7 +359,7 @@ const SettingsPanel = ({ settings, onUpdate, characters, onClose }) => {
       </div>
 
       {/* Move Confirmation Toggle */}
-      <div style={{ marginBottom: '20px' }}>
+      <div style={{ marginBottom: '14px' }}>
         <div style={{
           display: 'flex',
           alignItems: 'center',
@@ -221,13 +369,13 @@ const SettingsPanel = ({ settings, onUpdate, characters, onClose }) => {
           background: 'rgba(40, 40, 60, 0.3)',
           cursor: 'pointer'
         }}
-          onClick={() => handleChange('requireMoveConfirmation', !localSettings.requireMoveConfirmation)}
+          onClick={() => handleChange('requireMoveConfirmation', localSettings.requireMoveConfirmation === false)}
         >
           <div>
-            <div style={{ fontSize: '0.8rem', fontWeight: 500 }}>
+            <div style={{ fontSize: 'calc(0.8rem * var(--hud-font-scale, 1))', fontWeight: 500 }}>
               Require Move Confirmation
             </div>
-            <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>
+            <div style={{ fontSize: 'calc(0.65rem * var(--hud-font-scale, 1))', color: 'var(--text-muted)' }}>
               Show confirm/cancel buttons after moving
             </div>
           </div>
@@ -235,7 +383,7 @@ const SettingsPanel = ({ settings, onUpdate, characters, onClose }) => {
             width: '44px',
             height: '24px',
             borderRadius: '12px',
-            background: localSettings.requireMoveConfirmation ? 'var(--accent-purple)' : 'rgba(60, 60, 80, 0.6)',
+            background: localSettings.requireMoveConfirmation !== false ? 'var(--accent-purple)' : 'rgba(60, 60, 80, 0.6)',
             padding: '2px',
             transition: 'background 0.2s ease'
           }}>
@@ -244,7 +392,7 @@ const SettingsPanel = ({ settings, onUpdate, characters, onClose }) => {
               height: '20px',
               borderRadius: '50%',
               background: 'white',
-              transform: localSettings.requireMoveConfirmation ? 'translateX(20px)' : 'translateX(0)',
+              transform: localSettings.requireMoveConfirmation !== false ? 'translateX(20px)' : 'translateX(0)',
               transition: 'transform 0.2s ease'
             }} />
           </div>
@@ -252,60 +400,198 @@ const SettingsPanel = ({ settings, onUpdate, characters, onClose }) => {
       </div>
 
       {/* Dice Color */}
-      <div style={{ marginBottom: '20px' }}>
-        <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginBottom: '8px' }}>
+      <div style={{ marginBottom: '14px' }}>
+        <div style={{ fontSize: 'calc(0.7rem * var(--hud-font-scale, 1))', color: 'var(--text-muted)', marginBottom: '8px' }}>
           3D Dice Color
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(8, 1fr)', gap: '8px' }}>
+        <div className="dice-color-grid">
           {DICE_COLORS.map(color => (
-            <div
+            <button
+              type="button"
               key={color.id}
+              className={`dice-color-swatch ${localSettings.diceColor === color.color ? 'selected' : ''}`}
               onClick={() => handleChange('diceColor', color.color)}
               style={{
-                aspectRatio: '1',
-                borderRadius: '8px',
-                background: color.color,
-                border: localSettings.diceColor === color.color ? '3px solid white' : '2px solid rgba(255,255,255,0.2)',
-                cursor: 'pointer',
-                boxShadow: localSettings.diceColor === color.color ? `0 0 10px ${color.color}` : 'none',
-                transition: 'all 0.2s ease'
+                '--dice-color': color.color
               }}
               title={color.name}
             />
           ))}
+          <button
+            type="button"
+            className={`custom-dice-color-swatch ${!DICE_COLORS.some(color => color.color.toLowerCase() === currentDiceColor) ? 'selected' : ''}`}
+            onClick={handleOpenCustomDiceColor}
+            title="Custom Color"
+            style={{
+              '--custom-dice-color': currentDiceColor
+            }}
+          >
+            <span />
+          </button>
         </div>
+
+        {showCustomDiceColor && (
+          <div className="custom-dice-color-panel">
+            <div className="custom-dice-color-preview" style={{ '--custom-dice-color': normalizeHexColor(customDiceColor) }}>
+              <input
+                type="color"
+                value={normalizeHexColor(customDiceColor)}
+                onChange={(e) => setCustomDiceColor(e.target.value)}
+                aria-label="Custom dice color"
+              />
+              <input
+                type="text"
+                value={customDiceColor}
+                onChange={(e) => setCustomDiceColor(e.target.value)}
+                aria-label="Custom dice color hex"
+                maxLength={7}
+              />
+            </div>
+            <div className="custom-dice-color-actions">
+              <button type="button" onClick={() => rollTestDie({ diceColor: normalizeHexColor(customDiceColor) })}>
+                Test Die Roll
+              </button>
+              <button type="button" className="primary" onClick={handleAcceptCustomDiceColor}>
+                Accept
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Dice Text Color */}
+      <div style={{ marginBottom: '14px' }}>
+        <div style={{ fontSize: 'calc(0.7rem * var(--hud-font-scale, 1))', color: 'var(--text-muted)', marginBottom: '8px' }}>
+          3D Dice Text Color
+        </div>
+        <div className="dice-color-grid" aria-label="3D dice text color">
+          {DICE_COLORS.map(color => (
+            <button
+              type="button"
+              key={`text-${color.id}`}
+              className={`dice-color-swatch ${currentDiceTextColor === color.color.toLowerCase() ? 'selected' : ''}`}
+              onClick={() => handleChange('diceTextColor', color.color)}
+              style={{ '--dice-color': color.color }}
+              title={`${color.name} dice text`}
+              aria-label={`${color.name} dice text`}
+            />
+          ))}
+          <button
+            type="button"
+            className={`custom-dice-color-swatch ${!DICE_COLORS.some(color => color.color.toLowerCase() === currentDiceTextColor) ? 'selected' : ''}`}
+            onClick={handleOpenCustomDiceTextColor}
+            title="Custom Dice Text Color"
+            aria-label="Custom dice text color"
+            style={{ '--custom-dice-color': currentDiceTextColor }}
+          >
+            <span />
+          </button>
+        </div>
+
+        {showCustomDiceTextColor && (
+          <div className="custom-dice-color-panel">
+            <div
+              className="custom-dice-color-preview"
+              style={{ '--custom-dice-color': normalizeHexColor(customDiceTextColor, DEFAULT_DICE_TEXT_COLOR) }}
+            >
+              <input
+                type="color"
+                value={normalizeHexColor(customDiceTextColor, DEFAULT_DICE_TEXT_COLOR)}
+                onChange={(e) => setCustomDiceTextColor(e.target.value)}
+                aria-label="Custom dice text color picker"
+              />
+              <input
+                type="text"
+                value={customDiceTextColor}
+                onChange={(e) => setCustomDiceTextColor(e.target.value)}
+                aria-label="Custom dice text color hex"
+                maxLength={7}
+              />
+            </div>
+            <div className="custom-dice-color-actions">
+              <button
+                type="button"
+                onClick={() => rollTestDie({
+                  diceTextColor: normalizeHexColor(customDiceTextColor, DEFAULT_DICE_TEXT_COLOR)
+                })}
+              >
+                Test Die Roll
+              </button>
+              <button type="button" className="primary" onClick={handleAcceptCustomDiceTextColor}>
+                Accept
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Dice Size */}
-      <div style={{ marginBottom: '20px' }}>
-        <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginBottom: '8px' }}>
+      <div style={{ marginBottom: '14px' }}>
+        <div style={{ fontSize: 'calc(0.7rem * var(--hud-font-scale, 1))', color: 'var(--text-muted)', marginBottom: '8px' }}>
           3D Dice Size: {localSettings.diceScale || 6}
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <span style={{ fontSize: '0.8rem' }}>🎲−</span>
+          <span style={{ fontSize: 'calc(0.8rem * var(--hud-font-scale, 1))' }}>🎲−</span>
           <input
             type="range"
             min={2}
-            max={15}
+            max={35}
             step={0.5}
             value={localSettings.diceScale || 6}
             onChange={(e) => handleChange('diceScale', parseFloat(e.target.value))}
             style={{ flex: 1 }}
           />
-          <span style={{ fontSize: '0.8rem' }}>🎲+</span>
+          <span style={{ fontSize: 'calc(0.8rem * var(--hud-font-scale, 1))' }}>🎲+</span>
+        </div>
+      </div>
+
+      {/* Dice Roll Location */}
+      <div style={{ marginBottom: '14px' }}>
+        <div style={{ fontSize: 'calc(0.7rem * var(--hud-font-scale, 1))', color: 'var(--text-muted)', marginBottom: '8px' }}>
+          3D Dice Roll Location
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          {DICE_ROLL_LOCATIONS.map(location => (
+            <button
+              type="button"
+              key={location.id}
+              onClick={() => handleDiceRollLocationSelect(location.id)}
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'flex-start',
+                gap: '2px',
+                padding: '9px 10px',
+                borderRadius: '8px',
+                background: localSettings.diceRollLocation === location.id ? 'rgba(155, 89, 182, 0.2)' : 'rgba(40, 40, 60, 0.3)',
+                border: localSettings.diceRollLocation === location.id ? '1px solid var(--border-active)' : '1px solid transparent',
+                color: 'inherit',
+                cursor: 'pointer',
+                textAlign: 'left',
+                width: '100%'
+              }}
+            >
+              <span style={{ fontSize: 'calc(0.8rem * var(--hud-font-scale, 1))', fontWeight: 600 }}>
+                {location.name}
+              </span>
+              <span style={{ fontSize: 'calc(0.65rem * var(--hud-font-scale, 1))', color: 'var(--text-muted)' }}>
+                {location.description}
+              </span>
+            </button>
+          ))}
         </div>
       </div>
 
       {/* Dice Mode */}
-      <div style={{ marginBottom: '20px' }}>
-        <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginBottom: '8px' }}>
+      <div style={{ marginBottom: '14px' }}>
+        <div style={{ fontSize: 'calc(0.7rem * var(--hud-font-scale, 1))', color: 'var(--text-muted)', marginBottom: '8px' }}>
           Dice Mode
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
           {DICE_MODES.map(mode => (
             <div
               key={mode.id}
-              onClick={() => handleChange('diceMode', mode.id)}
+              onClick={() => handleDiceModeSelect(mode.id)}
               style={{
                 display: 'flex',
                 alignItems: 'flex-start',
@@ -338,10 +624,10 @@ const SettingsPanel = ({ settings, onUpdate, characters, onClose }) => {
                 )}
               </div>
               <div style={{ flex: 1 }}>
-                <div style={{ fontSize: '0.8rem', fontWeight: 500, marginBottom: '2px' }}>
+                <div style={{ fontSize: 'calc(0.8rem * var(--hud-font-scale, 1))', fontWeight: 500, marginBottom: '2px' }}>
                   {mode.name}
                 </div>
-                <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>
+                <div style={{ fontSize: 'calc(0.65rem * var(--hud-font-scale, 1))', color: 'var(--text-muted)' }}>
                   {mode.description}
                 </div>
               </div>
@@ -351,8 +637,8 @@ const SettingsPanel = ({ settings, onUpdate, characters, onClose }) => {
       </div>
 
       {/* Character */}
-      <div style={{ marginBottom: '20px' }}>
-        <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginBottom: '8px' }}>
+      <div style={{ marginBottom: '14px' }}>
+        <div style={{ fontSize: 'calc(0.7rem * var(--hud-font-scale, 1))', color: 'var(--text-muted)', marginBottom: '8px' }}>
           Character
         </div>
         <div className={`hud-custom-dropdown ${isDropdownOpen ? 'open' : ''}`} ref={dropdownRef}>
@@ -410,7 +696,7 @@ const SettingsPanel = ({ settings, onUpdate, characters, onClose }) => {
           background: 'linear-gradient(135deg, var(--accent-purple), var(--accent-purple-dark))',
           border: 'none',
           color: 'white',
-          fontSize: '0.85rem',
+          fontSize: 'calc(0.85rem * var(--hud-font-scale, 1))',
           fontWeight: 600,
           cursor: 'pointer'
         }}

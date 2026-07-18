@@ -18,7 +18,6 @@ import MiniMusicPlayer from './components/MusicPlayer/MiniMusicPlayer';
 import GlobalMusicPlayer from './components/MusicPlayer/GlobalMusicPlayer';
 import ImportMapDialog from './components/Menu/ImportMapDialog';
 import Charactermancer from './components/Charactermancer/Charactermancer';
-import DiceBoxComponent from './components/Dice/DiceBox';
 import DiceRollPopup from './components/Dice/DiceRollPopup';
 import DemoAdventureManager from './components/DemoAdventure/DemoAdventureManager';
 import GauntletManager from './components/Gauntlet/GauntletManager';
@@ -49,6 +48,11 @@ import './styles/touch-optimizations.css';
 import { useAIOrchestrator } from './hooks/useAIOrchestrator';
 import SpellCastingSystem from './systems/SpellCastingSystem';
 import { getSpellEffectType, EFFECT_TYPES } from './systems/SpellEffectManager';
+import { getSpellAnimationConfig } from './utils/spellEffects';
+import { getEffectiveArmorClass } from './utils/combatStats';
+import { rollDice } from './utils/dice';
+
+const DiceBoxComponent = React.lazy(() => import('./components/Dice/DiceBox'));
 
 // Global flag to easily check if this instance is a second-screen player window
 const urlParams = new URLSearchParams(window.location.search);
@@ -85,30 +89,56 @@ function AppContent() {
   const frameCountRef = React.useRef(0);
   const lastTimeRef = React.useRef(performance.now());
 
+  // Store diceState in a ref to avoid stale closures during async dice completion.
+  const diceStateRef = React.useRef(state.diceState);
+  diceStateRef.current = state.diceState;
+
   // Store diceState.onComplete in a ref to avoid stale closures
   const diceOnCompleteRef = React.useRef(null);
   diceOnCompleteRef.current = state.diceState.onComplete;
 
   // Memoize the onRollComplete callback to prevent constant re-renders
   const handleDiceRollComplete = React.useCallback((result) => {
-    dispatch({ type: 'SET_DICE_RESULT', payload: result });
+    // Remember which request produced this result. Initiative can queue a new
+    // character's roll from the completion callback below, so an unconditional
+    // delayed hide would otherwise tear down that newer roll mid-animation.
+    const completedRollTrigger = diceStateRef.current?.rollTrigger;
+    const selectionMode = diceStateRef.current?.selectionMode;
+    const resultDisplayDuration = diceStateRef.current?.showPopup
+      ? (diceStateRef.current?.popupDuration || 3000)
+      : 2000;
+    const displayResult = selectionMode && result?.rolls?.length
+      ? {
+          ...result,
+          total: selectionMode === 'highest'
+            ? Math.max(...result.rolls)
+            : Math.min(...result.rolls),
+          selectionMode
+        }
+      : result;
+    // 3D dice have their own popup path. Keep their results out of the
+    // legacy board dice result slot, which renders the old two-position cards.
+    dispatch({ type: 'CLEAR_DICE_RESULT' });
 
-    // Show popup with result (for Gauntlet mode) - check current state via ref isn't needed
-    // since showPopup and popupDuration are part of the result flow
-    dispatch({
-      type: 'SET_DICE_POPUP',
-      payload: { show: true, result }
-    });
+    if (diceStateRef.current?.showPopup) {
+      dispatch({
+        type: 'SET_DICE_POPUP',
+        payload: { show: true, result: displayResult }
+      });
+    }
 
     // Call the onComplete callback if provided (using ref to get latest)
     if (diceOnCompleteRef.current) {
-      diceOnCompleteRef.current(result);
+      diceOnCompleteRef.current(displayResult);
     }
 
-    // Auto-hide dice after delay
+    // Keep the settled die visible for the same duration as its result card.
+    // Both begin their 300ms exit transition together when the countdown ends.
     setTimeout(() => {
-      dispatch({ type: 'HIDE_3D_DICE' });
-    }, 2000);
+      if (diceStateRef.current?.rollTrigger === completedRollTrigger) {
+        dispatch({ type: 'HIDE_3D_DICE' });
+      }
+    }, resultDisplayDuration);
   }, [dispatch]);
 
   // Global Touch Keyboard Integration
@@ -350,17 +380,21 @@ function AppContent() {
       {/* Global 3D Dice Box - Mounted when 3D dice enabled OR when a dice roll is triggered 
           (e.g., initiative rolls with 'digital' dice mode dispatch SHOW_3D_DICE even if global setting is off) */}
       {(state.settings.use3DDice || state.diceState.active) && (
-        <DiceBoxComponent
-          notation={state.diceState.notation}
-          autoRoll={state.diceState.autoRoll}
-          centered={state.diceState.position === 'center'}
-          position={state.diceState.position || 'center'}
-          diceColor={state.diceState.diceColor}
-          diceScale={state.diceState.diceScale}
-          visible={state.diceState.active}
-          rollTrigger={state.diceState.rollTrigger}
-          onRollComplete={handleDiceRollComplete}
-        />
+        <React.Suspense fallback={null}>
+          <DiceBoxComponent
+            notation={state.diceState.notation}
+            autoRoll={state.diceState.autoRoll}
+            centered={state.diceState.position === 'center'}
+            position={state.diceState.position || 'center'}
+            diceColor={state.diceState.diceColor}
+            diceTextColor={state.diceState.diceTextColor}
+            diceScale={state.diceState.diceScale}
+            diceRollLocation={state.diceState.diceRollLocation}
+            visible={state.diceState.active}
+            rollTrigger={state.diceState.rollTrigger}
+            onRollComplete={handleDiceRollComplete}
+          />
+        </React.Suspense>
       )}
 
       {/* Global Touch Keyboard - Rendered when focused input exists */}
@@ -506,7 +540,26 @@ function AppContent() {
                 }
               }
 
-              if (!attacker || !target) {
+              const isBatchSpell = pendingAction.type === 'CAST_SPELL_MULTI';
+              const areaTarget = pendingAction.targetLocation ? {
+                id: `area:${pendingAction.targetLocation.gridX}:${pendingAction.targetLocation.gridY}`,
+                name: pendingAction.targetName || 'Spell area',
+                gridX: pendingAction.targetLocation.gridX,
+                gridY: pendingAction.targetLocation.gridY,
+                isAreaTarget: true
+              } : null;
+
+              if (!target && isBatchSpell) {
+                const firstBatchTarget = pendingAction.targets?.[0];
+                target = firstBatchTarget
+                  ? state.characters.find(c => c.id === firstBatchTarget.id) ||
+                    state.enemies.find(e => e.id === firstBatchTarget.id) ||
+                    state.turnOrder.find(t => t.id === firstBatchTarget.id) ||
+                    (state.playerCharacters instanceof Map ? state.playerCharacters.get(firstBatchTarget.id) : null)
+                  : areaTarget;
+              }
+
+              if (!attacker || (!target && !isBatchSpell)) {
                 console.error('[Action] Could not find attacker or target');
                 dispatch({ type: 'CANCEL_PENDING_ACTION' });
                 return;
@@ -624,6 +677,123 @@ function AppContent() {
                   return;
                 }
 
+                const resourceSpell = spell.spell || spell;
+                const isScriptoriumCast = resourceSpell._castFromScriptorium === true &&
+                  (resourceSpell._scriptoriumUsesRemaining || 0) > 0;
+                const isSpellScrollCast = resourceSpell._castFromScroll === true && Boolean(resourceSpell._scrollItemId);
+                const consumeSpellResource = (spellLevel) => {
+                  if (isScriptoriumCast) {
+                    dispatch({
+                      type: 'CONSUME_SCRIPTORIUM_CAST',
+                      payload: {
+                        characterId: attacker.id,
+                        spellId: resourceSpell._scriptoriumSpellId || resourceSpell.id
+                      }
+                    });
+                    dispatch({
+                      type: 'ADD_CHAT_MESSAGE',
+                      payload: {
+                        sender: attacker.name,
+                        content: `uses the Scriptorium casting of ${resourceSpell.name}; the scroll is preserved.`,
+                        type: 'system',
+                        timestamp: Date.now()
+                      }
+                    });
+                    return;
+                  }
+                  if (isSpellScrollCast) {
+                    dispatch({
+                      type: 'CONSUME_INVENTORY_ITEM',
+                      payload: { characterId: attacker.id, itemId: resourceSpell._scrollItemId }
+                    });
+                    return;
+                  }
+                  if (spellLevel > 0) {
+                    dispatch({
+                      type: 'USE_SPELL_SLOT',
+                      payload: { characterId: attacker.id, slotLevel: spellLevel }
+                    });
+                  }
+                };
+
+                const playerHudCorner = pendingAction.hudCorner || foundCorner;
+                const playerHudSettings = state.gauntletHudSettings?.[playerHudCorner] || {};
+                const use3DDiceForSpell = playerHudSettings.diceMode === 'digital' || state.settings.use3DDice;
+                const spellDiceColor = playerHudSettings.diceColor || '#9b59b6';
+                const spellDiceScale = playerHudSettings.diceScale || 6;
+
+                const dispatchSpellDamageFeedback = ({
+                  targetEntity,
+                  notation,
+                  rolls,
+                  modifier = 0,
+                  total,
+                  damageType = 'force',
+                  delay = 0
+                }) => {
+                  const targetName = targetEntity.name || targetEntity.role || 'Target';
+                  const rollData = {
+                    dice: notation,
+                    rolls,
+                    modifier,
+                    total,
+                    damage: total,
+                    damageType,
+                    rollType: 'damage',
+                    target: targetName
+                  };
+
+                  dispatch({
+                    type: 'ADD_DICE_ROLL_LOG',
+                    payload: {
+                      id: `spell-damage-${Date.now()}-${targetEntity.id}`,
+                      user: attacker.name || attacker.role || pendingAction.actorName,
+                      purpose: `${spell.name} Damage`,
+                      rollType: 'damage',
+                      notation,
+                      modifier,
+                      total,
+                      target: targetName,
+                      damageType,
+                      result: rollData,
+                      timestamp: Date.now()
+                    }
+                  });
+
+                  dispatch({
+                    type: 'ADD_CHAT_MESSAGE',
+                    payload: {
+                      sender: attacker.name || attacker.role || pendingAction.actorName,
+                      content: `${spell.name} hits ${targetName} for ${total} ${damageType} damage.`,
+                      type: 'combat',
+                      timestamp: Date.now()
+                    }
+                  });
+
+                  setTimeout(() => {
+                    dispatch({
+                      type: 'PLAY_HIT_ANIMATION',
+                      payload: {
+                        targetId: targetEntity.id,
+                        targetPosition: { gridX: targetEntity.gridX, gridY: targetEntity.gridY },
+                        hitType: 'damage',
+                        damage: total,
+                        damageType
+                      }
+                    });
+                    dispatch({
+                      type: 'TRIGGER_HIT_EFFECT',
+                      payload: {
+                        targetX: targetEntity.gridX,
+                        targetY: targetEntity.gridY,
+                        attackerX: attacker.gridX,
+                        attackerY: attacker.gridY,
+                        hitEffect: state.settings.hitEffect || 'pushback'
+                      }
+                    });
+                  }, delay);
+                };
+
                 // ========== NON-DAMAGE SPELL ROUTING ==========
                 // Route healing, buff, debuff, and utility spells through SpellCastingSystem
                 // which properly handles effect application instead of treating them as damage
@@ -645,6 +815,7 @@ function AppContent() {
                         (state.playerCharacters instanceof Map ? state.playerCharacters.get(t.id) : null) ||
                         t;
                     }).filter(Boolean);
+                    if (targetList.length === 0 && areaTarget) targetList = [areaTarget];
                   } else if (target) {
                     targetList = [target];
                   }
@@ -654,13 +825,7 @@ function AppContent() {
                     const currentRound = state.rightPanel?.round || 1;
                     spellSystem.executeSpellByEffectType(spell, attacker, targetList, spellLevel, currentRound);
 
-                    // Consume spell slot for leveled spells
-                    if (spellLevel > 0) {
-                      dispatch({
-                        type: 'USE_SPELL_SLOT',
-                        payload: { characterId: attacker.id, slotLevel: spellLevel }
-                      });
-                    }
+                    consumeSpellResource(spellLevel);
                   }
 
                   // Clear modes and use action
@@ -691,20 +856,186 @@ function AppContent() {
                         state.turnOrder.find(to => to.id === t.id);
                       if (withPos) resolved = { ...resolved, gridX: withPos.gridX, gridY: withPos.gridY };
                     }
-                    return resolved;
+                    return resolved || (t.isAreaTarget ? t : null);
                   }).filter(Boolean);
+                  if (multiTargets.length === 0 && areaTarget) multiTargets.push(areaTarget);
 
                   if (multiTargets.length > 0) {
                     const currentRound = state.rightPanel?.round || 1;
-                    spellSystem.executeSpell(spell, attacker, multiTargets, spellLevel, currentRound);
+                    const isAutomaticHit = !spell.spellAttack && !spell.attackRoll && !spell.savingThrow;
+                    let damageNotation = pendingAction.damage || spell.damage?.dice ||
+                      (typeof spell.damage === 'string' ? spell.damage : '');
 
-                    // Consume spell slot for leveled spells
-                    if (spellLevel > 0) {
-                      dispatch({
-                        type: 'USE_SPELL_SLOT',
-                        payload: { characterId: attacker.id, slotLevel: spellLevel }
-                      });
+                    if (!/\d+d\d+/i.test(damageNotation)) {
+                      const entriesText = JSON.stringify(spell.entries || []);
+                      damageNotation = entriesText.match(/\{@damage\s+(\d+d\d+(?:\s*[+-]\s*\d+)?)\}/i)?.[1] ||
+                        entriesText.match(/(\d+d\d+(?:\s*[+-]\s*\d+)?)/i)?.[1] ||
+                        ({ 'Magic Missile': '1d4+1' }[spell.name] || '');
                     }
+                    if (spell.name === 'Magic Missile' && /^1d4$/i.test(String(damageNotation).trim())) {
+                      damageNotation = '1d4+1';
+                    }
+
+                    const damageMatch = String(damageNotation).replace(/\s+/g, '').match(/^(\d+)d(\d+)(?:([+-])(\d+))?$/i);
+
+                    if (isAutomaticHit && damageMatch) {
+                      const dicePerTarget = Number(damageMatch[1]);
+                      const dieSize = Number(damageMatch[2]);
+                      const modifier = damageMatch[4]
+                        ? Number(damageMatch[4]) * (damageMatch[3] === '-' ? -1 : 1)
+                        : 0;
+                      const combinedNotation = `${dicePerTarget * multiTargets.length}d${dieSize}`;
+                      const damageType = spell.damageInflict?.[0] || spell.damage?.type || pendingAction.damageType || 'force';
+
+                      const resolveAutomaticHitRoll = (diceResult) => {
+                        const rolledFaces = Array.isArray(diceResult?.rolls) ? diceResult.rolls : [];
+                        const results = {
+                          spell,
+                          caster: attacker,
+                          spellLevel,
+                          targets: multiTargets.map((targetEntity, index) => {
+                            const start = index * dicePerTarget;
+                            const rolls = rolledFaces.slice(start, start + dicePerTarget);
+                            const total = rolls.reduce((sum, value) => sum + value, 0) + modifier;
+                            return {
+                              target: targetEntity,
+                              autoHit: true,
+                              damage: {
+                                notation: damageNotation,
+                                rolls,
+                                modifier,
+                                total,
+                                damageType
+                              }
+                            };
+                          })
+                        };
+
+                        spellSystem.applySpellEffects(results);
+                        spellSystem.triggerVisualEffects(results);
+
+                        results.targets.forEach((targetResult, index) => {
+                          const impactDelay = spell.name === 'Magic Missile'
+                            ? 500 + index * 150
+                            : index * 140;
+                          dispatchSpellDamageFeedback({
+                            targetEntity: targetResult.target,
+                            notation: damageNotation,
+                            rolls: targetResult.damage.rolls,
+                            modifier,
+                            total: targetResult.damage.total,
+                            damageType,
+                            delay: impactDelay
+                          });
+                        });
+
+                        dispatch({
+                          type: 'SHOW_ACTION_RESULT_POPUP',
+                          payload: {
+                            actorName: pendingAction.actorName,
+                            actorToken: pendingAction.actorToken,
+                            actionName: spell.name,
+                            actionIcon: pendingAction.actionIcon || '✨',
+                            targetName: `${multiTargets.length} targets`,
+                            damage: results.targets.reduce((sum, item) => sum + item.damage.total, 0),
+                            damageType,
+                            success: true,
+                            isFriendlyFire: pendingAction.targets.some(item => item.isFriendlyFire),
+                            actorHudCorner: playerHudCorner,
+                            displayBothSides: true,
+                            duration: 8000,
+                            targetResults: results.targets.map((item) => {
+                              const pendingTarget = pendingAction.targets.find(targetItem => String(targetItem.id) === String(item.target.id));
+                              return {
+                                targetId: item.target.id,
+                                targetName: item.target.name || item.target.role,
+                                targetToken: item.target.portraitPath || item.target.images?.token || pendingTarget?.token,
+                                success: true,
+                                autoHit: true,
+                                damageRolls: item.damage.rolls,
+                                damageModifier: item.damage.modifier,
+                                damage: item.damage.total,
+                                damageType: item.damage.damageType,
+                                isFriendlyFire: pendingTarget?.isFriendlyFire === true
+                              };
+                            })
+                          }
+                        });
+                      };
+
+                      if (use3DDiceForSpell) {
+                        dispatch({
+                          type: 'SHOW_3D_DICE',
+                          payload: {
+                            notation: combinedNotation,
+                            autoRoll: true,
+                            position: playerHudCorner,
+                            rollerId: attacker.id,
+                            rollerName: attacker.name || attacker.role,
+                            rollerToken: attacker.portraitPath || attacker.images?.token,
+                            rollType: 'damage',
+                            rollLabel: `${spell.name} Damage`,
+                            diceColor: spellDiceColor,
+                            diceScale: spellDiceScale,
+                            showPopup: false,
+                            popupDuration: 3000,
+                            onComplete: resolveAutomaticHitRoll
+                          }
+                        });
+                      } else {
+                        resolveAutomaticHitRoll(rollDice(combinedNotation));
+                      }
+                    } else {
+                      const results = spellSystem.executeSpell(spell, attacker, multiTargets, spellLevel, currentRound);
+                      results?.targets?.forEach((targetResult, index) => {
+                        if (!targetResult.damage?.total) return;
+                        dispatchSpellDamageFeedback({
+                          targetEntity: targetResult.target,
+                          notation: targetResult.damage.notation || damageNotation || 'damage',
+                          rolls: targetResult.damage.rolls || [],
+                          modifier: targetResult.damage.modifier || 0,
+                          total: targetResult.damage.total,
+                          damageType: targetResult.damage.damageType,
+                          delay: index * 140
+                        });
+                      });
+
+                      if (results?.targets?.length) {
+                        dispatch({
+                          type: 'SHOW_ACTION_RESULT_POPUP',
+                          payload: {
+                            actorName: pendingAction.actorName,
+                            actorToken: pendingAction.actorToken,
+                            actionName: spell.name,
+                            actionIcon: pendingAction.actionIcon || '✨',
+                            actorHudCorner: playerHudCorner,
+                            displayBothSides: true,
+                            duration: 8000,
+                            targetResults: results.targets.map((item) => {
+                              const pendingTarget = pendingAction.targets.find(targetItem => String(targetItem.id) === String(item.target.id));
+                              return {
+                                targetId: item.target.id,
+                                targetName: item.target.name || item.target.role,
+                                targetToken: item.target.portraitPath || item.target.images?.token || pendingTarget?.token,
+                                success: item.hit !== false && item.saveResult?.success !== true,
+                                autoHit: item.autoHit === true,
+                                roll: item.attackRoll?.rolls?.[0],
+                                modifier: item.attackRoll?.bonus,
+                                total: item.attackRoll?.total,
+                                savePassed: item.saveResult?.success,
+                                damageRolls: item.damage?.rolls || [],
+                                damageModifier: item.damage?.modifier || 0,
+                                damage: item.damage?.total,
+                                damageType: item.damage?.damageType,
+                                isFriendlyFire: pendingTarget?.isFriendlyFire === true
+                              };
+                            })
+                          }
+                        });
+                      }
+                    }
+
+                    consumeSpellResource(spellLevel);
                   }
 
                   // Clear modes and use action
@@ -735,7 +1066,9 @@ function AppContent() {
                 let attackTotal = 0;
                 let damage = 0;
                 let damageRolls = [];
-                const targetAC = target.ac || target.stats?.ac || 10;
+                let damageNotationForFeedback = '';
+                let damageModifierForFeedback = 0;
+                const targetAC = getEffectiveArmorClass(target, state);
 
                 // Saving throw tracking
                 let isSavingThrowSpell = false;
@@ -780,6 +1113,11 @@ function AppContent() {
                   force: { primary: '#9370DB', secondary: '#DDA0DD' },
                   psychic: { primary: '#FF69B4', secondary: '#FFB6C1' }
                 }[damageType] || { primary: '#9370DB', secondary: '#DDA0DD' };
+                const baseSpellAnimationConfig = getSpellAnimationConfig(spell);
+                const spellAnimationConfig = {
+                  ...baseSpellAnimationConfig,
+                  color: baseSpellAnimationConfig.color || animationColor
+                };
 
                 // Roll damage if hit
                 if (isHit) {
@@ -839,12 +1177,14 @@ function AppContent() {
                   // Parse damage dice for notation
                   const diceMatch = damageDice.match(/(\d+)?d(\d+)(?:\s*\+\s*(\d+))?/i);
                   const damageBonus = diceMatch ? parseInt(diceMatch[3] || 0) : 0;
+                  damageNotationForFeedback = damageDice;
+                  damageModifierForFeedback = damageBonus;
 
                   // Determine dice notation for 3D dice
                   const diceNotation = isCrit ? damageDice.replace(/(\d+)d/, (match, num) => `${parseInt(num) * 2}d`) : damageDice;
 
                   // Use 3D dice if enabled - wait for result before applying damage
-                  if (state.settings.use3DDice && damageDice) {
+                  if (use3DDiceForSpell && damageDice) {
                     // Trigger spell charge animation around caster (2 second charge with growing intensity)
                     dispatch({
                       type: 'TRIGGER_SPELL_CHARGE',
@@ -871,11 +1211,7 @@ function AppContent() {
                         type: 'TRIGGER_SPELL_ANIMATION',
                         payload: {
                           spellName: spell.name,
-                          animationConfig: {
-                            type: 'projectile',
-                            color: animationColor,
-                            projectile: true
-                          },
+                          animationConfig: spellAnimationConfig,
                           caster: {
                             id: attacker.id,
                             gridX: attacker.gridX,
@@ -898,13 +1234,14 @@ function AppContent() {
                       payload: {
                         notation: diceNotation,
                         autoRoll: true,
-                        position: 'center',
+                        position: playerHudCorner,
                         rollerId: attacker.id,
                         rollerName: attacker.name || attacker.role,
                         rollerToken: attacker.portraitPath,
                         rollType: 'damage',
                         rollLabel: `${spell.name} Damage`,
-                        diceColor: animationColor.primary,
+                        diceColor: spellDiceColor || animationColor.primary,
+                        diceScale: spellDiceScale,
                         showPopup: false, // We'll show our own popup after
                         popupDuration: 3000,
                         onComplete: (diceResult) => {
@@ -925,16 +1262,13 @@ function AppContent() {
                             payload: { entityId: target.id, newHp }
                           });
 
-                          // Trigger hit effect on target token
-                          dispatch({
-                            type: 'TRIGGER_HIT_EFFECT',
-                            payload: {
-                              targetX: target.gridX,
-                              targetY: target.gridY,
-                              attackerX: attacker.gridX,
-                              attackerY: attacker.gridY,
-                              hitEffect: state.settings.hitEffect || 'pushback'
-                            }
+                          dispatchSpellDamageFeedback({
+                            targetEntity: target,
+                            notation: damageDice,
+                            rolls: diceResult.rolls || [],
+                            modifier: damageBonus,
+                            total: finalDamage,
+                            damageType
                           });
 
                           // Show result popup with actual dice result
@@ -963,20 +1297,17 @@ function AppContent() {
                               saveMod,
                               saveTotal,
                               savePassed,
-                              saveDC: isSavingThrowSpell ? spellSaveDC : undefined
+                              saveDC: isSavingThrowSpell ? spellSaveDC : undefined,
+                              actorHudCorner: playerHudCorner,
+                              displayBothSides: true,
+                              duration: 8000
                             }
                           });
                         }
                       }
                     });
 
-                    // Consume spell slot for leveled spells
-                    if (pendingAction.spellLevel > 0) {
-                      dispatch({
-                        type: 'USE_SPELL_SLOT',
-                        payload: { characterId: attacker.id, slotLevel: pendingAction.spellLevel }
-                      });
-                    }
+                    consumeSpellResource(pendingAction.spellLevel || spell.level || 0);
 
                     // Clear modes and use action (don't wait for dice)
                     dispatch({ type: 'CONFIRM_PENDING_ACTION' });
@@ -1009,16 +1340,13 @@ function AppContent() {
                     payload: { entityId: target.id, newHp }
                   });
 
-                  // Trigger hit effect on target token
-                  dispatch({
-                    type: 'TRIGGER_HIT_EFFECT',
-                    payload: {
-                      targetX: target.gridX,
-                      targetY: target.gridY,
-                      attackerX: attacker.gridX,
-                      attackerY: attacker.gridY,
-                      hitEffect: state.settings.hitEffect || 'pushback'
-                    }
+                  dispatchSpellDamageFeedback({
+                    targetEntity: target,
+                    notation: damageNotationForFeedback,
+                    rolls: damageRolls,
+                    modifier: damageModifierForFeedback,
+                    total: damage,
+                    damageType
                   });
                 }
 
@@ -1036,11 +1364,7 @@ function AppContent() {
                   type: 'TRIGGER_SPELL_ANIMATION',
                   payload: {
                     spellName: spell.name,
-                    animationConfig: {
-                      type: 'projectile', // Default to projectile for single-target spells
-                      color: animationColor,
-                      projectile: true
-                    },
+                    animationConfig: spellAnimationConfig,
                     caster: {
                       id: attacker.id,
                       gridX: attacker.gridX,
@@ -1082,17 +1406,14 @@ function AppContent() {
                     saveMod,
                     saveTotal,
                     savePassed,
-                    saveDC: isSavingThrowSpell ? spellSaveDC : undefined
+                    saveDC: isSavingThrowSpell ? spellSaveDC : undefined,
+                    actorHudCorner: playerHudCorner,
+                    displayBothSides: true,
+                    duration: 8000
                   }
                 });
 
-                // Consume spell slot for leveled spells
-                if (pendingAction.spellLevel > 0) {
-                  dispatch({
-                    type: 'USE_SPELL_SLOT',
-                    payload: { characterId: attacker.id, slotLevel: pendingAction.spellLevel }
-                  });
-                }
+                consumeSpellResource(pendingAction.spellLevel || spell.level || 0);
 
                 // Clear modes and use action
                 dispatch({ type: 'CONFIRM_PENDING_ACTION' });
@@ -1104,7 +1425,7 @@ function AppContent() {
 
               // ========== WEAPON ATTACKS ==========
               const attackBonus = pendingAction.attackBonus || pendingAction.actionData?.attackBonus || 0;
-              const targetAC = target.ac || target.stats?.ac || 10;
+              const targetAC = getEffectiveArmorClass(target, state);
               const damageDice = pendingAction.damage || pendingAction.actionData?.damageDice || '1d6';
 
               // Check if player has 3D dice enabled in their HUD settings
@@ -1421,7 +1742,7 @@ function AppContent() {
         <ActionResultPopup
           result={state.actionResultPopup}
           onDismiss={() => dispatch({ type: 'HIDE_ACTION_RESULT_POPUP' })}
-          duration={3000}
+          duration={8000}
           uiScale={state.settings.uiScale || 1}
           popupTransparency={state.settings.popupTransparency || 0}
         />
@@ -1467,7 +1788,7 @@ function AppContent() {
               const isCrit = attackRoll === 20;
               const isFumble = attackRoll === 1;
               const attackTotal = attackRoll + attackBonus;
-              const targetAC = target.ac || 10;
+              const targetAC = getEffectiveArmorClass(target, state);
               const isHit = isCrit || (!isFumble && attackTotal >= targetAC);
 
               let damage = 0;

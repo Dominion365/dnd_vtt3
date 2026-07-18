@@ -21,6 +21,7 @@ import {
 import { normalizeDamageType, getWeaponDamageType } from '../utils/damageTypeUtils';
 import { calculateAbilityModifier as calcAbilityMod } from '../models/PlayerCharacter';
 import { generateCombatNarration } from '../utils/monsterActionTextGenerator';
+import { getEffectiveArmorClass } from '../utils/combatStats';
 
 /**
  * Apply damage resistance/immunity to incoming damage
@@ -661,8 +662,32 @@ export class WeaponSystem {
 
     // Apply condition-based attack modifiers (paralyzed targets give advantage, etc.)
     const conditionMods = this.getConditionAttackModifiers(attacker, target, attackType);
-    let hasAdvantage = options.hasAdvantage || conditionMods.hasAdvantage;
-    let hasDisadvantage = options.hasDisadvantage || conditionMods.hasDisadvantage;
+    const strongholdAttackAdvantage = Boolean(attacker?.strongholdCombat?.nextAttackAdvantage);
+    const strongholdDefenseDisadvantage = Boolean(target?.strongholdCombat?.nextIncomingDisadvantage);
+    let hasAdvantage = options.hasAdvantage || conditionMods.hasAdvantage || strongholdAttackAdvantage;
+    let hasDisadvantage = options.hasDisadvantage || conditionMods.hasDisadvantage || strongholdDefenseDisadvantage;
+    const attackerSheet = this.gameState.playerCharacters?.get?.(attacker.id) || attacker;
+    const strongholdBonusDie = attackerSheet?.strongholdCombat?.nextAttackBonusDie || null;
+    const statusAttackBonusDie = (attackerSheet?.statusEffects || [])
+      .map(effect => effect?.modifiers?.attackRollBonus)
+      .find(Boolean) || null;
+    const strongholdDamageReroll = Boolean(attacker?.strongholdCombat?.rerollLowDamageDie);
+    if (strongholdAttackAdvantage) this.dispatch({
+      type: 'CLEAR_STRONGHOLD_COMBAT_FLAG',
+      payload: { characterId: attacker.id, flag: 'nextAttackAdvantage' }
+    });
+    if (strongholdDefenseDisadvantage) this.dispatch({
+      type: 'CLEAR_STRONGHOLD_COMBAT_FLAG',
+      payload: { characterId: target.id, flag: 'nextIncomingDisadvantage' }
+    });
+    if (strongholdBonusDie) this.dispatch({
+      type: 'CLEAR_STRONGHOLD_COMBAT_FLAG',
+      payload: { characterId: attacker.id, flag: 'nextAttackBonusDie' }
+    });
+    if (strongholdDamageReroll) this.dispatch({
+      type: 'CLEAR_STRONGHOLD_COMBAT_FLAG',
+      payload: { characterId: attacker.id, flag: 'rerollLowDamageDie' }
+    });
     const autoCrit = conditionMods.autoCrit;
     let disadvantageReason = null;
 
@@ -670,6 +695,9 @@ export class WeaponSystem {
     options.hasAdvantage = hasAdvantage;
     options.hasDisadvantage = hasDisadvantage;
     options.autoCrit = autoCrit;
+    options.strongholdBonusDie = strongholdBonusDie;
+    options.statusAttackBonusDie = statusAttackBonusDie;
+    options.strongholdDamageReroll = strongholdDamageReroll;
 
     // Check for ranged attack disadvantage in melee
     if (attackType === 'ranged') {
@@ -748,9 +776,7 @@ export class WeaponSystem {
     }
 
     // Get target AC
-    const targetAC = typeof target.ac === 'object'
-      ? target.ac.ac || target.ac.value || 10
-      : target.ac || 10;
+    const targetAC = getEffectiveArmorClass(target, this.gameState);
 
     // Use performAttackSequence for monsters (handles full attack + damage)
     if (!isPlayerAttack) {
@@ -795,8 +821,19 @@ export class WeaponSystem {
     this.triggerAttackAnimation(attacker, target, attack, options.weaponAction);
 
     // For players, use individual rolls for more control
+    const rollBonusDie = notation => {
+      const match = notation?.match?.(/1d(\d+)/i);
+      return match ? Math.floor(Math.random() * Number(match[1])) + 1 : 0;
+    };
+    const strongholdBonus = rollBonusDie(options.strongholdBonusDie) + rollBonusDie(options.statusAttackBonusDie);
+    const selectionMode = options.hasAdvantage && !options.hasDisadvantage
+      ? 'highest'
+      : options.hasDisadvantage && !options.hasAdvantage
+        ? 'lowest'
+        : null;
+    const attackModifier = (attack.toHit || 0) + strongholdBonus;
     const attackResult = await rollDiceWithIntegration(this.dispatch, this.gameState, {
-      notation: `1d20+${attack.toHit || 0}`,
+      notation: `${selectionMode ? 2 : 1}d20+${attackModifier}`,
       rollType: 'attack',
       rollLabel: `${attack.name} Attack`,
       rollerName: attacker.name,
@@ -804,7 +841,8 @@ export class WeaponSystem {
       rollerToken: attacker.portraitPath || attacker.tokenPath,
       position: position,
       diceColor: diceColor,
-      modifier: attack.toHit || 0,
+      modifier: attackModifier,
+      selectionMode,
       targetName: target.name,
       showPopup: true,
       popupDuration: 3000
@@ -846,7 +884,17 @@ export class WeaponSystem {
         }
       });
 
-      const totalDamage = Math.max(1, damageResult.finalTotal);
+      let strongholdRerollBonus = 0;
+      if (options.strongholdDamageReroll && damageResult.rolls?.includes(1)) {
+        const dieSize = Number(damageFormula.match(/d(\d+)/i)?.[1] || 0);
+        if (dieSize > 0) {
+          strongholdRerollBonus = damageResult.rolls.reduce(
+            (bonus, roll) => bonus + (roll === 1 ? Math.floor(Math.random() * dieSize) : 0),
+            0
+          );
+        }
+      }
+      const totalDamage = Math.max(1, damageResult.finalTotal + strongholdRerollBonus);
 
       // Apply damage - handle both hp and hitPoints.current formats
       const currentHp = target.hp ?? target.hitPoints?.current ?? 0;
@@ -892,7 +940,10 @@ export class WeaponSystem {
             event: {
               type: 'DAMAGE_DEALT',
               amount: totalDamage,
-              targetId: target.id
+              targetId: target.id,
+              targetIsHighestCR: !target.isPlayer && (target.cr || 0) >= Math.max(...(this.gameState.enemies || []).map(enemy => enemy.cr || 0), 0),
+              targetIsElite: !target.isPlayer && (target.isElite || target.type === 'elite' || target.type === 'boss' || (target.cr || 0) >= 5),
+              whileUnderCondition: (attacker.statusEffects || []).some(effect => effect?.isDebuff || effect?.type === 'condition')
             }
           }
         });
@@ -903,7 +954,24 @@ export class WeaponSystem {
           type: 'PROCESS_PERSONAL_MISSION_EVENT',
           payload: {
             characterId: target.id,
-            event: { type: 'DAMAGE_TAKEN', amount: totalDamage }
+            event: { type: 'DAMAGE_TAKEN', amount: totalDamage, currentHp: newHp, maxHp: target.hitPoints?.max ?? target.maxHp }
+          }
+        });
+        if (attackResult.isCrit) {
+          this.dispatch({
+            type: 'BROADCAST_PERSONAL_MISSION_EVENT',
+            payload: { excludeCharacterId: target.id, event: { type: 'ALLY_CRITICAL_HIT', allyId: target.id } }
+          });
+        }
+      }
+
+      const helpingCharacterId = this.gameState.helpAdvantage?.[attacker.id]?.helperId;
+      if (attacker.isPlayer && helpingCharacterId) {
+        this.dispatch({
+          type: 'PROCESS_PERSONAL_MISSION_EVENT',
+          payload: {
+            characterId: helpingCharacterId,
+            event: { type: 'ALLY_HIT_WITH_ADVANTAGE', advantageFromCharacter: helpingCharacterId, targetId: target.id }
           }
         });
       }
@@ -913,7 +981,7 @@ export class WeaponSystem {
           type: 'PROCESS_PERSONAL_MISSION_EVENT',
           payload: {
             characterId: attacker.id,
-            event: { type: 'FRIENDLY_FIRE' }
+            event: { type: 'ALLY_DAMAGE_DEALT', amount: totalDamage, targetId: target.id }
           }
         });
       }
@@ -950,7 +1018,9 @@ export class WeaponSystem {
               event: {
                 type: 'KILL',
                 targetId: target.id,
-                isKillingBlow: true
+                isKillingBlow: true,
+                targetPreviousHp: currentHp,
+                targetMaxHp: target.hitPoints?.max || target.maxHp || currentHp
               }
             }
           });
@@ -1203,11 +1273,14 @@ export class WeaponSystem {
         }
       }
 
-      const totalHit = hitRoll.total + (attack.toHit || 0);
+      const rollBonusDie = notation => {
+        const match = notation?.match?.(/1d(\d+)/i);
+        return match ? Math.floor(Math.random() * Number(match[1])) + 1 : 0;
+      };
+      const totalHit = hitRoll.total + (attack.toHit || 0) +
+        rollBonusDie(options.strongholdBonusDie) + rollBonusDie(options.statusAttackBonusDie);
 
-      const targetAC = typeof target.ac === 'object'
-        ? target.ac.ac || target.ac.value || 10
-        : target.ac || 10;
+      const targetAC = getEffectiveArmorClass(target, this.gameState);
 
       // Determine Hit/Miss/Crit
       const rawRoll = hitRoll.rolls?.[0] ?? hitRoll.total;
@@ -1235,7 +1308,17 @@ export class WeaponSystem {
         }
 
         const damageRoll = rollDice(damageFormula);
-        const totalDamage = Math.max(1, damageRoll.total); // Min 1 damage on hit
+        let rolledDamage = damageRoll.total;
+        if (options.strongholdDamageReroll && damageRoll.rolls?.includes(1)) {
+          const dieSize = Number(damageFormula.match(/d(\d+)/i)?.[1] || 0);
+          if (dieSize > 0) {
+            rolledDamage += damageRoll.rolls.reduce(
+              (bonus, roll) => bonus + (roll === 1 ? Math.floor(Math.random() * dieSize) : 0),
+              0
+            );
+          }
+        }
+        const totalDamage = Math.max(1, rolledDamage); // Min 1 damage on hit
 
         // 3. Apply Damage - handle both hp and hitPoints.current formats
         const currentHp = target.hp ?? target.hitPoints?.current ?? 0;
@@ -1282,7 +1365,10 @@ export class WeaponSystem {
               event: {
                 type: 'DAMAGE_DEALT',
                 amount: totalDamage,
-                targetId: target.id
+                targetId: target.id,
+                targetIsHighestCR: !target.isPlayer && (target.cr || 0) >= Math.max(...(this.gameState.enemies || []).map(enemy => enemy.cr || 0), 0),
+                targetIsElite: !target.isPlayer && (target.isElite || target.type === 'elite' || target.type === 'boss' || (target.cr || 0) >= 5),
+                whileUnderCondition: (attacker.statusEffects || []).some(effect => effect?.isDebuff || effect?.type === 'condition')
               }
             }
           });
@@ -1293,7 +1379,24 @@ export class WeaponSystem {
             type: 'PROCESS_PERSONAL_MISSION_EVENT',
             payload: {
               characterId: target.id,
-              event: { type: 'DAMAGE_TAKEN', amount: totalDamage }
+              event: { type: 'DAMAGE_TAKEN', amount: totalDamage, currentHp: newHp, maxHp: target.hitPoints?.max ?? target.maxHp }
+            }
+          });
+          if (isCrit) {
+            this.dispatch({
+              type: 'BROADCAST_PERSONAL_MISSION_EVENT',
+              payload: { excludeCharacterId: target.id, event: { type: 'ALLY_CRITICAL_HIT', allyId: target.id } }
+            });
+          }
+        }
+
+        const helpingCharacterId = this.gameState.helpAdvantage?.[attacker.id]?.helperId;
+        if (attacker.isPlayer && helpingCharacterId) {
+          this.dispatch({
+            type: 'PROCESS_PERSONAL_MISSION_EVENT',
+            payload: {
+              characterId: helpingCharacterId,
+              event: { type: 'ALLY_HIT_WITH_ADVANTAGE', advantageFromCharacter: helpingCharacterId, targetId: target.id }
             }
           });
         }
@@ -1303,7 +1406,7 @@ export class WeaponSystem {
             type: 'PROCESS_PERSONAL_MISSION_EVENT',
             payload: {
               characterId: attacker.id,
-              event: { type: 'FRIENDLY_FIRE' }
+              event: { type: 'ALLY_DAMAGE_DEALT', amount: totalDamage, targetId: target.id }
             }
           });
         }
@@ -1340,7 +1443,9 @@ export class WeaponSystem {
                 event: {
                   type: 'KILL',
                   targetId: target.id,
-                  isKillingBlow: true
+                  isKillingBlow: true,
+                  targetPreviousHp: currentHp,
+                  targetMaxHp: target.hitPoints?.max || target.maxHp || currentHp
                 }
               }
             });
@@ -2118,6 +2223,46 @@ export class WeaponSystem {
           }
         });
 
+        if (attacker.isPlayer) {
+          this.dispatch({
+            type: 'PROCESS_PERSONAL_MISSION_EVENT',
+            payload: {
+              characterId: attacker.id,
+              event: {
+                type: 'DAMAGE_DEALT',
+                amount: totalDamage,
+                targetId: target.id,
+                targetIsHighestCR: !target.isPlayer && (target.cr || 0) >= Math.max(...(this.gameState.enemies || []).map(enemy => enemy.cr || 0), 0),
+                targetIsElite: !target.isPlayer && (target.isElite || target.type === 'elite' || target.type === 'boss' || (target.cr || 0) >= 5),
+                whileUnderCondition: (attacker.statusEffects || []).some(effect => effect?.isDebuff || effect?.type === 'condition')
+              }
+            }
+          });
+        }
+
+        if (target.isPlayer) {
+          this.dispatch({
+            type: 'PROCESS_PERSONAL_MISSION_EVENT',
+            payload: {
+              characterId: target.id,
+              event: { type: 'DAMAGE_TAKEN', amount: totalDamage, currentHp: newHp, maxHp: target.hitPoints?.max ?? target.maxHp }
+            }
+          });
+          if (!saved) {
+            this.dispatch({
+              type: 'BROADCAST_PERSONAL_MISSION_EVENT',
+              payload: { excludeCharacterId: target.id, event: { type: 'ALLY_FAILED_SAVE', allyId: target.id } }
+            });
+          }
+        }
+
+        if (attacker.isPlayer && target.isPlayer) {
+          this.dispatch({
+            type: 'PROCESS_PERSONAL_MISSION_EVENT',
+            payload: { characterId: attacker.id, event: { type: 'ALLY_DAMAGE_DEALT', amount: totalDamage, targetId: target.id } }
+          });
+        }
+
         // Check if target was killed
         if (newHp <= 0) {
           this.dispatch({
@@ -2130,6 +2275,18 @@ export class WeaponSystem {
               killerName: attacker.name
             }
           });
+          if (attacker.isPlayer && !target.isPlayer) {
+            this.dispatch({
+              type: 'PROCESS_PERSONAL_MISSION_EVENT',
+              payload: { characterId: attacker.id, event: { type: 'KILL', targetId: target.id, previousHp: currentHp, maxHp: target.hitPoints?.max ?? target.maxHp } }
+            });
+          }
+          if (target.isPlayer) {
+            this.dispatch({
+              type: 'PROCESS_PERSONAL_MISSION_EVENT',
+              payload: { characterId: target.id, event: { type: 'DROPPED_TO_ZERO' } }
+            });
+          }
         }
 
         // Trigger hit animation
@@ -2159,6 +2316,22 @@ export class WeaponSystem {
               saveAbility: saveAbility // Pass save ability for end-of-turn saves
             }
           });
+          if (attacker.isPlayer) {
+            const lostActionConditions = ['stunned', 'paralyzed', 'incapacitated', 'unconscious', 'petrified'];
+            this.dispatch({
+              type: 'PROCESS_PERSONAL_MISSION_EVENT',
+              payload: {
+                characterId: attacker.id,
+                event: {
+                  type: 'CONDITION_APPLIED',
+                  targetId: target.id,
+                  targetIsAlly: Boolean(target.isPlayer),
+                  causesLostAction: lostActionConditions.includes(String(condition).toLowerCase()),
+                  dealtDamageThisTurn: totalDamage > 0
+                }
+              }
+            });
+          }
         }
       }
 

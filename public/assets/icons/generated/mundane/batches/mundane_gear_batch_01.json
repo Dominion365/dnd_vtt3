@@ -1,0 +1,69 @@
+{
+  "id": "mundane_gear_batch_01",
+  "layout": {
+    "columns": 3,
+    "rows": 3,
+    "sheetWidth": 1254,
+    "sheetHeight": 1254,
+    "cellWidth": 418,
+    "cellHeight": 418
+  },
+  "sourceSheet": "/assets/icons/generated/mundane/batches/mundane_gear_batch_01_greenkey.webp",
+  "style": "Hand-painted fantasy inventory art with visible brushwork, simplified realistic materials, selective detail, and isolated silhouettes.",
+  "cells": [
+    {
+      "row": 0,
+      "column": 0,
+      "item": "Barrel",
+      "output": "/assets/icons/generated/mundane/gear/barrel.webp"
+    },
+    {
+      "row": 0,
+      "column": 1,
+      "item": "Basket",
+      "output": "/assets/icons/generated/mundane/gear/basket.webp"
+    },
+    {
+      "row": 0,
+      "column": 2,
+      "item": "Bell",
+      "output": "/assets/icons/generated/mundane/gear/bell.webp"
+    },
+    {
+      "row": 1,
+      "column": 0,
+      "item": "Blanket",
+      "output": "/assets/icons/generated/mundane/gear/blanket.webp"
+    },
+    {
+      "row": 1,
+      "column": 1,
+      "item": "Block and Tackle",
+      "output": "/assets/icons/generated/mundane/gear/block_and_tackle.webp"
+    },
+    {
+      "row": 1,
+      "column": 2,
+      "item": "Bucket",
+      "output": "/assets/icons/generated/mundane/gear/bucket.webp"
+    },
+    {
+      "row": 2,
+      "column": 0,
+      "item": "Caltrops",
+      "output": "/assets/icons/generated/mundane/gear/caltrops.webp"
+    },
+    {
+      "row": 2,
+      "column": 1,
+      "item": "Crowbar",
+      "output": "/assets/icons/generated/mundane/gear/crowbar.webp"
+    },
+    {
+      "row": 2,
+      "column": 2,
+      "item": "Grappling Hook",
+      "output": "/assets/icons/generated/mundane/gear/grappling_hook.webp"
+    }
+  ]
+}

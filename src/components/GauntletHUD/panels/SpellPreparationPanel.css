@@ -24,11 +24,11 @@
 }
 
 .no-spells-icon {
-  font-size: 32px;
+  font-size: calc(32px * var(--hud-font-scale, 1));
 }
 
 .no-spells-text {
-  font-size: 0.85rem;
+  font-size: calc(0.85rem * var(--hud-font-scale, 1));
   text-align: center;
 }
 
@@ -63,13 +63,13 @@
 }
 
 .prep-character-name {
-  font-size: 0.85rem;
+  font-size: calc(0.85rem * var(--hud-font-scale, 1));
   font-weight: 600;
   color: var(--accent-gold);
 }
 
 .prep-character-class {
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   color: var(--text-muted);
 }
 
@@ -78,14 +78,14 @@
 }
 
 .prep-counter-label {
-  font-size: 0.6rem;
+  font-size: calc(0.6rem * var(--hud-font-scale, 1));
   color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
 
 .prep-counter-value {
-  font-size: 1.2rem;
+  font-size: calc(1.2rem * var(--hud-font-scale, 1));
   font-weight: 700;
   color: var(--text-primary);
 }
@@ -95,7 +95,7 @@
 }
 
 .prep-counter-max {
-  font-size: 0.9rem;
+  font-size: calc(0.9rem * var(--hud-font-scale, 1));
   color: var(--text-muted);
 }
 
@@ -105,7 +105,7 @@
   background: rgba(255, 170, 74, 0.15);
   border: 1px solid rgba(255, 170, 74, 0.3);
   border-radius: 8px;
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--hud-font-scale, 1));
   color: var(--color-warning);
   text-align: center;
 }
@@ -115,7 +115,7 @@
   background: rgba(74, 158, 255, 0.15);
   border: 1px solid rgba(74, 158, 255, 0.3);
   border-radius: 8px;
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--hud-font-scale, 1));
   color: var(--color-mana);
   text-align: center;
 }
@@ -135,13 +135,13 @@
 }
 
 .section-title {
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
   font-weight: 600;
   color: var(--accent-purple);
 }
 
 .section-count {
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   color: var(--text-muted);
   background: rgba(60, 60, 80, 0.6);
   padding: 2px 8px;
@@ -162,7 +162,7 @@
   background: rgba(155, 89, 182, 0.15);
   border: 1px solid rgba(155, 89, 182, 0.3);
   border-radius: 6px;
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   color: var(--text-secondary);
 }
 
@@ -186,7 +186,7 @@
   border: 1px solid var(--border-subtle);
   color: var(--text-primary);
   font-family: inherit;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
   cursor: pointer;
   outline: none;
 }
@@ -208,7 +208,7 @@
   border: 1px solid var(--border-subtle);
   color: var(--text-primary);
   font-family: inherit;
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--hud-font-scale, 1));
   outline: none;
 }
 
@@ -234,7 +234,7 @@
   text-align: center;
   padding: 20px;
   color: var(--text-muted);
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--hud-font-scale, 1));
 }
 
 .spell-level-group {
@@ -242,7 +242,7 @@
 }
 
 .spell-level-header {
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   font-weight: 600;
   color: var(--accent-purple);
   text-transform: uppercase;
@@ -302,7 +302,7 @@
 }
 
 .spell-prep-icon {
-  font-size: 20px;
+  font-size: calc(20px * var(--hud-font-scale, 1));
 }
 
 .spell-prep-info {
@@ -311,7 +311,7 @@
 }
 
 .spell-prep-name {
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--hud-font-scale, 1));
   font-weight: 500;
   color: var(--text-primary);
   display: flex;
@@ -322,13 +322,13 @@
 .spell-indicators {
   display: flex;
   gap: 4px;
-  font-size: 12px;
+  font-size: calc(12px * var(--hud-font-scale, 1));
 }
 
 .spell-prep-meta {
   display: flex;
   gap: 8px;
-  font-size: 0.65rem;
+  font-size: calc(0.65rem * var(--hud-font-scale, 1));
   color: var(--text-muted);
 }
 
@@ -346,7 +346,7 @@
   background: rgba(60, 60, 80, 0.4);
   border: 1px solid var(--border-subtle);
   cursor: pointer;
-  font-size: 14px;
+  font-size: calc(14px * var(--hud-font-scale, 1));
   transition: all 0.2s ease;
 }
 
@@ -366,7 +366,7 @@
   flex: 1;
   padding: 12px;
   border-radius: 8px;
-  font-size: 0.85rem;
+  font-size: calc(0.85rem * var(--hud-font-scale, 1));
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -437,11 +437,11 @@
 }
 
 .spell-details-icon {
-  font-size: 20px;
+  font-size: calc(20px * var(--hud-font-scale, 1));
 }
 
 .spell-details-name {
-  font-size: 1rem;
+  font-size: calc(1rem * var(--hud-font-scale, 1));
   font-weight: 600;
   color: var(--text-primary);
 }
@@ -472,7 +472,7 @@
   display: flex;
   justify-content: space-between;
   padding: 6px 0;
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--hud-font-scale, 1));
   border-bottom: 1px solid var(--border-subtle);
 }
 
@@ -490,7 +490,7 @@
   display: inline-block;
   padding: 4px 10px;
   border-radius: 6px;
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   font-weight: 600;
   margin: 8px 4px 0 0;
 }
@@ -507,7 +507,7 @@
 
 .spell-description {
   margin-top: 12px;
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--hud-font-scale, 1));
   color: var(--text-secondary);
   line-height: 1.6;
 }
@@ -520,7 +520,7 @@
   margin-top: 12px;
   padding-top: 12px;
   border-top: 1px solid var(--border-subtle);
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--hud-font-scale, 1));
   color: var(--text-secondary);
 }
 

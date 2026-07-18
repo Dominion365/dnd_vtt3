@@ -11,13 +11,13 @@ import { useGauntletOptional } from '../../../../context/GauntletContext';
 import {
   PERFORMANCE_OPTIONS,
   PERFORMANCE_CONFIG,
-  rollD20,
   rollDice,
   getSkillModifier,
   getCharacterClass,
   hasClassBonus
 } from './TavernData';
 import './PerformanceMinigame.css';
+import { rollHudEventD20 } from '../../../../utils/hudEventDice';
 
 /**
  * Performance Option Card
@@ -84,10 +84,12 @@ const RollAnimation = ({ roll, isAnimating }) => {
  */
 const PerformanceMinigame = ({ 
   character, 
+  corner = 'bottomLeft',
+  hudSettings = {},
   onComplete, 
   onCancel 
 }) => {
-  const { dispatch } = useGame();
+  const { state, dispatch } = useGame();
   const gauntlet = useGauntletOptional();
   
   // State
@@ -107,16 +109,24 @@ const PerformanceMinigame = ({
   }, [character]);
   
   // Handle performance roll
-  const handlePerform = useCallback(() => {
+  const handlePerform = useCallback(async () => {
     if (!selectedOption) return;
     
     setPhase('rolling');
     setIsAnimating(true);
     
-    // Simulate dice rolling animation
-    setTimeout(() => {
-      const roll = rollD20();
-      const bonus = calculateBonus(selectedOption);
+    const bonus = calculateBonus(selectedOption);
+    if (hudSettings.diceMode !== 'digital') {
+      await new Promise(resolve => setTimeout(resolve, 1500));
+    }
+    const roll = await rollHudEventD20({
+      dispatch,
+      hudSettings,
+      corner,
+      character,
+      modifier: bonus,
+      label: `${selectedOption.skill} performance check (DC ${PERFORMANCE_CONFIG.baseDC})`
+    });
       const total = roll + bonus;
       const dc = PERFORMANCE_CONFIG.baseDC;
       
@@ -238,8 +248,7 @@ const PerformanceMinigame = ({
         payload: { characterId: character?.id, activity: 'performance' } 
       });
       
-    }, 1500);
-  }, [selectedOption, character, calculateBonus, dispatch]);
+  }, [selectedOption, character, calculateBonus, dispatch, hudSettings, corner, state.playerCharacters, gauntlet]);
   
   // Handle completion
   const handleComplete = useCallback(() => {

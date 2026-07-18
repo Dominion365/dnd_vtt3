@@ -13,6 +13,8 @@ import { getSneakAttackDice, checkSneakAttackEligibility } from '../../utils/rog
 import { ActionParser } from '../../utils/ActionParser';
 import { generateMonsterActionText, generateSpellNarration } from '../../utils/monsterActionTextGenerator';
 import { canCreaturePassThrough } from '../../utils/largeCreatureMovement';
+import { getEffectiveArmorClass } from '../../utils/combatStats';
+import monsterManualPlaybooks from '../../data/monster_playbooks/mm_playbooks.json';
 
 /**
  * NewAIController
@@ -22,6 +24,7 @@ import { canCreaturePassThrough } from '../../utils/largeCreatureMovement';
  */
 // Cache behavior trees outside the class to persist across turns
 const behaviorTreeCache = {};
+const monsterManualPlaybookIndex = monsterManualPlaybooks?.playbooks || {};
 
 export class NewAIController {
   constructor(gameState, dispatch) {
@@ -325,7 +328,8 @@ export class NewAIController {
     const enemyWithProfile = { ...enemy, aiProfile: profile };
 
     // 2.5 Process Recharge Rolls (if any abilities are on cooldown)
-    if (enemyWithProfile.cooldowns && enemyWithProfile.actions) {
+    const enemyActions = this.getRawActions(enemyWithProfile);
+    if (enemyWithProfile.cooldowns && enemyActions.length > 0) {
       let cooldownsChanged = false;
       const newCooldowns = { ...enemyWithProfile.cooldowns };
       const { ActionParser } = await import('../../utils/ActionParser');
@@ -335,7 +339,7 @@ export class NewAIController {
         // If state is explicitly FALSE, it means it's waiting for recharge
         // (Daily uses are numbers, we don't recharge them typically unless Long Rest)
         if (state === false) {
-          const actionDef = enemyWithProfile.actions.find(a => a.name === actionName);
+          const actionDef = enemyActions.find(a => a.name === actionName);
           if (actionDef) {
             const parsed = ActionParser.parseAction(actionDef, enemyWithProfile);
             if (parsed.limit && parsed.limit.type === 'recharge') {
@@ -413,7 +417,7 @@ export class NewAIController {
     // 5a. Special action: Engulf (oozes/gelatinous cube)
     if (this.hasTrait(enemyWithProfile, 'amorphous') || (enemyWithProfile.name || '').toLowerCase().includes('pudding') ||
         (enemyWithProfile.name || '').toLowerCase().includes('jelly') || (enemyWithProfile.name || '').toLowerCase().includes('cube')) {
-      const actions = enemyWithProfile.template?.action || enemyWithProfile.actions || [];
+      const actions = this.getRawActions(enemyWithProfile);
       if (actions.some(a => (a.name || '').toLowerCase().includes('engulf'))) {
         await this.tryEngulf(enemyWithProfile, context.perception.closestTarget);
       }
@@ -994,31 +998,466 @@ export class NewAIController {
     });
 
     // Sort targetable targets by resistance — deprioritize immune/resistant targets
+    const targetScores = new Map();
     targetableTargets.sort((a, b) => {
-      const scoreA = this.getTargetVulnerabilityScore(enemy, a);
-      const scoreB = this.getTargetVulnerabilityScore(enemy, b);
-      return scoreB - scoreA; // higher score = better target
+      const scoreA = this.scoreTargetForMonster(enemy, a);
+      const scoreB = this.scoreTargetForMonster(enemy, b);
+      targetScores.set(a.id, scoreA);
+      targetScores.set(b.id, scoreB);
+      return scoreB - scoreA;
     });
 
     // Find closest among targetable
-    let closest = null;
+    const selectedTarget = targetableTargets[0] || null;
+    let nearestTarget = null;
     let minDist = Infinity;
 
     targetableTargets.forEach(t => {
       const dist = this.calculateDistance(enemy, t);
       if (dist < minDist) {
         minDist = dist;
-        closest = t;
+        nearestTarget = t;
       }
     });
 
     return {
       visibleTargets: visibleTargets,
       targetableTargets: targetableTargets,
-      closestTarget: closest,
+      closestTarget: selectedTarget,
+      nearestTarget,
+      targetScores,
       hasHiddenTargets: visibleTargets.length > targetableTargets.length,
       hasDownedTargets: visibleTargets.some(t => (t.hp ?? t.hitPoints?.current ?? 0) <= 0)
     };
+  }
+
+  getRawActions(actor, options = {}) {
+    const { includeBonus = false, includeReactions = false } = options;
+    const lists = [
+      actor.template?.actions,
+      actor.template?.action,
+      actor.actions,
+      actor.action
+    ];
+
+    if (includeBonus) {
+      lists.push(actor.template?.bonusActions, actor.template?.bonus, actor.bonusActions, actor.bonus);
+    }
+
+    if (includeReactions) {
+      lists.push(actor.template?.reactions, actor.template?.reaction, actor.reactions, actor.reaction);
+    }
+
+    const seen = new Set();
+    const actions = [];
+
+    for (const list of lists) {
+      if (!Array.isArray(list)) continue;
+      for (const action of list) {
+        if (!action || typeof action !== 'object') continue;
+        const key = `${action.name || 'unnamed'}::${JSON.stringify(action.entries || action.description || '')}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        actions.push(action);
+      }
+    }
+
+    return actions;
+  }
+
+  normalizePlaybookKey(value) {
+    return String(value || '')
+      .toLowerCase()
+      .replace(/\s*\([^)]*\)\s*/g, ' ')
+      .replace(/\{@[^}]+}/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  getMonsterSource(actor) {
+    return actor.template?.source || actor.source || actor.aiProfile?.source || actor.originalSource || actor.compendiumSource || null;
+  }
+
+  getMonsterPlaybook(actor) {
+    const nameKey = this.normalizePlaybookKey(actor.template?.name || actor.name);
+    if (!nameKey) return null;
+
+    const source = this.getMonsterSource(actor);
+    const playbook = monsterManualPlaybookIndex[nameKey];
+    if (!playbook) return null;
+
+    // Exact Monster Manual playbooks are only authoritative for MM monsters.
+    // If source is missing, allow the match because many spawned tokens only
+    // keep the monster name/template and lose the source field.
+    if (source && String(source).toUpperCase() !== 'MM') return null;
+
+    return playbook;
+  }
+
+  getActionPlaybookRule(actor, action) {
+    const playbook = this.getMonsterPlaybook(actor);
+    if (!playbook?.actionRules?.length) return null;
+
+    const actionName = this.normalizePlaybookKey(action.name);
+    return playbook.actionRules.find(rule => this.normalizePlaybookKey(rule.action) === actionName) || null;
+  }
+
+  getMonsterType(actor) {
+    const rawType = actor.aiProfile?.type || actor.template?.type || actor.type || actor.monsterType;
+    if (!rawType) return 'unknown';
+
+    if (typeof rawType === 'string') return rawType.toLowerCase();
+    if (Array.isArray(rawType)) return String(rawType[0] || 'unknown').toLowerCase();
+    if (typeof rawType === 'object') {
+      return String(rawType.type || rawType.name || rawType.value || 'unknown').toLowerCase();
+    }
+
+    return String(rawType).toLowerCase();
+  }
+
+  getActorTextBundle(actor) {
+    const parts = [actor.name, this.getMonsterType(actor), actor.aiProfile?.role];
+
+    const traits = actor.template?.trait || actor.traits || [];
+    for (const trait of traits) {
+      parts.push(trait.name);
+      if (Array.isArray(trait.entries)) parts.push(...trait.entries);
+    }
+
+    for (const action of this.getRawActions(actor, { includeBonus: true, includeReactions: true })) {
+      parts.push(action.name);
+      if (Array.isArray(action.entries)) parts.push(...action.entries);
+    }
+
+    const spellcasting = actor.template?.spellcasting || actor.spellcasting || [];
+    for (const entry of spellcasting) {
+      parts.push(entry.name, entry.headerEntries);
+      if (entry.spells) parts.push(Object.keys(entry.spells).join(' '));
+      if (entry.will) parts.push(entry.will.join(' '));
+      if (entry.daily) parts.push(JSON.stringify(entry.daily));
+    }
+
+    return parts
+      .flat()
+      .filter(Boolean)
+      .map(part => typeof part === 'string' ? part : JSON.stringify(part))
+      .join(' ')
+      .toLowerCase();
+  }
+
+  getMonsterCombatProfile(actor) {
+    const type = this.getMonsterType(actor);
+    const role = actor.aiProfile?.role || actor.role || 'skirmisher';
+    const tactics = actor.aiProfile?.tactics || {};
+    const playbook = this.getMonsterPlaybook(actor);
+    const text = this.getActorTextBundle(actor);
+    const actions = this.getRawActions(actor, { includeBonus: true });
+    const actionNames = actions.map(action => (action.name || '').toLowerCase());
+
+    const has = (...needles) => needles.some(needle => text.includes(needle));
+    const hasAction = (...needles) => actionNames.some(name => needles.some(needle => name.includes(needle)));
+
+    const profile = {
+      type,
+      role,
+      playbook,
+      tactics,
+      priorities: [...(playbook?.targetPriorities || []), ...(tactics.target_priorities || [])],
+      preferredDistance: playbook?.preferredDistance || tactics.preferred_distance,
+      meleeBias: 1,
+      rangedBias: 1,
+      saveBias: 1,
+      controlBias: 1,
+      aoeBias: 1,
+      resourceBias: 1,
+      targetLowHp: 1,
+      targetCasters: 1,
+      targetHealers: 1,
+      targetClosest: 1,
+      targetIsolated: 1,
+      targetClustered: 1,
+      avoidMelee: playbook?.avoidMelee === true || tactics.avoid_melee === true,
+      hitAndRun: tactics.hit_and_run === true,
+      relentless: playbook?.personality?.includes('regenerating_brute') || tactics.relentless === true,
+      packHunter: tactics.pack_tactics === true || tactics.seek_flanking === true || has('pack tactics'),
+      useAoE: tactics.aoe_focus === true || tactics.use_breath_weapon_optimally === true,
+      controller: role === 'controller',
+      caster: role === 'caster' || has('spellcasting', 'innate spellcasting') || hasAction('spell')
+    };
+
+    if (profile.caster) {
+      profile.priorities.push('spellcaster', 'healer');
+      profile.rangedBias += 0.25;
+      profile.saveBias += 0.2;
+      profile.controlBias += 0.25;
+      profile.targetCasters += 0.35;
+      profile.targetHealers += 0.25;
+    }
+
+    switch (type) {
+      case 'beast':
+        profile.priorities.push('isolated', 'low_hp', 'closest');
+        profile.meleeBias += 0.2;
+        profile.targetIsolated += 0.6;
+        profile.targetLowHp += 0.35;
+        profile.packHunter = profile.packHunter || has('pack tactics');
+        break;
+      case 'dragon':
+        profile.priorities.push('clustered', 'spellcaster', 'low_hp');
+        profile.aoeBias += 0.7;
+        profile.rangedBias += 0.2;
+        profile.targetClustered += 0.6;
+        profile.targetCasters += 0.4;
+        profile.useAoE = true;
+        break;
+      case 'fiend':
+        profile.priorities.push('low_hp', 'spellcaster', 'isolated');
+        profile.targetLowHp += 0.45;
+        profile.targetCasters += 0.3;
+        profile.hitAndRun = profile.hitAndRun || has('invisible', 'teleport', 'flyby');
+        break;
+      case 'undead':
+        profile.priorities.push(profile.relentless ? 'closest' : 'low_hp', 'closest');
+        profile.meleeBias += 0.15;
+        profile.targetClosest += profile.relentless ? 0.8 : 0.25;
+        profile.targetLowHp += has('life drain', 'energy drain') ? 0.55 : 0.2;
+        profile.relentless = profile.relentless || has('undead fortitude');
+        break;
+      case 'construct':
+        profile.priorities.push('closest', 'high_threat');
+        profile.targetClosest += 0.55;
+        profile.resourceBias -= 0.2;
+        break;
+      case 'ooze':
+        profile.priorities.push('closest', 'clustered');
+        profile.meleeBias += 0.35;
+        profile.aoeBias += hasAction('engulf') ? 0.5 : 0.15;
+        profile.targetClosest += 0.6;
+        profile.targetClustered += 0.4;
+        break;
+      case 'humanoid':
+        profile.priorities.push('spellcaster', 'healer', 'low_hp');
+        profile.targetCasters += 0.35;
+        profile.targetHealers += 0.35;
+        break;
+      case 'giant':
+        profile.priorities.push('closest', 'low_hp');
+        profile.meleeBias += 0.35;
+        profile.targetClosest += 0.45;
+        break;
+      case 'aberration':
+        profile.priorities.push('spellcaster', 'isolated');
+        profile.controlBias += 0.35;
+        profile.targetCasters += 0.25;
+        break;
+      default:
+        break;
+    }
+
+    if (profile.packHunter) {
+      profile.priorities.push('isolated', 'flanked');
+      profile.targetIsolated += 0.45;
+      profile.meleeBias += 0.15;
+    }
+
+    if (hasAction('breath', 'cone', 'blast', 'burst', 'engulf') || has('recharge')) {
+      profile.useAoE = true;
+      profile.aoeBias += 0.35;
+    }
+
+    if (hasAction('web', 'gaze', 'charm', 'fear', 'paralyzing', 'poison', 'grapple')) {
+      profile.controlBias += 0.35;
+      profile.controller = true;
+    }
+
+    return profile;
+  }
+
+  scoreTargetForMonster(actor, target) {
+    const combatProfile = this.getMonsterCombatProfile(actor);
+    const dist = this.calculateDistance(actor, target);
+    const hp = target.hp ?? target.hitPoints?.current ?? 0;
+    const maxHp = target.maxHp ?? target.hitPoints?.max ?? Math.max(hp, 1);
+    const hpPct = maxHp > 0 ? hp / maxHp : 1;
+    const vulnerabilityScore = this.getTargetVulnerabilityScore(actor, target);
+
+    let score = 10 * vulnerabilityScore;
+    score += Math.max(0, 14 - dist) * 0.55 * combatProfile.targetClosest;
+
+    const prioritySet = new Set(combatProfile.priorities);
+    if (prioritySet.has('closest')) score += Math.max(0, 16 - dist) * 0.45 * combatProfile.targetClosest;
+    if (prioritySet.has('low_hp')) score += (1 - hpPct) * 12 * combatProfile.targetLowHp;
+    if (prioritySet.has('spellcaster') && this.isLikelySpellcaster(target)) score += 8 * combatProfile.targetCasters;
+    if (prioritySet.has('healer') && this.isLikelyHealer(target)) score += 7 * combatProfile.targetHealers;
+    if (prioritySet.has('isolated') && this.isTargetIsolated(target, actor)) score += 6 * combatProfile.targetIsolated;
+    if (prioritySet.has('clustered')) score += this.countTargetsNear(target, 2, actor) * 4 * combatProfile.targetClustered;
+    if (prioritySet.has('flanked') && this.hasAllyAdjacentToTarget(actor, target)) score += 5;
+    if (prioritySet.has('recent_attacker')) {
+      const recentAttackerId = actor.memory?.lastAttackerId || actor.lastAttackerId || actor.recentAttackerId;
+      if (recentAttackerId && target.id === recentAttackerId) score += 9;
+    }
+
+    for (const priority of prioritySet) {
+      score += this.scorePlaybookTargetPriority(priority, actor, target, dist, hpPct);
+    }
+
+    if (combatProfile.relentless) {
+      score += Math.max(0, 10 - dist) * 0.8;
+      score -= (1 - hpPct) * 3;
+    }
+
+    if (combatProfile.packHunter && this.hasAllyAdjacentToTarget(actor, target)) {
+      score += 6;
+    }
+
+    if (combatProfile.useAoE) {
+      score += this.countTargetsNear(target, 2, actor) * 2.5;
+    }
+
+    if (target.conditions?.includes('restrained') || target.conditions?.includes('prone') || target.conditions?.includes('paralyzed')) {
+      score += combatProfile.meleeBias > combatProfile.rangedBias ? 5 : 2;
+    }
+
+    return Number.isFinite(score) ? score : 0;
+  }
+
+  scorePlaybookTargetPriority(priority, actor, target, dist, hpPct) {
+    const conditions = target.conditions || [];
+    const typeText = `${target.type || target.creatureType || target.template?.type || ''}`.toLowerCase();
+    const classText = `${target.class || target.className || target.characterClass || ''}`.toLowerCase();
+
+    switch (priority) {
+      case 'high_value':
+      case 'high_threat':
+        return (this.isLikelySpellcaster(target) ? 5 : 0) + (this.isLikelyHealer(target) ? 4 : 0) + Math.max(0, 1 - hpPct) * 2;
+      case 'low_save':
+        return Math.max(0, 3 - Math.min(
+          this.getTargetSaveBonus(target, 'str'),
+          this.getTargetSaveBonus(target, 'dex'),
+          this.getTargetSaveBonus(target, 'con'),
+          this.getTargetSaveBonus(target, 'int'),
+          this.getTargetSaveBonus(target, 'wis'),
+          this.getTargetSaveBonus(target, 'cha')
+        ));
+      case 'low_str_save':
+        return Math.max(0, 4 - this.getTargetSaveBonus(target, 'str'));
+      case 'low_dex_save':
+        return Math.max(0, 4 - this.getTargetSaveBonus(target, 'dex'));
+      case 'low_con_save':
+        return Math.max(0, 4 - this.getTargetSaveBonus(target, 'con'));
+      case 'low_int_save':
+        return Math.max(0, 5 - this.getTargetSaveBonus(target, 'int'));
+      case 'low_wis_save':
+        return Math.max(0, 4 - this.getTargetSaveBonus(target, 'wis'));
+      case 'low_cha_save':
+        return Math.max(0, 4 - this.getTargetSaveBonus(target, 'cha'));
+      case 'not_frightened':
+        return conditions.includes('frightened') || this.isConditionImmune(target, 'frightened') ? -8 : 3;
+      case 'not_restrained':
+        return conditions.includes('restrained') || this.isConditionImmune(target, 'restrained') ? -8 : 3;
+      case 'not_grappled':
+        return conditions.includes('grappled') ? -6 : 2;
+      case 'not_paralyzed':
+        return conditions.includes('paralyzed') || this.isConditionImmune(target, 'paralyzed') ? -10 : 4;
+      case 'not_petrified':
+        return conditions.includes('petrified') || this.isConditionImmune(target, 'petrified') ? -12 : 4;
+      case 'not_poisoned':
+        return conditions.includes('poisoned') || this.isConditionImmune(target, 'poisoned') ? -6 : 2;
+      case 'not_charmed':
+        return conditions.includes('charmed') || this.isConditionImmune(target, 'charmed') ? -8 : 3;
+      case 'not_stunned':
+        return conditions.includes('stunned') || this.isConditionImmune(target, 'stunned') ? -10 : 4;
+      case 'not_controlled':
+        return ['charmed', 'frightened', 'paralyzed', 'restrained', 'stunned'].some(c => conditions.includes(c)) ? -5 : 2;
+      case 'paralyzed':
+        return conditions.includes('paralyzed') ? 8 : 0;
+      case 'restrained':
+        return conditions.includes('restrained') ? 6 : 0;
+      case 'grappled':
+        return conditions.includes('grappled') ? 6 : 0;
+      case 'grappled_or_restrained':
+        return conditions.includes('grappled') || conditions.includes('restrained') ? 8 : 0;
+      case 'incapacitated':
+        return conditions.includes('incapacitated') || conditions.includes('unconscious') || conditions.includes('stunned') ? 12 : -4;
+      case 'charmed':
+        return conditions.includes('charmed') ? 7 : 0;
+      case 'adjacent':
+        return dist <= 1.5 ? 7 : -4;
+      case 'distant':
+        return dist >= 4 ? 4 : -2;
+      case 'living':
+        return typeText.includes('undead') || typeText.includes('construct') ? -5 : 3;
+      case 'humanoid':
+        return typeText.includes('humanoid') || classText.length > 0 || target.isPlayer ? 4 : -2;
+      case 'outnumbered':
+        return (this.gameState.characters?.length || 0) > (this.gameState.enemies?.length || 0) ? 5 : 0;
+      case 'early_fight':
+        return (this.gameState.rightPanel?.round || 1) <= 2 ? 5 : -3;
+      case 'recent_fire_or_acid_attacker': {
+        const recentAttackerId = actor.memory?.lastFireOrAcidAttackerId || actor.lastFireOrAcidAttackerId;
+        return recentAttackerId && target.id === recentAttackerId ? 10 : 0;
+      }
+      default:
+        return 0;
+    }
+  }
+
+  isLikelySpellcaster(target) {
+    const className = String(target.class || target.className || target.characterClass || '').toLowerCase();
+    const casterClasses = ['wizard', 'sorcerer', 'warlock', 'cleric', 'druid', 'bard', 'paladin', 'ranger'];
+    if (casterClasses.some(cls => className.includes(cls))) return true;
+    if (Array.isArray(target.spellcasting) && target.spellcasting.length > 0) return true;
+    if (Array.isArray(target.spells) && target.spells.length > 0) return true;
+    if (target.spells && typeof target.spells === 'object' && Object.keys(target.spells).length > 0) return true;
+    if (target.spellSlots || target.pactSlots) return true;
+    const actions = this.getRawActions(target);
+    return actions.some(action => `${action.name || ''} ${(action.entries || []).join(' ')}`.toLowerCase().includes('spell'));
+  }
+
+  isLikelyHealer(target) {
+    const targetSpells = Array.isArray(target.spells)
+      ? target.spells
+      : (target.spells && typeof target.spells === 'object' ? Object.keys(target.spells) : [target.spells].filter(Boolean));
+    const text = [
+      target.class,
+      target.className,
+      target.characterClass,
+      target.name,
+      ...targetSpells,
+      ...this.getRawActions(target).map(action => `${action.name || ''} ${(action.entries || []).join(' ')}`)
+    ].filter(Boolean).join(' ').toLowerCase();
+
+    return /cleric|druid|paladin|bard|healer|healing|cure wounds|healing word|lay on hands|restoration/.test(text);
+  }
+
+  isTargetIsolated(target, actor) {
+    const allies = this.gameState.characters || [];
+    const nearbyAllies = allies.filter(ally => {
+      if (ally.id === target.id) return false;
+      const hp = ally.hp ?? ally.hitPoints?.current ?? 0;
+      if (hp <= 0 || ally.gridX === undefined || ally.gridY === undefined) return false;
+      return this.calculateDistance(target, ally) <= 2;
+    });
+
+    const nearbyEnemies = (this.gameState.enemies || []).filter(enemy => {
+      if (enemy.id === actor.id) return false;
+      const hp = enemy.hp ?? enemy.hitPoints?.current ?? 0;
+      if (hp <= 0 || enemy.gridX === undefined || enemy.gridY === undefined) return false;
+      return this.calculateDistance(target, enemy) <= 2;
+    });
+
+    return nearbyAllies.length === 0 || nearbyEnemies.length > nearbyAllies.length;
+  }
+
+  countTargetsNear(centerTarget, radius = 2, actor = null) {
+    const targets = (this.gameState.characters || []).filter(target => {
+      const hp = target.hp ?? target.hitPoints?.current ?? 0;
+      if (hp <= 0 || target.gridX === undefined || target.gridY === undefined) return false;
+      if (actor && target.id === actor.id) return false;
+      return this.calculateDistance(centerTarget, target) <= radius;
+    });
+
+    return targets.length;
   }
 
   /**
@@ -1051,7 +1490,7 @@ export class NewAIController {
    * Higher = better target. Used to deprioritize immune/resistant targets.
    */
   getTargetVulnerabilityScore(monster, target) {
-    const actions = monster.template?.action || monster.actions || [];
+    const actions = this.getRawActions(monster);
     // Find primary damage type from best action
     let primaryDamageType = null;
     for (const action of actions) {
@@ -1086,7 +1525,8 @@ export class NewAIController {
    */
   shouldRetreatBasedOnProfile(context) {
     const profile = context.actor.aiProfile;
-    const retreatThreshold = profile?.tactics?.retreat_threshold ?? 0.3;
+    const playbook = this.getMonsterPlaybook(context.actor);
+    const retreatThreshold = playbook?.retreatThreshold ?? profile?.tactics?.retreat_threshold ?? 0.3;
 
     const currentHp = context.actor.hp ?? context.actor.hitPoints?.current ?? 0;
     const maxHp = context.actor.maxHp ?? context.actor.hitPoints?.max ?? 1;
@@ -1268,7 +1708,7 @@ export class NewAIController {
    * @returns {Object} { range: number (in grid squares), type: 'melee'|'ranged', multiattackRange: number|null }
    */
   getBestAttackRange(actor) {
-    const actions = actor.template?.actions || actor.actions || [];
+    const actions = this.getRawActions(actor);
 
     let bestMeleeRange = 1.5; // Default 5ft reach = 1 square + adjacency
     let bestRangedRange = 0;
@@ -1382,6 +1822,15 @@ export class NewAIController {
         if (action.range) {
           const rangeSquares = Math.floor(action.range / 5);
           bestRangedRange = Math.max(bestRangedRange, rangeSquares);
+        }
+      }
+
+      const parsedAction = ActionParser.parseAction(action, actor);
+      if (parsedAction.save || this.isAreaAction(parsedAction)) {
+        const effectiveRange = this.getActionRangeSquares(parsedAction);
+        if (effectiveRange > 1.5) {
+          hasRangedAttack = true;
+          bestRangedRange = Math.max(bestRangedRange, effectiveRange);
         }
       }
     }
@@ -1507,27 +1956,25 @@ export class NewAIController {
       }
     }
 
-    // Get condition-based attack modifiers (handles Rogue Cunning Strike conditions)
-    const distToTarget = this.calculateDistance(context.actor, target);
-    const attackType = distToTarget <= 1.5 ? 'melee' : 'ranged';
-    const conditionMods = this.getConditionAttackModifiers(context.actor, target, attackType);
-
-    // Store modifiers in context for weapon system to use
-    context.attackModifiers = conditionMods;
-
     const actions = this.gatherAvailableActions(context.actor);
     const scoredActions = [];
+    const candidateTargets = this.getActionCandidateTargets(context, target);
+    const initialDistToTarget = this.calculateDistance(context.actor, target);
 
     console.log(`[AI DEBUG] ${context.actor.name} gathering actions. Raw count: ${actions.length}`);
     console.log(`[AI DEBUG] Actions:`, actions.map(a => ({ name: a.name, isRanged: a.isRanged, range: a.range, reach: a.reach })));
 
-    // Score each action against the target
+    // Score each action against each good target. This lets unique monster
+    // skills choose the right victim/cluster instead of inheriting one target.
     for (const action of actions) {
       if (!this.canUseAction(action, context.actor)) continue;
 
-      const score = this.calculateActionScore(action, target, context);
-      console.log(`[AI DEBUG] Action "${action.name}": score=${score}, isRanged=${action.isRanged}, range=${action.range}ft, reach=${action.reach}ft, distToTarget=${distToTarget}`);
-      scoredActions.push({ action, score });
+      for (const candidateTarget of candidateTargets) {
+        const distToCandidate = this.calculateDistance(context.actor, candidateTarget);
+        const score = this.calculateActionScore(action, candidateTarget, context);
+        console.log(`[AI DEBUG] Action "${action.name}" vs ${candidateTarget.name}: score=${score}, isRanged=${action.isRanged}, range=${action.range}ft, reach=${action.reach}ft, distToTarget=${distToCandidate}`);
+        scoredActions.push({ action, target: candidateTarget, score });
+      }
     }
 
     // Sort by score (descending)
@@ -1562,7 +2009,7 @@ export class NewAIController {
     // If no valid option (score <= 0), we can't do anything EFFECTIVE
     if (!bestOption || bestOption.score <= 0) {
       // Check if we are close enough for a desperation melee swing
-      if (distToTarget <= 1.5) {
+      if (initialDistToTarget <= 1.5) {
         console.log(`[AI] No good actions, but close enough for fallback melee.`);
         const genericAction = this.synthesizeAttackAction(context.actor);
         const result = await this.weaponSystem.executeAttack(context.actor, genericAction, target);
@@ -1575,6 +2022,12 @@ export class NewAIController {
     }
 
     const attackAction = bestOption.action;
+    target = bestOption.target || target;
+    context.perception.closestTarget = target;
+    const distToTarget = this.calculateDistance(context.actor, target);
+    const attackType = distToTarget <= 1.5 ? 'melee' : 'ranged';
+    const conditionMods = this.getConditionAttackModifiers(context.actor, target, attackType);
+    context.attackModifiers = conditionMods;
 
     // SPECIAL: Handle Multiattack by executing all component attacks
     if (attackAction.name === 'Multiattack' || attackAction.name?.toLowerCase().includes('multiattack')) {
@@ -1588,16 +2041,7 @@ export class NewAIController {
     // IMPORTANT: Verify the selected action is actually in range
     // This prevents melee attacks (like scimitars) from being used at range
     // NOTE: ActionParser stores range in FEET, convert to squares
-    let actionRange = 1.5; // Default melee (in squares)
-
-    // ActionParser already parsed the range/reach in feet
-    if (attackAction.isRanged && attackAction.range) {
-      // Ranged weapon - range is in feet from ActionParser
-      actionRange = Math.floor(attackAction.range / 5);
-    } else if (attackAction.reach) {
-      // Melee weapon - reach is in feet from ActionParser
-      actionRange = Math.floor(attackAction.reach / 5) + 0.5;
-    }
+    const actionRange = this.getActionRangeSquares(attackAction);
 
     // If selected action is out of range, abort attack (let movement happen instead)
     if (distToTarget > actionRange) {
@@ -1641,7 +2085,7 @@ export class NewAIController {
    * @param {Object} context - AI context
    */
   async executeMultiattack(actor, multiattackAction, target, context) {
-    const allActions = actor.template?.actions || actor.actions || [];
+    const allActions = this.getRawActions(actor);
     const description = multiattackAction.rawEntries?.join(' ') || multiattackAction.description || '';
     const descLower = description.toLowerCase();
 
@@ -1822,7 +2266,7 @@ export class NewAIController {
       // For AoE conditions (Frightful Presence, Fear Aura, etc.) hit ALL nearby targets
       if (action.conditions?.length > 0 && !action.damage?.length) {
         const perception = this.updatePerception(actor);
-        const maxRange = action.range || 24;
+        const maxRange = this.getActionRangeSquares(action);
         const aoeTargets = (perception.targetableTargets || []).filter(t =>
           this.calculateDistance(actor, t) <= maxRange
         );
@@ -1909,7 +2353,7 @@ export class NewAIController {
     const dist = this.calculateDistance(actor, target);
     if (dist > 1) return;
 
-    const actions = actor.template?.action || actor.actions || [];
+    const actions = this.getRawActions(actor);
     const engulfAction = actions.find(a => (a.name || '').toLowerCase().includes('engulf'));
     if (!engulfAction) return;
 
@@ -2080,10 +2524,15 @@ export class NewAIController {
    */
   async executeBonusActionIfAvailable(actor, context) {
     // Gather bonus actions from the dedicated bonusActions array
-    const rawBonus = actor.template?.bonusActions || actor.bonusActions || [];
+    const rawBonus = this.getRawActions(actor, { includeBonus: true }).filter(a => {
+      const inBonusArray = (actor.template?.bonusActions || actor.template?.bonus || actor.bonusActions || actor.bonus || []).includes(a);
+      const nameHas = /bonus action/i.test(a.name || '');
+      const textHas = (a.entries || []).join(' ').toLowerCase().includes('bonus action');
+      return inBonusArray || nameHas || textHas;
+    });
 
     // Also check regular actions that are flagged as bonus actions
-    const rawRegular = actor.template?.actions || actor.actions || [];
+    const rawRegular = this.getRawActions(actor);
     const bonusFromRegular = rawRegular.filter(a => {
       const nameHas = /bonus action/i.test(a.name || '');
       const textHas = (a.entries || []).join(' ').toLowerCase().includes('bonus action');
@@ -2160,7 +2609,7 @@ export class NewAIController {
   }
 
   gatherAvailableActions(actor) {
-    const rawActions = actor.template?.actions || actor.actions || [];
+    const rawActions = this.getRawActions(actor);
     const parsedActions = rawActions.map(a => ActionParser.parseAction(a, actor));
 
     // Add synthesized "Attack" if nothing else
@@ -2185,9 +2634,35 @@ export class NewAIController {
     return true;
   }
 
+  getActionCandidateTargets(context, primaryTarget) {
+    const seen = new Set();
+    const candidates = [];
+    const addTarget = (target) => {
+      if (!target || seen.has(target.id)) return;
+      const hp = target.hp ?? target.hitPoints?.current ?? 0;
+      if (hp <= 0) return;
+      seen.add(target.id);
+      candidates.push(target);
+    };
+
+    addTarget(primaryTarget);
+
+    const sortedTargets = [...(context.perception.targetableTargets || [])]
+      .sort((a, b) => this.scoreTargetForMonster(context.actor, b) - this.scoreTargetForMonster(context.actor, a));
+
+    for (const target of sortedTargets) {
+      addTarget(target);
+      if (candidates.length >= 5) break;
+    }
+
+    return candidates;
+  }
+
   calculateActionScore(action, target, context) {
     let score = 0;
     const dist = this.calculateDistance(context.actor, target);
+    const hasDamage = Array.isArray(action.damage) ? action.damage.length > 0 : !!action.damage;
+    const hasExecutableEffect = action.attackBonus || action.save || hasDamage || action.conditions?.length > 0;
 
     // SPECIAL HANDLING: Multiattack
     // Multiattack should score highly when in range of ALL component attacks
@@ -2195,24 +2670,15 @@ export class NewAIController {
       return this.scoreMultiattack(action, target, context, dist);
     }
 
+    if (!hasExecutableEffect) {
+      return 0;
+    }
+
     // 0. RANGE CHECK (Critical)
     // If action is out of range, it's useless (score 0)
     // NOTE: ActionParser stores range in FEET, we need to convert to squares
-    let maxRange = 1.5; // Default melee reach (1 square + adjacency tolerance)
+    let maxRange = this.getActionRangeSquares(action); // Default melee reach plus MM area phrasing
     let isRangedAction = action.isRanged === true; // ActionParser sets this!
-
-    if (action.range) {
-      // ActionParser stores range in FEET - convert to squares
-      maxRange = Math.floor(action.range / 5);
-      if (maxRange < 1.5) maxRange = 1.5; // Minimum melee range
-    }
-    if (action.reach) {
-      // Reach is also in feet from ActionParser
-      const reachSquares = Math.floor(action.reach / 5) + 0.5;
-      if (!isRangedAction) {
-        maxRange = Math.max(maxRange, reachSquares);
-      }
-    }
 
     if (dist > maxRange) {
       // Out of range - score 0
@@ -2285,7 +2751,7 @@ export class NewAIController {
 
     // 2. Accuracy / Save DC Reliability
     const attackBonus = action.attackBonus || 0;
-    const targetAC = target.ac || 10;
+    const targetAC = getEffectiveArmorClass(target, this.gameState);
     if (attackBonus > 0) {
       const hitChance = Math.min(0.95, Math.max(0.05, (21 + attackBonus - targetAC) / 20));
       if (!isNaN(hitChance)) {
@@ -2322,7 +2788,370 @@ export class NewAIController {
       score *= 1.2; // Bonus for flanking capability
     }
 
+    score = this.applyMonsterActionBias(action, target, context, score);
+
+    return Number.isFinite(score) ? score : 0;
+  }
+
+  applyMonsterActionBias(action, target, context, baseScore) {
+    const actor = context.actor;
+    const combatProfile = this.getMonsterCombatProfile(actor);
+    const dist = this.calculateDistance(actor, target);
+    const actionName = (action.name || '').toLowerCase();
+    const description = (action.description || action.rawEntries?.join(' ') || '').toLowerCase();
+    const actionText = `${actionName} ${description}`;
+    const conditions = action.conditions || [];
+    const damageTypes = this.getActionDamageTypes(action);
+    const hasControlCondition = conditions.some(condition =>
+      ['blinded', 'charmed', 'frightened', 'grappled', 'incapacitated', 'paralyzed', 'poisoned', 'prone', 'restrained', 'stunned'].includes(condition)
+    );
+    const isAoE = this.isAreaAction(action);
+    const skillIntent = this.classifyMonsterSkillIntent(action);
+    const nearbyTargets = this.countTargetsNear(target, isAoE ? 3 : 2, actor);
+
+    let score = baseScore;
+
+    if (action.isRanged && dist > 1.5) {
+      score *= combatProfile.rangedBias;
+    }
+
+    if (!action.isRanged && dist <= 1.5) {
+      score *= combatProfile.meleeBias;
+    }
+
+    if (combatProfile.avoidMelee && dist <= 1.5 && action.isRanged) {
+      score *= 0.65;
+    }
+
+    if (combatProfile.controller && (action.save || hasControlCondition)) {
+      score *= combatProfile.controlBias;
+      score += conditions.length * 2;
+    }
+
+    if (action.save) {
+      score *= combatProfile.saveBias;
+      const saveBonus = this.getTargetSaveBonus(target, action.save.ability);
+      const dc = action.save.dc || 13;
+      score += Math.max(-2, Math.min(6, (dc - 10 - saveBonus) * 0.8));
+    }
+
+    if (isAoE) {
+      const extraTargets = Math.max(0, nearbyTargets - 1);
+      score *= 1 + Math.min(1.0, extraTargets * 0.25 * combatProfile.aoeBias);
+
+      if (combatProfile.useAoE && extraTargets > 0) {
+        score += extraTargets * 5;
+      }
+
+      if (action.limit?.type === 'recharge' && extraTargets === 0 && !actionName.includes('breath')) {
+        score *= 0.85;
+      }
+    }
+
+    score = this.applyMonsterManualSkillIntent(skillIntent, action, target, context, score, nearbyTargets);
+
+    if (combatProfile.packHunter) {
+      if (this.hasAllyAdjacentToTarget(actor, target)) score += 4;
+      if (conditions.includes('prone') || conditions.includes('restrained') || conditions.includes('grappled')) score += 5;
+      if (actionName.includes('bite') || actionName.includes('claw')) score *= 1.1;
+    }
+
+    switch (combatProfile.type) {
+      case 'dragon':
+        if (actionName.includes('breath') || description.includes('cone') || description.includes('line')) score *= 1.35;
+        if (actionName.includes('frightful') || conditions.includes('frightened')) score += nearbyTargets > 1 ? 8 : 3;
+        break;
+      case 'undead':
+        if (actionText.includes('life drain') || actionText.includes('energy drain') || damageTypes.includes('necrotic')) score *= 1.2;
+        if (combatProfile.relentless && action.isRanged) score *= 0.85;
+        break;
+      case 'ooze':
+        if (actionName.includes('engulf')) score *= nearbyTargets > 1 ? 1.45 : 1.25;
+        if (damageTypes.includes('acid')) score *= 1.15;
+        break;
+      case 'fiend':
+        if (damageTypes.includes('poison') || damageTypes.includes('fire') || damageTypes.includes('necrotic')) score *= 1.15;
+        if (combatProfile.hitAndRun && dist <= 1.5) score += 2;
+        break;
+      case 'construct':
+        if (!action.save && !hasControlCondition) score *= 1.1;
+        break;
+      case 'beast':
+        if (actionName.includes('bite') || actionName.includes('claw') || conditions.includes('prone')) score *= 1.15;
+        break;
+      case 'aberration':
+        if (damageTypes.includes('psychic') || hasControlCondition) score *= 1.2;
+        break;
+      default:
+        break;
+    }
+
+    if (combatProfile.caster && (action.isSpell || action.type === 'spell_attack' || actionText.includes('spell'))) {
+      score *= 1.2;
+    }
+
+    score = this.applyMonsterPlaybookActionRule(action, target, context, score);
+
     return score;
+  }
+
+  applyMonsterPlaybookActionRule(action, target, context, baseScore) {
+    const rule = this.getActionPlaybookRule(context.actor, action);
+    const playbook = this.getMonsterPlaybook(context.actor);
+    if (!rule && !playbook) return baseScore;
+
+    let score = baseScore;
+    const dist = this.calculateDistance(context.actor, target);
+    const conditions = target.conditions || [];
+
+    if (rule) {
+      score *= rule.scoreMultiplier ?? 1;
+      score += rule.scoreBonus ?? 0;
+
+      for (const priority of rule.targetPriorities || []) {
+        const hp = target.hp ?? target.hitPoints?.current ?? 0;
+        const maxHp = target.maxHp ?? target.hitPoints?.max ?? Math.max(hp, 1);
+        score += this.scorePlaybookTargetPriority(priority, context.actor, target, dist, maxHp > 0 ? hp / maxHp : 1);
+      }
+
+      for (const useWhen of rule.useWhen || []) {
+        if (!this.playbookUseWhenMatches(useWhen, context.actor, action, target)) {
+          score *= 0.45;
+        }
+      }
+
+      if (rule.spend === 'recharge_when_worthwhile' && action.limit?.type === 'recharge') {
+        const clusteredTargets = this.countTargetsNear(target, 3, context.actor);
+        const hp = target.hp ?? target.hitPoints?.current ?? 0;
+        const maxHp = target.maxHp ?? target.hitPoints?.max ?? Math.max(hp, 1);
+        if (clusteredTargets <= 1 && hp / maxHp > 0.65) score *= 0.8;
+      }
+
+      if (rule.intent === 'defensive_escape') {
+        const actorHp = context.actor.hp ?? context.actor.hitPoints?.current ?? 0;
+        const actorMaxHp = context.actor.maxHp ?? context.actor.hitPoints?.max ?? Math.max(actorHp, 1);
+        score += actorHp / actorMaxHp < 0.45 ? 16 : -6;
+      }
+
+      if (rule.intent === 'summon_allies') {
+        const round = context.gameState.rightPanel?.round || 1;
+        score += round <= 2 ? 12 : -8;
+      }
+    }
+
+    if (playbook?.openingActions?.some(name => this.normalizePlaybookKey(name) === this.normalizePlaybookKey(action.name))) {
+      const round = context.gameState.rightPanel?.round || 1;
+      if (round <= 2) score += 8;
+    }
+
+    // Do not waste condition actions into targets already under the exact effect.
+    if (rule?.targetPriorities?.includes('not_restrained') && conditions.includes('restrained')) score *= 0.35;
+    if (rule?.targetPriorities?.includes('not_grappled') && conditions.includes('grappled')) score *= 0.45;
+    if (rule?.targetPriorities?.includes('not_paralyzed') && conditions.includes('paralyzed')) score *= 0.3;
+    if (rule?.targetPriorities?.includes('not_charmed') && conditions.includes('charmed')) score *= 0.35;
+
+    return Number.isFinite(score) ? score : baseScore;
+  }
+
+  playbookUseWhenMatches(useWhen, actor, action, target) {
+    const dist = this.calculateDistance(actor, target);
+    const conditions = target.conditions || [];
+
+    switch (useWhen) {
+      case 'adjacent':
+        return dist <= 1.5;
+      case 'cannot_reach_melee':
+        return dist > 1.5;
+      case 'grappled':
+        return conditions.includes('grappled');
+      case 'incapacitated':
+        return conditions.includes('incapacitated') || conditions.includes('unconscious') || conditions.includes('stunned') || conditions.includes('paralyzed');
+      default:
+        return true;
+    }
+  }
+
+  getActionDamageTypes(action) {
+    if (!action.damage) return [];
+    const damageParts = Array.isArray(action.damage) ? action.damage : [action.damage];
+    return damageParts
+      .map(part => {
+        if (typeof part === 'string') return null;
+        return part?.type ? String(part.type).toLowerCase() : null;
+      })
+      .filter(Boolean);
+  }
+
+  getActionRangeSquares(action) {
+    const description = `${action.description || ''} ${(action.rawEntries || []).join(' ')}`.toLowerCase();
+    let maxRange = 1.5;
+
+    if (action.isRanged && action.range) {
+      maxRange = Math.max(maxRange, Math.floor(action.range / 5));
+    } else if (action.reach) {
+      maxRange = Math.max(maxRange, Math.floor(action.reach / 5) + 0.5);
+    } else if (action.range && action.range > 5) {
+      maxRange = Math.max(maxRange, Math.floor(action.range / 5));
+    }
+
+    const areaPatterns = [
+      /(\d+)[-\s]?foot\s+(?:cone|line|radius|sphere|cube|emanation|aura)/i,
+      /(?:cone|line|radius|sphere|cube|emanation|aura).*?(\d+)\s*ft/i,
+      /within\s+(\d+)\s+feet/i,
+      /within\s+(\d+)\s*ft/i
+    ];
+
+    for (const pattern of areaPatterns) {
+      const match = description.match(pattern);
+      if (match) {
+        maxRange = Math.max(maxRange, Math.floor(parseInt(match[1], 10) / 5));
+      }
+    }
+
+    return Math.max(1.5, maxRange);
+  }
+
+  classifyMonsterSkillIntent(action) {
+    const text = `${action.name || ''} ${action.description || ''} ${(action.rawEntries || []).join(' ')}`.toLowerCase();
+    const name = (action.name || '').toLowerCase();
+    const conditions = action.conditions || [];
+
+    if (/eye rays?|eye ray/.test(name)) return 'eye_rays';
+    if (/mind blast/.test(name)) return 'mind_blast';
+    if (/engulf/.test(name)) return 'engulf';
+    if (/swallow/.test(name)) return 'swallow';
+    if (/petrifying gaze/.test(name)) return 'petrifying_gaze';
+    if (/frightful presence|fear aura/.test(name)) return 'fear_opener';
+    if (/breath/.test(name)) return 'breath_weapon';
+    if (/breath|cone|line/.test(text) && (action.save || text.includes('recharge'))) return 'breath_weapon';
+    if (/frightful presence|fear aura|frighten/.test(text) || conditions.includes('frightened')) return 'fear_opener';
+    if (/web|restraining|ensnaring/.test(text) || conditions.includes('restrained')) return 'restrain_control';
+    if (/petrifying gaze|petrification|turns? to stone/.test(text)) return 'petrifying_gaze';
+    if (/mind blast|psychic (?:blast|wave)/.test(text)) return 'mind_blast';
+    if (/stunned/.test(text) || conditions.includes('stunned')) return 'stun_control';
+    if (/life drain|energy drain|necrotic/.test(text)) return 'life_drain';
+    if (/paralyz/.test(text) || conditions.includes('paralyzed')) return 'paralysis';
+    if (/poison|venom/.test(text) || conditions.includes('poisoned')) return 'poison';
+    if (/grappl|tentacle|constrict/.test(text) || conditions.includes('grappled')) return 'grapple';
+    if (/recharge/.test(text) && action.damage?.length) return 'recharge_damage';
+
+    return 'standard';
+  }
+
+  applyMonsterManualSkillIntent(intent, action, target, context, baseScore, nearbyTargets = 1) {
+    if (intent === 'standard') return baseScore;
+
+    const targetConditions = target.conditions || [];
+    const saveAbility = action.save?.ability;
+    const saveBonus = saveAbility ? this.getTargetSaveBonus(target, saveAbility) : 0;
+    const dc = action.save?.dc || 13;
+    const likelyFailBonus = Math.max(-3, Math.min(8, (dc - 10 - saveBonus) * 0.9));
+    const hp = target.hp ?? target.hitPoints?.current ?? 0;
+    const maxHp = target.maxHp ?? target.hitPoints?.max ?? Math.max(hp, 1);
+    const hpPct = maxHp > 0 ? hp / maxHp : 1;
+    const dist = this.calculateDistance(context.actor, target);
+    let score = baseScore;
+
+    switch (intent) {
+      case 'breath_weapon': {
+        const extraTargets = Math.max(0, nearbyTargets - 1);
+        score *= 1.2 + Math.min(1.0, extraTargets * 0.35);
+        score += extraTargets * 8;
+        if (action.limit?.type === 'recharge' && extraTargets === 0 && hpPct > 0.35) score *= 0.75;
+        break;
+      }
+      case 'fear_opener': {
+        const frightenedNearby = this.countTargetsWithConditionNear(target, 'frightened', 3);
+        const validTargets = Math.max(0, nearbyTargets - frightenedNearby);
+        score += validTargets * 5;
+        if (targetConditions.includes('frightened') || this.isConditionImmune(target, 'frightened')) score *= 0.45;
+        break;
+      }
+      case 'restrain_control': {
+        if (targetConditions.includes('restrained') || this.isConditionImmune(target, 'restrained')) score *= 0.35;
+        score += likelyFailBonus;
+        if (this.isLikelySpellcaster(target) || this.isTargetIsolated(target, context.actor)) score += 6;
+        if (this.hasAllyAdjacentToTarget(context.actor, target)) score += 4;
+        break;
+      }
+      case 'petrifying_gaze': {
+        if (targetConditions.includes('petrified') || this.isConditionImmune(target, 'petrified')) score *= 0.25;
+        score += likelyFailBonus + 8;
+        if (this.isLikelySpellcaster(target)) score += 4;
+        break;
+      }
+      case 'mind_blast': {
+        score += Math.max(0, nearbyTargets - 1) * 7;
+        score += likelyFailBonus + 5;
+        if (this.isLikelySpellcaster(target)) score += 5;
+        if (targetConditions.includes('stunned') || this.isConditionImmune(target, 'stunned')) score *= 0.4;
+        break;
+      }
+      case 'stun_control': {
+        if (targetConditions.includes('stunned') || this.isConditionImmune(target, 'stunned')) score *= 0.35;
+        score += likelyFailBonus + 8;
+        if (this.isLikelySpellcaster(target)) score += 4;
+        break;
+      }
+      case 'eye_rays': {
+        score += likelyFailBonus + 4;
+        if (targetConditions.includes('paralyzed') || targetConditions.includes('restrained') || targetConditions.includes('frightened')) score *= 0.8;
+        if (this.isLikelySpellcaster(target) || hpPct < 0.4) score += 4;
+        break;
+      }
+      case 'engulf':
+      case 'swallow': {
+        if (dist > 1.5) score *= 0.5;
+        if (targetConditions.includes('grappled') || targetConditions.includes('restrained')) score += 8;
+        if (hpPct < 0.5) score += 4;
+        break;
+      }
+      case 'life_drain': {
+        score += (1 - hpPct) * 8;
+        if (this.isLikelySpellcaster(target)) score += 3;
+        break;
+      }
+      case 'paralysis': {
+        if (targetConditions.includes('paralyzed') || this.isConditionImmune(target, 'paralyzed')) score *= 0.3;
+        score += likelyFailBonus + 9;
+        break;
+      }
+      case 'poison': {
+        if (targetConditions.includes('poisoned') || this.isConditionImmune(target, 'poisoned')) score *= 0.6;
+        score += likelyFailBonus + 2;
+        break;
+      }
+      case 'grapple': {
+        if (targetConditions.includes('grappled')) score *= 0.55;
+        if (this.isLikelySpellcaster(target) || this.isTargetIsolated(target, context.actor)) score += 5;
+        break;
+      }
+      case 'recharge_damage': {
+        if (action.limit?.type === 'recharge' && hpPct > 0.75 && nearbyTargets <= 1) score *= 0.85;
+        if (hpPct < 0.45 || nearbyTargets > 1) score += 5;
+        break;
+      }
+      default:
+        break;
+    }
+
+    return Number.isFinite(score) ? score : baseScore;
+  }
+
+  countTargetsWithConditionNear(centerTarget, condition, radius = 3) {
+    return (this.gameState.characters || []).filter(target => {
+      const hp = target.hp ?? target.hitPoints?.current ?? 0;
+      if (hp <= 0 || target.gridX === undefined || target.gridY === undefined) return false;
+      if (!target.conditions?.includes(condition)) return false;
+      return this.calculateDistance(centerTarget, target) <= radius;
+    }).length;
+  }
+
+  isAreaAction(action) {
+    const text = `${action.name || ''} ${action.description || ''} ${(action.rawEntries || []).join(' ')}`.toLowerCase();
+    return action.isAoE === true ||
+      /\b(cone|line|sphere|radius|burst|blast|cloud|aura|each creature|all creatures|area)\b/.test(text) ||
+      /breath|engulf|explosion|fireball|lightning bolt/.test(text);
   }
 
   hasTrait(actor, traitName) {
@@ -2350,7 +3179,7 @@ export class NewAIController {
    */
   scoreMultiattack(action, target, context, dist) {
     // Get all available actions for this actor
-    const allActions = context.actor.template?.actions || context.actor.actions || [];
+    const allActions = this.getRawActions(context.actor);
 
     // Parse the Multiattack description to find referenced attacks
     // Common formats:
@@ -2462,7 +3291,7 @@ export class NewAIController {
     score += attackCount * 3;
 
     // Apply hit chance modifier using target AC
-    const targetAC = target.ac || 10;
+    const targetAC = getEffectiveArmorClass(target, this.gameState);
     // Use average attack bonus from component actions
     const avgAttackBonus = 8; // Rough estimate for CR 15+ monsters
     const hitChance = Math.min(0.95, Math.max(0.05, (21 + avgAttackBonus - targetAC) / 20));
@@ -2881,7 +3710,7 @@ export class NewAIController {
     // IMPORTANT: For creatures with Multiattack, we want to get close enough
     // to use ALL attacks in the Multiattack, not just the longest-range one
     // Check if there's a Multiattack and what range is needed for it
-    const actions = context.actor.template?.actions || context.actor.actions || [];
+    const actions = this.getRawActions(context.actor);
     const multiattackAction = actions.find(a => a.name === 'Multiattack' || a.name?.toLowerCase().includes('multiattack'));
 
     let desiredDistance = attackRange.range;
@@ -2919,8 +3748,13 @@ export class NewAIController {
       }
     }
 
-    // Check preferred distance for casters (they want to stay at range)
-    const preferredDistance = context.actor.aiProfile?.tactics?.preferred_distance || desiredDistance;
+    // Check preferred distance for ranged/caster monsters so they do not
+    // path all the way into melee just because they can see a target.
+    const combatProfile = this.getMonsterCombatProfile(context.actor);
+    const preferredDistance = combatProfile.preferredDistance || desiredDistance;
+    if (attackRange.type === 'ranged' || combatProfile.caster || combatProfile.avoidMelee) {
+      desiredDistance = Math.max(1.5, Math.min(attackRange.range, preferredDistance));
+    }
     const currentDist = this.calculateDistance(context.actor, target);
 
     console.log(`[AI Move] ${context.actor.name}: currentDist=${currentDist}, desiredDistance=${desiredDistance}`);
@@ -3057,8 +3891,8 @@ export class NewAIController {
           context.actor.gridY = lastValidStep.gridY;
 
           const distFromLastStep = this.calculateDistance(lastValidStep, target);
-          if (distFromLastStep <= 1.5) {
-            console.log(`[AI Move] ${context.actor.name}: Stopped adjacent to target, will attack`);
+          if (distFromLastStep <= attackRange.range) {
+            console.log(`[AI Move] ${context.actor.name}: Stopped in attack range, will attack`);
             await this.delay(1500);
             return this.performAttack(context);
           }
@@ -3069,9 +3903,9 @@ export class NewAIController {
       // Check distance to target from this step
       const distFromStep = this.calculateDistance(nextStep, target);
 
-      // If we're within melee range (adjacent), this is a good place to stop
-      if (distFromStep <= 1.5) {
-        // Move to this adjacent position BEFORE breaking
+      // If we're within the monster's desired fighting distance, stop here.
+      if (distFromStep <= desiredDistance) {
+        // Move to this position BEFORE breaking
 
         this.dispatch({
           type: 'MOVE_CHARACTER',
@@ -4090,7 +4924,7 @@ export class NewAIController {
           // Spell attack roll
           const attackRoll = rollDice('1d20');
           const totalAttack = attackRoll.total + (spellData.attackBonus || 0);
-          const targetAC = target.ac || 10;
+          const targetAC = getEffectiveArmorClass(target, this.gameState);
 
           if (totalAttack >= targetAC || attackRoll.total === 20) {
             // Hit!
@@ -4862,7 +5696,7 @@ export class NewAIController {
             score += avgDmg;
           }
           const attackBonus = action.attackBonus || 0;
-          const targetAC = target.ac || 10;
+          const targetAC = getEffectiveArmorClass(target, this.gameState);
           if (attackBonus > 0) {
             const hitChance = Math.min(0.95, Math.max(0.05, (21 + attackBonus - targetAC) / 20));
             score *= hitChance;
@@ -4986,7 +5820,7 @@ export class NewAIController {
     if (suggestion.actionDef.name === 'Multiattack' || suggestion.actionDef.name?.toLowerCase().includes('multiattack')) {
       // Mock the action for multiattack
       const attacksToExecute = [];
-      const allActions = enemy.template?.actions || enemy.actions || [];
+      const allActions = this.getRawActions(enemy);
       const description = suggestion.actionDef.rawEntries?.join(' ') || suggestion.actionDef.description || '';
       const descLower = description.toLowerCase();
 

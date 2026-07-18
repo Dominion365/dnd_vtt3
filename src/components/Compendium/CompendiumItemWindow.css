@@ -85,7 +85,7 @@
 }
 
 /* Window Controls */
-.window-controls {
+.compendium-window .window-controls {
   display: flex;
   gap: 6px;
   position: absolute;
@@ -93,7 +93,7 @@
   right: 16px;
 }
 
-.window-btn {
+.compendium-window .window-btn {
   width: 28px;
   height: 28px;
   border-radius: 4px;
@@ -108,48 +108,59 @@
   align-items: center;
   justify-content: center;
   padding: 0;
+  margin: 0;
+  line-height: 1;
+  align-self: center;
 }
 
-.window-btn:hover {
+.compendium-window .window-btn:hover {
   background: rgba(130, 130, 150, 0.4);
   border-color: rgba(180, 180, 200, 0.6);
   transform: scale(1.05);
 }
 
-.window-btn:active {
+.compendium-window .window-btn:active {
   transform: scale(0.95);
 }
 
-.window-btn.minimize-btn:hover {
+.compendium-window .window-btn.minimize-btn:hover {
   background: rgba(100, 150, 200, 0.4);
   border-color: rgba(120, 170, 220, 0.6);
   color: rgba(150, 200, 255, 1);
 }
 
-.window-btn.maximize-btn:hover {
+.compendium-window .window-btn.maximize-btn:hover {
   background: rgba(100, 200, 100, 0.4);
   border-color: rgba(120, 220, 120, 0.6);
   color: rgba(150, 255, 150, 1);
 }
 
-.window-btn.pin-btn:hover {
+.compendium-window .window-btn.pin-btn:hover {
   background: rgba(218, 165, 32, 0.4);
   border-color: rgba(238, 185, 52, 0.6);
 }
 
-.window-btn.pin-btn.pinned {
+.compendium-window .window-btn.pin-btn.pinned {
   background: rgba(218, 165, 32, 0.5);
   border-color: rgba(238, 185, 52, 0.7);
   box-shadow: 0 0 10px rgba(218, 165, 32, 0.5);
 }
 
-.window-btn.close-btn {
+.compendium-window .window-btn.close-btn {
   background: rgba(150, 50, 50, 0.3);
   border: 1px solid rgba(180, 60, 60, 0.5);
   color: rgba(255, 100, 100, 0.9);
+  font-size: 0;
 }
 
-.window-btn.close-btn:hover {
+.compendium-window .window-btn.close-btn::before {
+  content: "\00d7";
+  display: block;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.compendium-window .window-btn.close-btn:hover {
   background: rgba(180, 60, 60, 0.5);
   border-color: rgba(200, 80, 80, 0.7);
   color: rgba(255, 120, 120, 1);
@@ -197,6 +208,30 @@
 
 .compendium-window-content::-webkit-scrollbar-thumb:hover {
   background: rgba(218, 165, 32, 0.6);
+}
+
+/* HUD-opened spell info uses the same scrollbar as the player HUD. */
+.compendium-window.match-anchor-size .compendium-window-content {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(155, 89, 182, 0.4) rgba(255, 255, 255, 0.05);
+}
+
+.compendium-window.match-anchor-size .compendium-window-content::-webkit-scrollbar {
+  width: 6px;
+}
+
+.compendium-window.match-anchor-size .compendium-window-content::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 3px;
+}
+
+.compendium-window.match-anchor-size .compendium-window-content::-webkit-scrollbar-thumb {
+  background: rgba(155, 89, 182, 0.4);
+  border-radius: 3px;
+}
+
+.compendium-window.match-anchor-size .compendium-window-content::-webkit-scrollbar-thumb:hover {
+  background: rgba(155, 89, 182, 0.6);
 }
 
 /* Info Section */
@@ -271,6 +306,46 @@
 .compendium-window-text strong {
   color: rgba(160, 216, 255, 0.9);
   font-weight: 600;
+}
+
+.gauntlet-bonuses-section {
+  padding: 10px;
+  background: rgba(218, 165, 32, 0.07);
+  border: 1px solid rgba(218, 165, 32, 0.28);
+  border-radius: 7px;
+}
+
+.gauntlet-bonus-list,
+.gauntlet-bonus-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gauntlet-bonus-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.gauntlet-bonus-tag {
+  padding: 3px 7px;
+  color: #f5df9a;
+  background: rgba(218, 165, 32, 0.12);
+  border: 1px solid rgba(218, 165, 32, 0.32);
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.gauntlet-bonus-row {
+  overflow-wrap: anywhere;
+}
+
+.gauntlet-bonus-source {
+  color: rgba(200, 200, 220, 0.64);
+  font-size: 12px;
+  font-style: italic;
 }
 
 .compendium-window-text ul,

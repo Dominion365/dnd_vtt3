@@ -7,6 +7,7 @@
  */
 
 import React, { createContext, useContext, useReducer, useEffect, useCallback, useRef } from 'react';
+import { useGame } from './GameContext';
 import { initializeFactionStandings, initializePlayerMissionState, createCombatMissionTracker } from '../components/Gauntlet/FactionMissions';
 import {
     FACTIONS,
@@ -41,6 +42,55 @@ import {
 // ═══════════════════════════════════════════════════════════════════════════════
 
 const GauntletContext = createContext();
+
+const normalizeSponsorTokens = (tokens) => {
+    if (typeof tokens === 'number') {
+        return { green: 0, blue: Math.max(0, tokens), red: 0 };
+    }
+
+    if (!tokens || typeof tokens !== 'object') {
+        return { green: 0, blue: 0, red: 0 };
+    }
+
+    return {
+        green: Math.max(0, tokens.green || 0),
+        blue: Math.max(0, tokens.blue || 0),
+        red: Math.max(0, tokens.red || 0)
+    };
+};
+
+const addSponsorTokenValues = (current, added) => {
+    const currentTokens = normalizeSponsorTokens(current);
+    const addedTokens = normalizeSponsorTokens(added);
+
+    return {
+        green: currentTokens.green + addedTokens.green,
+        blue: currentTokens.blue + addedTokens.blue,
+        red: currentTokens.red + addedTokens.red
+    };
+};
+
+const canSpendSponsorTokens = (current, cost) => {
+    const currentTokens = normalizeSponsorTokens(current);
+    const costTokens = normalizeSponsorTokens(cost);
+
+    return (
+        currentTokens.green >= costTokens.green &&
+        currentTokens.blue >= costTokens.blue &&
+        currentTokens.red >= costTokens.red
+    );
+};
+
+const spendSponsorTokenValues = (current, cost) => {
+    const currentTokens = normalizeSponsorTokens(current);
+    const costTokens = normalizeSponsorTokens(cost);
+
+    return {
+        green: currentTokens.green - costTokens.green,
+        blue: currentTokens.blue - costTokens.blue,
+        red: currentTokens.red - costTokens.red
+    };
+};
 
 export const useGauntlet = () => {
     const context = useContext(GauntletContext);
@@ -93,7 +143,11 @@ const getInitialState = () => ({
 
     // Economy
     partyGold: 50, // Starting gold
-    sponsorTokens: 0,
+    sponsorTokens: {
+        green: 0,
+        blue: 0,
+        red: 0
+    },
 
     // ═══════════════════════════════════════════════════════════════════
     // REST PHASE STATE (Arena Preparation Hall)
@@ -152,6 +206,23 @@ const getInitialState = () => ({
     // Building random events (temporary buffs/debuffs)
     activeBuildingEvents: [],
 
+    // Player and party choices made through stronghold activities.
+    strongholdActivities: {
+        training: {},
+        pactBlessing: 'bless',
+        boundHeroId: null,
+        masterElixir: 'fortitude',
+        brewedConsumables: [],
+        quartermasterSupplies: [],
+        requisition: null,
+        gongResonance: 'war',
+        studiedScroll: null,
+        placementStyle: 'corners'
+    },
+
+    // Shared and personal charges for the current battle.
+    strongholdBattleUsage: {},
+
     // ═══════════════════════════════════════════════════════════════════
     // HALL OF FAME & BETTING SYSTEM
     // ═══════════════════════════════════════════════════════════════════
@@ -184,6 +255,10 @@ const getInitialState = () => ({
 
     // Track which activities have been used this rest phase
     restActivitiesUsed: {},
+    // Per-character time available during the current rest phase.
+    restTime: {},
+    restTimeCarryover: {},
+    restRecoveryFlags: {},
 
     // Liar's Dice active lobbies (multiplayer joining)
     // Structure: { [lobbyId]: { hostId, hostName, betAmount, diceCount, gameMode, enableSpotOn, players: [{ id, name, avatar, ready }], phase: 'lobby' | 'playing', createdAt } }
@@ -610,6 +685,9 @@ function gauntletReducer(state, action) {
 
         case 'ADVANCE_WAVE':
             const newWave = state.wave + 1;
+            const restTimeCarryover = Object.fromEntries(
+                Object.entries(state.restTime || {}).map(([characterId, entry]) => [characterId, Math.min(2, Math.max(0, entry.available || 0))])
+            );
             return {
                 ...state,
                 wave: newWave,
@@ -618,6 +696,8 @@ function gauntletReducer(state, action) {
                 // Reset haggle results and merchant inventories for new rest phase
                 playerHaggleResults: {},
                 playerMerchantInventories: {},
+                restTimeCarryover,
+                restTime: {},
                 // Reset mission selections for new wave
                 playerMissions: Object.fromEntries(
                     Object.entries(state.playerMissions).map(([id, mission]) => [
@@ -647,6 +727,12 @@ function gauntletReducer(state, action) {
                 partyGold: Math.max(0, state.partyGold + action.payload)
             };
 
+        case 'SET_PARTY_GOLD':
+            return {
+                ...state,
+                partyGold: Math.max(0, action.payload || 0)
+            };
+
         case 'SPEND_GOLD':
             if (state.partyGold < action.payload) return state;
             return {
@@ -657,14 +743,20 @@ function gauntletReducer(state, action) {
         case 'ADD_SPONSOR_TOKENS':
             return {
                 ...state,
-                sponsorTokens: Math.max(0, state.sponsorTokens + action.payload)
+                sponsorTokens: addSponsorTokenValues(state.sponsorTokens, action.payload)
+            };
+
+        case 'SET_SPONSOR_TOKENS':
+            return {
+                ...state,
+                sponsorTokens: normalizeSponsorTokens(action.payload)
             };
 
         case 'SPEND_SPONSOR_TOKENS':
-            if (state.sponsorTokens < action.payload) return state;
+            if (!canSpendSponsorTokens(state.sponsorTokens, action.payload)) return state;
             return {
                 ...state,
-                sponsorTokens: state.sponsorTokens - action.payload
+                sponsorTokens: spendSponsorTokenValues(state.sponsorTokens, action.payload)
             };
 
         // ═══════════════════════════════════════════════════════════════════
@@ -755,9 +847,9 @@ function gauntletReducer(state, action) {
             const isNowCompleted = action.payload.completed;
             const justCompleted = !wasCompleted && isNowCompleted;
 
-            let newTokens = state.sponsorTokens;
+            let newTokens = normalizeSponsorTokens(state.sponsorTokens);
             if (justCompleted) {
-                newTokens += 1;
+                newTokens = addSponsorTokenValues(newTokens, { blue: 1 });
             }
 
             return {
@@ -947,15 +1039,50 @@ function gauntletReducer(state, action) {
         }
 
         case 'ADD_TO_STORAGE': {
-            const { characterId, item, merchantId, price } = action.payload;
+            const { characterId, item, merchantId, price, depositPaid = 0, depositRate = 0, depositBreakdown = [], reservationTotal } = action.payload;
             const currentStorage = state.playerStorage[characterId] || [];
             if (currentStorage.length >= 4) return state; // Max 4 slots
+            if (currentStorage.some(slot => slot.item?.id === item?.id && slot.merchantId === merchantId)) return state;
+
+            const reservedQuantity = Math.max(1, Math.floor(Number(item?.quantity) || 1));
 
             return {
                 ...state,
                 playerStorage: {
                     ...state.playerStorage,
-                    [characterId]: [...currentStorage, { item, merchantId, reservedPrice: price }]
+                    [characterId]: [...currentStorage, {
+                        item: { ...item, quantity: reservedQuantity },
+                        merchantId,
+                        reservedPrice: price,
+                        reservedQuantity,
+                        depositPaid,
+                        depositRate,
+                        depositBreakdown,
+                        reservationTotal: reservationTotal ?? price * reservedQuantity
+                    }]
+                }
+            };
+        }
+
+        case 'UPDATE_STORAGE_QUANTITY': {
+            const { characterId, slotIndex, quantity, depositPaid } = action.payload;
+            const currentStorage = state.playerStorage[characterId] || [];
+            const remainingQuantity = Math.max(0, Math.floor(Number(quantity) || 0));
+
+            return {
+                ...state,
+                playerStorage: {
+                    ...state.playerStorage,
+                    [characterId]: remainingQuantity === 0
+                        ? currentStorage.filter((_, index) => index !== slotIndex)
+                        : currentStorage.map((slot, index) => index === slotIndex
+                            ? {
+                                ...slot,
+                                reservedQuantity: remainingQuantity,
+                                ...(depositPaid !== undefined && { depositPaid }),
+                                item: { ...slot.item, quantity: remainingQuantity }
+                            }
+                            : slot)
                 }
             };
         }
@@ -1312,10 +1439,10 @@ function gauntletReducer(state, action) {
         // ═══════════════════════════════════════════════════════════════════
 
         case 'PROPOSE_BUILD': {
-            const { proposalId, buildingId } = action.payload;
+            const { proposalId, buildingId, bypassLimit = false } = action.payload;
 
             // Check if max buildings reached
-            if (Object.keys(state.builtBuildings).length >= state.maxBuildings) {
+            if (!bypassLimit && Object.keys(state.builtBuildings).length >= state.maxBuildings) {
                 return state;
             }
 
@@ -1426,6 +1553,105 @@ function gauntletReducer(state, action) {
                         tier: newTier,
                         builtAt: state.builtBuildings[buildingId].builtAt
                     }
+                }
+            };
+        }
+
+        case 'INITIALIZE_REST_TIME':
+            return {
+                ...state,
+                restTime: action.payload || {},
+                restRecoveryFlags: {}
+            };
+
+        case 'SPEND_REST_TIME': {
+            const { characterId, amount = 1, reason = 'Rest activity' } = action.payload;
+            const current = state.restTime?.[characterId];
+            if (!current || amount <= 0 || current.available < amount) return state;
+            return {
+                ...state,
+                restTime: {
+                    ...state.restTime,
+                    [characterId]: {
+                        ...current,
+                        available: current.available - amount,
+                        spent: (current.spent || 0) + amount,
+                        history: [...(current.history || []), { change: -amount, reason, timestamp: Date.now() }]
+                    }
+                }
+            };
+        }
+
+        case 'ADJUST_REST_TIME': {
+            const { characterId, amount = 0, reason = 'Rest event' } = action.payload;
+            const current = state.restTime?.[characterId];
+            if (!current || !amount) return state;
+            const available = Math.max(0, Math.min(8, current.available + amount));
+            return {
+                ...state,
+                restTime: {
+                    ...state.restTime,
+                    [characterId]: {
+                        ...current,
+                        available,
+                        maximum: amount > 0 ? Math.max(current.maximum, available) : current.maximum,
+                        history: [...(current.history || []), { change: available - current.available, reason, timestamp: Date.now() }]
+                    }
+                }
+            };
+        }
+
+        case 'RECORD_REST_RECOVERY_FLAG': {
+            const { characterId, flag, value = true } = action.payload;
+            return {
+                ...state,
+                restRecoveryFlags: {
+                    ...state.restRecoveryFlags,
+                    [characterId]: { ...(state.restRecoveryFlags?.[characterId] || {}), [flag]: value }
+                }
+            };
+        }
+
+        case 'SET_STRONGHOLD_ACTIVITY': {
+            const { key, value } = action.payload;
+            return {
+                ...state,
+                strongholdActivities: {
+                    ...state.strongholdActivities,
+                    [key]: value
+                }
+            };
+        }
+
+        case 'SET_CHARACTER_STRONGHOLD_ACTIVITY': {
+            const { key, characterId, value } = action.payload;
+            return {
+                ...state,
+                strongholdActivities: {
+                    ...state.strongholdActivities,
+                    [key]: {
+                        ...(state.strongholdActivities?.[key] || {}),
+                        [characterId]: value
+                    }
+                }
+            };
+        }
+
+        case 'RESET_STRONGHOLD_BATTLE_USAGE':
+            return {
+                ...state,
+                strongholdBattleUsage: action.payload || {}
+            };
+
+        case 'USE_STRONGHOLD_CHARGE': {
+            const { key, amount = 1 } = action.payload;
+            const current = state.strongholdBattleUsage?.[key] || 0;
+            if (current < amount) return state;
+            return {
+                ...state,
+                strongholdBattleUsage: {
+                    ...state.strongholdBattleUsage,
+                    [key]: current - amount
                 }
             };
         }
@@ -2033,12 +2259,13 @@ function gauntletReducer(state, action) {
                 wave: gauntlet.wave || 1,
                 maxWave: gauntlet.maxWave || 10,
                 partyGold: gauntlet.partyGold || 0,
-                sponsorTokens: gauntlet.sponsorTokens || 0,
+                sponsorTokens: normalizeSponsorTokens(gauntlet.sponsorTokens),
                 crowdFavor: gauntlet.crowdFavor || 50,
                 selectedModifiers: gauntlet.selectedModifiers || [],
                 rewardMultiplier: gauntlet.rewardMultiplier || 1.0,
                 factionStandings: gauntlet.factionStandings || initializeFactionStandings(),
-                groupFactionStandings: gauntlet.factionStandings || initializeFactionStandings(),
+                groupFactionStandings: gauntlet.groupFactionStandings || gauntlet.factionStandings || initializeFactionStandings(),
+                individualFactionStandings: gauntlet.individualFactionStandings || {},
                 playerMissions: gauntlet.playerMissions || {},
                 activeSponsor: gauntlet.activeSponsor || null,
                 sponsorBoons: gauntlet.sponsorBoons || [],
@@ -2046,18 +2273,37 @@ function gauntletReducer(state, action) {
                 merchantInventories: gauntlet.merchantInventories || {},
                 merchantPreviousPurchases: gauntlet.merchantPreviousPurchases || [],
                 merchantRelations: gauntlet.merchantRelations || {},
+                playerMerchantInventories: gauntlet.playerMerchantInventories || {},
+                playerHaggleResults: gauntlet.playerHaggleResults || {},
                 playerStorage: gauntlet.playerStorage || {},
                 builtBuildings: gauntlet.builtBuildings || {},
                 buildProposals: gauntlet.buildProposals || [],
+                activeProposal: gauntlet.activeProposal || null,
                 maxBuildings: gauntlet.maxBuildings || 10,
                 battlesWonWithoutFleeing: gauntlet.battlesWonWithoutFleeing || 0,
                 completedSecretGoals: gauntlet.completedSecretGoals || [],
                 completedRestEncounters: gauntlet.completedRestEncounters || {},
                 activeBuildingEvents: gauntlet.activeBuildingEvents || [],
+                buildingRecords: gauntlet.buildingRecords || {},
+                hallOfFamePoints: gauntlet.hallOfFamePoints || {},
+                milestonesAwarded: gauntlet.milestonesAwarded || {},
+                pendingSkillPoints: gauntlet.pendingSkillPoints || gauntlet.pendingSkillPointAwards || {},
+                pendingAbilityPoints: gauntlet.pendingAbilityPoints || gauntlet.pendingAbilityPointAwards || {},
+                activeSigningCeremony: gauntlet.activeSigningCeremony || gauntlet.signingCeremony || null,
                 restActivitiesUsed: gauntlet.restActivitiesUsed || {},
+                restTime: gauntlet.restTime || {},
+                restTimeCarryover: gauntlet.restTimeCarryover || {},
+                restRecoveryFlags: gauntlet.restRecoveryFlags || {},
+                liarsDiceLobbies: gauntlet.liarsDiceLobbies || {},
                 tavernEvents: gauntlet.tavernEvents || [],
                 shopInventory: gauntlet.shopInventory || [],
                 shopRefreshed: gauntlet.shopRefreshed || false,
+                showShop: gauntlet.showShop || false,
+                showFactionSelector: gauntlet.showFactionSelector || false,
+                selectorCharacterId: gauntlet.selectorCharacterId || null,
+                announcerMessage: gauntlet.announcerMessage || null,
+                announcerType: gauntlet.announcerType || null,
+                factionQuest: gauntlet.factionQuest || state.factionQuest,
                 completedEncounters: gauntlet.completedEncounters || [],
                 lastEncounterResult: gauntlet.lastEncounterResult || null,
                 gauntletLogs: gauntlet.gauntletLogs || [],
@@ -2082,6 +2328,7 @@ function gauntletReducer(state, action) {
 
 export const GauntletProvider = ({ children }) => {
     const [state, dispatch] = useReducer(gauntletReducer, getInitialState());
+    const { state: gameState, dispatch: gameDispatch } = useGame();
     const playTimeIntervalRef = useRef(null);
     const kKeyPressedRef = useRef(false);
 
@@ -2109,6 +2356,30 @@ export const GauntletProvider = ({ children }) => {
     useEffect(() => {
         stateRef.current = state;
     }, [state]);
+
+    // Personal missions live in GameContext because combat events originate there.
+    // Bridge only their faction rewards into the current dual-standing system.
+    useEffect(() => {
+        const pending = gameState.gauntletState?.pendingGauntletMissionRewards || [];
+        if (pending.length === 0) return;
+
+        pending.forEach(reward => {
+            dispatch({
+                type: 'DUAL_STANDING_UPDATE',
+                payload: {
+                    characterId: reward.characterId,
+                    factionId: reward.factionId,
+                    individualChange: reward.amount,
+                    groupChange: Math.trunc(reward.amount * INDIVIDUAL_TO_GROUP_RATIO)
+                }
+            });
+        });
+
+        gameDispatch({
+            type: 'MARK_GAUNTLET_MISSION_REWARDS_APPLIED',
+            payload: { ids: pending.map(reward => reward.id) }
+        });
+    }, [gameState.gauntletState?.pendingGauntletMissionRewards, gameDispatch]);
 
     useEffect(() => {
         const handleKeyDown = (e) => {
@@ -2375,8 +2646,8 @@ export const GauntletProvider = ({ children }) => {
         dispatch({ type: 'ASSIGN_SECRET_GOAL', payload: { characterId, goal } });
     }, []);
 
-    const assignRandomGoal = useCallback((characterId) => {
-        const goal = getRandomGoal();
+    const assignRandomGoal = useCallback((characterId, character = null) => {
+        const goal = getRandomGoal(character);
         dispatch({ type: 'ASSIGN_SECRET_GOAL', payload: { characterId, goal } });
         return goal;
     }, []);
@@ -2439,10 +2710,10 @@ export const GauntletProvider = ({ children }) => {
         });
     }, []);
 
-    const addToStorage = useCallback((characterId, item, merchantId, price) => {
+    const addToStorage = useCallback((characterId, item, merchantId, price, reservationData = {}) => {
         dispatch({
             type: 'ADD_TO_STORAGE',
-            payload: { characterId, item, merchantId, price }
+            payload: { characterId, item, merchantId, price, ...reservationData }
         });
     }, []);
 
@@ -2458,6 +2729,21 @@ export const GauntletProvider = ({ children }) => {
             type: 'USE_REST_ACTIVITY',
             payload: { characterId, activity }
         });
+    }, []);
+
+    const spendRestTime = useCallback((characterId, amount = 1, reason = 'Rest activity') => {
+        const entry = state.restTime?.[characterId];
+        if (!entry || entry.available < amount) return false;
+        dispatch({ type: 'SPEND_REST_TIME', payload: { characterId, amount, reason } });
+        return true;
+    }, [state.restTime]);
+
+    const adjustRestTime = useCallback((characterId, amount, reason = 'Rest event') => {
+        dispatch({ type: 'ADJUST_REST_TIME', payload: { characterId, amount, reason } });
+    }, []);
+
+    const recordRestRecoveryFlag = useCallback((characterId, flag) => {
+        dispatch({ type: 'RECORD_REST_RECOVERY_FLAG', payload: { characterId, flag } });
     }, []);
 
     const resetRestActivities = useCallback(() => {
@@ -2955,6 +3241,9 @@ export const GauntletProvider = ({ children }) => {
         addToStorage,
         removeFromStorage,
         useRestActivity,
+        spendRestTime,
+        adjustRestTime,
+        recordRestRecoveryFlag,
         resetRestActivities,
         setLastEncounterResult,
         toggleRestScreenRotation,

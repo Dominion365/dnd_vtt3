@@ -14,6 +14,7 @@ import {
   getPatron
 } from '../../../../../utils/warlockUtils.js';
 import { calculateAbilityModifier, getTotalAbilityScore } from '../../../../../models/PlayerCharacter.js';
+import { getEffectiveArmorClass } from '../../../../../utils/combatStats.js';
 
 export const warlockActionsReducer = (state, action) => {
   switch (action.type) {
@@ -237,7 +238,7 @@ export const warlockActionsReducer = (state, action) => {
           
           if (!targetEntity) continue;
           
-          const targetAC = targetEntity.ac || targetEntity.template?.ac || 10;
+          const targetAC = getEffectiveArmorClass(targetEntity, state);
           
           // Roll attack (1d20 + spell attack bonus)
           const d20Roll = Math.floor(Math.random() * 20) + 1;

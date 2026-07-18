@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useGame } from '../../context/GameContext/index';
 import GauntletPlayerHUD from '../GauntletHUD/GauntletPlayerHUD';
 import './HUDContainer.css';
@@ -24,10 +24,16 @@ const findCharacterByHudCorner = (playerCharacters, hudCorner) => {
 };
 
 const HUDContainer = () => {
-  const { state } = useGame();
+  const { state, dispatch } = useGame();
   const corners = ['top-left', 'top-right', 'bottom-left', 'bottom-right'];
   // GauntletPlayerHUD expects camelCase corner format
   const hudCorners = ['topLeft', 'topRight', 'bottomLeft', 'bottomRight'];
+
+  useEffect(() => {
+    if (!state.gauntletModeActive && !state.adventureModeActive) return;
+
+    dispatch({ type: 'REPAIR_HUD_ASSIGNMENTS' });
+  }, [state.gauntletModeActive, state.adventureModeActive, state.gauntletHudSettings, state.playerCharacters, dispatch]);
   
   // Check if HUDs should be shown
   if (state.settings.showPlayerHUDs === false) {

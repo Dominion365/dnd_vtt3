@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { useGame } from '../../../context/GameContext';
 import { WeaponSystem } from '../../../systems/WeaponSystem';
@@ -72,6 +72,19 @@ const OpportunityAttackPopup = () => {
         return null;
 
     }, [pendingOA, state.playerCharacters, state.gauntletHudSettings]);
+
+    useEffect(() => {
+        if (!pendingOA || context?.mode !== 'WARNING') return;
+        const movingCharacter = state.playerCharacters?.get?.(context.player.id) || context.player;
+        if (!movingCharacter?.strongholdCombat?.ignoreOpportunityAttacks) return;
+
+        dispatch({ type: 'CONFIRM_MOVEMENT_WITH_OA', payload: pendingOA });
+        dispatch({
+            type: 'CLEAR_STRONGHOLD_COMBAT_FLAG',
+            payload: { characterId: movingCharacter.id, flag: 'ignoreOpportunityAttacks' }
+        });
+        dispatch({ type: 'RESOLVE_OPPORTUNITY_ATTACK' });
+    }, [pendingOA, context, state.playerCharacters, dispatch]);
 
     if (!pendingOA || !context) return null;
 

@@ -109,7 +109,7 @@ const SkillsTab = ({ character, onRoll, dispatch, hudSettings, corner }) => {
         </div>
       </div>
       
-      <div className="skills-list">
+      <div className="skills-list" data-tutorial-id="skills-list">
         {SKILLS_CONFIG.map(({ key, label, ability }) => {
           const bonus = getSkillBonus(key);
           const prof = getProfIndicator(key);

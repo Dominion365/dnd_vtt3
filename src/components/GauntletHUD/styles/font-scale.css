@@ -1,0 +1,92 @@
+/**
+ * Player HUD Font Scale
+ * Applies the per-player readability slider without changing HUD position or size.
+ */
+
+.gauntlet-player-hud {
+  --hud-font-scale: 1;
+  font-size: calc(14px * var(--hud-font-scale));
+}
+
+.gauntlet-player-hud .hud-character-name {
+  font-size: calc(1.1rem * var(--hud-font-scale));
+}
+
+.gauntlet-player-hud .hud-character-class {
+  font-size: calc(0.7rem * var(--hud-font-scale));
+}
+
+.gauntlet-player-hud .hud-hp-text {
+  font-size: calc(0.65rem * var(--hud-font-scale));
+}
+
+.gauntlet-player-hud .hud-ac-icon {
+  font-size: calc(12px * var(--hud-font-scale));
+}
+
+.gauntlet-player-hud .hud-ac-value {
+  font-size: calc(0.85rem * var(--hud-font-scale));
+}
+
+.gauntlet-player-hud .hud-tab-btn {
+  font-size: calc(16px * var(--hud-font-scale));
+}
+
+.gauntlet-player-hud .hud-tab-label {
+  font-size: calc(0.55rem * var(--hud-font-scale));
+}
+
+.gauntlet-player-hud .quick-actions-title,
+.gauntlet-player-hud .actions-section-title,
+.gauntlet-player-hud .spell-section-title,
+.gauntlet-player-hud .skills-section-title {
+  font-size: calc(0.65rem * var(--hud-font-scale));
+}
+
+.gauntlet-player-hud .quick-actions-popout-btn,
+.gauntlet-player-hud .action-button,
+.gauntlet-player-hud .standard-action-btn,
+.gauntlet-player-hud .spell-card,
+.gauntlet-player-hud .skill-row,
+.gauntlet-player-hud .inventory-item,
+.gauntlet-player-hud .equipment-item {
+  font-size: calc(0.75rem * var(--hud-font-scale));
+}
+
+.gauntlet-player-hud .action-name,
+.gauntlet-player-hud .spell-name,
+.gauntlet-player-hud .skill-name,
+.gauntlet-player-hud .item-name,
+.gauntlet-player-hud .equipment-name {
+  font-size: calc(0.8rem * var(--hud-font-scale));
+}
+
+.gauntlet-player-hud .actions-grid:not(.compact) .action-name {
+  font-size: clamp(0.52rem, calc(0.62rem * var(--hud-font-scale)), 0.72rem);
+}
+
+.gauntlet-player-hud .action-meta,
+.gauntlet-player-hud .spell-meta,
+.gauntlet-player-hud .skill-modifier,
+.gauntlet-player-hud .item-detail,
+.gauntlet-player-hud .equipment-detail {
+  font-size: calc(0.65rem * var(--hud-font-scale));
+}
+
+.gauntlet-player-hud .adventure-exploration-label,
+.gauntlet-player-hud .adventure-private-header span,
+.gauntlet-player-hud .adventure-private-header small {
+  font-size: calc(0.58rem * var(--hud-font-scale));
+}
+
+.gauntlet-player-hud .adventure-exploration-copy strong,
+.gauntlet-player-hud .adventure-private-title,
+.gauntlet-player-hud .adventure-private-header strong {
+  font-size: calc(0.78rem * var(--hud-font-scale));
+}
+
+.gauntlet-player-hud .adventure-private-prompt p,
+.gauntlet-player-hud .adventure-private-prompt button,
+.gauntlet-player-hud .adventure-take-turn-btn {
+  font-size: calc(0.72rem * var(--hud-font-scale));
+}

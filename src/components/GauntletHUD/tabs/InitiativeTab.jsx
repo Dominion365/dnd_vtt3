@@ -186,7 +186,7 @@ const InitiativeTab = ({ state, currentCharacter, onHighlightEntity, dispatch })
   const showExactHpToPlayers = state?.settings?.showExactHpToPlayers || false;
 
   return (
-    <div className="initiative-tab-content" ref={initiativeRef}>
+    <div className="initiative-tab-content" ref={initiativeRef} data-tutorial-id="initiative-list">
       {turnOrder.length === 0 ? (
         <div className="chat-message system">No combat active</div>
       ) : (

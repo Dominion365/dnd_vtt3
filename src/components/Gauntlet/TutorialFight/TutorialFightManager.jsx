@@ -17,9 +17,11 @@ import {
   generateAllSpawns,
   loadTutorialMapData
 } from './TutorialEncounterData';
+import { getHudTutorialStepsForCharacter } from './HudTutorialSteps';
 import { getMonster } from '../../../utils/monsterDataLoader';
 import { parse5eToolsMonster, generateAIProfile, createEntityInstance } from '../../../utils/monsterDataParser';
 import { getTokenImagePath } from '../../../utils/monsterImageUtils';
+import { getRenderedGridMetrics } from '../../GameBoard/GameBoardInputHelpers';
 
 
 import VictoryDefeatOverlay, { checkAllPlayersIncapacitated, checkAllEnemiesDefeated } from './VictoryDefeatOverlay';
@@ -57,6 +59,7 @@ const TutorialFightManager = ({
   const [initiativeOrder, setInitiativeOrder] = useState([]); // Sorted initiative order
   const [playersData, setPlayersData] = useState([]); // Player data for initiative
   const setupCompleteRef = React.useRef(false); // Prevent duplicate setup in Strict Mode
+  const hudTutorialCombatStartedRef = React.useRef(false);
 
   // Setup the tutorial fight on mount
   useEffect(() => {
@@ -80,6 +83,10 @@ const TutorialFightManager = ({
   }, []);
 
   const setupTutorialFight = async () => {
+    // A browser restart restores the live session snapshot. Clear the previous
+    // encounter before spawning this tutorial's party and pickups.
+    dispatch({ type: 'CLEAR_GAUNTLET_ENCOUNTER' });
+
     // 1. Load map data first to get spawn zones
     const mapData = await loadTutorialMapData();
 
@@ -196,9 +203,66 @@ const TutorialFightManager = ({
     setTutorialStep(0);
   };
 
+  const getSelectedTutorialPlayers = useCallback(() => {
+    const corners = ['topLeft', 'topRight', 'bottomLeft', 'bottomRight'];
+
+    return corners.reduce((players, corner) => {
+      const charData = selectedCharacters[corner];
+      if (!charData?.baseHero) return players;
+
+      players.push({
+        id: charData.id,
+        name: charData.name,
+        corner,
+        totalSteps: getHudTutorialStepsForCharacter(charData.baseHero).length
+      });
+      return players;
+    }, []);
+  }, [selectedCharacters]);
+
+  const startPlayerHudTutorial = useCallback(() => {
+    const players = getSelectedTutorialPlayers();
+
+    if (players.length === 0) {
+      startCombat();
+      return;
+    }
+
+    const playersById = players.reduce((acc, player) => {
+      acc[player.id] = {
+        characterId: player.id,
+        name: player.name,
+        corner: player.corner,
+        stepIndex: 0,
+        completed: false,
+        totalSteps: player.totalSteps
+      };
+      return acc;
+    }, {});
+
+    dispatch({
+      type: 'UPDATE_GAUNTLET_STATE',
+      payload: {
+        hudTutorial: {
+          active: true,
+          startedAt: Date.now(),
+          playerIds: players.map((player) => player.id),
+          players: playersById
+        }
+      }
+    });
+
+    setShowTutorialOverlay(false);
+  }, [dispatch, getSelectedTutorialPlayers]);
+
   // Handle tutorial step advancement
   const handleNextStep = useCallback(() => {
     const nextStep = tutorialStep + 1;
+
+    if (TUTORIAL_STEPS[tutorialStep]?.id === 'skip-option') {
+      startPlayerHudTutorial();
+      return;
+    }
 
     if (nextStep >= TUTORIAL_STEPS.length) {
       // Tutorial complete, start combat
@@ -220,7 +284,7 @@ const TutorialFightManager = ({
         dispatch({ type: 'START_COMBAT' });
       }
     }
-  }, [tutorialStep, dispatch]);
+  }, [tutorialStep, dispatch, startPlayerHudTutorial]);
 
   // Spawn enemies for combat using proper monster data loading
   // Returns the array of spawned enemies for immediate use
@@ -397,6 +461,37 @@ const TutorialFightManager = ({
       }
     });
   };
+
+  useEffect(() => {
+    const hudTutorial = state.gauntletState?.hudTutorial;
+    if (phase !== 'tutorial' || !hudTutorial?.active || hudTutorialCombatStartedRef.current) return;
+
+    const playerIds = hudTutorial.playerIds || [];
+    if (playerIds.length === 0) return;
+
+    const allPlayersReady = playerIds.every((playerId) => hudTutorial.players?.[playerId]?.completed);
+    if (!allPlayersReady) return;
+
+    hudTutorialCombatStartedRef.current = true;
+
+    const beginFight = async () => {
+      dispatch({
+        type: 'UPDATE_GAUNTLET_STATE',
+        payload: {
+          hudTutorial: {
+            ...hudTutorial,
+            active: false,
+            completedAt: Date.now()
+          }
+        }
+      });
+
+      await spawnEnemies();
+      startCombat();
+    };
+
+    beginFight();
+  }, [state.gauntletState?.hudTutorial, phase, dispatch]);
 
   // Handle battle intro complete - transition to initiative roll
   const handleBattleIntroComplete = useCallback(() => {
@@ -988,10 +1083,9 @@ const TutorialFightManager = ({
     setGroundItems(prev => prev.filter(i => i.id !== item.id));
   }, []);
 
-  // Get grid configuration values (same as GameBoardRenderer uses)
-  const gridSize = state.gridConfiguration?.gridCellSize || state.gridSize || 60;
-  const gridOffsetX = state.gridConfiguration?.gridOffsetX || state.gridOffsetX || 0;
-  const gridOffsetY = state.gridConfiguration?.gridOffsetY || state.gridOffsetY || 0;
+  // Use the same scaled grid metrics as the canvas. The map data uses native
+  // 1920x1080 cells, while the in-app board can be rendered at a smaller size.
+  const { gridSize, gridOffsetX, gridOffsetY } = getRenderedGridMetrics(state);
 
   return (
     <div className={`tutorial-fight-container ${phase === 'combat' ? 'tutorial-fight-active' : ''}`}>
@@ -1079,6 +1173,7 @@ const TutorialFightManager = ({
           message={announcerMsg.message}
           subtext={announcerMsg.subtext}
           type={announcerMsg.type}
+          duration={announcerMsg.duration}
           onComplete={() => setAnnouncerMsg(null)}
         />
       )}

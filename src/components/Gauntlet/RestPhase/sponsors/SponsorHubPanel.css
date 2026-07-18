@@ -13,10 +13,6 @@
   padding: 4px;
 }
 
-.sponsor-hub-compact.rotated {
-  transform: rotate(180deg);
-}
-
 .compact-subtitle {
   margin: 0;
   color: rgba(255, 255, 255, 0.6);
@@ -113,10 +109,6 @@
   flex-direction: column;
   gap: 10px;
   padding: 4px;
-}
-
-.faction-detail-compact.rotated {
-  transform: rotate(180deg);
 }
 
 .detail-header-compact {
@@ -218,6 +210,16 @@
   font-size: 13px;
   font-weight: 600;
   color: #e8e8e8;
+}
+
+.activity-explainer-compact {
+  padding: 7px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.24);
+  color: #c7c3ce;
+  font-size: 10px;
+  line-height: 1.35;
 }
 
 .type-filter-compact {
@@ -344,6 +346,100 @@
 
 .event-cost-compact.insufficient {
   color: #dc143c;
+}
+
+.event-status-compact {
+  color: #b9a7c9;
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.event-confirm-compact,
+.event-outcome-compact {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--faction-color, #9b59b6);
+  border-radius: 7px;
+  background: rgba(8, 5, 13, 0.72);
+  color: #e8e8e8;
+  font-size: 11px;
+}
+
+.event-confirm-heading {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.event-confirm-compact p {
+  margin: 0;
+  color: #c7c3ce;
+  line-height: 1.4;
+}
+
+.event-confirm-effects,
+.event-outcome-changes {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 7px 8px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.event-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.event-primary-btn-compact,
+.event-secondary-btn-compact {
+  padding: 7px 10px;
+  border-radius: 5px;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.event-primary-btn-compact {
+  border: 1px solid var(--faction-color, #9b59b6);
+  background: var(--faction-color, #9b59b6);
+}
+
+.event-secondary-btn-compact {
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.event-outcome-compact.success {
+  border-color: rgba(74, 222, 128, 0.65);
+}
+
+.event-outcome-compact.failure {
+  border-color: rgba(248, 113, 113, 0.7);
+}
+
+.event-outcome-label,
+.event-outcome-changes .positive {
+  color: #4ade80;
+}
+
+.event-outcome-compact.failure .event-outcome-label {
+  color: #f87171;
+}
+
+.event-outcome-roll {
+  color: #f5d76e;
+}
+
+.event-outcome-compact small {
+  color: #aaa4b2;
+  line-height: 1.35;
 }
 
 .lore-details-compact {

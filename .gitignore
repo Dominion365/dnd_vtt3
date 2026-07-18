@@ -6,3 +6,12 @@ npm_output.log
 dev_server.log
 vite.log
 vite_output.log
+temp-*.json
+mapping-stats.txt
+missing_icons.json
+spell-icon-mapping-output.json
+icon-list-for-doc.md
+placement probe.txt
+verification_*.png
+tmp/
+tools/upscalers/

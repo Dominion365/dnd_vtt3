@@ -7,6 +7,7 @@
 
 import React, { memo, useState, useCallback } from 'react';
 import { FACTION_DATA, getStandingColor, getStandingLabel } from './SponsorDialogueData';
+import SponsorIcon from './SponsorIcon';
 import { 
   getAvailableInquiryEvents, 
   getFactionLore, 
@@ -196,7 +197,7 @@ const FactionInquiryPanel = memo(({
       {/* Header */}
       <div className="inquiry-header">
         <div className="faction-identity">
-          <span className="faction-icon">{faction.icon}</span>
+          <SponsorIcon faction={faction} className="faction-icon" />
           <div className="faction-info">
             <h2 className="faction-name">{faction.shortName}</h2>
             <span className="faction-theme">{faction.theme}</span>

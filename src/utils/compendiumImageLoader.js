@@ -1,3 +1,5 @@
+import { getDnDItemIcon } from '../config/itemIcons/DnDItemIconMappings';
+
 /**
  * Compendium Image Loader
  * Maps compendium items to their images with multi-source support
@@ -269,6 +271,13 @@ export const getCompendiumImageWithFallback = async (item, category) => {
     const indexImage = await getCompendiumImageFromIndex(lookupName, category);
     if (indexImage) {
       return indexImage;
+    }
+
+    // Custom Gauntlet equipment and core items can use the shared item-art map
+    // even when they do not have source-specific compendium artwork.
+    if (category === 'items') {
+      const mappedItemImage = getDnDItemIcon(lookupName);
+      if (mappedItemImage) return mappedItemImage;
     }
 
     // Try specific source if available (also without validation)

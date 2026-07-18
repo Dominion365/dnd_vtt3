@@ -11,6 +11,26 @@
   padding: 4px 0;
 }
 
+.stronghold-combat-section {
+  border-color: rgba(199, 154, 66, 0.42);
+  background: rgba(52, 40, 20, 0.2);
+}
+
+.stronghold-empower-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.stronghold-empower-actions .action-btn {
+  min-width: 0;
+  min-height: 34px;
+  padding: 4px;
+  justify-content: center;
+  font-size: calc(0.56rem * var(--hud-font-scale, 1));
+  text-align: center;
+}
+
 /* Pickup Section - Items at player position */
 .pickup-section {
   background: linear-gradient(135deg, rgba(255, 215, 0, 0.15), rgba(255, 165, 0, 0.1));
@@ -132,7 +152,7 @@
 }
 
 .quick-actions-title {
-  font-size: 0.65rem;
+  font-size: calc(0.65rem * var(--hud-font-scale, 1));
   color: var(--accent-purple);
   text-transform: uppercase;
   letter-spacing: 0.1em;
@@ -147,7 +167,7 @@
   border: 1px solid rgba(155, 89, 182, 0.4);
   border-radius: 4px;
   padding: 3px 8px;
-  font-size: 0.6rem;
+  font-size: calc(0.6rem * var(--hud-font-scale, 1));
   color: var(--text-secondary);
   cursor: pointer;
   transition: all 0.2s ease;
@@ -214,11 +234,11 @@
 }
 
 .quick-action-icon {
-  font-size: 20px;
+  font-size: calc(20px * var(--hud-font-scale, 1));
 }
 
 .quick-action-label {
-  font-size: 0.45rem;
+  font-size: calc(0.45rem * var(--hud-font-scale, 1));
   color: var(--text-muted);
   text-align: center;
   max-width: 100%;
@@ -232,7 +252,7 @@
   position: absolute;
   top: 2px;
   left: 4px;
-  font-size: 0.5rem;
+  font-size: calc(0.5rem * var(--hud-font-scale, 1));
   color: var(--text-muted);
   opacity: 0.6;
 }
@@ -261,7 +281,7 @@
 }
 
 .quick-action-assignment-text {
-  font-size: 0.5rem;
+  font-size: calc(0.5rem * var(--hud-font-scale, 1));
   color: var(--accent-purple);
   text-align: center;
   padding: 4px;
@@ -277,7 +297,7 @@
 .actions-section-title {
   display: flex;
   align-items: center;
-  font-size: 0.65rem;
+  font-size: calc(0.65rem * var(--hud-font-scale, 1));
   color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.1em;
@@ -285,19 +305,19 @@
 }
 
 .section-icon {
-  font-size: 14px;
+  font-size: calc(14px * var(--hud-font-scale, 1));
   margin-right: 4px;
 }
 
 /* Actions Grid */
 .actions-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
 }
 
 .actions-grid.compact {
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 4px;
 }
 
@@ -310,6 +330,7 @@
 
 /* Action Button */
 .action-btn {
+  min-width: 0;
   padding: 10px 8px;
   border-radius: 8px;
   background: rgba(40, 40, 60, 0.4);
@@ -321,6 +342,7 @@
   align-items: center;
   justify-content: center;
   gap: 4px;
+  overflow: hidden;
   transition: all 0.2s ease;
 }
 
@@ -344,12 +366,52 @@
 }
 
 .action-icon {
-  font-size: 20px;
+  font-size: calc(20px * var(--hud-font-scale, 1));
 }
 
 .action-name {
-  font-size: 0.6rem;
+  display: -webkit-box;
+  width: 100%;
+  max-width: 100%;
+  line-height: 1.1;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: calc(0.6rem * var(--hud-font-scale, 1));
   text-align: center;
+}
+
+.actions-grid:not(.compact) .action-btn {
+  min-height: 58px;
+  padding: 6px 4px;
+}
+
+.actions-grid:not(.compact) .action-btn.feature-btn,
+.actions-grid:not(.compact) .action-btn.spell-btn,
+.actions-grid:not(.compact) .action-btn.cantrip-btn {
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+}
+
+.actions-grid:not(.compact) .action-details {
+  width: 100%;
+  flex: 0 1 auto;
+  align-items: center;
+  text-align: center;
+}
+
+.actions-grid:not(.compact) .action-meta {
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+.actions-grid:not(.compact) .action-uses,
+.actions-grid:not(.compact) .action-type-badge {
+  margin-left: 0;
+  padding: 1px 3px;
 }
 
 /* Action details container */
@@ -364,7 +426,7 @@
 }
 
 .action-stats {
-  font-size: 0.6rem;
+  font-size: calc(0.6rem * var(--hud-font-scale, 1));
   color: var(--text-secondary);
   font-weight: 500;
 }
@@ -373,12 +435,12 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.6rem;
+  font-size: calc(0.6rem * var(--hud-font-scale, 1));
   color: var(--text-secondary);
 }
 
 .action-uses {
-  font-size: 0.6rem;
+  font-size: calc(0.6rem * var(--hud-font-scale, 1));
   color: var(--accent-purple);
   background: rgba(155, 89, 182, 0.2);
   padding: 2px 6px;
@@ -387,7 +449,7 @@
 }
 
 .action-extra {
-  font-size: 0.55rem;
+  font-size: calc(0.55rem * var(--hud-font-scale, 1));
   color: var(--text-muted);
 }
 
@@ -407,7 +469,7 @@
 }
 
 .action-btn.attack-btn .action-icon {
-  font-size: 24px;
+  font-size: calc(24px * var(--hud-font-scale, 1));
 }
 
 /* Spell button variant - with icon support */
@@ -426,7 +488,7 @@
 }
 
 .action-btn.spell-btn .action-icon {
-  font-size: 20px;
+  font-size: calc(20px * var(--hud-font-scale, 1));
 }
 
 /* Spell icon container for Actions tab - matches Spells tab styling */
@@ -457,7 +519,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 18px;
+  font-size: calc(18px * var(--hud-font-scale, 1));
 }
 
 /* Cantrip specific styling */
@@ -495,7 +557,7 @@
 }
 
 .action-btn.feature-btn .action-icon {
-  font-size: 20px;
+  font-size: calc(20px * var(--hud-font-scale, 1));
 }
 
 /* Standard action button (compact) */
@@ -504,11 +566,11 @@
 }
 
 .action-btn.standard-btn .action-icon {
-  font-size: 16px;
+  font-size: calc(16px * var(--hud-font-scale, 1));
 }
 
 .action-btn.standard-btn .action-name {
-  font-size: 0.55rem;
+  font-size: calc(0.55rem * var(--hud-font-scale, 1));
 }
 
 /* Unavailable state */
@@ -526,7 +588,7 @@
 
 /* Spell slots indicator */
 .spell-slots {
-  font-size: 0.55rem;
+  font-size: calc(0.55rem * var(--hud-font-scale, 1));
   color: var(--color-mana);
   background: rgba(74, 158, 255, 0.2);
   padding: 1px 4px;
@@ -534,7 +596,7 @@
 }
 
 .spell-tag {
-  font-size: 0.5rem;
+  font-size: calc(0.5rem * var(--hud-font-scale, 1));
   font-weight: 600;
   padding: 1px 4px;
   border-radius: 3px;
@@ -554,7 +616,7 @@
 
 .actions-section.standard-actions .actions-section-title {
   color: var(--text-muted);
-  font-size: 0.6rem;
+  font-size: calc(0.6rem * var(--hud-font-scale, 1));
 }
 
 /* End Turn Button */
@@ -565,7 +627,7 @@
   background: linear-gradient(135deg, rgba(255, 215, 0, 0.3), rgba(255, 180, 0, 0.3));
   border: 1px solid var(--accent-gold);
   color: var(--accent-gold);
-  font-size: 0.85rem;
+  font-size: calc(0.85rem * var(--hud-font-scale, 1));
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -621,7 +683,7 @@
 }
 
 .floating-quickbar-title {
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
   font-weight: 600;
   color: var(--accent-purple);
   text-transform: uppercase;
@@ -641,7 +703,7 @@
   border: 1px solid rgba(255, 100, 100, 0.4);
   border-radius: 4px;
   padding: 4px 8px;
-  font-size: 0.65rem;
+  font-size: calc(0.65rem * var(--hud-font-scale, 1));
   color: var(--text-secondary);
   cursor: pointer;
   transition: all 0.2s ease;
@@ -670,7 +732,7 @@
 }
 
 .floating-quickbar .quick-action-slot .quick-action-icon {
-  font-size: 24px;
+  font-size: calc(24px * var(--hud-font-scale, 1));
 }
 
 /* Action Selection Modal for Quick Slots - Compact, no backdrop fade */
@@ -726,7 +788,7 @@
 }
 
 .action-selection-title {
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
   font-weight: 600;
   color: var(--text-primary);
 }
@@ -736,7 +798,7 @@
   border: 1px solid rgba(255, 100, 100, 0.3);
   border-radius: 4px;
   color: var(--text-muted);
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--hud-font-scale, 1));
   cursor: pointer;
   padding: 2px 6px;
   transition: all 0.2s ease;
@@ -778,7 +840,7 @@
 }
 
 .action-selection-section-title {
-  font-size: 0.6rem;
+  font-size: calc(0.6rem * var(--hud-font-scale, 1));
   color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -818,7 +880,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 14px;
+  font-size: calc(14px * var(--hud-font-scale, 1));
 }
 
 .action-selection-item-icon img {
@@ -829,7 +891,7 @@
 }
 
 .action-selection-item-name {
-  font-size: 0.6rem;
+  font-size: calc(0.6rem * var(--hud-font-scale, 1));
   color: var(--text-primary);
   flex: 1;
   min-width: 0;
@@ -847,7 +909,7 @@
   border: 1px solid rgba(255, 100, 100, 0.3);
   border-radius: 5px;
   color: var(--text-secondary);
-  font-size: 0.65rem;
+  font-size: calc(0.65rem * var(--hud-font-scale, 1));
   cursor: pointer;
   transition: all 0.2s ease;
   text-align: center;
@@ -861,7 +923,7 @@
 /* Drag hint indicator */
 .action-selection-modal .action-selection-header::before {
   content: '⋮⋮';
-  font-size: 0.6rem;
+  font-size: calc(0.6rem * var(--hud-font-scale, 1));
   color: var(--text-muted);
   margin-right: 6px;
   opacity: 0.6;
@@ -915,11 +977,11 @@
 }
 
 .economy-icon {
-  font-size: 16px;
+  font-size: calc(16px * var(--hud-font-scale, 1));
 }
 
 .economy-label {
-  font-size: 0.6rem;
+  font-size: calc(0.6rem * var(--hud-font-scale, 1));
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -929,7 +991,7 @@
   position: absolute;
   top: 2px;
   right: 4px;
-  font-size: 10px;
+  font-size: calc(10px * var(--hud-font-scale, 1));
   color: rgba(255, 100, 100, 0.8);
 }
 
@@ -964,7 +1026,7 @@
   position: absolute;
   top: 4px;
   right: 4px;
-  font-size: 12px;
+  font-size: calc(12px * var(--hud-font-scale, 1));
   color: rgba(74, 255, 122, 0.8);
   background: rgba(0, 0, 0, 0.5);
   border-radius: 50%;
@@ -977,7 +1039,7 @@
 
 /* Action type badges */
 .action-type-badge {
-  font-size: 0.5rem;
+  font-size: calc(0.5rem * var(--hud-font-scale, 1));
   font-weight: 700;
   padding: 1px 4px;
   border-radius: 3px;
@@ -998,7 +1060,7 @@
 
 /* Section status indicator */
 .section-status {
-  font-size: 0.55rem;
+  font-size: calc(0.55rem * var(--hud-font-scale, 1));
   margin-left: 8px;
   font-weight: normal;
   text-transform: none;
@@ -1041,7 +1103,7 @@
 .end-turn-ready {
   display: inline-block;
   margin-left: 8px;
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   background: rgba(0, 0, 0, 0.3);
   padding: 2px 8px;
   border-radius: 10px;

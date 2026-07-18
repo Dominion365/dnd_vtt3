@@ -437,16 +437,16 @@ const SpellsView = ({ onPinWindow, pinnedWindows = [] }) => {
                             onError={(e) => {
                               // Fallback to school icon if primary icon fails
                               const schoolIcons = {
-                                'A': 'public/assets/icons/schools/abjuration.svg',
-                                'C': 'public/assets/icons/schools/conjuration.svg',
-                                'D': 'public/assets/icons/schools/divination.svg',
-                                'E': 'public/assets/icons/schools/enchantment.svg',
-                                'I': 'public/assets/icons/schools/illusion.svg',
-                                'N': 'public/assets/icons/schools/necromancy.svg',
-                                'T': 'public/assets/icons/schools/transmutation.svg',
-                                'V': 'public/assets/icons/schools/schools/evocation.svg'
+                                'A': '/assets/icons/schools/abjuration.svg',
+                                'C': '/assets/icons/schools/conjuration.svg',
+                                'D': '/assets/icons/schools/divination.svg',
+                                'E': '/assets/icons/schools/enchantment.svg',
+                                'I': '/assets/icons/schools/illusion.svg',
+                                'N': '/assets/icons/schools/necromancy.svg',
+                                'T': '/assets/icons/schools/transmutation.svg',
+                                'V': '/assets/icons/schools/evocation.svg'
                               };
-                              e.target.src = schoolIcons[spell.school] || 'public/assets/icons/schools/evocation.svg';
+                              e.target.src = schoolIcons[spell.school] || '/assets/icons/schools/evocation.svg';
                             }}
                           />
                         </div>

@@ -12,6 +12,7 @@ const BuildingCard = ({
   isBuilt, 
   isAvailable, 
   onClick,
+  onUpgradeClick,
   showUpgradeCost = false
 }) => {
   const building = getBuilding(buildingId);
@@ -119,7 +120,13 @@ const BuildingCard = ({
       )}
 
       {isBuilt && builtTier < maxTier && (
-        <button className="upgrade-button">
+        <button
+          className="upgrade-button"
+          onClick={(event) => {
+            event.stopPropagation();
+            onUpgradeClick?.();
+          }}
+        >
           Upgrade to Tier {builtTier + 1}
         </button>
       )}

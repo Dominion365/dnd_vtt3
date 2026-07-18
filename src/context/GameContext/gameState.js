@@ -6,6 +6,11 @@
 import { initialCharactersData, initialEnemyData } from '../../config/characters';
 import { getCoopHeroes } from '../../config/coopHeroes';
 import { createSampleFighter, migrateCharacterV1toV2 } from '../../models/PlayerCharacter';
+import { deserializeState } from '../../utils/stateSerializer';
+
+export const LIVE_SESSION_SNAPSHOT_KEY = 'frameQuestLiveSessionSnapshot';
+export const LIVE_SESSION_SNAPSHOT_VERSION = 1;
+const LIVE_SESSION_SNAPSHOT_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
 // Notification helpers for bonus application
 export const bonusApplied = (source, description) => {
@@ -204,8 +209,12 @@ export const defaultState = {
     spell: null,
     spellLevel: null,
     casterStats: null,
-    targetingMode: null
+    targetingMode: null,
+    selectedTargets: []
   },
+  lastSpellCast: null,
+  spellCharge: null,
+  pendingHitEffect: null,
   // Dice system state (3D physics-based dice rolling)
   diceState: {
     active: false,        // Is the dice box currently visible?
@@ -216,13 +225,15 @@ export const defaultState = {
     rollTrigger: 0,       // Counter to trigger new rolls with same notation
     // Enhanced dice state for Gauntlet mode
     position: 'center',   // 'center' | 'topLeft' | 'topRight' | 'bottomLeft' | 'bottomRight'
+    diceRollLocation: 'inward', // 'hud' | 'inward' | 'center'
     rollerId: null,       // Character ID of the roller (null for monsters/NPCs)
     rollerName: null,     // Name of the character rolling
     rollerToken: null,    // Token image path
     rollType: null,       // 'skill' | 'attack' | 'save' | 'damage' | 'initiative' | etc.
     rollLabel: null,      // Human-readable label (e.g., "Acrobatics Check")
-    modifier: 0,          // Bonus modifier to add to roll
-    diceColor: null,      // Dice color override (hex color)
+      modifier: 0,          // Bonus modifier to add to roll
+      diceColor: null,      // Dice color override (hex color)
+      diceTextColor: null,  // 3D dice numeral color override (hex color)
     showPopup: false,     // Show result popup after rolling
     popupDuration: 3000,  // Duration to show popup (ms)
   },
@@ -248,7 +259,7 @@ export const defaultState = {
     fogOfWarEnabled: false,
     diceSoundEnabled: true,
     use3DDice: false, // Enable 3D physics-based dice rolling
-    diceScale: 6, // Scale factor for 3D dice (1-10)
+      diceScale: 6, // Scale factor for 3D dice (2-35)
     diceTraySize: 400, // Dice tray container size in pixels (200-800)
     enableTouchKeyboard: null, // Enable global touch keyboard for text input (null = Auto)
     enableTouchGestures: true, // Enable advanced touch gestures
@@ -602,8 +613,127 @@ export const defaultState = {
   savedScenes: [] // Array of { id, name, description, mapPath, mapDataDimensions, mapWalls, doors, gridConfiguration, mapZones, characters, enemies, timestamp }
 };
 
+const normalizeRestoredLiveSession = (restoredState) => {
+  // Gauntlet fight setup and initiative overlays are component-local state and
+  // cannot be resumed safely from the middle after a page reload. Restoring
+  // only the global combat flags made the refreshed table appear to have a
+  // fight already running. Return to the rest hub instead, while preserving
+  // the party, wave, rewards, and other campaign progress.
+  const resetGauntletFight = restoredState.gauntletModeActive && (
+    restoredState.gauntletState?.step === 'active' ||
+    restoredState.combatState === 'active' ||
+    restoredState.combatState === 'rolling_initiative'
+  );
+
+  return {
+  ...defaultState,
+  ...restoredState,
+  combatState: resetGauntletFight ? 'inactive' : restoredState.combatState,
+  turnOrder: resetGauntletFight ? [] : restoredState.turnOrder,
+  currentTurnIndex: resetGauntletFight ? -1 : restoredState.currentTurnIndex,
+  turnState: resetGauntletFight ? defaultState.turnState : restoredState.turnState,
+  enemies: resetGauntletFight ? [] : restoredState.enemies,
+  rightPanel: resetGauntletFight ? {
+    ...defaultState.rightPanel,
+    ...(restoredState.rightPanel || {}),
+    combatActive: false,
+    combatants: [],
+    currentTurn: 0,
+    round: 1
+  } : restoredState.rightPanel,
+  gauntletState: resetGauntletFight ? {
+    ...defaultState.gauntletState,
+    ...(restoredState.gauntletState || {}),
+    step: 'hub',
+    spawnLayoutKey: null,
+    deployment: {
+      ...(restoredState.gauntletState?.deployment || {}),
+      active: false,
+      moved: {}
+    }
+  } : restoredState.gauntletState,
+  // Browser refresh recovery should bring the table back, not pretend the old
+  // websocket/drag/dice callbacks survived the page reload.
+  selectedChar: null,
+  highlightedEntity: null,
+  isDragging: false,
+  dragStartX: 0,
+  dragStartY: 0,
+  movementMode: defaultState.movementMode,
+  targetingMode: defaultState.targetingMode,
+  interactionMode: defaultState.interactionMode,
+  pendingMovement: null,
+  pendingAction: null,
+  spellCastingState: defaultState.spellCastingState,
+  lastSpellCast: null,
+  spellCharge: null,
+  pendingHitEffect: null,
+  actionResultPopup: null,
+  currentDiceRoll: null,
+  diceState: defaultState.diceState,
+  activeAttackAnimation: defaultState.activeAttackAnimation,
+  activeHitAnimation: defaultState.activeHitAnimation,
+  turnNotification: defaultState.turnNotification,
+  remoteDragState: {},
+  fogRecalcTrigger: 0,
+  mapPixelToGridCell: null,
+  gridCellToMapPixel: null,
+  gridCellToCanvasPixel: null,
+  canvasPixelToGridCell: null,
+  mapPixelToCanvasPixel: null,
+  networkState: {
+    ...defaultState.networkState,
+    ...(restoredState.networkState || {}),
+    connected: false,
+    connecting: false,
+    playerId: null,
+    roomCode: null,
+    roomPassword: null,
+    isHost: false,
+    players: [],
+    hostId: null,
+    serverPlayers: [],
+    connectionError: null,
+    lastPing: null
+  },
+  networkPermissions: defaultState.networkPermissions,
+  musicPlayerState: {
+    ...(restoredState.musicPlayerState || defaultState.musicPlayerState),
+    isPlaying: false,
+    audioRef: null
+  }
+  };
+};
+
+const loadLiveSessionSnapshot = () => {
+  const savedSnapshot = localStorage.getItem(LIVE_SESSION_SNAPSHOT_KEY);
+  if (!savedSnapshot) return null;
+
+  try {
+    const parsed = JSON.parse(savedSnapshot);
+    const isCurrentVersion = parsed?.version === LIVE_SESSION_SNAPSHOT_VERSION;
+    const isFresh = parsed?.savedAt && Date.now() - parsed.savedAt < LIVE_SESSION_SNAPSHOT_MAX_AGE_MS;
+    if (!isCurrentVersion || !isFresh || !parsed?.state) return null;
+
+    return normalizeRestoredLiveSession(deserializeState(parsed.state));
+  } catch (error) {
+    console.error('Failed to restore live session snapshot:', error);
+    try {
+      localStorage.removeItem(LIVE_SESSION_SNAPSHOT_KEY);
+    } catch (removeError) {
+      // Ignore localStorage cleanup errors.
+    }
+    return null;
+  }
+};
+
 // Load saved settings and merge with defaults
 export const getInitialState = () => {
+  const liveSessionState = loadLiveSessionSnapshot();
+  if (liveSessionState) {
+    return liveSessionState;
+  }
+
   const savedSettings = localStorage.getItem('neonStrikersSettings');
   const savedMap = localStorage.getItem('neonStrikersMap');
   const savedVisionSystem = localStorage.getItem('neonStrikersVisionSystem');

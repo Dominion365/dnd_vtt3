@@ -1,426 +1,385 @@
 /**
- * BuildProposalModal.jsx - Modal for proposing, contributing to, and voting on buildings
+ * Shared stronghold proposal with one contribution popup per player HUD.
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import HudPopup from '../RestPhase/HudPopup';
 import { getBuilding, getBuildingCost } from './StrongholdBuildings';
+import { getStrongholdTierRule } from './StrongholdUpgradeRules';
 import './BuildProposalModal.css';
 
-const BuildProposalModal = ({ 
+const EMPTY_CONTRIBUTION = { gold: 0, green: 0, blue: 0, red: 0 };
+const RESOURCE_TYPES = ['gold', 'green', 'blue', 'red'];
+const RESOURCE_ICONS = { gold: '💰', green: '🌿', blue: '💎', red: '🔴' };
+const HUD_CORNERS = ['topLeft', 'topRight', 'bottomLeft', 'bottomRight'];
+
+const getCharacterGold = (character) => (
+  character?.inventory?.gold || character?.inventory?.gp || character?.gold || 0
+);
+
+const sumContributions = (contributions, excludedCharacterId = null) => {
+  const totals = { ...EMPTY_CONTRIBUTION };
+  Object.entries(contributions || {}).forEach(([characterId, contribution]) => {
+    if (characterId === excludedCharacterId) return;
+    RESOURCE_TYPES.forEach(resource => {
+      totals[resource] += contribution?.[resource] || 0;
+    });
+  });
+  return totals;
+};
+
+const getHudCorner = (element, fallbackIndex) => (
+  HUD_CORNERS.find(corner => element?.classList.contains(corner)) || HUD_CORNERS[fallbackIndex] || 'bottomLeft'
+);
+
+const PlayerContributionPanel = ({
+  character,
+  contribution,
+  available,
+  costMet,
+  vote,
+  onChange,
+  onMax,
+  onReset,
+  onVote
+}) => {
+  const portrait = character.images?.token || character.tokenPath || character.image;
+  const hasContribution = RESOURCE_TYPES.some(resource => (contribution[resource] || 0) > 0);
+
+  return (
+    <div className="player-contribution-panel">
+      <div className="player-contribution-identity">
+        {portrait && <img src={portrait} alt="" />}
+        <div>
+          <strong>{character.name}</strong>
+          <span>Your pledge</span>
+        </div>
+        <button
+          type="button"
+          className="player-reset-contribution"
+          onClick={onReset}
+          disabled={!hasContribution}
+        >Reset</button>
+      </div>
+
+      <div className="player-resource-steppers">
+        {RESOURCE_TYPES.map(resource => (
+          <div key={resource} className={`player-resource-stepper ${resource}`}>
+            <div className="player-resource-label">
+              <span>{RESOURCE_ICONS[resource]}</span>
+              <small>{available[resource]} available</small>
+            </div>
+            <div className="player-stepper-controls">
+              <button
+                type="button"
+                onClick={() => onChange(resource, (contribution[resource] || 0) - 1)}
+                disabled={(contribution[resource] || 0) <= 0}
+                aria-label={`Remove one ${resource}`}
+              >−</button>
+              <strong>{contribution[resource] || 0}</strong>
+              <button
+                type="button"
+                onClick={() => onChange(resource, (contribution[resource] || 0) + 1)}
+                disabled={(contribution[resource] || 0) >= available[resource]}
+                aria-label={`Add one ${resource}`}
+              >+</button>
+              <button
+                type="button"
+                className="player-max-btn"
+                onClick={() => onMax(resource)}
+                disabled={(contribution[resource] || 0) >= available[resource]}
+              >Max</button>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className={`player-proposal-vote ${costMet ? 'ready' : ''}`}>
+        <span>{costMet ? 'Cast your vote' : 'Waiting for the required resources'}</span>
+        <div>
+          <button
+            type="button"
+            className={`yes ${vote === 'yes' ? 'active' : ''}`}
+            onClick={() => onVote('yes')}
+            disabled={!costMet}
+            aria-pressed={vote === 'yes'}
+          >Yes</button>
+          <button
+            type="button"
+            className={`no ${vote === 'no' ? 'active' : ''}`}
+            onClick={() => onVote('no')}
+            disabled={!costMet}
+            aria-pressed={vote === 'no'}
+          >No</button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const BuildProposalModal = ({
   buildingId,
+  mode = 'build',
+  currentTier = 0,
+  targetTier = 1,
   onClose,
   onPropose,
-  onContribute,
-  onVote,
-  partyGold,
   sponsorTokens,
   partyCharacterIds,
-  characters // Full character objects from GameContext
+  characters
 }) => {
   const building = getBuilding(buildingId);
-  const [phase, setPhase] = useState('contribute'); // 'contribute' | 'vote'
+  const cost = getBuildingCost(buildingId, targetTier);
   const [contributions, setContributions] = useState({});
   const [votes, setVotes] = useState({});
-  const [totalContributed, setTotalContributed] = useState({ gold: 0, green: 0, blue: 0, red: 0 });
+  const [hudAnchors, setHudAnchors] = useState({});
+  const characterIdsKey = partyCharacterIds.join('|');
 
-  const cost = getBuildingCost(buildingId);
+  const totalContributed = useMemo(() => sumContributions(contributions), [contributions]);
+  const costMet = cost && RESOURCE_TYPES.every(resource => totalContributed[resource] >= cost[resource]);
+  const allVoted = partyCharacterIds.every(characterId => votes[characterId] !== undefined);
+  const isUpgrade = mode === 'upgrade';
+  const targetTierRule = getStrongholdTierRule(buildingId, targetTier);
 
-  // Calculate total contributions
+  const getCharacterTokens = (character) => (
+    character?.inventory?.sponsorTokens || character?.sponsorTokens || sponsorTokens || EMPTY_CONTRIBUTION
+  );
+
+  useLayoutEffect(() => {
+    const refreshAnchors = () => {
+      const hudElements = [...document.querySelectorAll('.gauntlet-player-hud[data-character-id]')];
+      const nextAnchors = {};
+      partyCharacterIds.forEach(characterId => {
+        const element = hudElements.find(hud => hud.dataset.characterId === String(characterId));
+        if (element) nextAnchors[characterId] = { current: element };
+      });
+
+      setHudAnchors(previous => {
+        const unchanged = partyCharacterIds.every(characterId =>
+          previous[characterId]?.current === nextAnchors[characterId]?.current
+        );
+        return unchanged ? previous : nextAnchors;
+      });
+    };
+
+    refreshAnchors();
+    const observer = new MutationObserver(refreshAnchors);
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [characterIdsKey]);
+
   useEffect(() => {
-    const totals = { gold: 0, green: 0, blue: 0, red: 0 };
-    Object.values(contributions).forEach(c => {
-      totals.gold += c.gold || 0;
-      totals.green += c.green || 0;
-      totals.blue += c.blue || 0;
-      totals.red += c.red || 0;
-    });
-    setTotalContributed(totals);
-  }, [contributions]);
+    if (!costMet && Object.keys(votes).length > 0) setVotes({});
+  }, [costMet, votes]);
 
-  const canAfford = (resourceType, amount) => {
-    switch (resourceType) {
-      case 'gold': return partyGold >= amount;
-      case 'green': return (sponsorTokens.green || 0) >= amount;
-      case 'blue': return (sponsorTokens.blue || 0) >= amount;
-      case 'red': return (sponsorTokens.red || 0) >= amount;
-      default: return false;
-    }
-  };
+  const getAvailableResources = (characterId) => {
+    const character = characters.find(entry => entry.id === characterId);
+    const characterTokens = getCharacterTokens(character);
+    const contributedByOthers = sumContributions(contributions, characterId);
 
-  // Helper to get character's gold from inventory
-  // This checks multiple sources to handle the gold discrepancy issue
-  const getCharacterGold = (character) => {
-    if (!character) return 0;
-    
-    // Check token data first
-    const tokenGold = character?.inventory?.gold || character?.inventory?.gp || character?.gold || 0;
-    
-    // If we have access to state through props or context, check playerCharacters Map
-    // For now, we'll use the character object passed in, which should be from the correct source
-    return tokenGold;
-  };
-
-  // Helper to get character's sponsor tokens
-  const getCharacterTokens = (character) => {
-    // First check character-level tokens, then fall back to gauntlet-level tokens divided by party size
-    if (character?.sponsorTokens) {
-      return character.sponsorTokens;
-    }
-    // If no individual tokens, characters share the party pool equally for display
-    // But validation should allow contributing up to the party's total
     return {
-      green: sponsorTokens?.green || 0,
-      blue: sponsorTokens?.blue || 0,
-      red: sponsorTokens?.red || 0
+      gold: Math.max(0, Math.min(
+        getCharacterGold(character),
+        (cost?.gold || 0) - contributedByOthers.gold
+      )),
+      green: Math.max(0, Math.min(
+        characterTokens.green || 0,
+        (sponsorTokens?.green || 0) - contributedByOthers.green,
+        (cost?.green || 0) - contributedByOthers.green
+      )),
+      blue: Math.max(0, Math.min(
+        characterTokens.blue || 0,
+        (sponsorTokens?.blue || 0) - contributedByOthers.blue,
+        (cost?.blue || 0) - contributedByOthers.blue
+      )),
+      red: Math.max(0, Math.min(
+        characterTokens.red || 0,
+        (sponsorTokens?.red || 0) - contributedByOthers.red,
+        (cost?.red || 0) - contributedByOthers.red
+      ))
     };
   };
 
-  const handleContributionChange = (characterId, resourceType, amount) => {
-    const currentContribution = contributions[characterId] || { gold: 0, green: 0, blue: 0, red: 0 };
-    const character = characters.find(c => c.id === characterId);
-    
-    if (!character) return;
+  const handleContributionChange = (characterId, resource, requestedAmount) => {
+    setContributions(previous => {
+      const character = characters.find(entry => entry.id === characterId);
+      if (!character) return previous;
 
-    // Check if character can afford this contribution
-    const charGold = getCharacterGold(character);
-    const charTokens = getCharacterTokens(character);
+      const current = previous[characterId] || EMPTY_CONTRIBUTION;
+      const others = sumContributions(previous, characterId);
+      const characterTokens = getCharacterTokens(character);
+      const personalLimit = resource === 'gold'
+        ? getCharacterGold(character)
+        : (characterTokens[resource] || 0);
+      const sharedLimit = resource === 'gold'
+        ? personalLimit
+        : Math.max(0, (sponsorTokens?.[resource] || 0) - others[resource]);
+      const remainingCost = Math.max(0, (cost?.[resource] || 0) - others[resource]);
+      const nextAmount = Math.max(0, Math.min(requestedAmount, personalLimit, sharedLimit, remainingCost));
 
-    let newAmount = amount;
-    
-    // Validate against character's resources
-    if (resourceType === 'gold' && newAmount > charGold) {
-      newAmount = charGold;
-    }
-    if (resourceType === 'green' && newAmount > (charTokens.green || 0)) {
-      newAmount = charTokens.green || 0;
-    }
-    if (resourceType === 'blue' && newAmount > (charTokens.blue || 0)) {
-      newAmount = charTokens.blue || 0;
-    }
-    if (resourceType === 'red' && newAmount > (charTokens.red || 0)) {
-      newAmount = charTokens.red || 0;
-    }
-
-    setContributions({
-      ...contributions,
-      [characterId]: {
-        ...currentContribution,
-        [resourceType]: newAmount
-      }
+      if (nextAmount === (current[resource] || 0)) return previous;
+      return {
+        ...previous,
+        [characterId]: { ...current, [resource]: nextAmount }
+      };
     });
   };
 
-  const isCostMet = () => {
-    return (
-      totalContributed.gold >= cost.gold &&
-      totalContributed.green >= cost.green &&
-      totalContributed.blue >= cost.blue &&
-      totalContributed.red >= cost.red
+  const handleContributionReset = (characterId) => {
+    setContributions(previous => {
+      const current = previous[characterId];
+      if (!current || !RESOURCE_TYPES.some(resource => (current[resource] || 0) > 0)) return previous;
+
+      return {
+        ...previous,
+        [characterId]: { ...EMPTY_CONTRIBUTION }
+      };
+    });
+  };
+
+  const handleVote = (characterId, nextVote) => {
+    setVotes(previous => {
+      if (previous[characterId] !== nextVote) {
+        return { ...previous, [characterId]: nextVote };
+      }
+
+      const updated = { ...previous };
+      delete updated[characterId];
+      return updated;
+    });
+  };
+
+  const handleFinalize = () => {
+    if (!costMet || !allVoted) return;
+    const yesVotes = Object.values(votes).filter(vote => vote === 'yes').length;
+    const noVotes = Object.values(votes).filter(vote => vote === 'no').length;
+
+    const yesVotersContributed = partyCharacterIds
+      .filter(characterId => votes[characterId] === 'yes')
+      .every(characterId => RESOURCE_TYPES.some(
+        resource => (contributions[characterId]?.[resource] || 0) > 0
+      ));
+    const proposalApproved = yesVotes > noVotes || (
+      yesVotes > 0 && yesVotes === noVotes && yesVotersContributed
     );
-  };
 
-  // Token value conversion: tokens = 4 gold, gold = 1
-  const TOKEN_VALUE = 4;
-  const GOLD_VALUE = 1;
-
-  const calculateContributionValue = (contrib) => {
-    const gold = (contrib.gold || 0) * GOLD_VALUE;
-    const green = (contrib.green || 0) * TOKEN_VALUE;
-    const blue = (contrib.blue || 0) * TOKEN_VALUE;
-    const red = (contrib.red || 0) * TOKEN_VALUE;
-    return gold + green + blue + red;
-  };
-
-  const getDecidingVoter = () => {
-    const primaryResource = building.primaryResource;
-    
-    // Calculate total contribution value for each character
-    const charValues = Object.entries(contributions).map(([charId, contrib]) => ({
-      charId,
-      totalValue: calculateContributionValue(contrib),
-      primaryContribution: contrib[primaryResource] || 0,
-      contrib
-    }));
-
-    // Sort by total value (descending)
-    charValues.sort((a, b) => b.totalValue - a.totalValue);
-
-    if (charValues.length === 0) return null;
-
-    const maxValue = charValues[0].totalValue;
-    const tiedOnValue = charValues.filter(c => c.totalValue === maxValue);
-
-    // If only one has max value, they're the deciding voter
-    if (tiedOnValue.length === 1) {
-      return tiedOnValue[0].charId;
-    }
-
-    // Tie on total value - use primary resource as tiebreaker
-    tiedOnValue.sort((a, b) => b.primaryContribution - a.primaryContribution);
-    const maxPrimary = tiedOnValue[0].primaryContribution;
-    const tiedOnPrimary = tiedOnValue.filter(c => c.primaryContribution === maxPrimary);
-
-    // If only one has max primary resource contribution, they're the deciding voter
-    if (tiedOnPrimary.length === 1) {
-      return tiedOnPrimary[0].charId;
-    }
-
-    // Still tied - random selection among those tied
-    const randomIndex = Math.floor(Math.random() * tiedOnPrimary.length);
-    return tiedOnPrimary[randomIndex].charId;
-  };
-
-  const handleVoteComplete = () => {
-    const allVoted = partyCharacterIds.every(id => votes[id] !== undefined);
-    if (!allVoted) return;
-
-    const yesVotes = Object.values(votes).filter(v => v === 'yes').length;
-    const noVotes = Object.values(votes).filter(v => v === 'no').length;
-
-    // Unanimous yes
-    if (yesVotes === partyCharacterIds.length && noVotes === 0) {
-      onPropose({ buildingId, contributions, votes });
+    if (!proposalApproved) {
+      alert('The party rejected the proposal. A tied vote passes only when every Yes voter contributed.');
       onClose();
       return;
     }
 
-    // Split vote - use deciding voter
-    if (yesVotes > 0 && noVotes > 0) {
-      const decidingVoter = getDecidingVoter();
-      const decidingVote = votes[decidingVoter];
-
-      if (decidingVote === 'yes') {
-        onPropose({ buildingId, contributions, votes });
-        onClose();
-      } else {
-        // Tie/No - could implement revote here
-        alert('The vote is split. Discuss and try again.');
-        setVotes({});
-      }
-    } else {
-      onPropose({ buildingId, contributions, votes });
-      onClose();
-    }
+    onPropose({ buildingId, contributions, votes, mode, targetTier });
+    onClose();
   };
 
   if (!building || !cost) return null;
 
   return (
-    <div className="proposal-modal-overlay">
-      <div className="proposal-modal">
-        {/* Header */}
-        <div className="proposal-header">
-          <div className="building-summary">
-            <span className="building-icon">{building.icon}</span>
-            <h2 className="building-name">{building.name}</h2>
+    <>
+      <div className="proposal-modal-overlay shared-proposal-overlay">
+        <div className="proposal-modal shared-proposal-summary">
+          <div className="proposal-header">
+            <div className="building-summary">
+              <span className="building-icon">{building.icon}</span>
+              <div className="proposal-title-group">
+                <h2 className="building-name">{building.name}</h2>
+                <div className="proposal-subtitle">
+                  {isUpgrade ? `Tier ${currentTier} → ${targetTier}` : 'New stronghold construction'}
+                </div>
+              </div>
+            </div>
+            <button className="close-button" onClick={onClose} aria-label="Cancel proposal">×</button>
           </div>
-          <button className="close-button" onClick={onClose}>✕</button>
-        </div>
 
-        {/* Phase Navigation */}
-        <div className="phase-tabs">
-          <button 
-            className={`phase-tab ${phase === 'contribute' ? 'active' : ''}`}
-            onClick={() => setPhase('contribute')}
-          >
-            1. Contribute Resources
-          </button>
-          <button 
-            className={`phase-tab ${phase === 'vote' ? 'active' : ''}`}
-            onClick={() => isCostMet() && setPhase('vote')}
-            disabled={!isCostMet()}
-          >
-            2. Vote on Build
-          </button>
-        </div>
+          <div className="shared-cost-ledger">
+            {RESOURCE_TYPES.map(resource => (
+              <div key={resource} className={totalContributed[resource] >= cost[resource] ? 'met' : ''}>
+                <span>{RESOURCE_ICONS[resource]}</span>
+                <strong>{totalContributed[resource]}</strong>
+                <small>/ {cost[resource]}</small>
+              </div>
+            ))}
+          </div>
 
-        {/* Contribution Phase */}
-        {phase === 'contribute' && (
-          <div className="contribution-phase">
-            <div className="cost-display">
-              <h3>Required Cost:</h3>
-              <div className="cost-breakdown">
-                <div className="cost-item">
-                  <span className="cost-icon">💰</span>
-                  <span className="cost-value">{cost.gold} Gold</span>
-                  <span className="cost-progress">{totalContributed.gold}/{cost.gold}</span>
-                </div>
-                <div className="cost-item">
-                  <span className="cost-icon">🌿</span>
-                  <span className="cost-value">{cost.green} Green</span>
-                  <span className="cost-progress">{totalContributed.green}/{cost.green}</span>
-                </div>
-                <div className="cost-item">
-                  <span className="cost-icon">💎</span>
-                  <span className="cost-value">{cost.blue} Blue</span>
-                  <span className="cost-progress">{totalContributed.blue}/{cost.blue}</span>
-                </div>
-                <div className="cost-item">
-                  <span className="cost-icon">🔴</span>
-                  <span className="cost-value">{cost.red} Red</span>
-                  <span className="cost-progress">{totalContributed.red}/{cost.red}</span>
-                </div>
-              </div>
-              <div className={`cost-status ${isCostMet() ? 'met' : 'pending'}`}>
-                {isCostMet() ? '✓ All requirements met!' : 'Contribute more resources to proceed'}
-              </div>
+          {targetTierRule && (
+            <div className="shared-upgrade-preview">
+              <strong>{targetTierRule.name}</strong>
+              <span>{targetTierRule.summary}</span>
             </div>
+          )}
 
-            <div className="character-contributions">
-              <h3>Contributions by Character:</h3>
-              <div className="contributions-list">
-                {partyCharacterIds.map(charId => {
-                  const character = characters.find(c => c.id === charId);
-                  if (!character) return null;
+          <div className="shared-character-ledger">
+            {partyCharacterIds.map(characterId => {
+              const character = characters.find(entry => entry.id === characterId);
+              if (!character) return null;
+              const pledge = contributions[characterId] || EMPTY_CONTRIBUTION;
+              return (
+                <div key={characterId} className="shared-character-row">
+                  <strong>{character.name}</strong>
+                  <span className="shared-character-resources">
+                    {RESOURCE_TYPES.map(resource => (
+                      <span key={resource}>{RESOURCE_ICONS[resource]} {pledge[resource] || 0}</span>
+                    ))}
+                  </span>
+                  <span className={`shared-vote-status ${votes[characterId] || 'waiting'}`}>
+                    {votes[characterId] === 'yes' ? 'Yes' : votes[characterId] === 'no' ? 'No' : costMet ? 'Vote pending' : 'Contributing'}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
 
-                  const contrib = contributions[charId] || { gold: 0, green: 0, blue: 0, red: 0 };
-                  const charGold = getCharacterGold(character);
-                  const charTokens = getCharacterTokens(character);
-
-                  return (
-                    <div key={charId} className="character-contribution">
-                      <div className="char-info">
-                        <span className="char-name">{character.name}</span>
-                        <span className="char-resources">
-                          💰{charGold} 🌿{charTokens.green || 0} 💎{charTokens.blue || 0} 🔴{charTokens.red || 0}
-                        </span>
-                      </div>
-                      <div className="contribution-inputs">
-                        <div className="input-group">
-                          <span className="resource-label">💰</span>
-                          <button 
-                            className="contrib-btn minus"
-                            onClick={() => handleContributionChange(charId, 'gold', Math.max(0, (contrib.gold || 0) - 1))}
-                            disabled={(contrib.gold || 0) <= 0}
-                          >−</button>
-                          <span className="contrib-value">{contrib.gold || 0}</span>
-                          <button 
-                            className="contrib-btn plus"
-                            onClick={() => handleContributionChange(charId, 'gold', (contrib.gold || 0) + 1)}
-                            disabled={(contrib.gold || 0) >= charGold || totalContributed.gold >= cost.gold}
-                          >+</button>
-                        </div>
-                        <div className="input-group">
-                          <span className="resource-label">🌿</span>
-                          <button 
-                            className="contrib-btn minus"
-                            onClick={() => handleContributionChange(charId, 'green', Math.max(0, (contrib.green || 0) - 1))}
-                            disabled={(contrib.green || 0) <= 0}
-                          >−</button>
-                          <span className="contrib-value">{contrib.green || 0}</span>
-                          <button 
-                            className="contrib-btn plus"
-                            onClick={() => handleContributionChange(charId, 'green', (contrib.green || 0) + 1)}
-                            disabled={(contrib.green || 0) >= (charTokens.green || 0) || totalContributed.green >= cost.green}
-                          >+</button>
-                        </div>
-                        <div className="input-group">
-                          <span className="resource-label">💎</span>
-                          <button 
-                            className="contrib-btn minus"
-                            onClick={() => handleContributionChange(charId, 'blue', Math.max(0, (contrib.blue || 0) - 1))}
-                            disabled={(contrib.blue || 0) <= 0}
-                          >−</button>
-                          <span className="contrib-value">{contrib.blue || 0}</span>
-                          <button 
-                            className="contrib-btn plus"
-                            onClick={() => handleContributionChange(charId, 'blue', (contrib.blue || 0) + 1)}
-                            disabled={(contrib.blue || 0) >= (charTokens.blue || 0) || totalContributed.blue >= cost.blue}
-                          >+</button>
-                        </div>
-                        <div className="input-group">
-                          <span className="resource-label">🔴</span>
-                          <button 
-                            className="contrib-btn minus"
-                            onClick={() => handleContributionChange(charId, 'red', Math.max(0, (contrib.red || 0) - 1))}
-                            disabled={(contrib.red || 0) <= 0}
-                          >−</button>
-                          <span className="contrib-value">{contrib.red || 0}</span>
-                          <button 
-                            className="contrib-btn plus"
-                            onClick={() => handleContributionChange(charId, 'red', (contrib.red || 0) + 1)}
-                            disabled={(contrib.red || 0) >= (charTokens.red || 0) || totalContributed.red >= cost.red}
-                          >+</button>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="modal-actions">
+          <div className="shared-proposal-footer">
+            <span className={costMet ? 'ready' : ''}>
+              {costMet ? `${Object.keys(votes).length}/${partyCharacterIds.length} votes cast` : 'Waiting for contributions'}
+            </span>
+            <div>
               <button className="secondary-button" onClick={onClose}>Cancel</button>
-              <button 
-                className="primary-button"
-                disabled={!isCostMet()}
-                onClick={() => setPhase('vote')}
-              >
-                Proceed to Vote
+              <button className="primary-button" disabled={!costMet || !allVoted} onClick={handleFinalize}>
+                {isUpgrade ? 'Approve Upgrade' : 'Begin Construction'}
               </button>
             </div>
           </div>
-        )}
-
-        {/* Voting Phase */}
-        {phase === 'vote' && (
-          <div className="vote-phase">
-            <div className="vote-instructions">
-              <p>All party members must vote. If there's a tie, the player who contributed the most {building.primaryResource} tokens will decide.</p>
-            </div>
-
-            <div className="character-votes">
-              {partyCharacterIds.map(charId => {
-                const character = characters.find(c => c.id === charId);
-                if (!character) return null;
-
-                const decidingVoter = getDecidingVoter();
-                const isDeciding = charId === decidingVoter;
-
-                return (
-                  <div key={charId} className={`character-vote ${isDeciding ? 'deciding' : ''}`}>
-                    <div className="vote-char-info">
-                      <span className="char-name">{character.name}</span>
-                      {isDeciding && <span className="deciding-badge">⭐ Deciding Voter</span>}
-                    </div>
-                    <div className="vote-buttons">
-                      <button 
-                        className={`vote-button ${votes[charId] === 'yes' ? 'yes' : ''}`}
-                        onClick={() => setVotes({ ...votes, [charId]: 'yes' })}
-                      >
-                        ✓ Yes
-                      </button>
-                      <button 
-                        className={`vote-button ${votes[charId] === 'no' ? 'no' : ''}`}
-                        onClick={() => setVotes({ ...votes, [charId]: 'no' })}
-                      >
-                        ✗ No
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            <div className="vote-summary">
-              <span className="yes-count">✓ Yes: {Object.values(votes).filter(v => v === 'yes').length}</span>
-              <span className="no-count">✗ No: {Object.values(votes).filter(v => v === 'no').length}</span>
-            </div>
-
-            <div className="modal-actions">
-              <button className="secondary-button" onClick={() => setPhase('contribute')}>Back</button>
-              <button 
-                className="primary-button"
-                disabled={Object.keys(votes).length !== partyCharacterIds.length}
-                onClick={handleVoteComplete}
-              >
-                Submit Vote
-              </button>
-            </div>
-          </div>
-        )}
+        </div>
       </div>
-    </div>
+
+      {partyCharacterIds.map((characterId, index) => {
+        const character = characters.find(entry => entry.id === characterId);
+        const anchorRef = hudAnchors[characterId];
+        if (!character || !anchorRef) return null;
+        const contribution = contributions[characterId] || EMPTY_CONTRIBUTION;
+        const available = getAvailableResources(characterId);
+
+        return (
+          <HudPopup
+            key={characterId}
+            title={`${building.icon} ${isUpgrade ? 'Upgrade' : 'Build'} ${building.name}`}
+            corner={getHudCorner(anchorRef.current, index)}
+            onClose={() => {}}
+            anchorRef={anchorRef}
+            width={310}
+            className="stronghold-contribution-popup"
+            enableSounds={false}
+            followHudScale={false}
+            matchAnchorSize
+            showCloseButton={false}
+          >
+            <PlayerContributionPanel
+              character={character}
+              contribution={contribution}
+              available={available}
+              costMet={costMet}
+              vote={votes[characterId]}
+              onChange={(resource, amount) => handleContributionChange(characterId, resource, amount)}
+              onMax={resource => handleContributionChange(characterId, resource, Number.MAX_SAFE_INTEGER)}
+              onReset={() => handleContributionReset(characterId)}
+              onVote={vote => handleVote(characterId, vote)}
+            />
+          </HudPopup>
+        );
+      })}
+    </>
   );
 };
 

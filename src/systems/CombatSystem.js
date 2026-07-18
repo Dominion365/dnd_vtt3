@@ -1,6 +1,7 @@
 import { rollDice, getSkillDiceNotation, checkSuccess } from '../utils/dice';
 import sfxManager from '../utils/sfxManager';
 import { AnimationManager } from './AnimationManager';
+import { getEffectiveArmorClass } from '../utils/combatStats';
 
 export const SUCCESS_THRESHOLD = 9; // Design doc specifies 9 or higher
 export const BASE_MOVEMENT_RANGE = 4;
@@ -402,7 +403,7 @@ export class CombatSystem {
       const isFumble = (attackRoll.rolls[0] === 1);
 
       // Determine AC (simplified)
-      const targetAC = Array.isArray(target.ac) ? (target.ac[0].value || 10) : (target.ac || 10);
+      const targetAC = getEffectiveArmorClass(target, this.gameState);
 
       // Determine Hit/Miss
       let isHit = false;

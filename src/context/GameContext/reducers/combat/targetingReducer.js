@@ -20,13 +20,43 @@ export const targetingReducer = (state, action) => {
         pendingMovement: action.payload
       };
     
-    case 'CONFIRM_MOVEMENT':
+    case 'CONFIRM_MOVEMENT': {
+      const pendingMovement = state.pendingMovement;
+      const fallbackMovementDistance = pendingMovement
+        ? Math.max(
+            Math.abs(pendingMovement.toX - pendingMovement.fromX),
+            Math.abs(pendingMovement.toY - pendingMovement.fromY)
+          ) * 5
+        : 0;
+      const movementDistance = Number.isFinite(action.payload?.movementDistance)
+        ? action.payload.movementDistance
+        : fallbackMovementDistance;
+      const adventureExplorationActive = state.adventureModeActive &&
+        state.adventureState?.step === 'active' &&
+        state.combatState !== 'active' &&
+        state.combatState !== 'rolling_initiative';
+      const shouldTrackMovement = pendingMovement &&
+        movementDistance > 0 &&
+        state.turnState?.characterId === pendingMovement.characterId &&
+        (state.gauntletModeActive || adventureExplorationActive || state.combatState === 'active');
+      const nextTurnState = shouldTrackMovement
+        ? {
+            ...state.turnState,
+            movementUsed: Math.min(
+              state.turnState.movementMax ?? Number.POSITIVE_INFINITY,
+              (state.turnState.movementUsed || 0) + movementDistance
+            )
+          }
+        : state.turnState;
+
       return {
         ...state,
+        turnState: nextTurnState,
         pendingMovement: null,
         movementMode: { active: false, characterId: null },
-        actionsTakenThisTurn: state.actionsTakenThisTurn + 1
+        actionsTakenThisTurn: (state.actionsTakenThisTurn || 0) + 1
       };
+    }
     
     case 'CANCEL_PENDING_MOVEMENT':
       if (state.pendingMovement) {
@@ -132,8 +162,7 @@ export const targetingReducer = (state, action) => {
       return {
         ...state,
         movementMode: {
-          active: action.payload.active,
-          characterId: action.payload.characterId
+          ...action.payload
         }
       };
     

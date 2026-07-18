@@ -6,6 +6,8 @@
  * The arena grounds include training pits, prayer shrines, back alleys, and more.
  */
 
+import { calculateSkillModifier } from '../../../../models/PlayerCharacter';
+
 // ============================================================================
 // GROUNDS LOCATIONS
 // ============================================================================
@@ -88,7 +90,67 @@ export const OUTCOME_TYPES = {
   damage: 'damage',
   knowledge: 'knowledge',
   reputation: 'reputation',
+  restTime: 'restTime',
   nothing: 'nothing'
+};
+
+// Extra time-economy encounters. Each location gets a distinct event that can
+// return precious time or consume more of the evening when things go poorly.
+const REST_TIME_ENCOUNTERS = {
+  training_pits: [{
+    id: 'training_pits_fast_drill', name: 'The Bell-Ringer Drill', type: ENCOUNTER_TYPES.skill_challenge, weight: 9,
+    description: 'A drillmaster claims efficient footwork can win back an hour of preparation.',
+    skillCheck: { skills: ['athletics', 'acrobatics'], dc: 13 },
+    outcomes: {
+      success: { message: 'You master the compact drill and finish ahead of schedule.', effects: [{ type: 'restTime', amount: 1, reason: 'Efficient training drill' }] },
+      failure: { message: 'The punishing repetitions run long.', effects: [{ type: 'restTime', amount: -1, reason: 'Training ran long' }] }
+    }
+  }],
+  prayer_shrines: [{
+    id: 'prayer_shrines_vigil', name: 'The Keeper’s Vigil', type: ENCOUNTER_TYPES.opportunity, weight: 9,
+    description: 'A shrine keeper offers a brief rite of clarity before the lamps gutter.',
+    skillCheck: { skills: ['religion', 'insight'], dc: 12 },
+    outcomes: {
+      success: { message: 'The rite leaves your thoughts ordered and your plans swift.', effects: [{ type: 'restTime', amount: 1, reason: 'Shrine keeper’s clarity' }] },
+      failure: { message: 'The unfamiliar liturgy stretches far longer than promised.', effects: [{ type: 'restTime', amount: -1, reason: 'Lengthy shrine vigil' }] }
+    }
+  }],
+  back_alleys: [{
+    id: 'back_alleys_clockrunner', name: 'The Clockrunner', type: ENCOUNTER_TYPES.npc_meeting, weight: 9,
+    description: 'A courier sells shortcuts through the servants’ passages—for those who can tell truth from bait.',
+    skillCheck: { skills: ['insight', 'investigation'], dc: 13 },
+    outcomes: {
+      success: { message: 'The route is genuine and cuts across the whole arena.', effects: [{ type: 'restTime', amount: 1, reason: 'Clockrunner shortcut' }] },
+      failure: { message: 'The route circles back after wasting precious time.', effects: [{ type: 'restTime', amount: -1, reason: 'False Clockrunner route' }] }
+    }
+  }],
+  beast_pens: [{
+    id: 'beast_pens_loose_hound', name: 'The Loose Arena Hound', type: ENCOUNTER_TYPES.danger, weight: 8,
+    description: 'A frightened arena hound blocks the quickest route back.',
+    skillCheck: { skills: ['animal_handling', 'nature'], dc: 13 },
+    outcomes: {
+      success: { message: 'You calm it quickly and the grateful keeper shows you a shortcut.', effects: [{ type: 'restTime', amount: 1, reason: 'Beast keeper shortcut' }] },
+      failure: { message: 'Coaxing the hound back into its pen takes longer than expected.', effects: [{ type: 'restTime', amount: -1, reason: 'Loose arena hound' }] }
+    }
+  }],
+  armory_wing: [{
+    id: 'armory_wing_queue', name: 'The Quartermaster’s Queue', type: ENCOUNTER_TYPES.opportunity, weight: 9,
+    description: 'A snarled requisition line can be reorganized—if you understand the quartermaster’s system.',
+    skillCheck: { skills: ['investigation', 'history'], dc: 12 },
+    outcomes: {
+      success: { message: 'You untangle the queue and the grateful staff wave you through early.', effects: [{ type: 'restTime', amount: 1, reason: 'Reorganized armory queue' }] },
+      failure: { message: 'A missing seal sends you to the back of the line.', effects: [{ type: 'restTime', amount: -1, reason: 'Armory paperwork delay' }] }
+    }
+  }],
+  champions_gallery: [{
+    id: 'champions_gallery_echo', name: 'Echo of the Last Bell', type: ENCOUNTER_TYPES.discovery, weight: 8,
+    description: 'A spectral champion repeats a route through the old arena that no living steward remembers.',
+    skillCheck: { skills: ['history', 'arcana', 'perception'], dc: 14 },
+    outcomes: {
+      success: { message: 'You trace the forgotten route and return far ahead of the bell.', effects: [{ type: 'restTime', amount: 1, reason: 'Forgotten champion’s route' }] },
+      failure: { message: 'The echo leads you through halls that no longer connect.', effects: [{ type: 'restTime', amount: -1, reason: 'Lost in the old gallery' }] }
+    }
+  }]
 };
 
 // ============================================================================
@@ -953,6 +1015,10 @@ export const CLASS_SPECIFIC_ENCOUNTERS = {
   }
 };
 
+Object.entries(REST_TIME_ENCOUNTERS).forEach(([locationId, encounters]) => {
+  ENCOUNTERS[locationId]?.push(...encounters);
+});
+
 // ============================================================================
 // CONFIGURATION
 // ============================================================================
@@ -1004,44 +1070,73 @@ export const rollDice = (notation) => {
  */
 export const rollD20 = () => Math.floor(Math.random() * 20) + 1;
 
+const EFFECT_TARGET_LABELS = {
+  attack: 'attack rolls',
+  damage: 'damage rolls',
+  ac: 'Armor Class',
+  saves: 'saving throws',
+  all_saves: 'all saving throws',
+  all: 'all checks and rolls',
+  temp_hp: 'temporary hit points'
+};
+
+export const formatEncounterEffectDuration = (duration) => {
+  const fights = Number(duration);
+  if (!Number.isFinite(fights) || fights <= 0) return 'Permanent';
+  return fights === 1 ? 'Next fight' : `Next ${fights} fights`;
+};
+
+/** Always provide readable rules text, even for data-only effects. */
+export const getEncounterEffectDescription = (effect) => {
+  if (!effect) return 'No additional rules information is available.';
+
+  const authoredDescription = effect.description
+    || effect.item?.description
+    || effect.item?.effect
+    || effect.special;
+  if (authoredDescription) return authoredDescription;
+
+  const duration = formatEncounterEffectDuration(effect.duration).toLowerCase();
+  const target = EFFECT_TARGET_LABELS[effect.to] || effect.to?.replace?.(/_/g, ' ');
+
+  if (effect.type === 'buff') {
+    if (effect.bonus && target) {
+      return effect.to === 'temp_hp'
+        ? `Gain ${effect.bonus} temporary hit points during the ${duration}.`
+        : `Gain +${effect.bonus} to ${target} for the ${duration}.`;
+    }
+    return `A beneficial effect that lasts for the ${duration}.`;
+  }
+
+  if (effect.type === 'debuff') {
+    if (effect.penalty && target) return `Suffer ${effect.penalty} to ${target} for the ${duration}.`;
+    if (effect.crowdFavorPenalty) {
+      return `Lose ${Math.abs(effect.crowdFavorPenalty)} Crowd Favor because of this penalty.`;
+    }
+    return `A harmful effect that lasts for the ${duration}.`;
+  }
+
+  if (effect.type === 'item') {
+    const itemType = effect.item?.type?.replace?.(/_/g, ' ') || 'item';
+    return `A ${itemType} added to this character's inventory.`;
+  }
+
+  if (effect.type === 'reputation') {
+    return `Changes your standing with ${effect.faction?.replace?.(/_/g, ' ') || 'this faction'} by ${effect.amount || 0}.`;
+  }
+
+  if (effect.type === 'knowledge') {
+    return effect.hint || 'Useful knowledge learned while exploring the arena.';
+  }
+
+  return 'This result is applied immediately.';
+};
+
 /**
  * Get skill modifier from character
  */
 export const getSkillModifier = (character, skill) => {
-  const skills = character?.skills || {};
-  const skillData = skills[skill];
-  
-  if (skillData) {
-    return skillData.bonus || skillData.modifier || 0;
-  }
-  
-  const abilityMap = {
-    athletics: 'strength',
-    acrobatics: 'dexterity',
-    stealth: 'dexterity',
-    sleight_of_hand: 'dexterity',
-    arcana: 'intelligence',
-    history: 'intelligence',
-    investigation: 'intelligence',
-    nature: 'intelligence',
-    religion: 'intelligence',
-    animal_handling: 'wisdom',
-    insight: 'wisdom',
-    medicine: 'wisdom',
-    perception: 'wisdom',
-    survival: 'wisdom',
-    deception: 'charisma',
-    intimidation: 'charisma',
-    performance: 'charisma',
-    persuasion: 'charisma'
-  };
-  
-  const ability = abilityMap[skill] || 'charisma';
-  const abilityScore = character?.abilityScores?.[ability]?.base || 
-                       character?.abilities?.[ability] || 
-                       10;
-  
-  return Math.floor((abilityScore - 10) / 2);
+  return calculateSkillModifier(character, skill);
 };
 
 /**
@@ -1059,26 +1154,42 @@ export const getCharacterClass = (character) => {
  */
 export const getClassBonus = (character, skillCheck) => {
   const charClass = getCharacterClass(character);
+  const matchedAdvantageClass = skillCheck.advantage?.find(c =>
+    charClass.toLowerCase().includes(c.toLowerCase())
+  );
+  const matchedDisadvantageClass = skillCheck.disadvantage?.find(c =>
+    charClass.toLowerCase().includes(c.toLowerCase())
+  );
   
   // Check for advantage
-  const hasAdvantage = skillCheck.advantage?.some(c => 
-    charClass.toLowerCase().includes(c.toLowerCase())
-  ) || false;
+  const hasAdvantage = Boolean(matchedAdvantageClass);
   
   // Check for disadvantage
-  const hasDisadvantage = skillCheck.disadvantage?.some(c => 
-    charClass.toLowerCase().includes(c.toLowerCase())
-  ) || false;
+  const hasDisadvantage = Boolean(matchedDisadvantageClass);
   
   // Check for class bonus
   let bonus = 0;
-  if (skillCheck.classBonus?.classes?.some(c => 
+  const matchedBonusClass = skillCheck.classBonus?.classes?.find(c =>
     charClass.toLowerCase().includes(c.toLowerCase())
-  )) {
+  );
+  if (matchedBonusClass) {
     bonus = skillCheck.classBonus.bonus || 0;
   }
   
-  return { hasAdvantage, hasDisadvantage, bonus };
+  return {
+    hasAdvantage,
+    hasDisadvantage,
+    bonus,
+    advantageReason: hasAdvantage
+      ? (skillCheck.advantageReason || `Advantage: ${matchedAdvantageClass} training is especially useful in this challenge.`)
+      : null,
+    disadvantageReason: hasDisadvantage
+      ? (skillCheck.disadvantageReason || `Disadvantage: ${matchedDisadvantageClass} training is poorly suited to this challenge.`)
+      : null,
+    classBonusReason: bonus
+      ? (skillCheck.classBonus.reason || `${matchedBonusClass} challenge bonus`)
+      : null
+  };
 };
 
 /**
@@ -1113,21 +1224,29 @@ export const selectEncounter = (locationId, character, currentWave = 1) => {
 /**
  * Resolve a skill check
  */
-export const resolveSkillCheck = (character, skillCheck, chosenSkill = null) => {
+export const resolveSkillCheck = (character, skillCheck, chosenSkill = null, suppliedRolls = null) => {
   const skill = chosenSkill || skillCheck.skills[0];
-  const roll = rollD20();
   const modifier = getSkillModifier(character, skill);
-  const { hasAdvantage, hasDisadvantage, bonus } = getClassBonus(character, skillCheck);
+  const {
+    hasAdvantage,
+    hasDisadvantage,
+    bonus,
+    advantageReason,
+    disadvantageReason,
+    classBonusReason
+  } = getClassBonus(character, skillCheck);
+  const rolls = Array.isArray(suppliedRolls) ? suppliedRolls.filter(Number.isFinite) : [];
+  const roll = rolls[0] ?? rollD20();
   
   let finalRoll = roll;
   let secondRoll = null;
   
   // Handle advantage/disadvantage
   if (hasAdvantage && !hasDisadvantage) {
-    secondRoll = rollD20();
+    secondRoll = rolls[1] ?? rollD20();
     finalRoll = Math.max(roll, secondRoll);
   } else if (hasDisadvantage && !hasAdvantage) {
-    secondRoll = rollD20();
+    secondRoll = rolls[1] ?? rollD20();
     finalRoll = Math.min(roll, secondRoll);
   }
   
@@ -1136,9 +1255,9 @@ export const resolveSkillCheck = (character, skillCheck, chosenSkill = null) => 
   
   // Determine outcome
   let outcome;
-  if (roll === 20) {
+  if (finalRoll === 20) {
     outcome = 'criticalSuccess';
-  } else if (roll === 1) {
+  } else if (finalRoll === 1) {
     outcome = 'criticalFailure';
   } else if (total >= dc) {
     outcome = 'success';
@@ -1157,6 +1276,9 @@ export const resolveSkillCheck = (character, skillCheck, chosenSkill = null) => 
     skill,
     hasAdvantage,
     hasDisadvantage,
+    advantageReason,
+    disadvantageReason,
+    classBonusReason,
     outcome
   };
 };

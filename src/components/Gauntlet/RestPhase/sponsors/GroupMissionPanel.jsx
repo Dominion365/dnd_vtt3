@@ -10,6 +10,7 @@
 
 import React, { useState, memo, useCallback, useMemo } from 'react';
 import { FACTION_DATA, getStandingLabel, getStandingColor } from './SponsorDialogueData';
+import SponsorIcon from './SponsorIcon';
 import { getGroupMission, getDifficultyColor, getDifficultyLabel } from './SponsorMissionData';
 import './GroupMissionPanel.css';
 
@@ -200,7 +201,7 @@ const GroupMissionPanel = memo(({
           <h2>Party Mission</h2>
         </div>
         <div className="faction-badge">
-          <span className="faction-icon">{faction.icon}</span>
+          <SponsorIcon faction={faction} className="faction-icon" />
           <span className="faction-name">{faction.shortName}</span>
         </div>
         <button className="close-btn" onClick={onClose}>✕</button>

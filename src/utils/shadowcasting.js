@@ -1,6 +1,6 @@
 /**
- * Fog of War / Field of View Calculation using Recursive Shadowcasting.
- * Supports multiple vision sources.
+ * Grid field-of-view calculation using recursive shadowcasting.
+ * Supports multiple vision sources and returns keys in "x,y" format.
  */
 
 const OCTANTS = [
@@ -14,138 +14,79 @@ const OCTANTS = [
   { xx: 1, xy: 0, yx: 0, yy: -1 },
 ];
 
-let _visibleCells;
-let _isBlockedFn;
-let _wallData = null;
-let _mapDimensions = null;
-
-export function calculateVisibility(visionSources, isBlockedFn = null, wallData = null, mapDimensions = null, gridConfiguration = null) {
-  _visibleCells = new Set();
-  _isBlockedFn = isBlockedFn;
-  _wallData = wallData;
-  _mapDimensions = mapDimensions;
+export function calculateVisibility(visionSources, isBlockedFn = null) {
+  const visibleCells = new Set();
+  const isBlocked = isBlockedFn || (() => false);
 
   if (!visionSources || visionSources.length === 0) {
-    return _visibleCells;
+    return visibleCells;
   }
 
-  visionSources.forEach(source => {
-    const { originGridX, originGridY, visionRangeGrid } = source;
+  const setVisible = (x, y) => {
+    if (Number.isInteger(x) && Number.isInteger(y)) {
+      visibleCells.add(`${x},${y}`);
+    }
+  };
 
-    if (originGridX === undefined || originGridY === undefined) {
+  const castLight = (originX, originY, row, startSlope, endSlope, radius, transform) => {
+    if (startSlope < endSlope) return;
+
+    const radiusSq = radius * radius;
+    let nextStartSlope = startSlope;
+
+    for (let distance = row; distance <= radius; distance++) {
+      let blocked = false;
+      const deltaY = -distance;
+
+      for (let deltaX = -distance; deltaX <= 0; deltaX++) {
+        const currentX = originX + deltaX * transform.xx + deltaY * transform.xy;
+        const currentY = originY + deltaX * transform.yx + deltaY * transform.yy;
+        const leftSlope = (deltaX - 0.5) / (deltaY + 0.5);
+        const rightSlope = (deltaX + 0.5) / (deltaY - 0.5);
+
+        if (startSlope < rightSlope) continue;
+        if (endSlope > leftSlope) break;
+
+        if (deltaX * deltaX + deltaY * deltaY <= radiusSq) {
+          setVisible(currentX, currentY);
+        }
+
+        const currentBlocked = isBlocked(currentX, currentY);
+        if (blocked) {
+          if (currentBlocked) {
+            nextStartSlope = rightSlope;
+            continue;
+          }
+          blocked = false;
+          startSlope = nextStartSlope;
+        } else if (currentBlocked && distance < radius) {
+          blocked = true;
+          castLight(originX, originY, distance + 1, startSlope, leftSlope, radius, transform);
+          nextStartSlope = rightSlope;
+        }
+      }
+
+      if (blocked) break;
+    }
+  };
+
+  visionSources.forEach(source => {
+    const originX = Math.floor(source.originGridX);
+    const originY = Math.floor(source.originGridY);
+    const radius = Math.max(0, Math.floor(source.visionRangeGrid || 0));
+
+    if (!Number.isFinite(originX) || !Number.isFinite(originY)) {
       console.warn('[FOV] Vision source missing grid coordinates:', source);
       return;
     }
 
-    if (visionRangeGrid <= 0) {
-      _setVisible(originGridX, originGridY);
-      return;
-    }
+    setVisible(originX, originY);
+    if (radius === 0) return;
 
-    const rangeSq = visionRangeGrid * visionRangeGrid;
-    _setVisible(originGridX, originGridY);
-
-    for (let i = 0; i < 8; i++) {
-      _scanOctant(1, OCTANTS[i], 1.0, 0.0, originGridX, originGridY, rangeSq, mapDimensions, gridConfiguration);
-    }
+    OCTANTS.forEach(transform => {
+      castLight(originX, originY, 1, 1, 0, radius, transform);
+    });
   });
 
-  return _visibleCells;
-}
-
-
-
-function _scanOctant(depth, transform, startSlope, endSlope, originX, originY, rangeSq, mapDimensions = null, gridConfiguration = null) {
-  const { xx, xy, yx, yy } = transform;
-  let prevRowBlocked = false;
-  let newStartSlope = startSlope;
-
-  for (let col = depth; col * col <= rangeSq; col++) {
-    let processedCellInCol = false;
-
-    const minY = col * endSlope - 1e-6;
-    const maxY = col * startSlope + 1e-6;
-
-    const minRow = Math.max(0, Math.ceil(minY));
-    const maxRow = Math.floor(maxY);
-
-    if (minRow > maxRow) {
-      continue;
-    }
-
-    for (let row = maxRow; row >= minRow; row--) {
-      processedCellInCol = true;
-
-      const distSq = col * col + row * row;
-      if (distSq > rangeSq) {
-        continue;
-      }
-
-      const worldX = originX + col * xx + row * xy;
-      const worldY = originY + col * yx + row * yy;
-
-      // Check if the calculated coordinates are within grid bounds
-      // Use gridConfiguration if available, otherwise fall back to mapDimensions
-      let gridWidth, gridHeight;
-      if (gridConfiguration && gridConfiguration.gridColumns && gridConfiguration.gridRows) {
-        gridWidth = gridConfiguration.gridColumns;
-        gridHeight = gridConfiguration.gridRows;
-      } else if (mapDimensions && mapDimensions.width && mapDimensions.height) {
-        gridWidth = mapDimensions.width;
-        gridHeight = mapDimensions.height;
-      } else {
-        // If neither is available, skip the boundary check
-        gridWidth = null;
-        gridHeight = null;
-      }
-
-      const gridXInt = Math.floor(worldX);
-      const gridYInt = Math.floor(worldY);
-
-      // Reveal all cells within vision range. The renderer will handle map-edge clipping.
-      // This removes the "hidden vision wall" that was preventing tokens from seeing margins.
-      _setVisible(gridXInt, gridYInt);
-
-      // Check if cell is blocked by custom blocking function
-      // If outside the formal grid bounds, assume it's NOT blocked unless it's in the sight grid
-      const isCurrentBlocked = _isBlockedFn ? _isBlockedFn(gridXInt, gridYInt) : false;
-
-      if (isCurrentBlocked) {
-        if (!prevRowBlocked) {
-          const nextStartSlope = _getSlope(col - 0.5, row + 0.5);
-          if (nextStartSlope < newStartSlope) {
-            _scanOctant(col + 1, transform, newStartSlope, nextStartSlope, originX, originY, rangeSq, mapDimensions, gridConfiguration);
-          }
-        }
-        prevRowBlocked = true;
-        newStartSlope = _getSlope(col + 0.5, row + 0.5);
-      } else {
-        if (prevRowBlocked) {
-          newStartSlope = _getSlope(col - 0.5, row - 0.5);
-        }
-        prevRowBlocked = false;
-      }
-    }
-
-    if (prevRowBlocked) {
-      break;
-    }
-
-    if (!processedCellInCol) {
-      break;
-    }
-  }
-}
-
-function _getSlope(x, y) {
-  if (x === 0) {
-    return Infinity;
-  }
-  return y / x;
-}
-
-function _setVisible(x, y) {
-  if (Number.isInteger(x) && Number.isInteger(y)) {
-    _visibleCells.add(`${x},${y}`);
-  }
+  return visibleCells;
 }

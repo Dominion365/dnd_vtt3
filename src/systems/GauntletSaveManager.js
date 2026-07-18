@@ -345,12 +345,34 @@ export function extractGauntletSaveData(gauntletState, localGauntletState = {}) 
     merchantInventories: gauntletState.merchantInventories || {},
     merchantPreviousPurchases: gauntletState.merchantPreviousPurchases || [],
     merchantRelations: gauntletState.merchantRelations || {},
+    playerMerchantInventories: gauntletState.playerMerchantInventories || {},
+    playerHaggleResults: gauntletState.playerHaggleResults || {},
 
     // Player Storage (all characters)
     playerStorage: gauntletState.playerStorage || {},
 
+    // Stronghold / settlement expansion state
+    builtBuildings: gauntletState.builtBuildings || {},
+    buildProposals: gauntletState.buildProposals || [],
+    activeProposal: gauntletState.activeProposal || null,
+    maxBuildings: gauntletState.maxBuildings || 10,
+    battlesWonWithoutFleeing: gauntletState.battlesWonWithoutFleeing || 0,
+    completedSecretGoals: gauntletState.completedSecretGoals || [],
+    completedRestEncounters: gauntletState.completedRestEncounters || {},
+    activeBuildingEvents: gauntletState.activeBuildingEvents || [],
+    buildingRecords: gauntletState.buildingRecords || {},
+    hallOfFamePoints: gauntletState.hallOfFamePoints || {},
+    milestonesAwarded: gauntletState.milestonesAwarded || {},
+    pendingSkillPoints: gauntletState.pendingSkillPoints || {},
+    pendingAbilityPoints: gauntletState.pendingAbilityPoints || {},
+    activeSigningCeremony: gauntletState.activeSigningCeremony || null,
+
     // Rest Activities
     restActivitiesUsed: gauntletState.restActivitiesUsed || {},
+    restTime: gauntletState.restTime || {},
+    restTimeCarryover: gauntletState.restTimeCarryover || {},
+    restRecoveryFlags: gauntletState.restRecoveryFlags || {},
+    liarsDiceLobbies: gauntletState.liarsDiceLobbies || {},
     tavernEvents: gauntletState.tavernEvents || [],
 
     // Current/Next Encounter
@@ -374,6 +396,12 @@ export function extractGauntletSaveData(gauntletState, localGauntletState = {}) 
 
     // Gauntlet logs
     gauntletLogs: gauntletState.gauntletLogs || [],
+    showShop: gauntletState.showShop || false,
+    showFactionSelector: gauntletState.showFactionSelector || false,
+    selectorCharacterId: gauntletState.selectorCharacterId || null,
+    announcerMessage: gauntletState.announcerMessage || null,
+    announcerType: gauntletState.announcerType || null,
+    factionQuest: gauntletState.factionQuest || null,
 
     // Party character IDs
     partyCharacterIds: gauntletState.partyCharacterIds || []

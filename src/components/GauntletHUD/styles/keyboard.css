@@ -69,7 +69,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 14px;
+  font-size: calc(14px * var(--hud-font-scale, 1));
   letter-spacing: -2px;
   transition: all 0.2s ease;
   flex-shrink: 0;
@@ -103,7 +103,7 @@
 
 .keyboard-input-text {
   flex: 1;
-  font-size: 1rem;
+  font-size: calc(1rem * var(--hud-font-scale, 1));
   color: #fff;
   font-family: inherit;
   word-break: break-word;
@@ -131,7 +131,7 @@
   background: rgba(255, 74, 74, 0.2);
   border: 1px solid rgba(255, 74, 74, 0.4);
   color: #ff6b6b;
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -155,7 +155,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 18px;
+  font-size: calc(18px * var(--hud-font-scale, 1));
   font-weight: 300;
   transition: all 0.2s ease;
   flex-shrink: 0;
@@ -175,7 +175,7 @@
 /* Shift Indicator */
 .keyboard-shift-indicator {
   text-align: center;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
   color: var(--accent-gold, #ffd700);
   padding: 4px 12px;
   background: rgba(255, 215, 0, 0.1);
@@ -203,7 +203,7 @@
   background: rgba(60, 60, 80, 0.6);
   border: 1px solid var(--border-subtle);
   color: var(--text-primary);
-  font-size: 0.9rem;
+  font-size: calc(0.9rem * var(--hud-font-scale, 1));
   font-weight: 500;
   cursor: pointer;
   display: flex;
@@ -224,7 +224,7 @@
 
 .keyboard-key.special {
   min-width: 60px;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
   background: rgba(40, 40, 60, 0.6);
 }
 
@@ -284,7 +284,7 @@
 .touch-keyboard.compact .keyboard-key {
   min-width: 32px;
   height: 38px;
-  font-size: 0.85rem;
+  font-size: calc(0.85rem * var(--hud-font-scale, 1));
 }
 
 .touch-keyboard.compact .keyboard-key.special {
@@ -307,7 +307,7 @@
   background: rgba(60, 60, 80, 0.6);
   border: 1px solid var(--border-subtle);
   color: var(--text-primary);
-  font-size: 1rem;
+  font-size: calc(1rem * var(--hud-font-scale, 1));
   font-weight: 600;
   cursor: pointer;
   display: flex;
@@ -335,7 +335,7 @@
   flex: 1;
   padding: 12px;
   border-radius: 8px;
-  font-size: 0.85rem;
+  font-size: calc(0.85rem * var(--hud-font-scale, 1));
   font-weight: 500;
   cursor: pointer;
   transition: all 0.2s ease;

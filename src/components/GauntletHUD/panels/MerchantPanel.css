@@ -3,50 +3,161 @@
  * Styles for the Merchant panel component
  */
 
+.merchant-hud-popup {
+  --merchant-panel-bg: rgba(19, 12, 31, 0.98);
+  --merchant-panel-raised: rgba(35, 24, 52, 0.94);
+  --merchant-panel-soft: rgba(48, 33, 68, 0.72);
+  max-width: calc(100vw - 16px);
+  max-height: calc(100vh - 16px);
+  display: flex;
+  flex-direction: column;
+  background: var(--hud-bg-primary, rgba(20, 10, 35, 0.98));
+  border-color: var(--border-medium, rgba(155, 89, 182, 0.48));
+  border-radius: 8px;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.merchant-hud-popup .hud-popup-header {
+  flex: 0 0 auto;
+  min-height: 38px;
+  padding: 5px 8px 5px 12px;
+  background: linear-gradient(90deg, rgba(155, 89, 182, 0.22), rgba(20, 10, 35, 0.96));
+}
+
+.merchant-hud-popup .hud-popup-title {
+  font-size: calc(12px * var(--hud-font-scale, 1));
+  text-transform: uppercase;
+  letter-spacing: 0;
+}
+
+.merchant-hud-popup .hud-popup-close.touch-target {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  min-height: 28px;
+  border-radius: 5px;
+}
+
+.merchant-hud-popup .hud-popup-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  padding: 8px;
+  overflow: hidden;
+}
+
 .merchant-panel {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow-x: hidden;
+  color: var(--text-primary, #f4eef9);
+}
+
+.merchant-panel-dialogue {
+  gap: 0;
 }
 
 /* Merchant Selector */
-.merchant-selector {
+.merchant-hud-popup .merchant-selector {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 10px;
-  background: rgba(30, 30, 50, 0.5);
-  border-radius: 10px;
+  flex: 0 0 auto;
+  flex-direction: row;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-width: 0;
+  padding: 6px;
+  box-sizing: border-box;
+  background: var(--merchant-panel-raised);
+  border-radius: 7px;
   border: 1px solid var(--border-subtle);
 }
 
 .merchant-selector-label {
-  font-size: 0.7rem;
+  flex: 0 0 auto;
+  font-size: calc(0.58rem * var(--hud-font-scale, 1));
   color: var(--text-muted);
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0;
 }
 
-.merchant-selector-buttons {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.merchant-selector-btn {
-  display: flex;
-  flex-direction: column;
+.merchant-selector-control {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
   align-items: center;
   gap: 4px;
-  padding: 8px 12px;
-  border-radius: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 28px;
+  padding-left: 5px;
+  background: rgba(40, 40, 60, 0.52);
+  border: 1px solid var(--border-subtle);
+  border-radius: 5px;
+}
+
+.merchant-selector-control .merchant-selector-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(0.88rem * var(--hud-font-scale, 1));
+}
+
+.merchant-selector-select {
+  width: 100%;
+  min-width: 0;
+  height: 28px;
+  padding: 0 22px 0 3px;
+  border: 0;
+  border-left: 1px solid rgba(155, 89, 182, 0.2);
+  border-radius: 0 4px 4px 0;
+  outline: none;
+  background: rgba(23, 15, 36, 0.84);
+  color: var(--text-primary, #f4eef9);
+  font: inherit;
+  font-size: calc(0.68rem * var(--hud-font-scale, 1));
+  cursor: pointer;
+}
+
+.merchant-selector-select:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--accent-purple);
+}
+
+.merchant-selector-select option {
+  background: #1a1028;
+  color: #f4eef9;
+}
+
+.merchant-hud-popup .merchant-selector-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+}
+
+.merchant-hud-popup .merchant-selector-btn {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  min-height: 34px;
+  padding: 5px 7px;
+  border-radius: 6px;
   background: rgba(40, 40, 60, 0.4);
   border: 1px solid var(--border-subtle);
   color: var(--text-secondary);
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   cursor: pointer;
   transition: all 0.2s ease;
-  min-width: 70px;
 }
 
 .merchant-selector-btn:hover {
@@ -62,36 +173,53 @@
 }
 
 .merchant-selector-icon {
-  font-size: 1.5rem;
+  flex: 0 0 auto;
+  font-size: calc(1rem * var(--hud-font-scale, 1));
 }
 
 .merchant-selector-name {
   font-weight: 500;
-  font-size: 0.65rem;
+  min-width: 0;
+  font-size: calc(0.63rem * var(--hud-font-scale, 1));
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.merchant-header {
-  display: flex;
+.merchant-hud-popup .merchant-header {
+  display: grid;
+  flex: 0 0 auto;
+  grid-template-columns: 38px minmax(0, 1fr) 28px;
+  grid-template-areas: "portrait info talk";
   align-items: center;
-  gap: 12px;
-  padding: 12px;
-  background: rgba(40, 40, 60, 0.4);
-  border-radius: 10px;
+  gap: 7px;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 7px;
+  box-sizing: border-box;
+  background: var(--merchant-panel-raised);
+  border-radius: 7px;
   border: 1px solid var(--border-subtle);
   position: relative;
 }
 
 /* Talk to Merchant Button */
-.merchant-talk-btn {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  padding: 8px 14px;
-  border-radius: 8px;
+.merchant-hud-popup .merchant-talk-btn {
+  position: static;
+  grid-area: talk;
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  min-height: 28px;
+  justify-content: center;
+  padding: 0;
+  border-radius: 6px;
   background: linear-gradient(135deg, rgba(155, 89, 182, 0.3), rgba(155, 89, 182, 0.2));
   border: 1px solid var(--accent-purple);
   color: var(--accent-purple);
-  font-size: 0.75rem;
+  font-size: calc(0.8rem * var(--hud-font-scale, 1));
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -110,41 +238,49 @@
   transform: translateY(0);
 }
 
-.merchant-portrait {
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
+.merchant-hud-popup .merchant-portrait {
+  grid-area: portrait;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 7px;
+  border: 1px solid rgba(147, 112, 219, 0.4);
   background: rgba(60, 60, 80, 0.6);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 28px;
+  font-size: calc(22px * var(--hud-font-scale, 1));
 }
 
-.merchant-info {
+.merchant-hud-popup .merchant-info {
+  grid-area: info;
   flex: 1;
+  min-width: 0;
 }
 
-.merchant-name {
-  font-size: 0.9rem;
+.merchant-hud-popup .merchant-name {
+  margin: 0;
+  font-size: calc(0.78rem * var(--hud-font-scale, 1));
   font-weight: 600;
   color: var(--accent-gold);
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.merchant-quote {
-  font-size: 0.7rem;
-  color: var(--text-muted);
-  font-style: italic;
+.merchant-hud-popup .merchant-quote {
+  display: none;
 }
 
 .merchant-location {
-  font-size: 0.65rem;
+  font-size: calc(0.65rem * var(--hud-font-scale, 1));
   color: var(--accent-purple);
   margin-top: 2px;
 }
 
 .merchant-special-info {
-  font-size: 0.65rem;
+  font-size: calc(0.65rem * var(--hud-font-scale, 1));
   color: var(--color-success);
   background: rgba(74, 255, 122, 0.1);
   padding: 4px 8px;
@@ -152,19 +288,52 @@
   margin-top: 6px;
 }
 
-.merchant-tabs {
+.merchant-hud-popup .merchant-special-info {
+  max-height: 25px;
+  margin-top: 3px;
+  padding: 2px 4px;
+  font-size: calc(0.56rem * var(--hud-font-scale, 1));
+  line-height: 1.2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.merchant-hud-popup .merchant-title,
+.merchant-hud-popup .merchant-location {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.merchant-shop-controls {
+  display: grid;
+  flex: 0 0 auto;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: stretch;
+  gap: 4px;
+  min-width: 0;
+}
+
+.merchant-hud-popup .merchant-tabs {
   display: flex;
-  gap: 6px;
+  gap: 4px;
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
 }
 
 .merchant-tab {
   flex: 1;
-  padding: 8px 16px;
-  border-radius: 8px;
+  min-height: 26px;
+  padding: 2px 6px;
+  border-radius: 5px;
   background: rgba(40, 40, 60, 0.4);
   border: 1px solid var(--border-subtle);
   color: var(--text-secondary);
-  font-size: 0.8rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   font-weight: 500;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -180,26 +349,38 @@
   color: var(--accent-purple);
 }
 
-.merchant-gold-display {
+.merchant-hud-popup .merchant-gold-display {
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
+  justify-content: center;
   align-items: center;
-  padding: 8px 12px;
+  min-width: 78px;
+  min-height: 26px;
+  padding: 2px 6px;
   background: rgba(255, 215, 0, 0.1);
-  border-radius: 8px;
+  border-radius: 6px;
   border: 1px solid rgba(255, 215, 0, 0.3);
 }
 
+.merchant-gold-label {
+  font-size: calc(0.44rem * var(--hud-font-scale, 1));
+  line-height: 1;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
 .merchant-gold-value {
-  font-size: 1rem;
+  font-size: calc(0.66rem * var(--hud-font-scale, 1));
+  line-height: 1.2;
   font-weight: 700;
   color: var(--accent-gold);
+  white-space: nowrap;
 }
 
 .merchant-price-notice {
   padding: 8px 12px;
   border-radius: 8px;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
   font-weight: 600;
   text-align: center;
 }
@@ -220,17 +401,55 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-height: 250px;
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
   overflow-y: auto;
+  padding: 1px 6px 8px 1px;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(155, 89, 182, 0.72) rgba(10, 7, 18, 0.7);
 }
 
-.merchant-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px;
+.merchant-items-list::-webkit-scrollbar {
+  width: 8px;
+}
+
+.merchant-items-list::-webkit-scrollbar-track {
+  background: rgba(10, 7, 18, 0.7);
+  border: 1px solid rgba(155, 89, 182, 0.12);
+  border-radius: 4px;
+}
+
+.merchant-items-list::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(181, 126, 224, 0.85), rgba(112, 69, 151, 0.9));
+  border: 2px solid rgba(10, 7, 18, 0.7);
+  border-radius: 4px;
+}
+
+.merchant-items-list::-webkit-scrollbar-thumb:hover {
+  background: rgba(196, 144, 236, 0.95);
+}
+
+.merchant-items-list:focus-visible {
+  outline: 1px solid var(--accent-purple, #9b59b6);
+  outline-offset: 2px;
+}
+
+.merchant-hud-popup .merchant-item {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  grid-template-areas:
+    "icon details price"
+    "actions actions actions";
+  align-items: start;
+  column-gap: 7px;
+  row-gap: 6px;
+  padding: 8px;
   background: rgba(40, 40, 60, 0.3);
-  border-radius: 8px;
+  border-radius: 7px;
   border: 1px solid var(--border-subtle);
   transition: all 0.2s ease;
 }
@@ -240,7 +459,9 @@
 }
 
 .merchant-item.cannot-afford {
-  opacity: 0.5;
+  opacity: 1;
+  background: linear-gradient(90deg, rgba(78, 29, 43, 0.26), rgba(40, 40, 60, 0.34));
+  border-right-color: rgba(239, 93, 116, 0.38);
 }
 
 .merchant-item.rarity-rare {
@@ -253,7 +474,8 @@
   background: rgba(155, 89, 182, 0.1);
 }
 
-.merchant-item-icon {
+.merchant-hud-popup .merchant-item-icon {
+  grid-area: icon;
   width: 36px;
   height: 36px;
   border-radius: 6px;
@@ -261,44 +483,77 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 18px;
+  font-size: calc(18px * var(--hud-font-scale, 1));
+}
+
+.merchant-item-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
 }
 
 .merchant-item-details {
+  grid-area: details;
   flex: 1;
   min-width: 0;
 }
 
-.merchant-item-name {
-  font-size: 0.8rem;
+.merchant-hud-popup .merchant-item-name {
+  font-size: calc(0.72rem * var(--hud-font-scale, 1));
   font-weight: 500;
   display: flex;
   align-items: center;
   gap: 6px;
+  flex-wrap: wrap;
+  color: var(--text-primary, #f4eef9);
+  line-height: 1.25;
+}
+
+.merchant-item-rarity {
+  padding: 1px 5px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  font-size: calc(0.52rem * var(--hud-font-scale, 1));
+  font-weight: 700;
+  line-height: 1.3;
+  text-transform: uppercase;
 }
 
 .limited-tag {
-  font-size: 0.6rem;
+  font-size: calc(0.6rem * var(--hud-font-scale, 1));
   color: var(--accent-gold);
   background: rgba(255, 215, 0, 0.2);
   padding: 2px 6px;
   border-radius: 4px;
 }
 
-.merchant-item-desc {
-  font-size: 0.65rem;
-  color: var(--text-muted);
+.merchant-hud-popup .merchant-item-desc {
+  margin-top: 3px;
+  font-size: calc(0.62rem * var(--hud-font-scale, 1));
+  line-height: 1.35;
+  color: var(--text-secondary, #c9bfd4);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
-.merchant-item-price {
+.merchant-hud-popup .merchant-item-price {
+  grid-area: price;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   gap: 2px;
+  min-width: 48px;
+  color: var(--accent-gold, #ffd54f);
+  font-size: calc(0.68rem * var(--hud-font-scale, 1));
+  font-weight: 700;
 }
 
 .original-price {
-  font-size: 0.65rem;
+  font-size: calc(0.65rem * var(--hud-font-scale, 1));
   color: var(--text-muted);
   text-decoration: line-through;
 }
@@ -316,19 +571,42 @@
   font-weight: 600;
 }
 
-.merchant-item-actions {
-  display: flex;
+.merchant-item-shortfall {
+  font-size: calc(0.58rem * var(--hud-font-scale, 1));
+  font-weight: 600;
+  color: #ff8fa1;
+  max-width: 54px;
+  text-align: right;
+  white-space: normal;
+}
+
+.merchant-hud-popup .merchant-item-actions {
+  grid-area: actions;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 32px 32px;
   gap: 4px;
+  align-items: center;
+  justify-content: stretch;
 }
 
 .merchant-btn {
-  padding: 6px 12px;
-  border-radius: 6px;
-  font-size: 0.7rem;
+  min-height: 28px;
+  padding: 5px 9px;
+  border-radius: 5px;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   font-weight: 500;
   cursor: pointer;
   transition: all 0.2s ease;
   border: 1px solid var(--border-subtle);
+}
+
+.merchant-hud-popup .merchant-item-actions .merchant-btn {
+  min-width: 0;
+  padding: 4px 6px;
+}
+
+.merchant-hud-popup .merchant-item-actions:has(.merchant-btn.sell) {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .merchant-btn.buy {
@@ -342,8 +620,11 @@
 }
 
 .merchant-btn.buy:disabled {
-  opacity: 0.4;
+  opacity: 0.62;
   cursor: not-allowed;
+  color: #d7ccd9;
+  background: rgba(71, 61, 76, 0.55);
+  border-color: rgba(183, 167, 188, 0.28);
 }
 
 .merchant-btn.sell {
@@ -370,7 +651,7 @@
   text-align: center;
   color: var(--text-muted);
   padding: 20px;
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--hud-font-scale, 1));
 }
 
 /* Haggle Modal */
@@ -395,7 +676,7 @@
 }
 
 .haggle-title {
-  font-size: 1rem;
+  font-size: calc(1rem * var(--hud-font-scale, 1));
   font-weight: 600;
   text-align: center;
   color: var(--accent-gold);
@@ -413,7 +694,7 @@
 }
 
 .haggle-item-icon {
-  font-size: 24px;
+  font-size: calc(24px * var(--hud-font-scale, 1));
 }
 
 .haggle-item-name {
@@ -421,12 +702,12 @@
 }
 
 .haggle-item-price {
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--hud-font-scale, 1));
   color: var(--text-secondary);
 }
 
 .haggle-stats {
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--hud-font-scale, 1));
   color: var(--text-secondary);
   margin-bottom: 12px;
 }
@@ -436,7 +717,7 @@
   background: rgba(255, 170, 74, 0.15);
   border: 1px solid rgba(255, 170, 74, 0.3);
   border-radius: 8px;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
   color: var(--color-warning);
   text-align: center;
   margin-bottom: 16px;
@@ -460,7 +741,7 @@
 }
 
 .haggle-roll {
-  font-size: 0.85rem;
+  font-size: calc(0.85rem * var(--hud-font-scale, 1));
   margin-bottom: 8px;
 }
 
@@ -539,9 +820,79 @@
   cursor: not-allowed;
 }
 
+/* Flavorful reservation negotiation */
+.reservation-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10020;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: rgba(4, 2, 8, 0.72);
+  backdrop-filter: blur(3px);
+}
+
+.reservation-modal {
+  width: min(340px, calc(100vw - 24px));
+  max-height: min(620px, calc(100vh - 24px));
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 14px;
+  border: 1px solid rgba(218, 170, 74, 0.6);
+  border-radius: 10px;
+  background: linear-gradient(155deg, rgba(42, 26, 28, 0.99), rgba(19, 12, 31, 0.99));
+  color: var(--text-primary, #f4eef9);
+  box-shadow: 0 14px 45px rgba(0, 0, 0, 0.75), inset 0 0 28px rgba(218, 170, 74, 0.06);
+  scrollbar-width: thin;
+  scrollbar-color: #b47a32 rgba(10, 7, 18, 0.8);
+}
+
+.reservation-modal::-webkit-scrollbar { width: 8px; }
+.reservation-modal::-webkit-scrollbar-track { background: rgba(10, 7, 18, 0.8); }
+.reservation-modal::-webkit-scrollbar-thumb { background: linear-gradient(#d29a48, #85541f); border-radius: 5px; }
+
+.reservation-heading { display: flex; align-items: center; gap: 10px; }
+.reservation-heading div { display: flex; flex-direction: column; }
+.reservation-heading strong { color: #ffd66b; font-size: calc(0.95rem * var(--hud-font-scale, 1)); text-transform: uppercase; letter-spacing: 0.06em; }
+.reservation-heading span:not(.reservation-merchant-icon) { color: var(--text-secondary); font-size: calc(0.68rem * var(--hud-font-scale, 1)); }
+.reservation-merchant-icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: rgba(218, 170, 74, 0.13); border: 1px solid rgba(218, 170, 74, 0.42); font-size: 21px; }
+
+.reservation-modal blockquote { margin: 10px 0; padding: 8px 10px; border-left: 3px solid #b47a32; background: rgba(0, 0, 0, 0.2); color: #dcc9aa; font: italic calc(0.72rem * var(--hud-font-scale, 1)) Georgia, serif; line-height: 1.4; }
+.reservation-item-summary { display: flex; align-items: center; gap: 9px; padding: 9px; border-radius: 7px; background: rgba(255, 255, 255, 0.045); }
+.reservation-item-summary > span { font-size: 25px; }
+.reservation-item-summary div { display: flex; flex-direction: column; min-width: 0; }
+.reservation-item-summary strong { font-size: calc(0.78rem * var(--hud-font-scale, 1)); }
+.reservation-item-summary small { margin-top: 2px; color: var(--text-secondary); font-size: calc(0.61rem * var(--hud-font-scale, 1)); }
+
+.reservation-terms { margin-top: 9px; border: 1px solid rgba(218, 170, 74, 0.25); border-radius: 7px; overflow: hidden; }
+.reservation-total-row { display: flex; justify-content: space-between; gap: 8px; padding: 8px 9px; background: rgba(218, 170, 74, 0.12); color: #f1dfbc; font-size: calc(0.72rem * var(--hud-font-scale, 1)); }
+.reservation-total-row strong { color: #ffd66b; }
+.reservation-total-row strong small { color: #d0b88c; }
+.reservation-total-row.balance { padding-top: 0; color: var(--text-secondary); }
+.reservation-total-row.balance strong { color: var(--text-primary); }
+.reservation-adjustments { padding: 6px 9px; }
+.reservation-adjustments > div { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; color: var(--text-secondary); font-size: calc(0.61rem * var(--hud-font-scale, 1)); }
+.reservation-adjustments b { color: #d9c7a8; white-space: nowrap; }
+.reservation-adjustments .favorable b { color: #62e799; }
+.reservation-adjustments .unfavorable b { color: #ff8b8b; }
+
+.reservation-barter { width: 100%; margin-top: 9px; min-height: 34px; padding: 7px; border: 1px solid rgba(177, 111, 218, 0.6); border-radius: 6px; background: rgba(155, 89, 182, 0.16); color: #e2b9fb; font-weight: 700; cursor: pointer; }
+.reservation-barter:disabled { opacity: 0.55; cursor: wait; }
+.reservation-barter-result { display: flex; flex-direction: column; gap: 3px; margin-top: 9px; padding: 8px; border-radius: 6px; font-size: calc(0.65rem * var(--hud-font-scale, 1)); }
+.reservation-barter-result.success { color: #8ef0ae; background: rgba(45, 165, 91, 0.13); border: 1px solid rgba(67, 210, 117, 0.3); }
+.reservation-barter-result.failure { color: #ffaaa7; background: rgba(190, 54, 54, 0.13); border: 1px solid rgba(225, 79, 79, 0.3); }
+.reservation-error { margin-top: 7px; color: #ff9a98; font-size: calc(0.65rem * var(--hud-font-scale, 1)); text-align: center; }
+.reservation-actions { display: grid; grid-template-columns: 0.72fr 1.28fr; gap: 7px; margin-top: 10px; }
+.reservation-actions button { min-height: 36px; padding: 7px; border-radius: 6px; font-weight: 700; cursor: pointer; }
+.reservation-cancel { border: 1px solid var(--border-subtle); background: rgba(64, 56, 72, 0.55); color: var(--text-secondary); }
+.reservation-confirm { border: 1px solid rgba(224, 174, 72, 0.72); background: linear-gradient(135deg, #7c4b1c, #a66a25); color: #fff5d7; }
+.reservation-confirm:disabled { opacity: 0.45; cursor: not-allowed; }
+.reservation-credit-note { display: block; margin-top: 7px; color: var(--text-muted); font-size: calc(0.55rem * var(--hud-font-scale, 1)); line-height: 1.3; text-align: center; }
+
 /* Reserved tag in item list */
 .reserved-tag {
-  font-size: 0.6rem;
+  font-size: calc(0.6rem * var(--hud-font-scale, 1));
   color: #6495ed;
   background: rgba(100, 149, 237, 0.2);
   padding: 2px 6px;
@@ -583,7 +934,7 @@
 }
 
 .haggle-stat-breakdown {
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   color: var(--text-muted);
   text-align: center;
   margin-top: 4px;
@@ -595,7 +946,7 @@
   background: rgba(155, 89, 182, 0.1);
   border-radius: 6px;
   margin-top: 8px;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
   color: var(--accent-purple);
 }
 
@@ -612,12 +963,12 @@
   align-items: center;
   justify-content: center;
   gap: 4px;
-  font-size: 0.85rem;
+  font-size: calc(0.85rem * var(--hud-font-scale, 1));
   margin-bottom: 8px;
 }
 
 .roll-dice {
-  font-size: 1.2rem;
+  font-size: calc(1.2rem * var(--hud-font-scale, 1));
 }
 
 .roll-natural {
@@ -627,7 +978,7 @@
 
 .roll-bonus {
   color: var(--text-secondary);
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
 }
 
 .roll-equals {
@@ -636,7 +987,7 @@
 
 .roll-total {
   font-weight: 700;
-  font-size: 1rem;
+  font-size: calc(1rem * var(--hud-font-scale, 1));
   padding: 2px 8px;
   background: rgba(60, 60, 80, 0.4);
   border-radius: 4px;
@@ -653,14 +1004,14 @@
 }
 
 .roll-vs {
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
   color: var(--text-muted);
 }
 
 .crit-banner {
   color: var(--accent-gold);
   font-weight: 700;
-  font-size: 1rem;
+  font-size: calc(1rem * var(--hud-font-scale, 1));
   margin: 8px 0;
   animation: crit-glow 0.5s ease-in-out infinite alternate;
 }
@@ -673,7 +1024,7 @@
 .fumble-banner {
   color: var(--color-health);
   font-weight: 700;
-  font-size: 1rem;
+  font-size: calc(1rem * var(--hud-font-scale, 1));
   margin: 8px 0;
 }
 
@@ -690,7 +1041,7 @@
 
 /* Merchant title */
 .merchant-title {
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   color: var(--text-muted);
   font-style: italic;
 }
@@ -704,7 +1055,7 @@
 }
 
 .skill-bonus {
-  font-size: 0.6rem;
+  font-size: calc(0.6rem * var(--hud-font-scale, 1));
   color: var(--color-success);
   background: rgba(74, 255, 122, 0.1);
   padding: 2px 4px;
@@ -713,7 +1064,7 @@
 
 /* Item favor bonus */
 .merchant-item-favor {
-  font-size: 0.6rem;
+  font-size: calc(0.6rem * var(--hud-font-scale, 1));
   color: var(--accent-purple);
   margin-top: 2px;
 }
@@ -747,7 +1098,7 @@
 
 /* DC rarity indicator */
 .haggle-stat-value .dc-rarity {
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   font-weight: 400;
   color: var(--text-muted);
   margin-left: 4px;
@@ -763,7 +1114,7 @@
 }
 
 .haggle-bonus-breakdown .bonus-header {
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
   color: var(--text-muted);
   margin-bottom: 8px;
   font-weight: 500;
@@ -774,7 +1125,7 @@
   justify-content: space-between;
   align-items: center;
   padding: 4px 0;
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--hud-font-scale, 1));
 }
 
 .haggle-bonus-breakdown .bonus-label {
@@ -801,14 +1152,14 @@
 
 .haggle-bonus-breakdown .bonus-row.total .bonus-value {
   color: var(--accent-gold);
-  font-size: 1rem;
+  font-size: calc(1rem * var(--hud-font-scale, 1));
 }
 
 /* Storage Feedback Message */
 .storage-message {
   padding: 10px 14px;
   border-radius: 8px;
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--hud-font-scale, 1));
   font-weight: 600;
   text-align: center;
   animation: storageFadeInOut 2s ease-in-out forwards;
@@ -855,7 +1206,7 @@
 .merchant-cannot-shop-notice {
   padding: 12px 14px;
   border-radius: 8px;
-  font-size: 0.85rem;
+  font-size: calc(0.85rem * var(--hud-font-scale, 1));
   font-weight: 600;
   text-align: center;
   background: rgba(255, 74, 74, 0.2);
@@ -883,18 +1234,18 @@
 }
 
 .cannot-shop-icon {
-  font-size: 2.5rem;
+  font-size: calc(2.5rem * var(--hud-font-scale, 1));
   opacity: 0.7;
 }
 
 .cannot-shop-text {
-  font-size: 0.9rem;
+  font-size: calc(0.9rem * var(--hud-font-scale, 1));
   color: var(--color-health);
   font-weight: 500;
 }
 
 .cannot-shop-hint {
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
   color: var(--text-muted);
   font-style: italic;
 }
@@ -909,7 +1260,7 @@
 .cannot-shop-banner {
   color: var(--color-health);
   font-weight: 700;
-  font-size: 0.9rem;
+  font-size: calc(0.9rem * var(--hud-font-scale, 1));
   margin: 8px 0;
   padding: 6px 12px;
   background: rgba(255, 74, 74, 0.2);

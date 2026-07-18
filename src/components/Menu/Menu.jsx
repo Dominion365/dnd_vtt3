@@ -8,7 +8,7 @@ import { useDragScroll } from '../../hooks/useDragScroll';
 import sfxManager from '../../utils/sfxManager';
 import DummyTokenConfig from '../DummyToken/DummyTokenConfig';
 import { createLevel10Fighter, createSampleFighter } from '../../models/PlayerCharacter';
-import { getSaves, saveGame, deleteSave, prepareLoadState } from '../../utils/saveSystem';
+import { getSaves, saveGame, deleteSave, prepareLoadState, prepareModeLoadData } from '../../utils/saveSystem';
 import NetworkMenu from './NetworkMenu';
 import MenuTabs from './MenuTabs';
 import MenuTabContent from './MenuTabContent';
@@ -47,7 +47,12 @@ const availableMaps = [
   // Other Maps
   { name: 'The Sigil Sanctum - Ruined First Floor', value: 'sigil-sanctum-ruined-first-floor', hasWalls: true, hasSound: true },
   // Campaign Maps
-  { name: 'Demo Village - City Fortress', value: 'campaign/demo_village/village/city1-fortress', hasWalls: false, hasSound: false }
+  { name: 'Oakhaven Village - 3D Fortress', value: 'campaign/demo_village/village/oakhaven-3d-roofed-gameplay', hasWalls: false, hasSound: false },
+  { name: 'Demo Village - City Fortress', value: 'campaign/demo_village/village/city1-fortress', hasWalls: false, hasSound: false },
+  { name: 'Whispering Woods - Old Trail Camp', value: 'campaign/demo_village/whispering_woods/whispering-woods-old-trail-camp', hasWalls: false, hasSound: false },
+  { name: 'Whispering Woods - Moonwell Ruins', value: 'campaign/demo_village/whispering_woods/whispering-woods-moonwell-ruins', hasWalls: false, hasSound: false },
+  { name: 'Mountain Pass Cave - Covered', value: 'campaign/demo_village/mountain_pass/mountain-pass-cave-covered', hasWalls: false, hasSound: false },
+  { name: 'Mountain Pass Cave - Roofless', value: 'campaign/demo_village/mountain_pass/mountain-pass-cave-roofless', hasWalls: false, hasSound: false }
 ];
 
 const Menu = () => {
@@ -63,7 +68,7 @@ const Menu = () => {
     resetHudPositions,
     toggleMenu,
     toggleMusicWidget,
-    startDemoMode,
+    enterVirtualTabletop,
     endDemoMode,
     startGauntletMode,
     endGauntletMode,
@@ -283,7 +288,9 @@ const Menu = () => {
         };
       }
 
-      saveGame(saveName || undefined, stateToSave, screenshot);
+      saveGame(saveName || undefined, stateToSave, screenshot, {
+        gauntletContextState: state.gauntletModeActive && gauntletContext ? gauntletContext.state : null
+      });
       setCurrentView('tabs');
       alert('Game Saved Successfully!');
     } catch (e) {
@@ -298,20 +305,21 @@ const Menu = () => {
     if (window.confirm(`Load "${save.metadata.name}"? Unsaved progress will be lost.`)) {
       try {
         const hydratedState = prepareLoadState(save);
+        const modeLoadData = prepareModeLoadData(save);
 
-        // If this is a Gauntlet mode save, we need to restore GauntletContext state too
+        // If this is a Gauntlet mode save, restore the dedicated GauntletContext too.
         if (hydratedState.gauntletModeActive && gauntletContext) {
-          // Build gauntlet restore data from the saved gauntletState
-          const gauntletState = hydratedState.gauntletState || {};
+          const savedGauntletContext = modeLoadData.gauntletContextState;
+          const gauntletState = savedGauntletContext || hydratedState.gauntletState || {};
 
-          // Create a save data format that RESTORE_GAUNTLET_STATE expects
           const gauntletSaveData = {
             gauntlet: {
-              phase: gauntletState.step || 'hub', // Map step to phase
+              ...gauntletState,
+              phase: gauntletState.phase || gauntletState.step || 'hub',
               wave: gauntletState.wave || 1,
               partyGold: gauntletState.partyGold || 50,
               sponsorTokens: gauntletState.sponsorTokens || 0,
-              crowdFavor: gauntletState.favor || 50,
+              crowdFavor: gauntletState.crowdFavor || gauntletState.favor || 50,
               selectedModifiers: gauntletState.selectedModifiers || [],
               rewardMultiplier: gauntletState.rewardMultiplier || 1.0,
               factionStandings: gauntletState.factionStandings || {},
@@ -320,11 +328,13 @@ const Menu = () => {
               playerMissions: gauntletState.playerMissions || {},
               activeSponsor: gauntletState.activeSponsor || null,
               sponsorBoons: gauntletState.sponsorBoons || [],
-              secretGoals: gauntletState.goals || {},
+              secretGoals: gauntletState.secretGoals || gauntletState.goals || {},
               merchantInventories: gauntletState.merchantInventories || {},
               merchantPreviousPurchases: gauntletState.merchantPreviousPurchases || [],
               merchantRelations: gauntletState.merchantRelations || {},
               playerStorage: gauntletState.playerStorage || {},
+              playerMerchantInventories: gauntletState.playerMerchantInventories || {},
+              playerHaggleResults: gauntletState.playerHaggleResults || {},
               restActivitiesUsed: gauntletState.restActivitiesUsed || {},
               tavernEvents: gauntletState.tavernEvents || [],
               shopInventory: gauntletState.shopInventory || [],
@@ -332,9 +342,30 @@ const Menu = () => {
               completedEncounters: gauntletState.completedEncounters || [],
               lastEncounterResult: gauntletState.lastEncounterResult || null,
               gauntletLogs: gauntletState.gauntletLogs || [],
-              partyCharacterIds: gauntletState.partyCharacterIds || []
+              partyCharacterIds: gauntletState.partyCharacterIds || [],
+              builtBuildings: gauntletState.builtBuildings || {},
+              buildProposals: gauntletState.buildProposals || [],
+              activeProposal: gauntletState.activeProposal || null,
+              maxBuildings: gauntletState.maxBuildings || 10,
+              battlesWonWithoutFleeing: gauntletState.battlesWonWithoutFleeing || 0,
+              completedSecretGoals: gauntletState.completedSecretGoals || [],
+              completedRestEncounters: gauntletState.completedRestEncounters || {},
+              activeBuildingEvents: gauntletState.activeBuildingEvents || [],
+              buildingRecords: gauntletState.buildingRecords || {},
+              hallOfFamePoints: gauntletState.hallOfFamePoints || {},
+              milestonesAwarded: gauntletState.milestonesAwarded || {},
+              pendingSkillPoints: gauntletState.pendingSkillPoints || gauntletState.pendingSkillPointAwards || {},
+              pendingAbilityPoints: gauntletState.pendingAbilityPoints || gauntletState.pendingAbilityPointAwards || {},
+              activeSigningCeremony: gauntletState.activeSigningCeremony || gauntletState.signingCeremony || null,
+              liarsDiceLobbies: gauntletState.liarsDiceLobbies || {},
+              showShop: gauntletState.showShop || false,
+              showFactionSelector: gauntletState.showFactionSelector || false,
+              selectorCharacterId: gauntletState.selectorCharacterId || null,
+              announcerMessage: gauntletState.announcerMessage || null,
+              announcerType: gauntletState.announcerType || null,
+              factionQuest: gauntletState.factionQuest || undefined
             },
-            playTime: gauntletState.playTime || 0
+            playTime: gauntletState.playTimeSeconds || gauntletState.playTime || 0
           };
 
           // Dispatch restore to GauntletContext
@@ -443,7 +474,7 @@ const Menu = () => {
           saves={saves}
           loadingSave={loadingSave}
           handleDeleteSave={handleDeleteSave}
-          startDemoMode={startDemoMode}
+          enterVirtualTabletop={enterVirtualTabletop}
           startGauntletMode={startGauntletMode}
           startAdventureMode={startAdventureMode}
           gauntletContext={gauntletContext}
@@ -530,9 +561,23 @@ const Menu = () => {
                     <div style={{ fontSize: '0.85em', marginTop: '3px' }}>
                       Party: {save.metadata.gauntletInfo.partyCharacterNames?.join(', ') || 'No party'}
                     </div>
+                    {save.metadata.gauntletInfo.builtBuildingCount !== undefined && (
+                      <div style={{ fontSize: '0.85em', marginTop: '3px' }}>
+                        Settlement: {save.metadata.gauntletInfo.builtBuildingCount} buildings
+                      </div>
+                    )}
+                  </>
+                ) : save.metadata.isAdventureMode && save.metadata.adventureInfo ? (
+                  <>
+                    <div style={{ color: '#ffa000', fontWeight: 'bold' }}>Adventure Mode</div>
+                    <div>{save.metadata.adventureInfo.phaseDescription}</div>
+                    <div>Map: {save.metadata.mapName}</div>
                   </>
                 ) : (
                   <>
+                    <div style={{ color: '#7dd3fc', fontWeight: 'bold' }}>
+                      {save.metadata.gameModeLabel || 'Normal VTT'}
+                    </div>
                     <div>Map: {save.metadata.mapName}</div>
                     <div>Characters: {save.metadata.characterCount}</div>
                   </>

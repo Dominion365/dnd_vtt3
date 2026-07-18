@@ -12,7 +12,27 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
-  min-height: 350px;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-x: hidden;
+}
+
+.barfight-minigame *,
+.barfight-minigame *::before,
+.barfight-minigame *::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.barfight-minigame h3,
+.barfight-minigame h4,
+.barfight-minigame p,
+.barfight-minigame span,
+.barfight-minigame button {
+  overflow-wrap: anywhere;
 }
 
 /* ============================================================================
@@ -46,7 +66,8 @@
   flex-direction: column;
   align-items: center;
   gap: 20px;
-  padding: 16px;
+  width: 100%;
+  padding: 10px;
 }
 
 .initiation-info {
@@ -88,13 +109,15 @@
 
 .initiation-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
   width: 100%;
   max-width: 280px;
 }
 
 .cancel-btn {
-  flex: 1;
+  flex: 1 1 78px;
+  min-width: 0;
   padding: 12px;
   background: rgba(100, 80, 120, 0.3);
   border: 1px solid rgba(147, 112, 219, 0.3);
@@ -103,6 +126,8 @@
   font-size: 13px;
   cursor: pointer;
   transition: all 0.2s ease;
+  white-space: normal;
+  line-height: 1.2;
 }
 
 .cancel-btn:hover {
@@ -110,7 +135,8 @@
 }
 
 .fight-btn {
-  flex: 1.5;
+  flex: 1 1 94px;
+  min-width: 0;
   padding: 12px;
   background: linear-gradient(135deg, rgba(239, 68, 68, 0.4), rgba(185, 28, 28, 0.4));
   border: 1px solid rgba(239, 68, 68, 0.5);
@@ -120,6 +146,8 @@
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
+  white-space: normal;
+  line-height: 1.2;
 }
 
 .fight-btn:hover {
@@ -137,6 +165,8 @@
 }
 
 .roll-display {
+  width: 100%;
+  max-width: 100%;
   padding: 8px 12px;
   background: rgba(0, 0, 0, 0.3);
   border-radius: 6px;
@@ -144,6 +174,8 @@
   font-size: 14px;
   color: #ffd700;
   margin-bottom: 8px;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 /* ============================================================================
@@ -180,7 +212,8 @@
   flex-direction: column;
   align-items: center;
   gap: 16px;
-  padding: 16px;
+  width: 100%;
+  padding: 10px;
 }
 
 .initiation-success .roll-display {
@@ -194,12 +227,13 @@
    ============================================================================ */
 
 .opponent-card {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 16px;
+  gap: 10px;
   width: 100%;
   max-width: 300px;
-  padding: 16px;
+  padding: 10px;
   background: rgba(30, 20, 50, 0.7);
   border-radius: 12px;
   position: relative;
@@ -221,12 +255,13 @@
 }
 
 .opponent-avatar {
-  font-size: 48px;
+  font-size: 38px;
   flex-shrink: 0;
 }
 
 .opponent-info {
   flex: 1;
+  min-width: 0;
 }
 
 .opponent-info h4 {
@@ -300,6 +335,7 @@
 
 .opponent-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
   width: 100%;
   max-width: 300px;
@@ -314,11 +350,14 @@
   flex-direction: column;
   align-items: center;
   gap: 16px;
-  padding: 16px;
+  width: 100%;
+  padding: 10px;
 }
 
 .score-display {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 16px;
   margin-top: 8px;
 }
@@ -408,7 +447,8 @@
 }
 
 .round-rolls {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   justify-content: space-between;
   gap: 8px;
@@ -462,7 +502,8 @@
   flex-direction: column;
   align-items: center;
   gap: 16px;
-  padding: 24px;
+  width: 100%;
+  padding: 14px 10px;
   text-align: center;
   animation: resultFadeIn 0.4s ease;
 }
@@ -571,6 +612,7 @@
   padding: 10px 16px;
   border-radius: 8px;
   font-size: 14px;
+  max-width: 100%;
 }
 
 .reward-item.favor.positive {
@@ -615,26 +657,66 @@
 
 .reward-value {
   font-weight: 600;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 260px) {
+  .barfight-minigame .phase-header h3 {
+    font-size: 16px;
+  }
+
+  .barfight-minigame .opponent-card {
+    grid-template-columns: 34px minmax(0, 1fr);
+    gap: 8px;
+    padding: 8px;
+  }
+
+  .barfight-minigame .opponent-avatar {
+    font-size: 30px;
+  }
+
+  .barfight-minigame .round-result {
+    padding: 8px;
+  }
+
+  .barfight-minigame .roll-side .roll-value {
+    font-size: 11px;
+  }
 }
 
 /* ============================================================================
    CLOSE BUTTON
    ============================================================================ */
 
-.close-btn {
+.barfight-minigame .barfight-done-btn {
   margin-top: 8px;
-  padding: 12px 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 96px;
+  max-width: 100%;
+  min-height: 38px;
+  height: auto;
+  padding: 9px 20px;
   background: linear-gradient(135deg, rgba(147, 112, 219, 0.5), rgba(124, 58, 237, 0.5));
   border: 1px solid rgba(147, 112, 219, 0.6);
   border-radius: 8px;
   color: #fff;
   font-size: 14px;
   font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
-.close-btn:hover {
+.barfight-minigame .barfight-done-btn:hover {
   background: linear-gradient(135deg, rgba(167, 132, 239, 0.6), rgba(144, 78, 255, 0.6));
   transform: translateY(-1px);
 }

@@ -1,6 +1,6 @@
 /**
  * Draw morphed map regions for building entry zones
- * Includes: morph image, grid overlay, and fade transition support
+ * Includes: morph image and fade transition support
  * @param {CanvasRenderingContext2D} ctx - Canvas context
  * @param {Object} state - Game state
  * @param {Object} loadedMorphMaps - Cached morphed map images
@@ -25,7 +25,6 @@ export const drawMorphedMapRegions = (ctx, state, loadedMorphMaps, morphTransiti
     const offsetY = gc.gridOffsetY || 0;
     const scaleX = gc.scaleFactorX || 1;
     const scaleY = gc.scaleFactorY || 1;
-    const gridCellSize = gc.gridCellSize || 50;
 
     ctx.save();
     ctx.translate(panOffsetX, panOffsetY);
@@ -69,46 +68,8 @@ export const drawMorphedMapRegions = (ctx, state, loadedMorphMaps, morphTransiti
         const renderedH = scaleY * (gc.mapPixelHeight || 1080);
         ctx.drawImage(morphMap, offsetX, offsetY, renderedW, renderedH);
 
-        // Draw grid lines over the morph region (same grid as the base map)
-        if (state.settings?.showGrid !== false) {
-            drawGridOverMorph(ctx, gridCellSize, offsetX, offsetY, minX, minY, clipW, clipH, opacity);
-        }
-
         ctx.restore();
     });
 
     ctx.restore();
 };
-
-/**
- * Draw grid lines within the morph clip region
- * Matches the base map's grid exactly
- */
-function drawGridOverMorph(ctx, gridCellSize, gridOffsetX, gridOffsetY, clipX, clipY, clipW, clipH, opacity) {
-    ctx.strokeStyle = `rgba(255, 255, 255, ${0.15 * opacity})`;
-    ctx.lineWidth = 0.5;
-
-    // Calculate grid start positions aligned to the base grid
-    const startCol = Math.floor((clipX - gridOffsetX) / gridCellSize);
-    const endCol = Math.ceil((clipX + clipW - gridOffsetX) / gridCellSize);
-    const startRow = Math.floor((clipY - gridOffsetY) / gridCellSize);
-    const endRow = Math.ceil((clipY + clipH - gridOffsetY) / gridCellSize);
-
-    ctx.beginPath();
-
-    // Vertical lines
-    for (let col = startCol; col <= endCol; col++) {
-        const x = gridOffsetX + col * gridCellSize;
-        ctx.moveTo(x, clipY);
-        ctx.lineTo(x, clipY + clipH);
-    }
-
-    // Horizontal lines
-    for (let row = startRow; row <= endRow; row++) {
-        const y = gridOffsetY + row * gridCellSize;
-        ctx.moveTo(clipX, y);
-        ctx.lineTo(clipX + clipW, y);
-    }
-
-    ctx.stroke();
-}

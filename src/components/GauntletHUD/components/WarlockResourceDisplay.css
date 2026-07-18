@@ -66,7 +66,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
+  font-size: calc(12px * var(--hud-font-scale, 1));
   font-weight: bold;
   color: #e6ccff;
   margin-bottom: 4px;
@@ -82,7 +82,7 @@
 }
 
 .resource-icon {
-  font-size: 16px;
+  font-size: calc(16px * var(--hud-font-scale, 1));
 }
 
 .resource-label {
@@ -96,7 +96,7 @@
   background: rgba(148, 0, 211, 0.5);
   padding: 2px 8px;
   border-radius: 10px;
-  font-size: 11px;
+  font-size: calc(11px * var(--hud-font-scale, 1));
   color: #e6b3ff;
   font-weight: bold;
 }
@@ -105,7 +105,7 @@
   background: rgba(100, 0, 150, 0.4);
   padding: 2px 8px;
   border-radius: 10px;
-  font-size: 10px;
+  font-size: calc(10px * var(--hud-font-scale, 1));
   color: #d8b4fe;
 }
 
@@ -113,7 +113,7 @@
   background: rgba(148, 0, 211, 0.3);
   padding: 2px 8px;
   border-radius: 10px;
-  font-size: 11px;
+  font-size: calc(11px * var(--hud-font-scale, 1));
   color: #d8b4fe;
 }
 
@@ -121,7 +121,7 @@
   background: rgba(100, 100, 100, 0.4);
   padding: 2px 8px;
   border-radius: 10px;
-  font-size: 10px;
+  font-size: calc(10px * var(--hud-font-scale, 1));
   color: #aaa;
   font-style: italic;
 }
@@ -130,12 +130,12 @@
   background: rgba(255, 165, 0, 0.3);
   padding: 2px 6px;
   border-radius: 10px;
-  font-size: 9px;
+  font-size: calc(9px * var(--hud-font-scale, 1));
   color: #ffa500;
 }
 
 .expand-icon {
-  font-size: 10px;
+  font-size: calc(10px * var(--hud-font-scale, 1));
   color: #aaa;
   margin-left: auto;
 }
@@ -182,7 +182,7 @@
   padding: 4px 8px;
   background: rgba(0, 0, 0, 0.2);
   border-radius: 4px;
-  font-size: 10px;
+  font-size: calc(10px * var(--hud-font-scale, 1));
 }
 
 .reset-info {
@@ -211,7 +211,7 @@
 }
 
 .damage-formula {
-  font-size: 14px;
+  font-size: calc(14px * var(--hud-font-scale, 1));
   font-weight: bold;
   color: #00ff88;
   text-align: center;
@@ -226,7 +226,7 @@
 }
 
 .invocation-tag {
-  font-size: 9px;
+  font-size: calc(9px * var(--hud-font-scale, 1));
   padding: 2px 6px;
   border-radius: 4px;
   font-weight: bold;
@@ -274,7 +274,7 @@
   border-radius: 6px;
   color: #00ff88;
   font-weight: bold;
-  font-size: 12px;
+  font-size: calc(12px * var(--hud-font-scale, 1));
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -286,7 +286,7 @@
 }
 
 .eldritch-blast-btn .btn-icon {
-  font-size: 18px;
+  font-size: calc(18px * var(--hud-font-scale, 1));
 }
 
 /* ========================================
@@ -320,12 +320,12 @@
 }
 
 .hex-ability {
-  font-size: 11px;
+  font-size: calc(11px * var(--hud-font-scale, 1));
   color: #cc66cc;
 }
 
 .hex-damage {
-  font-size: 12px;
+  font-size: calc(12px * var(--hud-font-scale, 1));
   font-weight: bold;
   color: #9933ff;
 }
@@ -337,7 +337,7 @@
   border: 1px solid rgba(200, 0, 200, 0.5);
   border-radius: 4px;
   color: #cc99cc;
-  font-size: 11px;
+  font-size: calc(11px * var(--hud-font-scale, 1));
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -363,7 +363,7 @@
   padding: 4px 8px;
   background: rgba(0, 0, 0, 0.2);
   border-radius: 4px;
-  font-size: 10px;
+  font-size: calc(10px * var(--hud-font-scale, 1));
 }
 
 .restore-info {
@@ -387,7 +387,7 @@
   border-radius: 6px;
   color: #e6b3ff;
   font-weight: bold;
-  font-size: 11px;
+  font-size: calc(11px * var(--hud-font-scale, 1));
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -422,7 +422,7 @@
   padding: 4px 8px;
   background: rgba(100, 0, 150, 0.2);
   border-radius: 4px;
-  font-size: 10px;
+  font-size: calc(10px * var(--hud-font-scale, 1));
   color: #d8b4fe;
 }
 
@@ -467,7 +467,7 @@
 }
 
 .arcanum-level {
-  font-size: 12px;
+  font-size: calc(12px * var(--hud-font-scale, 1));
   font-weight: bold;
   color: #ba55d3;
   background: rgba(148, 0, 211, 0.3);
@@ -479,12 +479,12 @@
 
 .arcanum-spell {
   flex: 1;
-  font-size: 11px;
+  font-size: calc(11px * var(--hud-font-scale, 1));
   color: #d8b4fe;
 }
 
 .arcanum-status {
-  font-size: 9px;
+  font-size: calc(9px * var(--hud-font-scale, 1));
   color: #aaa;
 }
 
@@ -494,7 +494,7 @@
   border: 1px solid rgba(180, 100, 220, 0.5);
   border-radius: 4px;
   color: #e6b3ff;
-  font-size: 10px;
+  font-size: calc(10px * var(--hud-font-scale, 1));
   font-weight: bold;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -523,7 +523,7 @@
   padding: 4px 8px;
   background: rgba(255, 215, 0, 0.1);
   border-radius: 4px;
-  font-size: 10px;
+  font-size: calc(10px * var(--hud-font-scale, 1));
 }
 
 .pool-display {
@@ -547,7 +547,7 @@
   border-radius: 6px;
   color: #ffd700;
   font-weight: bold;
-  font-size: 11px;
+  font-size: calc(11px * var(--hud-font-scale, 1));
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -576,7 +576,7 @@
   padding: 4px 8px;
   background: rgba(80, 200, 120, 0.1);
   border-radius: 4px;
-  font-size: 10px;
+  font-size: calc(10px * var(--hud-font-scale, 1));
 }
 
 .effect-info {
@@ -599,7 +599,7 @@
   border-radius: 6px;
   color: #50c878;
   font-weight: bold;
-  font-size: 11px;
+  font-size: calc(11px * var(--hud-font-scale, 1));
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -625,7 +625,7 @@
   padding: 4px 8px;
   background: rgba(255, 69, 0, 0.1);
   border-radius: 4px;
-  font-size: 11px;
+  font-size: calc(11px * var(--hud-font-scale, 1));
 }
 
 .dark-ones-blessing-info .effect-info {
@@ -646,7 +646,7 @@
   padding: 4px 8px;
   background: rgba(153, 50, 204, 0.1);
   border-radius: 4px;
-  font-size: 10px;
+  font-size: calc(10px * var(--hud-font-scale, 1));
 }
 
 .entropic-ward-info .effect-info,
@@ -701,7 +701,7 @@
 }
 
 .warlock-resources-compact .slot-level {
-  font-size: 9px;
+  font-size: calc(9px * var(--hud-font-scale, 1));
   color: #ba55d3;
   font-weight: bold;
 }
@@ -719,7 +719,7 @@
 }
 
 .warlock-resources-compact .beam-count {
-  font-size: 10px;
+  font-size: calc(10px * var(--hud-font-scale, 1));
   font-weight: bold;
   color: #00ff88;
 }
@@ -788,11 +788,11 @@
 }
 
 .warlock-resources-compact .resource-icon {
-  font-size: 14px;
+  font-size: calc(14px * var(--hud-font-scale, 1));
 }
 
 .warlock-resources-compact .resource-count {
-  font-size: 11px;
+  font-size: calc(11px * var(--hud-font-scale, 1));
   font-weight: bold;
   color: #d8b4fe;
   background: transparent;
@@ -800,6 +800,6 @@
 }
 
 .warlock-resources-compact .resource-label {
-  font-size: 10px;
+  font-size: calc(10px * var(--hud-font-scale, 1));
   color: #ccaaff;
 }

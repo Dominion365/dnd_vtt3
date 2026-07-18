@@ -4,6 +4,41 @@
  * @returns {string} The path to the video file
  */
 export const getMapVideoPath = (mapName) => {
+  const normalizedMapName = mapName ? String(mapName).replace(/\\/g, '/') : '';
+  const normalizedMapNameLower = normalizedMapName.toLowerCase().split('?')[0];
+
+  // Saved games and browser refresh recovery can hold older full asset paths.
+  // Normalize the demo village maps before the generic "full path" return below.
+  if (normalizedMapNameLower.includes('/assets/campaign/demo_village/village/oakhaven-3d-roofed-gameplay') ||
+    normalizedMapNameLower.includes('campaign/demo_village/village/oakhaven-3d-roofed-gameplay')) {
+    return '/assets/campaign/demo_village/village/oakhaven-3d-roofed-gameplay.webp';
+  }
+
+  if (normalizedMapNameLower.includes('/assets/campaign/demo_village/village/oakhaven-3d-roofless-gameplay') ||
+    normalizedMapNameLower.includes('campaign/demo_village/village/oakhaven-3d-roofless-gameplay')) {
+    return '/assets/campaign/demo_village/village/oakhaven-3d-roofless-gameplay.webp';
+  }
+
+  if (normalizedMapNameLower.includes('/assets/campaign/demo_village/whispering_woods/whispering-woods-old-trail-camp') ||
+    normalizedMapNameLower.includes('campaign/demo_village/whispering_woods/whispering-woods-old-trail-camp')) {
+    return '/assets/campaign/demo_village/whispering_woods/whispering-woods-old-trail-camp.png';
+  }
+
+  if (normalizedMapNameLower.includes('/assets/campaign/demo_village/whispering_woods/whispering-woods-moonwell-ruins') ||
+    normalizedMapNameLower.includes('campaign/demo_village/whispering_woods/whispering-woods-moonwell-ruins')) {
+    return '/assets/campaign/demo_village/whispering_woods/whispering-woods-moonwell-ruins.png';
+  }
+
+  if (normalizedMapNameLower.includes('/assets/campaign/demo_village/mountain_pass/mountain-pass-cave-covered') ||
+    normalizedMapNameLower.includes('campaign/demo_village/mountain_pass/mountain-pass-cave-covered')) {
+    return '/assets/campaign/demo_village/mountain_pass/mountain-pass-cave-covered.png';
+  }
+
+  if (normalizedMapNameLower.includes('/assets/campaign/demo_village/mountain_pass/mountain-pass-cave-roofless') ||
+    normalizedMapNameLower.includes('campaign/demo_village/mountain_pass/mountain-pass-cave-roofless')) {
+    return '/assets/campaign/demo_village/mountain_pass/mountain-pass-cave-roofless.png';
+  }
+
   // If mapName is already a full path (starts with /), a local electron URL,
   // a data URL, or an absolute http(s) URL, return it as-is.
   if (mapName && (
@@ -51,7 +86,12 @@ export const getMapVideoPath = (mapName) => {
     // Other Maps
     'sigil-sanctum-ruined-first-floor': '/assets/maps/WEBM/VIDEO/The_Sigil_Sanctum_Ruined_First_Floor_gridless_muted.webm',
     // Campaign Maps
-    'campaign/demo_village/village/city1-fortress': '/assets/campaign/demo_village/village/city1-fortress.webp'
+    'campaign/demo_village/village/oakhaven-3d-roofed-gameplay': '/assets/campaign/demo_village/village/oakhaven-3d-roofed-gameplay.webp',
+    'campaign/demo_village/village/city1-fortress': '/assets/campaign/demo_village/village/city1-fortress.webp',
+    'campaign/demo_village/whispering_woods/whispering-woods-old-trail-camp': '/assets/campaign/demo_village/whispering_woods/whispering-woods-old-trail-camp.png',
+    'campaign/demo_village/whispering_woods/whispering-woods-moonwell-ruins': '/assets/campaign/demo_village/whispering_woods/whispering-woods-moonwell-ruins.png',
+    'campaign/demo_village/mountain_pass/mountain-pass-cave-covered': '/assets/campaign/demo_village/mountain_pass/mountain-pass-cave-covered.png',
+    'campaign/demo_village/mountain_pass/mountain-pass-cave-roofless': '/assets/campaign/demo_village/mountain_pass/mountain-pass-cave-roofless.png'
   };
 
   if (dndMaps[mapName]) {

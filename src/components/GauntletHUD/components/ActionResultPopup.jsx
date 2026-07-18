@@ -15,7 +15,7 @@ import { useGame } from '../../../context/GameContext';
 const ActionResultPopup = ({
   result,
   onDismiss,
-  duration: durationProp = 5000, // Auto-dismiss after 5 seconds if not manually closed
+  duration: durationProp = 8000,
   requireConfirmation: requireConfirmationProp = true, // Require manual confirmation to close
   uiScale = 1,
   popupTransparency = 0 // 0 = fully opaque, 1 = fully transparent
@@ -168,6 +168,7 @@ const ActionResultPopup = ({
     requiresConfirmation: requiresConfirmationVal,
     // Actor HUD position for positioning the popup
     actorHudCorner, // 'topLeft', 'topRight', 'bottomLeft', 'bottomRight', or null for both
+    displayBothSides = false,
     // Saving throw data
     isSavingThrowSpell,
     saveType,
@@ -181,15 +182,17 @@ const ActionResultPopup = ({
     hasDisadvantage,
     advantageCancelled,
     roll1,
-    roll2
+    roll2,
+    targetResults = []
   } = result;
+  const hasTargetResults = targetResults.length > 0;
 
   // Determine which popup(s) to show based on actor's HUD corner
   const isTopHud = actorHudCorner === 'topLeft' || actorHudCorner === 'topRight';
   const isBottomHud = actorHudCorner === 'bottomLeft' || actorHudCorner === 'bottomRight';
   const isLeftSide = actorHudCorner === 'topLeft' || actorHudCorner === 'bottomLeft';
   const isRightSide = actorHudCorner === 'topRight' || actorHudCorner === 'bottomRight';
-  const showBothSides = !actorHudCorner; // No corner specified = show both (legacy/monster behavior)
+  const showBothSides = displayBothSides || !actorHudCorner;
 
   // Format save type for display (e.g., "dexterity" -> "DEX")
   const formatSaveType = (type) => {
@@ -228,7 +231,7 @@ const ActionResultPopup = ({
       </div>
 
       {/* Target Info (if applicable) */}
-      {targetName && (
+      {targetName && !hasTargetResults && (
         <div className={`action-result-target ${isFriendlyFire ? 'friendly-fire' : ''}`}>
           <span className="action-result-arrow">→</span>
           {targetToken && (
@@ -241,6 +244,61 @@ const ActionResultPopup = ({
           )}
           <span className="action-result-target-name">{targetName}</span>
           {isFriendlyFire && <span className="friendly-fire-warning">⚠️ ALLY</span>}
+        </div>
+      )}
+
+      {hasTargetResults && (
+        <div className="action-result-target-list">
+          {targetResults.map((targetResult, index) => {
+            const targetSucceeded = targetResult.success !== false;
+            const damageRolls = targetResult.damageRolls || [];
+            const damageModifier = targetResult.damageModifier || 0;
+            return (
+              <div
+                key={targetResult.targetId || `${targetResult.targetName}-${index}`}
+                className={`action-result-target-row ${targetSucceeded ? 'hit' : 'miss'} ${targetResult.isFriendlyFire ? 'friendly-fire' : ''}`}
+              >
+                <div className="target-result-identity">
+                  {targetResult.targetToken && (
+                    <img
+                      src={targetResult.targetToken}
+                      alt=""
+                      className="target-result-token"
+                      onError={(event) => { event.currentTarget.style.display = 'none'; }}
+                    />
+                  )}
+                  <span className="target-result-name">{targetResult.targetName || 'Target'}</span>
+                  {targetResult.isFriendlyFire && <span className="target-result-ally">ALLY</span>}
+                </div>
+
+                <div className="target-result-rolls">
+                  {targetResult.roll !== undefined ? (
+                    <span className="target-result-attack">
+                      {targetResult.roll}{targetResult.modifier ? ` ${targetResult.modifier > 0 ? '+' : '-'} ${Math.abs(targetResult.modifier)}` : ''}
+                      {targetResult.total !== undefined ? ` = ${targetResult.total}` : ''}
+                    </span>
+                  ) : (
+                    <span className="target-result-outcome">
+                      {targetResult.autoHit
+                        ? 'AUTO-HIT'
+                        : targetResult.savePassed !== undefined
+                          ? targetResult.savePassed ? 'SAVED' : 'FAILED SAVE'
+                          : targetSucceeded ? 'HIT' : 'MISS'}
+                    </span>
+                  )}
+
+                  {targetResult.damage !== undefined && (
+                    <span className="target-result-damage">
+                      {damageRolls.length > 0 && <span className="target-result-faces">[{damageRolls.join(', ')}]</span>}
+                      {damageModifier !== 0 && <span>{damageModifier > 0 ? ` + ${damageModifier}` : ` - ${Math.abs(damageModifier)}`}</span>}
+                      <strong>= {targetResult.damage}</strong>
+                      <span>{targetResult.damageType || 'damage'}</span>
+                    </span>
+                  )}
+                </div>
+              </div>
+            );
+          })}
         </div>
       )}
 
@@ -317,7 +375,7 @@ const ActionResultPopup = ({
       )}
 
       {/* Damage Result */}
-      {damage !== undefined && (
+      {damage !== undefined && !hasTargetResults && (
         <div className={`action-result-damage ${success ? 'hit' : 'miss'}`}>
           {success ? (
             <>
@@ -341,6 +399,7 @@ const ActionResultPopup = ({
       <div className="action-result-confirm-section">
         <div className="action-result-timer">
           <div
+            key={resultTimestamp}
             className="action-result-timer-bar"
             style={{ '--timer-duration': `${duration / 1000}s` }}
           />
@@ -369,6 +428,7 @@ const ActionResultPopup = ({
 
   // Determine CSS classes for horizontal positioning
   const getHorizontalClass = () => {
+    if (showBothSides) return 'centered';
     if (isLeftSide) return 'left-side';
     if (isRightSide) return 'right-side';
     return 'centered';

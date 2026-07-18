@@ -94,10 +94,11 @@ export const CharacterCalculator = {
       equipment: syncEquipment
     };
 
+    const calculatedAC = this.calculateAC(updatedCharacter);
     const calculatedStats = {
       proficiencyBonus: this.calculateProficiencyBonus(updatedCharacter.level),
       abilityModifiers: this.calculateAllModifiers(updatedCharacter.abilityScores),
-      ac: this.calculateAC(updatedCharacter),
+      ac: calculatedAC,
       initiative: this.calculateInitiative(updatedCharacter),
       saves: this.calculateSaves(updatedCharacter),
       skills: this.calculateSkills(updatedCharacter),
@@ -110,6 +111,10 @@ export const CharacterCalculator = {
 
     return {
       ...updatedCharacter,
+      armorClass: {
+        ...(updatedCharacter.armorClass || {}),
+        total: calculatedAC
+      },
       calculatedStats,
       updatedAt: Date.now()
     };

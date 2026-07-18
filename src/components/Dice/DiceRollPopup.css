@@ -6,7 +6,8 @@
 
 .dice-roll-popup {
   position: fixed;
-  z-index: 100000;
+  /* Remain above the non-interactive dice canvas as a final readability guard. */
+  z-index: 1000000;
   pointer-events: auto;
   animation: dicePopupAppear 0.3s ease-out forwards;
   cursor: pointer;

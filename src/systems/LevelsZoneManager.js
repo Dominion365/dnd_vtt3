@@ -203,8 +203,11 @@ class LevelsZoneManager {
      * It converts canvas coords to map coords using only pan/zoom
      */
     gridToWorld(gridX, gridY, gridConfig) {
-        const gridSize = gridConfig?.gridCellSize || 50;
-        // Do NOT add gridOffsetX/Y - zone drawing doesn't use them
+        const gridSize = gridConfig?.mapGridSize ||
+            (gridConfig?.mapPixelWidth && gridConfig?.gridColumns
+                ? gridConfig.mapPixelWidth / gridConfig.gridColumns
+                : gridConfig?.gridCellSize || 50);
+        // Building zones are stored in map/native coordinates, not rendered screen pixels.
         return {
             x: gridX * gridSize + gridSize / 2,
             y: gridY * gridSize + gridSize / 2

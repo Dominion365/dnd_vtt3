@@ -4,7 +4,8 @@
  * Shows landscape image with branching dialogue options
  */
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
+import { useDragScroll } from '../../../../hooks/useDragScroll';
 import './MerchantDialogue.css';
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -882,10 +883,20 @@ const MerchantDialogue = ({
   merchantId, 
   character = null, // Character data to check race
   isFlipped = false, // For top HUD players
+  embedded = false,
   onClose,
   onReturnToShop
 }) => {
   const [currentDialogue, setCurrentDialogue] = useState(null);
+  const dialogueContentRef = useRef(null);
+
+  useDragScroll({
+    containerRef: dialogueContentRef,
+    enabled: true,
+    direction: 'vertical',
+    friction: 0.9,
+    overscrollBehavior: 'clamp'
+  });
   
   const dialogueTree = DIALOGUE_TREES[merchantId];
   const merchantImage = MERCHANT_IMAGES[merchantId];
@@ -929,10 +940,15 @@ const MerchantDialogue = ({
   }
   
   return (
-    <div className={`merchant-dialogue-overlay ${isFlipped ? 'flipped' : ''}`}>
+    <div className={`merchant-dialogue-overlay ${embedded ? 'embedded' : ''} ${isFlipped && !embedded ? 'flipped' : ''}`}>
       <div className="merchant-dialogue-popup">
         {/* Close Button */}
-        <button className="dialogue-close-btn" onClick={onClose} title="Close">
+        <button
+          className="dialogue-close-btn"
+          onClick={onClose}
+          title={embedded ? 'Return to shop' : 'Close'}
+          aria-label={embedded ? 'Return to shop' : 'Close dialogue'}
+        >
           ✕
         </button>
         
@@ -947,7 +963,7 @@ const MerchantDialogue = ({
         </div>
         
         {/* Dialogue Content */}
-        <div className="dialogue-content">
+        <div className="dialogue-content" ref={dialogueContentRef} tabIndex={0}>
           <div className="dialogue-text">
             {currentDialogue.text}
           </div>

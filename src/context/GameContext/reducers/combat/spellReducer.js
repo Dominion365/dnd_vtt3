@@ -3,6 +3,28 @@
  * Handles: spell targeting, casting, animations, concentration, buffs/debuffs/healing
  */
 
+import { getSpellTargetingProfile } from '../../../../utils/targetSelection';
+import { getEffectiveArmorClass } from '../../../../utils/combatStats';
+
+const removeConcentrationEffectsForCaster = (activeEffects = {}, casterId, spellName = null) => {
+  if (!casterId) return activeEffects;
+
+  const updatedEffects = {};
+  Object.entries(activeEffects).forEach(([entityId, effects]) => {
+    const remainingEffects = (effects || []).filter(effect => {
+      const sameCaster = String(effect.casterId) === String(casterId);
+      const sameSpell = !spellName || effect.spellName === spellName;
+      return !(effect.concentration && sameCaster && sameSpell);
+    });
+
+    if (remainingEffects.length > 0) {
+      updatedEffects[entityId] = remainingEffects;
+    }
+  });
+
+  return updatedEffects;
+};
+
 export const spellReducer = (state, action) => {
   switch (action.type) {
     // ========================================================================
@@ -11,7 +33,7 @@ export const spellReducer = (state, action) => {
 
     case 'START_SPELL_TARGETING': {
       // Set up targeting mode for spell casting
-      const { spell, slotLevel, spellLevel, casterId, casterName, caster: providedCaster } = action.payload;
+      const { spell, slotLevel, spellLevel, casterId, casterName, caster: providedCaster, hudCorner } = action.payload;
       const actualSlotLevel = slotLevel ?? spellLevel ?? spell.level ?? 0;
 
       // Find the caster to get position for range calculations
@@ -126,39 +148,28 @@ export const spellReducer = (state, action) => {
         spellIntent = 'utility';
       }
 
-      // Determine targeting type from spell data
-      const spellRange = spell.range?.distance?.amount || 0;
-      const isAoE = spell.areaTags?.some(tag => ['sphere', 'cone', 'line', 'cube'].includes(tag.toLowerCase())) || !!spell.aoe;
-      const aoeSize = spell.areaTags ? (spell.range?.distance?.amount || 20) : 0;
-
-      // Calculate AoE size from spell entries if available
-      let effectRadius = 0;
-      if (spell.areaTags?.includes('sphere') && spell.entries) {
-        // Try to extract radius from spell description
-        const radiusMatch = JSON.stringify(spell.entries).match(/(\d+)-foot[- ]radius/i);
-        if (radiusMatch) {
-          effectRadius = parseInt(radiusMatch[1]);
-        }
-      }
+      const targetingProfile = getSpellTargetingProfile(spell, actualSlotLevel, spellCaster.level || 1);
+      spellIntent = targetingProfile.intent;
 
       return {
         ...state,
         targetingMode: {
           active: true,
-          attackType: isAoE ? 'spell_aoe' : 'spell',
+          attackType: targetingProfile.type === 'aoe' ? 'spell_aoe' : 'spell',
           characterId: casterId,
-          range: spellRange / 5 || 12, // Convert feet to grid squares, default 60ft range
-          aoeSize: effectRadius || aoeSize,
-          aoeShape: spell.areaTags?.[0] || null, // 'sphere', 'cone', 'line', 'cube'
+          range: Number.isFinite(targetingProfile.range) ? targetingProfile.range / 5 : 9999,
+          aoeSize: targetingProfile.size,
+          aoeShape: targetingProfile.shape,
           // Enhanced action data for confirmation popup
           actionData: spell,
-          actionType: slotLevel === 0 ? 'CAST_CANTRIP' : 'CAST_SPELL',
+          actionType: actualSlotLevel === 0 ? 'CAST_CANTRIP' : 'CAST_SPELL',
           actionName: spell.name,
           actionIcon: '✨',
           damageDice: null, // Will be calculated when targeting completes
           damageType: null,
           attackBonus: null,
-          spellLevel: slotLevel,
+          spellLevel: actualSlotLevel,
+          hudCorner: hudCorner || spellCaster.hudCorner || null,
           hoveredTargetId: null,
           validTargets: [],
           // Spell-specific data
@@ -167,18 +178,16 @@ export const spellReducer = (state, action) => {
         },
         spellCastingState: {
           active: true,
+          startedAt: Date.now(),
           casterId: casterId,
           caster: spellCaster,
           spell: spell,
-          spellLevel: slotLevel,
+          spellLevel: actualSlotLevel,
           spellIntent: spellIntent,
+          hudCorner: hudCorner || spellCaster.hudCorner || null,
           casterStats: null,
-          targetingMode: {
-            type: isAoE ? 'aoe' : (spell.range?.distance?.type === 'self' ? 'self' : 'single'),
-            range: spellRange,
-            size: effectRadius || aoeSize,
-            shape: spell.areaTags?.[0] || null
-          }
+          targetingMode: targetingProfile,
+          selectedTargets: []
         }
       };
     }
@@ -289,6 +298,14 @@ export const spellReducer = (state, action) => {
     case 'CAST_SPELL': {
       // Execute spell cast on target(s)
       const { characterId, spell, spellLevel, targets, targetLocation } = action.payload;
+      const resourceSpell = spell.spell || spell;
+      const isScriptoriumSpell = resourceSpell._castFromScriptorium === true;
+      const isScriptoriumCast = isScriptoriumSpell &&
+        (resourceSpell._scriptoriumUsesRemaining || 0) > 0;
+
+      // A Scriptorium spell is a one-use combat preparation, not a temporary
+      // addition to the caster's normal spell list.
+      if (isScriptoriumSpell && !isScriptoriumCast) return state;
 
       // Find caster from multiple sources (characters array, playerCharacters Map, turnOrder, enemies)
       let spellCaster = state.characters.find(c => c.id === characterId) ||
@@ -317,8 +334,14 @@ export const spellReducer = (state, action) => {
         spellCaster.abilityScores?.[spellAbility] || 10;
       const abilityMod = Math.floor((abilityScore - 10) / 2);
       const profBonus = spellCaster.proficiencyBonus || Math.ceil(1 + (spellCaster.level || 1) / 4);
-      const spellAttackBonus = abilityMod + profBonus;
-      const spellSaveDC = 8 + abilityMod + profBonus;
+      const strongholdEmpower = spellCaster.strongholdCombat?.spellEmpowerQueued;
+      const spellCasterSheet = state.playerCharacters?.get?.(characterId) || spellCaster;
+      const statusSpellAttackBonus = (spellCasterSheet.statusEffects || [])
+        .reduce((total, effect) => total + (Number(effect?.modifiers?.spellAttackBonus) || 0), 0);
+      const statusSpellSaveBonus = (spellCasterSheet.statusEffects || [])
+        .reduce((total, effect) => total + (Number(effect?.modifiers?.spellSaveDCBonus) || 0), 0);
+      const spellAttackBonus = abilityMod + profBonus + statusSpellAttackBonus + (strongholdEmpower === 'spell-attack' ? 1 : 0);
+      const spellSaveDC = 8 + abilityMod + profBonus + statusSpellSaveBonus + (strongholdEmpower === 'save-dc' ? 1 : 0);
 
       // Determine spell properties
       const isSpellAttack = spell.spellAttack || spell.attackRoll ||
@@ -332,6 +355,9 @@ export const spellReducer = (state, action) => {
       if (typeof spell.damage === 'object' && spell.damage?.dice) {
         damageDice = spell.damage.dice;
       }
+      if (strongholdEmpower === 'upcast' && typeof damageDice === 'string') {
+        damageDice = damageDice.replace(/(\d+)d(\d+)/, (_, count, sides) => `${Number(count) + 1}d${sides}`);
+      }
 
       // Process each target
       let updatedCharacters = [...state.characters];
@@ -341,6 +367,14 @@ export const spellReducer = (state, action) => {
 
       const processTarget = (target) => {
         if (!target) return null;
+
+        const rollStatusBonus = (entity, modifierKey) => {
+          const notation = (entity?.statusEffects || [])
+            .map(effect => effect?.modifiers?.[modifierKey])
+            .find(Boolean);
+          const match = notation?.match?.(/1d(\d+)/i);
+          return match ? Math.floor(Math.random() * Number(match[1])) + 1 : 0;
+        };
 
         let isHit = false;
         let isCrit = false;
@@ -354,20 +388,21 @@ export const spellReducer = (state, action) => {
         let damage = 0;
         let damageRolls = [];
 
-        const targetAC = target.ac || target.stats?.ac || 10;
+        const targetAC = getEffectiveArmorClass(target, state);
 
         if (isSpellAttack) {
           // Roll spell attack
           attackRoll = Math.floor(Math.random() * 20) + 1;
           isCrit = attackRoll === 20;
           isFumble = attackRoll === 1;
-          attackTotal = attackRoll + spellAttackBonus;
+          attackTotal = attackRoll + spellAttackBonus + rollStatusBonus(spellCasterSheet, 'attackRollBonus');
           isHit = isCrit || (!isFumble && attackTotal >= targetAC);
         } else if (isSavingThrowSpell) {
           // Target rolls save
           saveMod = target.savingThrows?.[saveType]?.modifier || 0;
           saveRoll = Math.floor(Math.random() * 20) + 1;
-          saveTotal = saveRoll + saveMod;
+          const targetSheet = state.playerCharacters?.get?.(target.id) || target;
+          saveTotal = saveRoll + saveMod + rollStatusBonus(targetSheet, 'savingThrowBonus');
           savePassed = saveTotal >= spellSaveDC;
           isHit = !savePassed; // Failed save = hit
         } else {
@@ -447,7 +482,7 @@ export const spellReducer = (state, action) => {
       });
 
       // Consume spell slot if not cantrip
-      if (spellLevel > 0) {
+      if (spellLevel > 0 && !isScriptoriumCast) {
         const updateSpellSlots = (entity) => {
           if (entity.id !== characterId) return entity;
           if (!entity.spellcasting?.spellSlots) return entity;
@@ -483,12 +518,47 @@ export const spellReducer = (state, action) => {
         updatedCharacters = updatedCharacters.map(updateSpellSlots);
       }
 
+      const clearStrongholdEmpower = entity => {
+        if (entity.id !== characterId || !entity.strongholdCombat?.spellEmpowerQueued) return entity;
+        return {
+          ...entity,
+          strongholdCombat: { ...entity.strongholdCombat, spellEmpowerQueued: null }
+        };
+      };
+      const consumeScriptoriumCast = entity => {
+        if (!isScriptoriumCast || entity.id !== characterId) return entity;
+        const knownSpells = entity.spellcasting?.knownSpells || [];
+        const spellId = resourceSpell._scriptoriumSpellId || resourceSpell.id;
+        return {
+          ...entity,
+          spellcasting: {
+            ...entity.spellcasting,
+            knownSpells: knownSpells.map(knownSpell => knownSpell.id === spellId
+              ? { ...knownSpell, _scriptoriumUsesRemaining: 0 }
+              : knownSpell)
+          }
+        };
+      };
+      updatedCharacters = updatedCharacters.map(clearStrongholdEmpower);
+      updatedCharacters = updatedCharacters.map(consumeScriptoriumCast);
+      updatedTurnOrder = updatedTurnOrder.map(clearStrongholdEmpower);
+      updatedTurnOrder = updatedTurnOrder.map(consumeScriptoriumCast);
+      const updatedPlayerCharacters = new Map(state.playerCharacters);
+      const playerCaster = updatedPlayerCharacters.get(characterId);
+      if (playerCaster) {
+        updatedPlayerCharacters.set(
+          characterId,
+          consumeScriptoriumCast(clearStrongholdEmpower(playerCaster))
+        );
+      }
+
       // Build result for popup
       const firstResult = spellResults[0] || {};
 
       return {
         ...state,
         characters: updatedCharacters,
+        playerCharacters: updatedPlayerCharacters,
         enemies: updatedEnemies,
         turnOrder: updatedTurnOrder,
         // Trigger action result popup
@@ -557,9 +627,13 @@ export const spellReducer = (state, action) => {
 
       // If character is already concentrating, end the previous concentration
       const existingConcentration = state.concentratingCharacters?.[characterId];
+      const activeEffects = existingConcentration
+        ? removeConcentrationEffectsForCaster(state.activeEffects, characterId, existingConcentration.spellName)
+        : state.activeEffects;
 
       return {
         ...state,
+        activeEffects,
         concentratingCharacters: {
           ...state.concentratingCharacters,
           [characterId]: {
@@ -581,6 +655,9 @@ export const spellReducer = (state, action) => {
 
       return {
         ...state,
+        activeEffects: endedSpell
+          ? removeConcentrationEffectsForCaster(state.activeEffects, characterId, endedSpell.spellName)
+          : state.activeEffects,
         concentratingCharacters,
         combatLog: endedSpell ? [
           ...state.combatLog,
@@ -636,6 +713,9 @@ export const spellReducer = (state, action) => {
 
       return {
         ...state,
+        activeEffects: brokenSpell
+          ? removeConcentrationEffectsForCaster(state.activeEffects, characterId, brokenSpell.spellName)
+          : state.activeEffects,
         concentratingCharacters,
         pendingConcentrationCheck: null,
         combatLog: brokenSpell ? [
@@ -658,7 +738,18 @@ export const spellReducer = (state, action) => {
 
     case 'APPLY_BUFF': {
       const { effect, targets, caster } = action.payload;
-      const newActiveEffects = { ...state.activeEffects };
+      const newActiveEffects = Object.fromEntries(
+        Object.entries(state.activeEffects || {}).map(([entityId, effects]) => [entityId, [...(effects || [])]])
+      );
+      let updatedConcentrating = { ...state.concentratingCharacters };
+
+      if (effect.concentration && updatedConcentrating[caster.id]) {
+        Object.keys(newActiveEffects).forEach(entityId => {
+          newActiveEffects[entityId] = newActiveEffects[entityId].filter(
+            existingEffect => !(String(existingEffect.casterId) === String(caster.id) && existingEffect.concentration)
+          );
+        });
+      }
 
       for (const target of targets) {
         const targetId = target.id || target;
@@ -668,18 +759,14 @@ export const spellReducer = (state, action) => {
         newActiveEffects[targetId] = [...newActiveEffects[targetId], { ...effect, targetId, appliedAt: Date.now() }];
       }
 
-      let updatedConcentrating = { ...state.concentratingCharacters };
       if (effect.concentration) {
-        if (updatedConcentrating[caster.id]) {
-          Object.keys(newActiveEffects).forEach(entityId => {
-            newActiveEffects[entityId] = newActiveEffects[entityId].filter(
-              e => !(e.casterId === caster.id && e.concentration)
-            );
-          });
-        }
         updatedConcentrating[caster.id] = {
           spellName: effect.spellName,
           spellId: effect.id,
+          casterName: caster.name,
+          targetIds: effect.targetIds || targets.map(target => target.id || target),
+          durationLabel: effect.durationLabel,
+          cancellable: true,
           startedRound: state.rightPanel?.round || 1,
           startedTurn: state.currentTurnIndex
         };
@@ -703,8 +790,19 @@ export const spellReducer = (state, action) => {
 
     case 'APPLY_DEBUFF': {
       const { effect, targets, caster, saveResults } = action.payload;
-      const newActiveEffects = { ...state.activeEffects };
+      const newActiveEffects = Object.fromEntries(
+        Object.entries(state.activeEffects || {}).map(([entityId, effects]) => [entityId, [...(effects || [])]])
+      );
       const affectedTargets = [];
+      let updatedConcentrating = { ...state.concentratingCharacters };
+
+      if (effect.concentration && updatedConcentrating[caster.id]) {
+        Object.keys(newActiveEffects).forEach(entityId => {
+          newActiveEffects[entityId] = newActiveEffects[entityId].filter(
+            existingEffect => !(String(existingEffect.casterId) === String(caster.id) && existingEffect.concentration)
+          );
+        });
+      }
 
       for (let i = 0; i < targets.length; i++) {
         const target = targets[i];
@@ -719,18 +817,14 @@ export const spellReducer = (state, action) => {
         affectedTargets.push(target);
       }
 
-      let updatedConcentrating = { ...state.concentratingCharacters };
       if (effect.concentration && affectedTargets.length > 0) {
-        if (updatedConcentrating[caster.id]) {
-          Object.keys(newActiveEffects).forEach(entityId => {
-            newActiveEffects[entityId] = newActiveEffects[entityId].filter(
-              e => !(e.casterId === caster.id && e.concentration)
-            );
-          });
-        }
         updatedConcentrating[caster.id] = {
           spellName: effect.spellName,
           spellId: effect.id,
+          casterName: caster.name,
+          targetIds: affectedTargets.map(target => target.id || target),
+          durationLabel: effect.durationLabel,
+          cancellable: true,
           startedRound: state.rightPanel?.round || 1,
           startedTurn: state.currentTurnIndex
         };
@@ -750,6 +844,122 @@ export const spellReducer = (state, action) => {
           timestamp: Date.now()
         }
       };
+    }
+
+    case 'APPLY_PERSISTENT_EFFECT': {
+      const { effect, targets = [], caster } = action.payload;
+      const newActiveEffects = Object.fromEntries(
+        Object.entries(state.activeEffects || {}).map(([entityId, effects]) => [entityId, [...(effects || [])]])
+      );
+      const updatedConcentrating = { ...state.concentratingCharacters };
+
+      if (effect.concentration && updatedConcentrating[caster.id]) {
+        Object.keys(newActiveEffects).forEach(entityId => {
+          newActiveEffects[entityId] = newActiveEffects[entityId].filter(
+            existingEffect => !(String(existingEffect.casterId) === String(caster.id) && existingEffect.concentration)
+          );
+        });
+      }
+
+      targets.forEach(target => {
+        const targetId = target.id || target;
+        newActiveEffects[targetId] = [
+          ...(newActiveEffects[targetId] || []),
+          {
+            ...effect,
+            targetId,
+            targetPosition: target.isAreaTarget ? { gridX: target.gridX, gridY: target.gridY } : effect.targetPosition,
+            appliedAt: Date.now()
+          }
+        ];
+      });
+
+      if (effect.concentration) {
+        updatedConcentrating[caster.id] = {
+          spellName: effect.spellName,
+          spellId: effect.id,
+          casterName: caster.name,
+          targetIds: effect.targetIds || targets.map(target => target.id || target),
+          durationLabel: effect.durationLabel,
+          cancellable: true,
+          startedRound: state.rightPanel?.round || 1,
+          startedTurn: state.currentTurnIndex
+        };
+      }
+
+      return { ...state, activeEffects: newActiveEffects, concentratingCharacters: updatedConcentrating };
+    }
+
+    case 'CANCEL_ACTIVE_EFFECT': {
+      const { effectId, casterId, spellName, reason = 'dismissed' } = action.payload;
+      let cancelledEffect = null;
+      const nextActiveEffects = {};
+
+      Object.entries(state.activeEffects || {}).forEach(([entityId, effects]) => {
+        const remaining = (effects || []).filter(effect => {
+          const matchesId = effectId && String(effect.id) === String(effectId);
+          const matchesSpell = !effectId && String(effect.casterId) === String(casterId) && effect.spellName === spellName;
+          if (matchesId || matchesSpell) cancelledEffect ||= effect;
+          return !(matchesId || matchesSpell);
+        });
+        if (remaining.length > 0) nextActiveEffects[entityId] = remaining;
+      });
+
+      if (!cancelledEffect) return state;
+
+      const nextConcentrating = { ...state.concentratingCharacters };
+      const concentrationOwner = casterId || cancelledEffect.casterId;
+      const concentration = nextConcentrating[concentrationOwner];
+      if (concentration && (
+        String(concentration.spellId) === String(cancelledEffect.id) ||
+        concentration.spellName === cancelledEffect.spellName
+      )) {
+        delete nextConcentrating[concentrationOwner];
+      }
+
+      return {
+        ...state,
+        activeEffects: nextActiveEffects,
+        concentratingCharacters: nextConcentrating,
+        combatLog: [
+          ...(state.combatLog || []),
+          {
+            type: 'effect_ended',
+            characterId: concentrationOwner,
+            spellName: cancelledEffect.spellName,
+            reason,
+            timestamp: Date.now(),
+            round: state.rightPanel?.round || 1
+          }
+        ]
+      };
+    }
+
+    case 'EXPIRE_ACTIVE_EFFECTS': {
+      const currentRound = action.payload?.currentRound ?? state.rightPanel?.round ?? 1;
+      let changed = false;
+      const nextActiveEffects = {};
+      const expiredConcentrationIds = new Set();
+
+      Object.entries(state.activeEffects || {}).forEach(([entityId, effects]) => {
+        const remaining = (effects || []).filter(effect => {
+          const expired = effect.expiresRound != null && currentRound > effect.expiresRound;
+          if (expired) {
+            changed = true;
+            if (effect.concentration) expiredConcentrationIds.add(String(effect.id));
+          }
+          return !expired;
+        });
+        if (remaining.length > 0) nextActiveEffects[entityId] = remaining;
+      });
+
+      if (!changed) return state;
+      const nextConcentrating = Object.fromEntries(
+        Object.entries(state.concentratingCharacters || {}).filter(([, concentration]) => (
+          !expiredConcentrationIds.has(String(concentration.spellId))
+        ))
+      );
+      return { ...state, activeEffects: nextActiveEffects, concentratingCharacters: nextConcentrating };
     }
 
     case 'APPLY_HEALING': {

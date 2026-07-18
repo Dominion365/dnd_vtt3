@@ -12,23 +12,23 @@ export const GAUNTLET_ARENAS = {
     staticFallback: '/assets/maps/WEBM/STATIC/Fighting_Arena_Night_gridless.jpg',
     isVideo: true,
     gridSize: 60,
-    // Arena dimensions (in grid cells)
-    width: 20,
-    height: 15,
-    // Player spawn positions (4 corners approach)
+    // Video arenas use the board's standard 16:9 grid.
+    width: 32,
+    height: 18,
+    // Keep the whole token footprint inside the arena's sloped movement walls.
     playerSpawns: [
-      { x: 4, y: 4 },   // Top-left
-      { x: 15, y: 4 },  // Top-right
-      { x: 4, y: 10 },  // Bottom-left
-      { x: 15, y: 10 }, // Bottom-right
+      { x: 10, y: 6 },  // Top-left
+      { x: 21, y: 6 },  // Top-right
+      { x: 10, y: 11 }, // Bottom-left
+      { x: 21, y: 11 }, // Bottom-right
     ],
     // Enemy spawn zones (center and sides)
     enemySpawns: [
-      { x: 9, y: 2, label: 'north' },
-      { x: 9, y: 12, label: 'south' },
-      { x: 2, y: 7, label: 'west' },
-      { x: 17, y: 7, label: 'east' },
-      { x: 9, y: 7, label: 'center' },
+      { x: 15, y: 4, label: 'north' },
+      { x: 15, y: 13, label: 'south' },
+      { x: 7, y: 8, label: 'west' },
+      { x: 24, y: 8, label: 'east' },
+      { x: 15, y: 8, label: 'center' },
     ],
     // Visual theme
     theme: {
@@ -49,20 +49,20 @@ export const GAUNTLET_ARENAS = {
     staticFallback: '/assets/maps/WEBM/STATIC/Infernal_Arena_gridless.jpg',
     isVideo: true,
     gridSize: 60,
-    width: 20,
-    height: 15,
+    width: 32,
+    height: 18,
     playerSpawns: [
-      { x: 5, y: 5 },
-      { x: 14, y: 5 },
-      { x: 5, y: 10 },
-      { x: 14, y: 10 },
+      { x: 10, y: 6 },
+      { x: 21, y: 6 },
+      { x: 10, y: 11 },
+      { x: 21, y: 11 },
     ],
     enemySpawns: [
-      { x: 9, y: 2, label: 'north' },
-      { x: 9, y: 12, label: 'south' },
-      { x: 2, y: 7, label: 'west' },
-      { x: 17, y: 7, label: 'east' },
-      { x: 9, y: 7, label: 'center' },
+      { x: 15, y: 4, label: 'north' },
+      { x: 15, y: 13, label: 'south' },
+      { x: 7, y: 8, label: 'west' },
+      { x: 24, y: 8, label: 'east' },
+      { x: 15, y: 8, label: 'center' },
     ],
     theme: {
       ambient: 'fiery',
@@ -81,20 +81,20 @@ export const GAUNTLET_ARENAS = {
     staticFallback: '/assets/maps/WEBM/STATIC/Fighting_Arena_Day_gridless.jpg',
     isVideo: true,
     gridSize: 55,
-    width: 20,
-    height: 15,
+    width: 32,
+    height: 18,
     playerSpawns: [
-      { x: 4, y: 4 },
-      { x: 15, y: 4 },
-      { x: 4, y: 10 },
-      { x: 15, y: 10 },
+      { x: 10, y: 6 },
+      { x: 21, y: 6 },
+      { x: 10, y: 11 },
+      { x: 21, y: 11 },
     ],
     enemySpawns: [
-      { x: 9, y: 2, label: 'north' },
-      { x: 9, y: 12, label: 'south' },
-      { x: 2, y: 7, label: 'west' },
-      { x: 17, y: 7, label: 'east' },
-      { x: 9, y: 7, label: 'center' },
+      { x: 15, y: 4, label: 'north' },
+      { x: 15, y: 13, label: 'south' },
+      { x: 7, y: 8, label: 'west' },
+      { x: 24, y: 8, label: 'east' },
+      { x: 15, y: 8, label: 'center' },
     ],
     theme: {
       ambient: 'bright',
@@ -150,15 +150,38 @@ export const getRandomArena = () => {
  */
 export const getEnemySpawnPosition = (arena, index, preferredZone = null) => {
   const spawns = arena.enemySpawns;
+  const formations = {
+    north: [
+      { x: 0, y: 0 }, { x: -2, y: 0 }, { x: 2, y: 0 },
+      { x: -1, y: 2 }, { x: 1, y: 2 }, { x: -3, y: 2 }, { x: 3, y: 2 },
+    ],
+    south: [
+      { x: 0, y: 0 }, { x: -2, y: 0 }, { x: 2, y: 0 },
+      { x: -1, y: -2 }, { x: 1, y: -2 }, { x: -3, y: -2 }, { x: 3, y: -2 },
+    ],
+    west: [
+      { x: 0, y: 0 }, { x: 0, y: -2 }, { x: 0, y: 2 },
+      { x: 2, y: -1 }, { x: 2, y: 1 }, { x: 2, y: -3 }, { x: 2, y: 3 },
+    ],
+    east: [
+      { x: 0, y: 0 }, { x: 0, y: -2 }, { x: 0, y: 2 },
+      { x: -2, y: -1 }, { x: -2, y: 1 }, { x: -2, y: -3 }, { x: -2, y: 3 },
+    ],
+    center: [
+      { x: 0, y: 0 }, { x: -2, y: 0 }, { x: 2, y: 0 },
+      { x: 0, y: -2 }, { x: 0, y: 2 }, { x: -2, y: -2 }, { x: 2, y: 2 },
+    ],
+  };
+  const formation = formations[preferredZone] || formations.center;
+  const offset = formation[index % formation.length];
 
   // If preferred zone specified, find it
   if (preferredZone) {
     const preferred = spawns.find(s => s.label === preferredZone);
     if (preferred) {
-      // Add some randomness around the spawn point
       return {
-        x: preferred.x + Math.floor(Math.random() * 3) - 1,
-        y: preferred.y + Math.floor(Math.random() * 3) - 1,
+        x: preferred.x + offset.x,
+        y: preferred.y + offset.y,
       };
     }
   }
@@ -166,9 +189,47 @@ export const getEnemySpawnPosition = (arena, index, preferredZone = null) => {
   // Otherwise, distribute enemies across spawn points
   const spawnPoint = spawns[index % spawns.length];
   return {
-    x: spawnPoint.x + Math.floor(Math.random() * 3) - 1,
-    y: spawnPoint.y + Math.floor(Math.random() * 3) - 1,
+    x: spawnPoint.x,
+    y: spawnPoint.y,
   };
+};
+
+const PLAYER_FORMATIONS = {
+  'cluster-top': [
+    { x: 14, y: 5 }, { x: 16, y: 5 }, { x: 15, y: 6 }, { x: 17, y: 6 },
+  ],
+  'cluster-bottom': [
+    { x: 14, y: 12 }, { x: 16, y: 12 }, { x: 15, y: 11 }, { x: 17, y: 11 },
+  ],
+  center: [
+    { x: 13, y: 10 }, { x: 15, y: 10 }, { x: 14, y: 11 }, { x: 16, y: 11 },
+  ],
+  west: [
+    { x: 10, y: 7 }, { x: 11, y: 8 }, { x: 10, y: 9 }, { x: 11, y: 10 },
+  ],
+  east: [
+    { x: 21, y: 7 }, { x: 20, y: 8 }, { x: 21, y: 9 }, { x: 20, y: 10 },
+  ],
+  split: [
+    { x: 10, y: 8 }, { x: 11, y: 9 }, { x: 21, y: 8 }, { x: 20, y: 9 },
+  ],
+};
+
+const CORNER_POOLS = [
+  [{ x: 10, y: 6 }, { x: 11, y: 6 }, { x: 10, y: 7 }],
+  [{ x: 21, y: 6 }, { x: 20, y: 6 }, { x: 21, y: 7 }],
+  [{ x: 10, y: 11 }, { x: 11, y: 11 }, { x: 10, y: 10 }],
+  [{ x: 21, y: 11 }, { x: 20, y: 11 }, { x: 21, y: 10 }],
+];
+
+const pick = (items, random) => items[Math.floor(random() * items.length)];
+const shuffle = (items, random) => {
+  const result = [...items];
+  for (let index = result.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(random() * (index + 1));
+    [result[index], result[swapIndex]] = [result[swapIndex], result[index]];
+  }
+  return result;
 };
 
 /**
@@ -177,8 +238,21 @@ export const getEnemySpawnPosition = (arena, index, preferredZone = null) => {
  * @param {number} playerCount - Number of players (1-4)
  * @returns {Array} Array of spawn positions
  */
-export const getPlayerSpawnPositions = (arena, playerCount = 4) => {
-  return arena.playerSpawns.slice(0, playerCount);
+export const getPlayerSpawnPositions = (arena, playerCount = 4, style = 'fixed', random = Math.random) => {
+  if (style === 'fixed') return arena.playerSpawns.slice(0, playerCount);
+
+  if (style === 'corners') {
+    return shuffle(CORNER_POOLS.map(pool => ({ ...pick(pool, random) })), random)
+      .slice(0, playerCount);
+  }
+
+  if (style === 'cluster-random') {
+    const cluster = random() < 0.5 ? PLAYER_FORMATIONS['cluster-top'] : PLAYER_FORMATIONS['cluster-bottom'];
+    return cluster.slice(0, playerCount).map(position => ({ ...position }));
+  }
+
+  const formation = PLAYER_FORMATIONS[style] || arena.playerSpawns;
+  return formation.slice(0, playerCount).map(position => ({ ...position }));
 };
 
 export default {

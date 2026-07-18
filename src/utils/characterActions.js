@@ -136,7 +136,7 @@ export function getUnarmedStrike(character) {
   const dexMod = calculateAbilityModifier(getTotalAbilityScore(character.abilityScores.dexterity));
   
   // Check for Monk's Martial Arts
-  const isMonk = character.class === 'Monk';
+  const isMonk = (character.class || character.characterClass) === 'Monk';
   let damageDice;
   let abilityMod = strMod;
   let abilityUsed = 'STR';
@@ -234,7 +234,11 @@ export function getSpellAction(character, spell) {
     duration: spell.duration || 'Instantaneous',
     description: spell.description || `Cast ${spell.name}.`,
     damage: spell.damage,
-    healing: spell.healing
+    healing: spell.healing,
+    _castFromScriptorium: spell._castFromScriptorium,
+    _scriptoriumSpellId: spell._scriptoriumSpellId,
+    _scriptoriumSourceItemId: spell._scriptoriumSourceItemId,
+    _scriptoriumUsesRemaining: spell._scriptoriumUsesRemaining
   };
 }
 

@@ -21,6 +21,7 @@ import { wizardActionsReducer } from './wizardActionsReducer';
 import { rangerActionsReducer } from './rangerActionsReducer';
 import { shapeshiftReducer } from './shapeshiftReducer';
 import { summonReducer } from './summonReducer';
+import { CLASS_ABILITY_ANIMATIONS, CLASS_ABILITY_BY_ACTION } from '../../../../../data/classAbilityAnimations';
 
 // List of all specialized reducers
 const reducers = [
@@ -67,7 +68,30 @@ export const specialActionsReducer = (state, action) => {
         // Recursively call the reducer with the new action
         return specialActionsReducer(state, redirectedAction);
       }
-      return result;
+      const abilityId = CLASS_ABILITY_BY_ACTION[action.type];
+      if (!abilityId || result === state) return result;
+
+      const config = CLASS_ABILITY_ANIMATIONS[abilityId];
+      const payload = action.payload || {};
+      const targetId = payload.targetId
+        || payload.targetCharacterId
+        || payload.allyId
+        || payload.creatureId
+        || payload.recipientId
+        || null;
+
+      return {
+        ...result,
+        lastClassAbility: {
+          eventId: `${Date.now()}:${action.type}:${payload.characterId || 'unknown'}`,
+          abilityId,
+          actionType: action.type,
+          characterId: payload.characterId,
+          targetId,
+          featureName: payload.featureName,
+          animationConfig: config
+        }
+      };
     }
   }
   return null; // No reducer handled this action
@@ -100,6 +124,8 @@ export const SPECIAL_ACTION_TYPES = {
   // Crowd Favor Actions
   CROWD_FAVOR: [
     'INITIALIZE_CROWD_FAVOR',
+    'GRANT_NEXT_FIGHT_HEAT_BONUS',
+    'CONSUME_NEXT_FIGHT_HEAT_BONUSES',
     'UPDATE_CROWD_FAVOR',
     'UPDATE_CROWD_FAVOR_COMBAT_STATS',
     'PROCESS_COMBAT_EVENT_FAVOR',

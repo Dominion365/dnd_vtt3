@@ -1,11 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useGame } from '../../context/GameContext';
 import { useNotifications } from '../../context/NotificationContext';
 import GauntletIntro from './GauntletIntro';
 import GauntletHub from './GauntletHub';
 import PartyEquipmentPanel from './RestPhase/PartyEquipmentPanel';
 import GauntletStoryIntro from './GauntletStoryIntro';
-import TutorialFightManager from './TutorialFight';
+import TutorialFightManager, { InitiativeRollOverlay, InitiativeResultsOverlay } from './TutorialFight';
 import CrowdFavorBar from './CrowdFavorBar';
 import FavorTutorialOverlay from './FavorTutorialOverlay';
 import { RestPhaseScreen } from './RestPhase';
@@ -16,8 +16,9 @@ import { FACTION_DATA } from './RestPhase/sponsors/SponsorDialogueData';
 import { GAUNTLET_MODIFIERS } from './GauntletModifiers';
 import { getRandomGoal, SPONSORS } from './GauntletLogic';
 import { generateWave, generateTheme, generateCuratedWave } from './BattleGenerator';
+import { getEnemySpawnPosition, getPlayerSpawnPositions } from './GauntletArenas';
 import { generateShopInventory } from './LootGenerator';
-import { getNextEncounter } from './GauntletEncounters';
+import { getEnemySpawnData, getNextEncounter } from './GauntletEncounters';
 import { getAllMerchantInventories } from '../../systems/MerchantInventoryGenerator';
 import { useGauntletOptional } from '../../context/GauntletContext';
 import { getBanterLine } from './BanterSystem';
@@ -26,7 +27,28 @@ import AnnouncerOverlay from './AnnouncerOverlay';
 import DemoCharacterSelection from '../DemoAdventure/DemoCharacterSelection';
 import { getCoopHeroes } from '../../config/coopHeroes';
 import { getSpellSlots } from '../../utils/spellReference';
+import { getSpell } from '../../utils/spellDataLoader';
+import { CROWD_FAVOR_RULES_VERSION } from '../../utils/crowdFavorCalculation';
+import { initializePartyRestTime } from '../../systems/RestTimeSystem';
+import { getStrongholdTierRule, STRONGHOLD_UPGRADE_RULES } from './Stronghold/StrongholdUpgradeRules';
+import {
+    createStrongholdBattleUsage,
+    getCharacterStrongholdCombat,
+    getStrongholdCombatStartEffects,
+    getStrongholdTemporarySupplies,
+    getStrongholdVictoryRewards,
+    removeExpiredStrongholdItems
+} from '../../systems/StrongholdRuntime';
 import './Gauntlet.css';
+
+const getRuntimeStrongholdBuildings = (builtBuildings = {}) => {
+    if (!import.meta.env.DEV || typeof window === 'undefined') return builtBuildings;
+    const tier = Number(new URLSearchParams(window.location.search).get('strongholdTierTest') || 0);
+    if (tier < 1) return builtBuildings;
+    return Object.fromEntries(
+        Object.keys(STRONGHOLD_UPGRADE_RULES).map(buildingId => [buildingId, { tier: Math.min(3, tier) }])
+    );
+};
 
 /**
  * Level Up Configuration
@@ -53,6 +75,20 @@ const HIT_DICE_BY_CLASS = {
     'Bard': 8,
     'Sorcerer': 6,
     'Wizard': 6
+};
+
+const REST_PHASE_BACKDROPS = [
+    '/assets/campaign/gauntlet/story/webp/gauntlet_rest_1.webp',
+    '/assets/campaign/gauntlet/story/webp/gauntlet_rest_2.webp',
+    '/assets/campaign/gauntlet/story/webp/gauntlet_rest_3.webp'
+];
+
+const resolveWarTablePlacement = (tier, requestedStyle) => {
+    if (tier < 1) return 'fixed';
+    const tierOne = ['corners', 'cluster-random', 'center'];
+    const tierTwo = [...tierOne, 'cluster-top', 'cluster-bottom', 'west', 'east', 'split'];
+    const available = tier >= 2 ? tierTwo : tierOne;
+    return available.includes(requestedStyle) ? requestedStyle : 'corners';
 };
 
 /**
@@ -95,6 +131,216 @@ const GauntletManager = () => {
     const [restPhaseSeed, setRestPhaseSeed] = useState(null); // Unique seed for each rest phase
     const [showFavorTutorial, setShowFavorTutorial] = useState(false); // Show favor tutorial for wave 1
     const [favorTutorialShown, setFavorTutorialShown] = useState(false); // Track if favor tutorial has been shown
+    const [initiativePlayers, setInitiativePlayers] = useState([]);
+    const [initiativeEnemies, setInitiativeEnemies] = useState([]);
+    const [initiativeOrder, setInitiativeOrder] = useState([]);
+    const [initiativePending, setInitiativePending] = useState(false);
+    const [showInitiativeRoll, setShowInitiativeRoll] = useState(false);
+    const [showInitiativeResults, setShowInitiativeResults] = useState(false);
+    const [restBackdropIndex, setRestBackdropIndex] = useState(() => {
+        const initialWave = Number(state.gauntletState?.wave || 1);
+        return Math.max(0, (initialWave - 1) % REST_PHASE_BACKDROPS.length);
+    });
+    const lastGongTurnRef = useRef(null);
+    const positionedEncounterRef = useRef(null);
+    const favorTutorialGoalsAssignedRef = useRef(false);
+    const favorTutorialHeatInitializedRef = useRef(false);
+
+    const initializePlayerHeat = useCallback(() => {
+        state.playerCharacters.forEach(pc => {
+            dispatch({
+                type: 'INITIALIZE_CROWD_FAVOR',
+                payload: {
+                    characterId: pc.id,
+                    character: pc
+                }
+            });
+        });
+    }, [dispatch, state.playerCharacters]);
+
+    // Saved games created under the old 25-point baseline keep their initialized
+    // values across reloads. Recalculate them once while outside active combat.
+    useEffect(() => {
+        if (!state.gauntletModeActive || state.combatState === 'active') return;
+
+        const characters = Array.from(state.playerCharacters.values());
+        if (characters.length === 0) return;
+
+        const needsHeatRulesMigration = characters.some(character => (
+            state.crowdFavor?.[character.id]?.rulesVersion !== CROWD_FAVOR_RULES_VERSION
+        ));
+
+        if (needsHeatRulesMigration) {
+            initializePlayerHeat();
+        }
+    }, [initializePlayerHeat, state.combatState, state.crowdFavor, state.gauntletModeActive, state.playerCharacters]);
+
+    const assignFreshSecretGoals = useCallback(() => {
+        updateGauntletState({ goals: {} });
+        const assignedGoalIds = [];
+        state.playerCharacters.forEach(pc => {
+            const goal = getRandomGoal(pc, { excludeIds: assignedGoalIds });
+            assignedGoalIds.push(goal.id);
+            assignSecretGoal(pc.id, goal);
+            dispatch({
+                type: 'ADD_CHAT_MESSAGE',
+                payload: {
+                    sender: 'System',
+                    text: `${pc.name} received a secret goal! Check your HUD.`,
+                    timestamp: Date.now()
+                }
+            });
+        });
+    }, [assignSecretGoal, dispatch, state.playerCharacters, updateGauntletState]);
+
+    const handleFavorTutorialStepChange = useCallback((stepId) => {
+        const isHeatTutorialStep =
+            stepId === 'player-favor-highlight' ||
+            stepId === 'heat-starting-score' ||
+            stepId === 'arena-remembers' ||
+            stepId === 'player-goals-highlight';
+
+        if (isHeatTutorialStep && !favorTutorialHeatInitializedRef.current) {
+            initializePlayerHeat();
+            favorTutorialHeatInitializedRef.current = true;
+        }
+
+        if (stepId === 'player-goals-highlight' && !favorTutorialGoalsAssignedRef.current) {
+            assignFreshSecretGoals();
+            favorTutorialGoalsAssignedRef.current = true;
+        }
+
+        if (isHeatTutorialStep) {
+            window.dispatchEvent(new CustomEvent('gauntlet-favor-tutorial-step', {
+                detail: {
+                    stepId,
+                    showMission: stepId === 'player-goals-highlight'
+                }
+            }));
+        }
+    }, [assignFreshSecretGoals, initializePlayerHeat]);
+
+    useEffect(() => {
+        if (
+            step !== 'active' ||
+            !initiativePending ||
+            announcerMsg ||
+            state.gauntletState?.deployment?.active
+        ) return;
+
+        // Let the arena, champions, and enemies render before covering the board
+        // with the initiative prompt.
+        const timer = setTimeout(() => {
+            setInitiativePending(false);
+            setShowInitiativeRoll(true);
+        }, 500);
+
+        return () => clearTimeout(timer);
+    }, [announcerMsg, initiativePending, state.gauntletState?.deployment?.active, step]);
+
+    useEffect(() => {
+        if (step !== 'active') return;
+
+        const activeEncounter = currentEncounter || getNextEncounter(Number(wave));
+        const activeArena = currentArena || activeEncounter?.arena;
+        if (!activeArena || !activeEncounter) return;
+
+        const spawnData = getEnemySpawnData(activeEncounter);
+        if (state.enemies.length !== spawnData.length) return;
+
+        const builtStronghold = getRuntimeStrongholdBuildings(gauntlet?.state?.builtBuildings || {});
+        const warTableTier = builtStronghold.arena_war_table?.tier || 0;
+        const placementStyle = resolveWarTablePlacement(
+            warTableTier,
+            gauntlet?.state?.strongholdActivities?.placementStyle
+        );
+        const placementKey = `arena-32x18-v4:${wave}:${activeEncounter.id}:${placementStyle}`;
+        if (state.gauntletState?.spawnLayoutKey === placementKey) return;
+        if (positionedEncounterRef.current === placementKey) return;
+        positionedEncounterRef.current = placementKey;
+
+        const cornerOrder = ['topLeft', 'topRight', 'bottomLeft', 'bottomRight'];
+        const party = Array.from(state.playerCharacters.values()).sort((a, b) => (
+            cornerOrder.indexOf(a.hudCorner) - cornerOrder.indexOf(b.hudCorner)
+        ));
+        const playerSpawns = getPlayerSpawnPositions(activeArena, party.length, placementStyle);
+
+        party.forEach((character, index) => {
+            const spawn = playerSpawns[index];
+            if (!spawn) return;
+            dispatch({
+                type: 'MOVE_CHARACTER',
+                payload: { characterId: character.id, gridX: spawn.x, gridY: spawn.y, squaresMoved: 0 }
+            });
+        });
+
+        state.enemies.forEach((enemy, index) => {
+            const spawnInfo = spawnData[index];
+            if (!spawnInfo) return;
+            const spawn = getEnemySpawnPosition(activeArena, index, spawnInfo.spawnZone);
+            dispatch({
+                type: 'MOVE_CHARACTER',
+                payload: { characterId: enemy.id, gridX: spawn.x, gridY: spawn.y, squaresMoved: 0 }
+            });
+        });
+
+        updateGauntletState({ spawnLayoutKey: placementKey });
+    }, [currentArena, currentEncounter, dispatch, gauntlet?.state?.builtBuildings, gauntlet?.state?.strongholdActivities?.placementStyle, state.enemies, state.gauntletState?.spawnLayoutKey, state.playerCharacters, step, updateGauntletState, wave]);
+
+    useEffect(() => {
+        const runtimeBuildings = getRuntimeStrongholdBuildings(gauntlet?.state?.builtBuildings || {});
+        const gongTier = runtimeBuildings.gong_of_cyrelei?.tier;
+        if (step !== 'active' || !gongTier || state.combatState !== 'active') return;
+
+        const round = state.rightPanel?.round || 1;
+        const turnKey = `${wave}:${round}:${state.currentTurnIndex}`;
+        if (lastGongTurnRef.current === turnKey) return;
+        lastGongTurnRef.current = turnKey;
+
+        const mechanics = getStrongholdTierRule('gong_of_cyrelei', gongTier)?.mechanics;
+        if (!mechanics || Math.random() >= mechanics.dropChancePerTurn) return;
+
+        const resonance = gauntlet.state.strongholdActivities?.gongResonance || 'wonder';
+        const supplies = {
+            war: [
+                { name: "Alchemist's Fire", damage: '1d4', damageType: 'fire' },
+                { name: 'Arena Ammunition', type: 'ammunition', quantity: 10 },
+                { name: 'Throwing Knife', type: 'weapon', damage: '1d4', damageType: 'piercing', range: 20 }
+            ],
+            mercy: [
+                { name: 'Potion of Healing', healing: '2d4+2' },
+                { name: 'Antitoxin', effect: 'antitoxin' },
+                { name: 'Defensive Tonic', effect: 'defensive-tonic', acBonus: 1 }
+            ],
+            wonder: [
+                { name: 'Mystery Scroll', type: 'spell scroll' },
+                { name: 'Utility Potion', effect: 'gain-advantage-on-next-ability-check' },
+                { name: 'Arcane Trinket', type: 'wondrous item', spellAttackBonus: 1 }
+            ]
+        }[resonance] || [{ name: 'Arena Supply' }];
+        const drops = Math.random() < (mechanics.doubleDropChance || 0) ? 2 : 1;
+
+        for (let index = 0; index < drops; index += 1) {
+            const supply = supplies[Math.floor(Math.random() * supplies.length)];
+            dispatch({
+                type: 'DROP_FLOOR_ITEM',
+                payload: {
+                    item: {
+                        id: `gong-drop-${Date.now()}-${index}`,
+                        ...supply,
+                        type: supply.type || 'consumable',
+                        quantity: 1,
+                        temporary: true,
+                        expiresAfterCombat: true,
+                        strongholdSource: 'Gong of Cyrelei'
+                    },
+                    gridX: 4 + Math.floor(Math.random() * 8),
+                    gridY: 4 + Math.floor(Math.random() * 6),
+                    droppedBy: 'The crowd'
+                }
+            });
+        }
+    }, [step, wave, state.combatState, state.currentTurnIndex, state.rightPanel?.round, gauntlet?.state?.builtBuildings, gauntlet?.state?.strongholdActivities, dispatch]);
 
     // Effect to sync local state with global state (crucial for loading saves)
     useEffect(() => {
@@ -110,6 +356,11 @@ const GauntletManager = () => {
             setWaveLocal(state.gauntletState.wave);
         }
     }, [state.gauntletState?.wave]);
+
+    useEffect(() => {
+        if (step !== 'hub') return;
+        setRestBackdropIndex(Math.max(0, (Number(wave) - 1) % REST_PHASE_BACKDROPS.length));
+    }, [step, wave]);
 
     useEffect(() => {
         if (state.gauntletState?.selectedModifiers && JSON.stringify(state.gauntletState.selectedModifiers) !== JSON.stringify(selectedModifiers)) {
@@ -223,6 +474,21 @@ const GauntletManager = () => {
                 // Use wave + timestamp to ensure unique inventory each rest phase
                 const newSeed = `rest-${wave}-${Date.now()}`;
                 setRestPhaseSeed(newSeed);
+
+                // Every champion receives their own rest-time allowance. Browsing remains
+                // free; only confirmed activities spend these points.
+                if (gauntlet && Object.keys(gauntlet.state.restTime || {}).length === 0) {
+                    const partyIds = gauntlet.state.partyCharacterIds || [];
+                    const characters = partyIds.map((id) => state.playerCharacters?.get?.(id)).filter(Boolean);
+                    gauntlet.dispatch({
+                        type: 'INITIALIZE_REST_TIME',
+                        payload: initializePartyRestTime(
+                            characters,
+                            gauntlet.state.restTimeCarryover,
+                            gauntlet.state.restRecoveryFlags
+                        )
+                    });
+                }
 
                 // Generate inventory for all merchants using "party" as playerId (shared party inventory)
                 const allMerchants = getAllMerchantInventories('party', wave, {
@@ -438,6 +704,9 @@ const GauntletManager = () => {
     // Handle favor tutorial completion
     const handleFavorTutorialComplete = async () => {
         console.log('[GauntletManager] Favor tutorial completed');
+        window.dispatchEvent(new CustomEvent('gauntlet-favor-tutorial-step', {
+            detail: { stepId: null, showMission: false }
+        }));
         setShowFavorTutorial(false);
         setFavorTutorialShown(true);
         // Continue with combat setup
@@ -447,6 +716,9 @@ const GauntletManager = () => {
     // Handle favor tutorial skip
     const handleFavorTutorialSkip = async () => {
         console.log('[GauntletManager] Favor tutorial skipped');
+        window.dispatchEvent(new CustomEvent('gauntlet-favor-tutorial-step', {
+            detail: { stepId: null, showMission: false }
+        }));
         setShowFavorTutorial(false);
         setFavorTutorialShown(true);
         // Continue with combat setup
@@ -458,6 +730,11 @@ const GauntletManager = () => {
         setIsLoadingCombat(true);
 
         let battleData;
+        const builtStronghold = getRuntimeStrongholdBuildings(gauntlet?.state?.builtBuildings || {});
+        const strongholdActivities = gauntlet?.state?.strongholdActivities || {};
+        const warTableTier = builtStronghold.arena_war_table?.tier || 0;
+        const placementStyle = resolveWarTablePlacement(warTableTier, strongholdActivities.placementStyle);
+        const deploymentOrigins = {};
 
         // 1. Generate Battle - Use curated encounters for waves 1-10, random after
         if (useCuratedEncounters && wave <= 10) {
@@ -487,10 +764,44 @@ const GauntletManager = () => {
             battleData = await generateWave(wave, averageLevel, 4, selectedModifiers, nextWaveTheme);
         }
 
+        // Re-seat every champion for this arena. Hub/tutorial coordinates belong
+        // to a different layout and otherwise leave the party under a corner HUD.
+        if (battleData.arena) {
+            const cornerOrder = ['topLeft', 'topRight', 'bottomLeft', 'bottomRight'];
+            const party = Array.from(state.playerCharacters.values()).sort((a, b) => (
+                cornerOrder.indexOf(a.hudCorner) - cornerOrder.indexOf(b.hudCorner)
+            ));
+            const playerSpawns = getPlayerSpawnPositions(battleData.arena, party.length, placementStyle);
+
+            party.forEach((character, index) => {
+                const spawn = playerSpawns[index];
+                if (!spawn) return;
+                deploymentOrigins[character.id] = { x: spawn.x, y: spawn.y };
+                const existingToken = state.characters.find(token => token.id === character.id);
+                dispatch({
+                    type: 'ADD_CHARACTER_TOKEN',
+                    payload: {
+                        ...existingToken,
+                        ...character,
+                        gridX: spawn.x,
+                        gridY: spawn.y,
+                        isPlayer: true,
+                        hp: character.hitPoints?.current ?? existingToken?.hp ?? character.hp,
+                        maxHp: character.hitPoints?.max ?? existingToken?.maxHp ?? character.maxHp
+                    }
+                });
+            });
+        }
+
         // 2. Spawn Enemies
         battleData.enemies.forEach(enemy => {
             dispatch({ type: 'ADD_ENEMY', payload: enemy });
         });
+        if (battleData.encounter) {
+            updateGauntletState({
+                spawnLayoutKey: `arena-32x18-v4:${wave}:${battleData.encounter.id}:${placementStyle}`
+            });
+        }
 
         // 3. Announce Theme with encounter-specific announcer line
         const announcerLine = battleData.announcerLine || battleData.themeName;
@@ -498,7 +809,8 @@ const GauntletManager = () => {
             setAnnouncerMsg({
                 message: `Wave ${wave}`,
                 subtext: announcerLine,
-                type: 'warning'
+                type: 'warning',
+                duration: 10000
             });
 
             dispatch({
@@ -577,19 +889,130 @@ const GauntletManager = () => {
             }
         }
 
-        // 5. Assign Secret Goals
-        state.playerCharacters.forEach(pc => {
-            const goal = getRandomGoal();
-            assignSecretGoal(pc.id, goal);
+        // Apply stronghold preparations and reset all per-battle charges.
+        const partyIds = Array.from(state.playerCharacters.keys());
+        if (Object.keys(builtStronghold).length > 0) {
+            updateGauntletState({
+                strongholdLastOathUsed: false,
+                strongholdSanctumRevivesUsed: 0,
+                strongholdSanctumRevivedIds: []
+            });
+            gauntlet.dispatch({
+                type: 'RESET_STRONGHOLD_BATTLE_USAGE',
+                payload: createStrongholdBattleUsage(builtStronghold, partyIds)
+            });
+
+            const battleEffects = getStrongholdCombatStartEffects(builtStronghold, strongholdActivities);
+            const selectedScroll = strongholdActivities.studiedScroll;
+            const selectedScrollOwner = selectedScroll
+                ? Array.from(state.playerCharacters.values()).find(pc => (
+                    pc.id === selectedScroll.ownerId &&
+                    (pc.inventory?.items || []).some(item => item.id === selectedScroll.id)
+                ))
+                : null;
+            const inventoryScroll = selectedScrollOwner?.inventory?.items?.find(item => item.id === selectedScroll?.id);
+            const studiedScroll = inventoryScroll
+                ? { ...selectedScroll, ...inventoryScroll, ownerId: selectedScrollOwner.id }
+                : null;
+            const studiedSpellName = studiedScroll
+                ? (studiedScroll.spellData?.name || studiedScroll.spell?.name || studiedScroll.spellName || studiedScroll.name || '')
+                    .replace(/^Spell Scroll:\s*/i, '')
+                    .replace(/^Scroll of\s*/i, '')
+                : '';
+            const resolvedStudiedSpell = studiedScroll && !studiedScroll.spellData && !studiedScroll.spell
+                ? await getSpell(studiedSpellName)
+                : null;
+            const selectedScriptoriumCaster = state.playerCharacters.get(strongholdActivities.scriptoriumCasterId);
+            const scrollStudent = studiedScroll
+                ? (selectedScriptoriumCaster?.spellcasting?.ability ? selectedScriptoriumCaster : null) ||
+                  (selectedScrollOwner?.spellcasting?.ability ? selectedScrollOwner : null) ||
+                  Array.from(state.playerCharacters.values()).find(pc => pc.spellcasting?.ability)
+                : null;
+            state.playerCharacters.forEach(pc => {
+                dispatch({
+                    type: 'UPDATE_PC_FIELD',
+                    payload: {
+                        characterId: pc.id,
+                        path: 'strongholdCombat',
+                        value: getCharacterStrongholdCombat(pc.id, builtStronghold, strongholdActivities)
+                    }
+                });
+                battleEffects.forEach(effect => dispatch({
+                    type: 'ADD_STATUS_EFFECT',
+                    payload: { characterId: pc.id, effect: { ...effect, id: `${effect.id}-${pc.id}` } }
+                }));
+
+                const levelOneSlot = pc.spellcasting?.spellSlots?.[1];
+                if (levelOneSlot && builtStronghold.arcanum_library) {
+                    const current = levelOneSlot.current ?? levelOneSlot;
+                    const max = levelOneSlot.max ?? levelOneSlot;
+                    dispatch({
+                        type: 'UPDATE_PC_FIELD',
+                        payload: {
+                            characterId: pc.id,
+                            path: 'spellcasting.spellSlots.1',
+                            value: typeof levelOneSlot === 'object'
+                                ? { ...levelOneSlot, current: current + 1, max: max + 1, strongholdBonus: 1 }
+                                : current + 1
+                        }
+                    });
+                }
+
+                if (studiedScroll && scrollStudent?.id === pc.id) {
+                    const scrollSpell = studiedScroll.spellData || studiedScroll.spell || resolvedStudiedSpell || studiedScroll;
+                    const temporarySpell = {
+                        ...scrollSpell,
+                        id: `stronghold-scroll-${studiedScroll.id}`,
+                        name: scrollSpell.name || studiedSpellName || 'Studied Scroll',
+                        level: scrollSpell.level ?? studiedScroll.spellLevel ?? studiedScroll.level ?? 0,
+                        strongholdTemporary: true,
+                        _castFromScriptorium: true,
+                        _scriptoriumSpellId: `stronghold-scroll-${studiedScroll.id}`,
+                        _scriptoriumSourceItemId: studiedScroll.id,
+                        _scriptoriumUsesRemaining: 1
+                    };
+                    dispatch({
+                        type: 'UPDATE_PC_FIELD',
+                        payload: {
+                            characterId: pc.id,
+                            path: 'spellcasting.knownSpells',
+                            value: [...(pc.spellcasting.knownSpells || []).filter(spell => !spell.strongholdTemporary), temporarySpell]
+                        }
+                    });
+                    dispatch({
+                        type: 'UPDATE_PC_FIELD',
+                        payload: {
+                            characterId: pc.id,
+                            path: 'spellcasting.preparedSpells',
+                            value: [...new Set([...(pc.spellcasting.preparedSpells || []), temporarySpell.id])]
+                        }
+                    });
+                }
+            });
+
+            getStrongholdTemporarySupplies(builtStronghold, strongholdActivities).forEach((item, index) => {
+                const ownerId = partyIds[index % Math.max(1, partyIds.length)];
+                if (ownerId) dispatch({ type: 'ADD_INVENTORY_ITEM', payload: { characterId: ownerId, item } });
+            });
+
             dispatch({
                 type: 'ADD_CHAT_MESSAGE',
                 payload: {
-                    sender: 'System',
-                    text: `${pc.name} received a secret goal! Check your HUD.`,
+                    sender: 'Stronghold',
+                    text: 'Stronghold preparations and battle charges are active.',
+                    type: 'system',
                     timestamp: Date.now()
                 }
             });
-        });
+        }
+
+        // 5. Assign a fresh set of Secret Goals for this combat. The first set is
+        // revealed during the Favor tutorial; later fights generate them here on
+        // the battlefield as normal.
+        const reuseFavorTutorialGoals = wave === 1 && favorTutorialGoalsAssignedRef.current;
+        if (!reuseFavorTutorialGoals) {
+            assignFreshSecretGoals();
+        }
 
         // 6. Initialize Crowd Favor for each character
         // Reset global favor and initialize per-character favor with equipment bonuses
@@ -597,20 +1020,135 @@ const GauntletManager = () => {
 
         // Initialize individual crowd favor for each player character
         // This calculates starting favor based on equipment, background, class, etc.
-        state.playerCharacters.forEach(pc => {
-            dispatch({
-                type: 'INITIALIZE_CROWD_FAVOR',
-                payload: {
-                    characterId: pc.id,
-                    character: pc
-                }
-            });
-        });
+        const reuseFavorTutorialHeat = wave === 1 && favorTutorialHeatInitializedRef.current;
+        if (!reuseFavorTutorialHeat) {
+            initializePlayerHeat();
+        }
+
+        // One-fight Heat bonuses have now been included in the starting score.
+        // Clear the pending queue so they cannot be applied to another battle.
+        dispatch({ type: 'CONSUME_NEXT_FIGHT_HEAT_BONUSES' });
 
         console.log('[GauntletManager] Initialized crowd favor for all player characters');
 
+        const playersForInitiative = Array.from(state.playerCharacters.values()).map(character => {
+            const hudCorner = character.hudCorner || 'bottomLeft';
+            const hudSettings = state.gauntletHudSettings?.[hudCorner] || {};
+
+            return {
+                id: character.id,
+                name: character.name,
+                character,
+                hudCorner,
+                hudSettings: {
+                    diceMode: hudSettings.diceMode || 'digital',
+                    colorTint: hudSettings.colorTint || character.themeColor || '#9b59b6',
+                    diceColor: hudSettings.diceColor || '#9b59b6',
+                    diceScale: hudSettings.diceScale || 6
+                }
+            };
+        });
+
+        setInitiativePlayers(playersForInitiative);
+        setInitiativeEnemies(battleData.enemies);
+        setInitiativeOrder([]);
+        setShowInitiativeRoll(false);
+        setShowInitiativeResults(false);
+        setInitiativePending(true);
+
+        updateGauntletState({
+            deployment: warTableTier >= 3
+                ? {
+                    active: true,
+                    maxFeet: 30,
+                    origins: deploymentOrigins,
+                    moved: {},
+                    encounterId: battleData.encounter?.id || `wave-${wave}`
+                }
+                : { active: false, maxFeet: 0, origins: {}, moved: {} }
+        });
+
         setIsLoadingCombat(false);
         setStep('active');
+    };
+
+    const handleFinishDeployment = () => {
+        const deployment = state.gauntletState?.deployment;
+        updateGauntletState({
+            deployment: {
+                ...deployment,
+                active: false,
+                completedAt: Date.now()
+            }
+        });
+        dispatch({ type: 'CANCEL_ALL_MODES' });
+    };
+
+    const handleInitiativeRollsComplete = (sortedResults) => {
+        setShowInitiativeRoll(false);
+        setInitiativeOrder(sortedResults);
+        setShowInitiativeResults(true);
+    };
+
+    const handleInitiativeResultsComplete = (finalOrder) => {
+        setShowInitiativeResults(false);
+
+        const allEntities = [
+            ...(state.characters || []),
+            ...(state.enemies || []),
+            ...initiativeEnemies
+        ];
+        const turnOrder = finalOrder.map((entry, index) => {
+            const fullEntity = allEntities.find(entity => entity.id === entry.id) || entry;
+            return {
+                ...fullEntity,
+                id: entry.id,
+                name: entry.name,
+                initiative: entry.total,
+                isPlayer: entry.isPlayer,
+                order: index,
+                portraitPath: entry.portraitPath || fullEntity.portraitPath || fullEntity.image,
+                hp: fullEntity.hp ?? fullEntity.hitPoints?.current ?? entry.hp ?? 10,
+                maxHp: fullEntity.maxHp ?? fullEntity.hitPoints?.max ?? entry.maxHp ?? 10,
+                themeColor: fullEntity.themeColor || entry.hudColor || '#4A90E2'
+            };
+        });
+
+        dispatch({
+            type: 'INIT_COMBAT_STATS',
+            payload: {
+                characters: (state.characters || []).filter(character => character.isPlayer),
+                enemies: state.enemies || initiativeEnemies
+            }
+        });
+
+        startCombat({ ignoreDeployment: true, turnOrder });
+        dispatch({ type: 'SET_TURN_ORDER', payload: turnOrder });
+
+        if (turnOrder.length > 0) {
+            dispatch({
+                type: 'SET_CURRENT_TURN',
+                payload: { characterId: turnOrder[0].id, turnIndex: 0 }
+            });
+            dispatch({
+                type: 'SHOW_TURN_NOTIFICATION',
+                payload: {
+                    characterId: turnOrder[0].id,
+                    characterName: turnOrder[0].name,
+                    isPlayer: turnOrder[0].isPlayer
+                }
+            });
+        }
+
+        dispatch({
+            type: 'ADD_CHAT_MESSAGE',
+            payload: {
+                sender: 'System',
+                text: `Initiative order determined. ${turnOrder[0]?.name || 'First combatant'} goes first!`,
+                type: 'system',
+                timestamp: Date.now()
+            }
+        });
     };
 
     const handleShop = () => {
@@ -991,10 +1529,11 @@ const GauntletManager = () => {
     useEffect(() => {
         if (step !== 'active') return;
 
-        const logs = state.rightPanel.chatLogs;
+        const logs = state.rightPanel?.chatLogs || [];
         if (logs.length === 0) return;
 
         const lastLog = logs[logs.length - 1];
+        const lastLogText = String(lastLog?.text ?? lastLog?.content ?? lastLog?.message ?? '');
         // Avoid duplicate triggers (simple timestamp check or ID if available)
         // We rely on the fact that logs updates trigger this effect
 
@@ -1005,16 +1544,16 @@ const GauntletManager = () => {
         let category = null;
         let sourceName = null; // Name of character speaking
 
-        if (lastLog.text.includes('Critical Hit!')) category = 'CRIT';
-        else if (lastLog.text.includes('Miss!')) category = 'MISS';
-        else if (lastLog.text.includes('defeated')) category = 'KILL';
-        else if (lastLog.text.includes('Healed')) category = 'HEAL';
+        if (lastLogText.includes('Critical Hit!')) category = 'CRIT';
+        else if (lastLogText.includes('Miss!')) category = 'MISS';
+        else if (lastLogText.includes('defeated')) category = 'KILL';
+        else if (lastLogText.includes('Healed')) category = 'HEAL';
 
         // Find the source character
         if (category) {
             // Find character by name in log text or sender
             // Sender usually is the character name
-            sourceName = lastLog.sender;
+            sourceName = lastLog?.sender;
 
             const character = state.playerCharacters.get(Array.from(state.playerCharacters.keys()).find(key => {
                 return state.playerCharacters.get(key).name === sourceName;
@@ -1066,7 +1605,11 @@ const GauntletManager = () => {
 
                 const baseGold = 50 * wave;
                 const favorBonus = Math.floor(baseGold * (state.gauntletState.favor / 100));
-                const totalReward = baseGold + favorBonus;
+                const strongholdRewards = getStrongholdVictoryRewards(
+                    getRuntimeStrongholdBuildings(gauntlet?.state?.builtBuildings || {}),
+                    gauntlet?.state?.strongholdActivities || {}
+                );
+                const totalReward = baseGold + favorBonus + strongholdRewards.goldPerHero;
 
                 // Remove Sponsor Effects
                 if (activeSponsor) {
@@ -1097,7 +1640,102 @@ const GauntletManager = () => {
                             value: currentGold + totalReward
                         }
                     });
+                    dispatch({
+                        type: 'UPDATE_PC_FIELD',
+                        payload: {
+                            characterId: pc.id,
+                            path: 'inventory.items',
+                            value: removeExpiredStrongholdItems(pc.inventory?.items)
+                        }
+                    });
+
+                    const levelOneSlot = pc.spellcasting?.spellSlots?.[1];
+                    if (levelOneSlot?.strongholdBonus) {
+                        dispatch({
+                            type: 'UPDATE_PC_FIELD',
+                            payload: {
+                                characterId: pc.id,
+                                path: 'spellcasting.spellSlots.1',
+                                value: {
+                                    ...levelOneSlot,
+                                    current: Math.min(levelOneSlot.current, Math.max(0, levelOneSlot.max - levelOneSlot.strongholdBonus)),
+                                    max: Math.max(0, levelOneSlot.max - levelOneSlot.strongholdBonus),
+                                    strongholdBonus: 0
+                                }
+                            }
+                        });
+                    }
+                    const temporarySpellIds = (pc.spellcasting?.knownSpells || [])
+                        .filter(spell => spell.strongholdTemporary)
+                        .map(spell => spell.id);
+                    if (temporarySpellIds.length > 0) {
+                        dispatch({
+                            type: 'UPDATE_PC_FIELD',
+                            payload: {
+                                characterId: pc.id,
+                                path: 'spellcasting.knownSpells',
+                                value: (pc.spellcasting.knownSpells || []).filter(spell => !spell.strongholdTemporary)
+                            }
+                        });
+                        dispatch({
+                            type: 'UPDATE_PC_FIELD',
+                            payload: {
+                                characterId: pc.id,
+                                path: 'spellcasting.preparedSpells',
+                                value: (pc.spellcasting.preparedSpells || []).filter(id => !temporarySpellIds.includes(id))
+                            }
+                        });
+                    }
                 });
+
+                if (strongholdRewards.tokens > 0) {
+                    const tokenReward = { green: 0, blue: 0, red: 0 };
+                    const tokenTypes = Object.keys(tokenReward);
+                    for (let index = 0; index < strongholdRewards.tokens; index += 1) {
+                        tokenReward[tokenTypes[index % tokenTypes.length]] += 1;
+                    }
+                    gauntlet?.dispatch({ type: 'ADD_SPONSOR_TOKENS', payload: tokenReward });
+                }
+                if (strongholdRewards.crowdFavor > 0) addCrowdFavor(strongholdRewards.crowdFavor);
+                const hallTier = getRuntimeStrongholdBuildings(gauntlet?.state?.builtBuildings || {}).hall_of_triumph?.tier || 0;
+                const favorDecayMultiplier = hallTier
+                    ? (getStrongholdTierRule('hall_of_triumph', hallTier)?.mechanics?.favorDecayMultiplier ?? 1)
+                    : 1;
+                const favorDecay = Math.round(10 * favorDecayMultiplier);
+                if (favorDecay > 0) addCrowdFavor(-favorDecay);
+                const rewardOwnerId = Array.from(state.playerCharacters.keys())[0];
+                if (rewardOwnerId && strongholdRewards.bonusSupplies > 0) {
+                    dispatch({
+                        type: 'ADD_INVENTORY_ITEM',
+                        payload: {
+                            characterId: rewardOwnerId,
+                            items: Array.from({ length: strongholdRewards.bonusSupplies }, (_, index) => ({
+                                id: `hall-supply-${Date.now()}-${index}`,
+                                name: 'Hall Victory Supply',
+                                type: 'consumable',
+                                quantity: 1,
+                                description: 'A reward selected from the Hall of Triumph.'
+                            }))
+                        }
+                    });
+                }
+                if (rewardOwnerId && Math.random() < strongholdRewards.rareLootChance) {
+                    dispatch({
+                        type: 'ADD_INVENTORY_ITEM',
+                        payload: {
+                            characterId: rewardOwnerId,
+                            item: {
+                                id: `hall-rare-${Date.now()}`,
+                                name: 'Rare Hall Trophy',
+                                type: 'wondrous item',
+                                rarity: 'rare',
+                                quantity: 1,
+                                description: 'A rare prize awarded by the Hall of Triumph.'
+                            }
+                        }
+                    });
+                }
+                gauntlet?.dispatch({ type: 'TRACK_BATTLE_WIN', payload: { withoutFleeing: true } });
 
                 dispatch({
                     type: 'ADD_CHAT_MESSAGE',
@@ -1138,8 +1776,21 @@ const GauntletManager = () => {
 
     if (!state.gauntletModeActive) return null;
 
+    const restBackdrop = REST_PHASE_BACKDROPS[restBackdropIndex] || REST_PHASE_BACKDROPS[0];
+    const restUiScale = Math.min(2, Math.max(0.5, state.settings?.uiScale ?? 1));
+    const deployment = state.gauntletState?.deployment;
+    const deployedCount = Object.values(deployment?.moved || {}).filter(Boolean).length;
+    const deploymentPartySize = state.playerCharacters.size;
+
     return (
-        <div className={`gauntlet-overlay ${step === 'active' || step === 'tutorial_fight' ? 'active-combat' : ''}`}>
+        <div
+            className={`gauntlet-overlay ${step === 'active' || step === 'tutorial_fight' ? 'active-combat' : ''} ${step === 'hub' ? 'rest-phase' : ''}`}
+            style={step === 'hub' ? {
+                '--rest-ui-scale': restUiScale,
+                width: `${100 / restUiScale}vw`,
+                height: `${100 / restUiScale}vh`
+            } : undefined}
+        >
             {step === 'active' && <CrowdFavorBar favor={state.gauntletState.favor} />}
             {step === 'intro' && <GauntletIntro onContinue={handleIntroContinue} />}
             {step === 'selection' && (
@@ -1163,11 +1814,30 @@ const GauntletManager = () => {
             )}
             {step === 'hub' && (
                 <>
+                    <div
+                        className="gauntlet-rest-backdrop"
+                        style={{ '--gauntlet-rest-image': `url(${restBackdrop})` }}
+                        aria-hidden="true"
+                    />
+                    <div className="gauntlet-rest-backdrop-controls" aria-label="Rest phase backdrop">
+                        {REST_PHASE_BACKDROPS.map((image, index) => (
+                            <button
+                                key={image}
+                                type="button"
+                                className={`gauntlet-rest-backdrop-choice ${index === restBackdropIndex ? 'active' : ''}`}
+                                style={{ '--gauntlet-rest-thumb': `url(${image})` }}
+                                onClick={() => setRestBackdropIndex(index)}
+                                aria-label={`Use rest backdrop ${index + 1}`}
+                                aria-pressed={index === restBackdropIndex}
+                            />
+                        ))}
+                    </div>
                     <RestPhaseScreen
                         onStartCombat={handleStartCombat}
                         onShop={handleShop}
                         onRest={handleRest}
                         onSponsors={handleSponsors}
+                        onCenterSelectionChange={() => setShowPartyEquipment(false)}
                         merchantInventories={merchantInventories}
                         restPhaseSeed={restPhaseSeed}
                         isRotated={state.battlemapRotation === 180}
@@ -1210,6 +1880,7 @@ const GauntletManager = () => {
                                 onBack={handleCloseSponsorVisit}
                                 onClose={handleCloseSponsors}
                                 isRotated={state.battlemapRotation === 180}
+                                uiScale={restUiScale}
                             />
                         </div>
                     )}
@@ -1248,12 +1919,44 @@ const GauntletManager = () => {
                 <FavorTutorialOverlay
                     onComplete={handleFavorTutorialComplete}
                     onSkip={handleFavorTutorialSkip}
+                    onStepChange={handleFavorTutorialStepChange}
+                />
+            )}
+
+            {showInitiativeRoll && (
+                <InitiativeRollOverlay
+                    players={initiativePlayers}
+                    enemies={initiativeEnemies}
+                    dispatch={dispatch}
+                    gameState={state}
+                    onComplete={handleInitiativeRollsComplete}
+                />
+            )}
+
+            {showInitiativeResults && (
+                <InitiativeResultsOverlay
+                    initiativeOrder={initiativeOrder}
+                    players={initiativePlayers}
+                    onComplete={handleInitiativeResultsComplete}
+                    onTieBreakerComplete={setInitiativeOrder}
                 />
             )}
 
             {/* active step just renders bubbles & overlay */}
             {step === 'active' && (
                 <>
+                    {deployment?.active && (
+                        <div className="gauntlet-deployment-banner">
+                            <div>
+                                <span>War Table Deployment</span>
+                                <strong>Each champion may move once, up to {deployment.maxFeet || 30} feet.</strong>
+                                <small>{deployedCount} of {deploymentPartySize} champions repositioned</small>
+                            </div>
+                            <button type="button" onClick={handleFinishDeployment}>
+                                {deployedCount >= deploymentPartySize ? 'Begin Initiative' : 'Finish Deployment'}
+                            </button>
+                        </div>
+                    )}
                     {/* Debug Button */}
                     <div style={{ position: 'absolute', top: 10, left: '50%', transform: 'translateX(-50%)', zIndex: 1000 }}>
                         <button className="gauntlet-btn" onClick={() => setStep('hub')}>Return to Hub (Debug)</button>
@@ -1282,6 +1985,7 @@ const GauntletManager = () => {
                             message={announcerMsg.message}
                             subtext={announcerMsg.subtext}
                             type={announcerMsg.type}
+                            duration={announcerMsg.duration}
                             onComplete={() => setAnnouncerMsg(null)}
                         />
                     )}

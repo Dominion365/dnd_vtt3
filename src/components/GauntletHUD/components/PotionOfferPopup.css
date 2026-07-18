@@ -68,7 +68,7 @@
 }
 
 .potion-offer-icon {
-  font-size: 28px;
+  font-size: calc(28px * var(--hud-font-scale, 1));
   animation: potionBounce 1s ease-in-out infinite;
 }
 
@@ -79,7 +79,7 @@
 
 .potion-offer-title {
   font-family: 'Cinzel', serif;
-  font-size: 18px;
+  font-size: calc(18px * var(--hud-font-scale, 1));
   font-weight: 700;
   color: rgba(150, 255, 150, 0.95);
   text-shadow: 0 0 15px rgba(100, 200, 100, 0.5);
@@ -113,14 +113,14 @@
 
 .giver-name {
   font-family: 'Cinzel', serif;
-  font-size: 15px;
+  font-size: calc(15px * var(--hud-font-scale, 1));
   font-weight: 600;
   color: rgba(200, 255, 200, 0.95);
 }
 
 .offer-text {
   font-family: 'Inter', sans-serif;
-  font-size: 12px;
+  font-size: calc(12px * var(--hud-font-scale, 1));
   color: rgba(180, 200, 180, 0.8);
 }
 
@@ -136,7 +136,7 @@
 
 .potion-name {
   font-family: 'Inter', sans-serif;
-  font-size: 14px;
+  font-size: calc(14px * var(--hud-font-scale, 1));
   font-weight: 600;
   color: rgba(150, 230, 150, 0.95);
   margin-bottom: 4px;
@@ -144,7 +144,7 @@
 
 .potion-healing {
   font-family: 'Inter', sans-serif;
-  font-size: 13px;
+  font-size: calc(13px * var(--hud-font-scale, 1));
   color: rgba(100, 255, 100, 0.9);
 }
 
@@ -152,7 +152,7 @@
 .potion-offer-question {
   text-align: center;
   font-family: 'Inter', sans-serif;
-  font-size: 14px;
+  font-size: calc(14px * var(--hud-font-scale, 1));
   font-weight: 500;
   color: rgba(220, 220, 240, 0.95);
   margin-bottom: 10px;
@@ -166,7 +166,7 @@
 
 .potion-offer-timer .timer-value {
   font-family: 'Inter', sans-serif;
-  font-size: 14px;
+  font-size: calc(14px * var(--hud-font-scale, 1));
   font-weight: 600;
   color: rgba(255, 200, 100, 0.9);
 }
@@ -198,7 +198,7 @@
   padding: 10px 16px;
   border-radius: 6px;
   font-family: 'Inter', sans-serif;
-  font-size: 13px;
+  font-size: calc(13px * var(--hud-font-scale, 1));
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;

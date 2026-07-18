@@ -81,7 +81,9 @@ const InitiativeResultPanel = React.memo(({
   sortedOrder, 
   rotated, 
   onTieBreakerNeeded,
-  tiedPlayers 
+  tiedPlayers,
+  onContinue,
+  canContinue
 }) => {
   const listRef = useRef(null);
   
@@ -90,7 +92,9 @@ const InitiativeResultPanel = React.memo(({
     containerRef: listRef,
     enabled: true,
     friction: 0.95,
-    threshold: 5
+    threshold: 5,
+    direction: 'vertical',
+    overscrollBehavior: 'clamp'
   });
   
   return (
@@ -98,7 +102,12 @@ const InitiativeResultPanel = React.memo(({
       <div className="initiative-results-header">
         <div className="initiative-results-title">Initiative Order</div>
       </div>
-      <div className="initiative-results-list" ref={listRef}>
+      <div
+        className="initiative-results-list"
+        ref={listRef}
+        tabIndex={0}
+        aria-label="Initiative order"
+      >
         {sortedOrder.map((entry, idx) => {
           const isTied = tiedPlayers?.some(t => t.id === entry.id);
           return (
@@ -115,7 +124,14 @@ const InitiativeResultPanel = React.memo(({
         })}
       </div>
       <div className="initiative-results-footer">
-        <span className="initiative-tap-hint">Tap anywhere to continue</span>
+        <button
+          type="button"
+          className="initiative-continue-btn"
+          onClick={onContinue}
+          disabled={!canContinue}
+        >
+          Begin Combat
+        </button>
       </div>
     </div>
   );
@@ -207,6 +223,7 @@ const InitiativeResultsOverlay = ({
   const [finalOrder, setFinalOrder] = useState([]);
   const [tieProcessed, setTieProcessed] = useState(false); // Prevent re-processing
   const mountedRef = useRef(true);
+  const overlayRef = useRef(null);
   
   useEffect(() => {
     mountedRef.current = true;
@@ -214,6 +231,37 @@ const InitiativeResultsOverlay = ({
       mountedRef.current = false;
     };
   }, []);
+
+  // Trackpads frequently dispatch their wheel gesture over the space between
+  // the mirrored panels. Capture it on the full overlay with a non-passive
+  // listener and keep both views at the same initiative position.
+  useEffect(() => {
+    if (!showResults) return undefined;
+
+    const overlay = overlayRef.current;
+    if (!overlay) return undefined;
+
+    const handleOverlayWheel = (event) => {
+      const lists = overlay.querySelectorAll('.initiative-results-list');
+      if (!lists.length) return;
+
+      let delta = event.deltaY;
+      if (event.deltaMode === 1) delta *= 20;
+      if (event.deltaMode === 2) delta *= window.innerHeight;
+      if (Math.abs(delta) < 0.01 && Math.abs(event.deltaX) > 0.01) {
+        delta = event.deltaX;
+      }
+
+      event.preventDefault();
+      event.stopPropagation();
+      lists.forEach(list => {
+        list.scrollTop += delta;
+      });
+    };
+
+    overlay.addEventListener('wheel', handleOverlayWheel, { passive: false });
+    return () => overlay.removeEventListener('wheel', handleOverlayWheel);
+  }, [showResults]);
   
   // Detect player ties (same total, both are players)
   useEffect(() => {
@@ -398,12 +446,12 @@ const InitiativeResultsOverlay = ({
     }, 400);
   }, [tiedPlayers, tieResolved, finalOrder, initiativeOrder, onComplete]);
   
-  // Handle click/tap to dismiss
+  // Keep keyboard dismissal, but do not globally dismiss on click/touch. A
+  // touch that begins on the list may become a scroll gesture.
   useEffect(() => {
     if (!showResults) return;
     if (tiedPlayers.length > 0 && !tieResolved) return; // Don't allow dismiss during tie resolution
-    
-    const handleClick = () => handleDismiss();
+
     const handleKeyDown = (e) => {
       if (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape') {
         handleDismiss();
@@ -412,15 +460,11 @@ const InitiativeResultsOverlay = ({
     
     // Add listeners after brief delay to avoid immediate dismissal
     const timer = setTimeout(() => {
-      document.addEventListener('click', handleClick);
-      document.addEventListener('touchstart', handleClick);
       document.addEventListener('keydown', handleKeyDown);
     }, 1500); // Wait for animations
     
     return () => {
       clearTimeout(timer);
-      document.removeEventListener('click', handleClick);
-      document.removeEventListener('touchstart', handleClick);
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [showResults, tiedPlayers, tieResolved, handleDismiss]);
@@ -433,19 +477,25 @@ const InitiativeResultsOverlay = ({
   
   // Current display order (use final if resolved, otherwise initial)
   const displayOrder = finalOrder.length > 0 ? finalOrder : initiativeOrder;
+  const canContinue = tiedPlayers.length === 0 || tieResolved;
   
   if (!showResults) return null;
   
   return createPortal(
-    <div className={`initiative-results-overlay ${fadeOut ? 'fade-out' : 'fade-in'}`}>
+    <div
+      ref={overlayRef}
+      className={`initiative-results-overlay ${fadeOut ? 'fade-out' : 'fade-in'}`}
+    >
       {/* Background */}
-      <div className="initiative-results-background" />
+      <div className="initiative-results-background" onClick={handleDismiss} />
       
       {/* Top panel (rotated) */}
       <InitiativeResultPanel 
         sortedOrder={displayOrder}
         rotated={true}
         tiedPlayers={tiedPlayers}
+        onContinue={handleDismiss}
+        canContinue={canContinue}
       />
       
       {/* Bottom panel (normal) */}
@@ -453,6 +503,8 @@ const InitiativeResultsOverlay = ({
         sortedOrder={displayOrder}
         rotated={false}
         tiedPlayers={tiedPlayers}
+        onContinue={handleDismiss}
+        canContinue={canContinue}
       />
       
       {/* Tie breaker popups for each tied player */}

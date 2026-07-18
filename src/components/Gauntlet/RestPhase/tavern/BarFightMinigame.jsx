@@ -17,6 +17,7 @@ import {
   selectBarFightOpponent
 } from './TavernData';
 import './BarFightMinigame.css';
+import { rollHudEventD20 } from '../../../../utils/hudEventDice';
 
 /**
  * Opponent Display Card
@@ -129,19 +130,20 @@ const FinalResult = ({ result, onClose }) => {
           <div className={`reward-item favor ${result.crowdFavor > 0 ? 'positive' : 'negative'}`}>
             <span className="reward-icon">👥</span>
             <span className="reward-value">
-              {result.crowdFavor > 0 ? '+' : ''}{result.crowdFavor} Crowd Favor
+              {result.crowdFavor > 0 ? '+' : ''}{result.crowdFavor}{' '}
+              {result.nextFightHeatBonus ? 'Heat next fight' : 'Crowd Favor'}
             </span>
           </div>
         )}
         
-        {result.gold && (
+        {Number(result.gold) > 0 && (
           <div className="reward-item gold">
             <span className="reward-icon">💰</span>
             <span className="reward-value">+{result.gold} gp</span>
           </div>
         )}
         
-        {result.damage && (
+        {Number(result.damage) > 0 && (
           <div className="reward-item damage">
             <span className="reward-icon">💔</span>
             <span className="reward-value">-{result.damage} HP</span>
@@ -151,7 +153,9 @@ const FinalResult = ({ result, onClose }) => {
         {result.title && (
           <div className="reward-item title">
             <span className="reward-icon">🎖️</span>
-            <span className="reward-value">{result.title}</span>
+            <span className="reward-value">
+              {result.title}{result.nextFightHeatBonus ? ' · one fight' : ''}
+            </span>
           </div>
         )}
         
@@ -163,7 +167,7 @@ const FinalResult = ({ result, onClose }) => {
         )}
       </div>
       
-      <button className="close-btn" onClick={onClose}>
+      <button type="button" className="barfight-done-btn" onClick={onClose}>
         Done
       </button>
     </div>
@@ -175,6 +179,8 @@ const FinalResult = ({ result, onClose }) => {
  */
 const BarFightMinigame = ({ 
   character, 
+  corner = 'bottomLeft',
+  hudSettings = {},
   onComplete, 
   onCancel 
 }) => {
@@ -197,13 +203,19 @@ const BarFightMinigame = ({
   }, [character]);
   
   // Handle fight initiation
-  const handleInitiateFight = useCallback(() => {
+  const handleInitiateFight = useCallback(async () => {
     setIsAnimating(true);
-    
-    setTimeout(() => {
-      const roll = rollD20();
-      const skill = 'intimidation';
-      const bonus = getSkillModifier(character, skill);
+    const skill = 'intimidation';
+    const bonus = getSkillModifier(character, skill);
+    if (hudSettings.diceMode !== 'digital') await new Promise(resolve => setTimeout(resolve, 1000));
+    const roll = await rollHudEventD20({
+      dispatch,
+      hudSettings,
+      corner,
+      character,
+      modifier: bonus,
+      label: `Intimidation check (DC ${BAR_FIGHT_CONFIG.initiationDC})`
+    });
       const total = roll + bonus;
       const success = total >= BAR_FIGHT_CONFIG.initiationDC;
       
@@ -234,7 +246,12 @@ const BarFightMinigame = ({
         
         dispatch?.({
           type: 'UPDATE_CROWD_FAVOR',
-          payload: { amount: result.crowdFavor }
+          payload: {
+            characterId: character?.id,
+            change: result.crowdFavor,
+            reason: 'Could not find a tavern opponent',
+            source: 'tavern_bar_fight'
+          }
         });
         
         dispatch?.({
@@ -245,8 +262,7 @@ const BarFightMinigame = ({
         setFinalResult(result);
         setPhase('result');
       }
-    }, 1000);
-  }, [character, dispatch]);
+  }, [character, dispatch, hudSettings, corner]);
   
   // Start the actual fight
   const handleStartFight = useCallback(() => {
@@ -256,12 +272,19 @@ const BarFightMinigame = ({
   }, []);
   
   // Run a single round
-  const runRound = useCallback((roundNum) => {
+  const runRound = useCallback(async (roundNum) => {
     setIsAnimating(true);
-    
-    setTimeout(() => {
-      const playerRoll = rollD20();
-      const playerBonus = getPlayerBonus();
+    const playerBonus = getPlayerBonus();
+    if (hudSettings.diceMode !== 'digital') await new Promise(resolve => setTimeout(resolve, 1500));
+    const playerRoll = await rollHudEventD20({
+      dispatch,
+      hudSettings,
+      corner,
+      character,
+      modifier: playerBonus,
+      label: `Bar Fight — Round ${roundNum}`,
+      rollType: 'contest'
+    });
       const playerTotal = playerRoll + playerBonus;
       
       const opponentRoll = rollD20();
@@ -298,8 +321,7 @@ const BarFightMinigame = ({
           runRound(roundNum + 1);
         }, 1500);
       }
-    }, 1500);
-  }, [opponent, getPlayerBonus, roundResults]);
+  }, [opponent, getPlayerBonus, roundResults, dispatch, hudSettings, corner, character]);
   
   // Resolve the fight
   const resolveFight = useCallback((results) => {
@@ -325,10 +347,30 @@ const BarFightMinigame = ({
     }
     
     // Apply results
-    dispatch?.({
-      type: 'UPDATE_CROWD_FAVOR',
-      payload: { amount: outcome.crowdFavor }
-    });
+    if (outcome.nextFightHeatBonus) {
+      dispatch?.({
+        type: 'GRANT_NEXT_FIGHT_HEAT_BONUS',
+        payload: {
+          characterId: character?.id,
+          bonus: {
+            id: 'tavern-champion',
+            label: 'Tavern Champion',
+            amount: outcome.crowdFavor,
+            source: 'tavern_bar_fight'
+          }
+        }
+      });
+    } else {
+      dispatch?.({
+        type: 'UPDATE_CROWD_FAVOR',
+        payload: {
+          characterId: character?.id,
+          change: outcome.crowdFavor,
+          reason: outcome.won ? 'Won a tavern bar fight' : 'Lost a tavern bar fight',
+          source: 'tavern_bar_fight'
+        }
+      });
+    }
     
     if (outcome.gold) {
       dispatch?.({
@@ -341,16 +383,6 @@ const BarFightMinigame = ({
       dispatch?.({
         type: 'DAMAGE_CHARACTER',
         payload: { characterId: character?.id, damage: outcome.damage }
-      });
-    }
-    
-    if (outcome.title) {
-      dispatch?.({
-        type: 'ADD_CHARACTER_BUFF',
-        payload: { 
-          characterId: character?.id, 
-          buff: { type: 'title', name: outcome.title, duration: outcome.titleDuration || 1 }
-        }
       });
     }
     

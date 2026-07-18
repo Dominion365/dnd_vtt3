@@ -21,6 +21,124 @@
    MANUAL ROLL MODAL
    ============================================ */
 
+.manual-roll-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 12000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.55);
+  pointer-events: auto;
+}
+
+.manual-roll-prompt {
+  width: min(320px, calc(100vw - 32px));
+  padding: 18px;
+  border-radius: 12px;
+  border: 1px solid rgba(155, 89, 182, 0.45);
+  background: linear-gradient(135deg, rgba(28, 28, 48, 0.97), rgba(38, 35, 58, 0.97));
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5), 0 0 22px rgba(155, 89, 182, 0.22);
+  color: var(--text-primary);
+  pointer-events: auto;
+}
+
+.manual-roll-info {
+  display: grid;
+  gap: 5px;
+  margin: 12px 0 14px;
+  padding: 10px;
+  border-radius: 8px;
+  background: rgba(10, 10, 18, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.manual-roll-type {
+  font-size: calc(0.85rem * var(--hud-font-scale, 1));
+  font-weight: 700;
+}
+
+.manual-roll-dice,
+.manual-roll-bonus {
+  font-size: calc(0.72rem * var(--hud-font-scale, 1));
+  color: var(--text-secondary);
+}
+
+.manual-roll-input-area {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  gap: 8px;
+  align-items: center;
+}
+
+.manual-roll-adjust-btn,
+.manual-roll-confirm {
+  border: 1px solid rgba(155, 89, 182, 0.45);
+  background: rgba(80, 60, 110, 0.36);
+  color: var(--text-primary);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.manual-roll-adjust-btn {
+  height: 38px;
+  border-radius: 8px;
+  font-size: calc(1rem * var(--hud-font-scale, 1));
+  font-weight: 800;
+}
+
+.manual-roll-adjust-btn:hover,
+.manual-roll-confirm:hover {
+  transform: translateY(-1px);
+  border-color: rgba(255, 255, 255, 0.35);
+  background: rgba(100, 72, 140, 0.5);
+}
+
+.manual-roll-value {
+  min-width: 0;
+  height: 38px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(12, 12, 20, 0.72);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: calc(1rem * var(--hud-font-scale, 1));
+  font-weight: 700;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.manual-roll-value:focus {
+  outline: none;
+  border-color: var(--border-active);
+  box-shadow: 0 0 10px var(--accent-purple-glow);
+}
+
+.manual-roll-total {
+  margin-top: 12px;
+  padding: 9px;
+  border-radius: 8px;
+  text-align: center;
+  background: rgba(155, 89, 182, 0.13);
+  color: var(--text-secondary);
+  font-size: calc(0.78rem * var(--hud-font-scale, 1));
+}
+
+.manual-roll-total strong {
+  color: var(--accent-gold);
+  font-size: calc(1rem * var(--hud-font-scale, 1));
+}
+
+.manual-roll-confirm {
+  flex: 1;
+  min-height: 42px;
+  border-radius: 8px;
+  font-weight: 700;
+  background: linear-gradient(135deg, rgba(155, 89, 182, 0.88), rgba(92, 55, 135, 0.92));
+}
+
 .manual-roll-modal {
   background: var(--hud-tint-bg);
   backdrop-filter: blur(20px);
@@ -41,7 +159,7 @@
 }
 
 .manual-roll-title {
-  font-size: 1.1rem;
+  font-size: calc(1.1rem * var(--hud-font-scale, 1));
   font-weight: 700;
   color: var(--accent-gold);
 }
@@ -57,7 +175,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 16px;
+  font-size: calc(16px * var(--hud-font-scale, 1));
   transition: all 0.2s ease;
 }
 
@@ -73,7 +191,7 @@
 }
 
 .manual-roll-description {
-  font-size: 0.85rem;
+  font-size: calc(0.85rem * var(--hud-font-scale, 1));
   color: var(--text-secondary);
   text-align: center;
   padding: 12px;
@@ -82,7 +200,7 @@
 }
 
 .manual-roll-formula {
-  font-size: 1rem;
+  font-size: calc(1rem * var(--hud-font-scale, 1));
   font-weight: 600;
   color: var(--accent-purple);
   text-align: center;
@@ -98,7 +216,7 @@
 }
 
 .manual-roll-label {
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
   color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.1em;
@@ -111,7 +229,7 @@
   background: rgba(40, 40, 60, 0.6);
   border: 1px solid var(--border-subtle);
   color: var(--text-primary);
-  font-size: 1.2rem;
+  font-size: calc(1.2rem * var(--hud-font-scale, 1));
   text-align: center;
   font-weight: 600;
 }
@@ -123,7 +241,7 @@
 }
 
 .manual-roll-hint {
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   color: var(--text-muted);
   text-align: center;
 }
@@ -202,19 +320,19 @@
 }
 
 .spell-info-name {
-  font-size: 1.2rem;
+  font-size: calc(1.2rem * var(--hud-font-scale, 1));
   font-weight: 700;
   color: var(--accent-purple);
   margin-bottom: 4px;
 }
 
 .spell-info-level {
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
   color: var(--text-secondary);
 }
 
 .spell-info-school {
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   color: var(--color-mana);
   font-style: italic;
 }
@@ -230,7 +348,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 16px;
+  font-size: calc(16px * var(--hud-font-scale, 1));
   transition: all 0.2s ease;
 }
 
@@ -258,14 +376,14 @@
 }
 
 .spell-meta-label {
-  font-size: 0.6rem;
+  font-size: calc(0.6rem * var(--hud-font-scale, 1));
   color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.1em;
 }
 
 .spell-meta-value {
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--hud-font-scale, 1));
   font-weight: 500;
   color: var(--text-primary);
 }
@@ -277,7 +395,7 @@
 }
 
 .spell-info-tag {
-  font-size: 0.65rem;
+  font-size: calc(0.65rem * var(--hud-font-scale, 1));
   padding: 3px 8px;
   border-radius: 4px;
   font-weight: 500;
@@ -312,7 +430,7 @@
   padding: 12px;
   background: rgba(40, 40, 60, 0.3);
   border-radius: 8px;
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--hud-font-scale, 1));
   line-height: 1.5;
   color: var(--text-secondary);
 }
@@ -325,7 +443,7 @@
 }
 
 .spell-higher-title {
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   color: var(--accent-purple);
   font-weight: 600;
   text-transform: uppercase;
@@ -334,7 +452,7 @@
 }
 
 .spell-higher-text {
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
   color: var(--text-secondary);
   line-height: 1.4;
 }
@@ -371,7 +489,7 @@
 }
 
 .spell-compendium-title {
-  font-size: 1.2rem;
+  font-size: calc(1.2rem * var(--hud-font-scale, 1));
   font-weight: 700;
   color: var(--accent-purple);
 }
@@ -384,7 +502,7 @@
   border: 1px solid var(--border-subtle);
   color: var(--text-secondary);
   cursor: pointer;
-  font-size: 16px;
+  font-size: calc(16px * var(--hud-font-scale, 1));
   transition: all 0.2s ease;
 }
 
@@ -405,7 +523,7 @@
   background: rgba(40, 40, 60, 0.6);
   border: 1px solid var(--border-subtle);
   color: var(--text-primary);
-  font-size: 0.9rem;
+  font-size: calc(0.9rem * var(--hud-font-scale, 1));
 }
 
 .spell-search-input:focus {
@@ -427,7 +545,7 @@
   background: rgba(40, 40, 60, 0.4);
   border: 1px solid var(--border-subtle);
   color: var(--text-secondary);
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -482,7 +600,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 20px;
+  font-size: calc(20px * var(--hud-font-scale, 1));
 }
 
 .spell-comp-info {
@@ -490,13 +608,13 @@
 }
 
 .spell-comp-name {
-  font-size: 0.9rem;
+  font-size: calc(0.9rem * var(--hud-font-scale, 1));
   font-weight: 600;
   color: var(--text-primary);
 }
 
 .spell-comp-meta {
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   color: var(--text-muted);
 }
 
@@ -511,7 +629,7 @@
   background: rgba(155, 89, 182, 0.2);
   border: 1px solid var(--border-subtle);
   color: var(--text-secondary);
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -545,7 +663,7 @@
 }
 
 .haggle-title {
-  font-size: 1.1rem;
+  font-size: calc(1.1rem * var(--hud-font-scale, 1));
   font-weight: 700;
   color: var(--accent-gold);
 }
@@ -558,7 +676,7 @@
   border: 1px solid var(--border-subtle);
   color: var(--text-secondary);
   cursor: pointer;
-  font-size: 16px;
+  font-size: calc(16px * var(--hud-font-scale, 1));
   transition: all 0.2s ease;
 }
 
@@ -590,7 +708,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 24px;
+  font-size: calc(24px * var(--hud-font-scale, 1));
 }
 
 .haggle-item-details {
@@ -598,13 +716,13 @@
 }
 
 .haggle-item-name {
-  font-size: 0.9rem;
+  font-size: calc(0.9rem * var(--hud-font-scale, 1));
   font-weight: 600;
   color: var(--text-primary);
 }
 
 .haggle-item-price {
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--hud-font-scale, 1));
   color: var(--accent-gold);
 }
 
@@ -621,7 +739,7 @@
 }
 
 .haggle-price-label {
-  font-size: 0.65rem;
+  font-size: calc(0.65rem * var(--hud-font-scale, 1));
   color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.1em;
@@ -629,7 +747,7 @@
 }
 
 .haggle-price-value {
-  font-size: 1.1rem;
+  font-size: calc(1.1rem * var(--hud-font-scale, 1));
   font-weight: 700;
   color: var(--accent-gold);
 }
@@ -652,7 +770,7 @@
 .haggle-slider-label {
   display: flex;
   justify-content: space-between;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
   color: var(--text-secondary);
 }
 
@@ -683,13 +801,13 @@
 }
 
 .haggle-chance-label {
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   color: var(--text-muted);
   margin-bottom: 4px;
 }
 
 .haggle-chance-value {
-  font-size: 1.4rem;
+  font-size: calc(1.4rem * var(--hud-font-scale, 1));
   font-weight: 700;
   color: var(--accent-purple);
 }
@@ -752,7 +870,7 @@
   z-index: 10000;
   /* Transparent background - HUD remains visible and usable */
   background: transparent;
-  pointer-events: auto;
+  pointer-events: none;
 }
 
 .spell-info-popup {
@@ -762,14 +880,37 @@
   -webkit-backdrop-filter: blur(20px);
   border: 1px solid var(--border-subtle, rgba(100, 80, 140, 0.4));
   border-radius: 16px;
-  padding: 16px;
+  padding: 8px;
   width: 360px;
   max-width: calc(100vw - 40px);
   max-height: 70vh;
+  overflow-x: hidden;
   overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(155, 89, 182, 0.4) rgba(255, 255, 255, 0.05);
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6), 0 0 20px rgba(155, 89, 182, 0.2);
   pointer-events: auto;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
   animation: popupSlideIn 0.2s ease-out;
+}
+
+.spell-info-popup::-webkit-scrollbar {
+  width: 6px;
+}
+
+.spell-info-popup::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 3px;
+}
+
+.spell-info-popup::-webkit-scrollbar-thumb {
+  background: rgba(155, 89, 182, 0.4);
+  border-radius: 3px;
+}
+
+.spell-info-popup::-webkit-scrollbar-thumb:hover {
+  background: rgba(155, 89, 182, 0.6);
 }
 
 /* Position based on HUD corner */
@@ -810,45 +951,46 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 12px;
-  padding-bottom: 10px;
+  margin-bottom: 4px;
+  padding-bottom: 4px;
   border-bottom: 1px solid var(--border-subtle, rgba(100, 80, 140, 0.3));
 }
 
 .spell-info-popup .spell-info-title {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 6px;
+  min-width: 0;
 }
 
 .spell-info-popup .spell-info-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
   object-fit: cover;
 }
 
 .spell-info-popup .spell-info-icon-fallback {
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
   background: rgba(155, 89, 182, 0.2);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 18px;
+  font-size: calc(12px * var(--hud-font-scale, 1));
 }
 
 .spell-info-popup .spell-info-name {
-  font-size: 1.1rem;
+  font-size: calc(0.78rem * var(--hud-font-scale, 1));
   font-weight: 700;
   color: var(--accent-purple, #9b59b6);
 }
 
 .spell-info-popup .spell-info-close {
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
   background: rgba(60, 60, 80, 0.4);
   border: 1px solid var(--border-subtle, rgba(100, 80, 140, 0.3));
   color: var(--text-secondary, #aaa);
@@ -856,7 +998,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 14px;
+  font-size: calc(11px * var(--hud-font-scale, 1));
+  flex: 0 0 22px;
   transition: all 0.2s ease;
 }
 
@@ -866,38 +1009,50 @@
 }
 
 .spell-info-popup .spell-info-content {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 8px;
 }
 
 .spell-info-popup .spell-info-row {
   display: flex;
-  justify-content: space-between;
-  font-size: 0.8rem;
-  padding: 4px 0;
+  flex-direction: column;
+  gap: 1px;
+  line-height: 1.2;
+  padding: 2px 0;
+  min-width: 0;
 }
 
 .spell-info-popup .spell-info-label {
   color: var(--text-muted, #888);
+  font-size: calc(0.48rem * var(--hud-font-scale, 1));
+  font-weight: 600;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .spell-info-popup .spell-info-value {
   color: var(--text-primary, #fff);
+  font-size: calc(0.62rem * var(--hud-font-scale, 1));
   font-weight: 500;
+  text-align: left;
+  overflow-wrap: normal;
+  word-break: normal;
 }
 
 .spell-info-popup .spell-info-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 6px;
+  grid-column: 1 / -1;
+  gap: 3px;
+  margin-top: 2px;
 }
 
 .spell-info-popup .spell-info-tag {
-  font-size: 0.65rem;
-  padding: 3px 8px;
-  border-radius: 4px;
+  font-size: calc(0.5rem * var(--hud-font-scale, 1));
+  line-height: 1.1;
+  padding: 2px 4px;
+  border-radius: 3px;
   font-weight: 500;
 }
 
@@ -917,19 +1072,20 @@
 }
 
 .spell-info-popup .spell-info-description {
-  margin-top: 10px;
-  padding: 10px;
+  grid-column: 1 / -1;
+  margin-top: 3px;
+  padding: 5px 6px;
   background: rgba(40, 40, 60, 0.4);
-  border-radius: 8px;
-  font-size: 0.75rem;
-  line-height: 1.5;
+  border-radius: 5px;
+  font-size: calc(0.52rem * var(--hud-font-scale, 1));
+  line-height: 1.2;
   color: var(--text-secondary, #ccc);
-  max-height: 150px;
-  overflow-y: auto;
+  max-height: none;
+  overflow: visible;
 }
 
 .spell-info-popup .spell-info-description p {
-  margin: 0 0 8px 0;
+  margin: 0 0 3px 0;
 }
 
 .spell-info-popup .spell-info-description p:last-child {
@@ -937,12 +1093,14 @@
 }
 
 .spell-info-popup .spell-info-higher-level {
-  margin-top: 8px;
-  padding: 10px;
+  grid-column: 1 / -1;
+  margin-top: 3px;
+  padding: 5px 6px;
   background: rgba(155, 89, 182, 0.1);
-  border-radius: 8px;
+  border-radius: 5px;
   border: 1px solid rgba(155, 89, 182, 0.2);
-  font-size: 0.75rem;
+  font-size: calc(0.52rem * var(--hud-font-scale, 1));
+  line-height: 1.2;
   color: var(--text-secondary, #ccc);
 }
 
@@ -950,37 +1108,42 @@
   color: var(--accent-purple, #9b59b6);
 }
 
+.spell-info-popup .spell-info-higher-level p {
+  margin: 2px 0 0;
+}
+
 .spell-info-popup .spell-info-actions {
-  margin-top: 12px;
+  margin-top: 4px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 4px;
 }
 
 .spell-info-popup .slot-selection {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
+  align-items: center;
+  gap: 4px;
 }
 
 .spell-info-popup .slot-selection-label {
-  font-size: 0.7rem;
+  font-size: calc(0.55rem * var(--hud-font-scale, 1));
+  white-space: nowrap;
   color: var(--text-muted, #888);
 }
 
 .spell-info-popup .slot-buttons {
   display: flex;
-  gap: 6px;
+  gap: 3px;
   flex-wrap: wrap;
 }
 
 .spell-info-popup .slot-btn {
-  padding: 6px 12px;
-  border-radius: 6px;
+  padding: 3px 6px;
+  border-radius: 4px;
   background: rgba(60, 60, 80, 0.5);
   border: 1px solid var(--border-subtle, rgba(100, 80, 140, 0.3));
   color: var(--text-secondary, #aaa);
-  font-size: 0.75rem;
+  font-size: calc(0.58rem * var(--hud-font-scale, 1));
   cursor: pointer;
   transition: all 0.2s ease;
   display: flex;
@@ -1005,18 +1168,18 @@
 }
 
 .spell-info-popup .slot-btn .slot-remaining {
-  font-size: 0.6rem;
+  font-size: calc(0.48rem * var(--hud-font-scale, 1));
   color: var(--text-muted, #888);
 }
 
 .spell-info-popup .cast-spell-btn {
-  padding: 12px 16px;
-  border-radius: 8px;
+  padding: 6px 8px;
+  border-radius: 5px;
   background: linear-gradient(135deg, var(--accent-purple, #9b59b6), #7d3c98);
   border: none;
   color: white;
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: calc(0.68rem * var(--hud-font-scale, 1));
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -1117,7 +1280,7 @@
 }
 
 .spell-compendium-popup .spell-compendium-name {
-  font-size: 1.3rem;
+  font-size: calc(1.3rem * var(--hud-font-scale, 1));
   font-weight: 700;
   color: var(--accent-purple, #9b59b6);
 }
@@ -1130,7 +1293,7 @@
   border: 1px solid var(--border-subtle, rgba(100, 80, 140, 0.3));
   color: var(--text-secondary, #aaa);
   cursor: pointer;
-  font-size: 16px;
+  font-size: calc(16px * var(--hud-font-scale, 1));
   transition: all 0.2s ease;
 }
 
@@ -1146,7 +1309,7 @@
 }
 
 .spell-compendium-popup .spell-compendium-subtitle {
-  font-size: 0.85rem;
+  font-size: calc(0.85rem * var(--hud-font-scale, 1));
   color: var(--color-mana, #4a9eff);
   font-style: italic;
   margin-bottom: 12px;
@@ -1162,7 +1325,7 @@
 .spell-compendium-popup .spell-stat-row {
   display: flex;
   justify-content: space-between;
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--hud-font-scale, 1));
   padding: 6px 10px;
   background: rgba(40, 40, 60, 0.3);
   border-radius: 6px;
@@ -1185,7 +1348,7 @@
 }
 
 .spell-compendium-popup .spell-compendium-tag {
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   padding: 4px 10px;
   border-radius: 4px;
   font-weight: 500;
@@ -1206,7 +1369,7 @@
 }
 
 .spell-compendium-popup .spell-compendium-section h3 {
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--hud-font-scale, 1));
   color: var(--accent-purple, #9b59b6);
   margin-bottom: 8px;
   text-transform: uppercase;
@@ -1214,7 +1377,7 @@
 }
 
 .spell-compendium-popup .spell-compendium-text {
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--hud-font-scale, 1));
   line-height: 1.6;
   color: var(--text-secondary, #ccc);
 }
@@ -1241,7 +1404,7 @@
 }
 
 .spell-compendium-popup .spell-class-tag {
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   padding: 4px 10px;
   border-radius: 4px;
   background: rgba(60, 60, 80, 0.5);
@@ -1254,7 +1417,7 @@
 }
 
 .spell-compendium-popup .spell-compendium-source {
-  font-size: 0.65rem;
+  font-size: calc(0.65rem * var(--hud-font-scale, 1));
   color: var(--text-muted, #888);
   font-style: italic;
 }

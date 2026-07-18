@@ -1410,6 +1410,13 @@ function handleFullGameState(playerId, payload) {
     return sendError(playerId, 'Only host can send full game state');
   }
 
+  room.gameState = {
+    ...room.gameState,
+    ...payload,
+    lastFullSyncAt: Date.now()
+  };
+  room.lastActivity = Date.now();
+
   // Relay to all other players in the room
   room.broadcast({
     type: 'FULL_GAME_STATE',
@@ -2001,6 +2008,32 @@ function handleHttpRequest(req, res) {
   res.setHeader('bypass-tunnel-reminder', 'DnD-VTT');
   // Keep connections alive to prevent 408 timeouts through the tunnel
   res.setHeader('Connection', 'keep-alive');
+
+  const diceTextThemeMatch = pathname.match(
+    /^\/assets\/dice-box\/themes\/dice-text-([0-9a-fA-F]{6})\/(theme\.config\.json|diffuse-(?:light|dark)\.svg)$/
+  );
+  if (diceTextThemeMatch && req.method === 'GET') {
+    const [, hexColor, assetName] = diceTextThemeMatch;
+    if (assetName === 'theme.config.json') {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({
+        name: `Custom Text #${hexColor.toUpperCase()}`,
+        systemName: `dice-text-${hexColor.toLowerCase()}`,
+        extends: 'default',
+        material: {
+          type: 'color',
+          diffuseTexture: { light: 'diffuse-light.svg', dark: 'diffuse-dark.svg' },
+          diffuseLevel: 1
+        },
+        diceAvailable: ['d4', 'd6', 'd8', 'd10', 'd12', 'd20', 'd100']
+      }));
+      return;
+    }
+
+    res.writeHead(200, { 'Content-Type': 'image/svg+xml' });
+    res.end(`<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"><defs><filter id="tint"><feFlood flood-color="#${hexColor}" result="color"/><feComposite in="color" in2="SourceAlpha" operator="in"/></filter></defs><image width="1024" height="1024" href="/assets/dice-box/themes/default/diffuse-light.png" filter="url(#tint)"/></svg>`);
+    return;
+  }
 
   if (req.method === 'OPTIONS') {
     res.writeHead(204);

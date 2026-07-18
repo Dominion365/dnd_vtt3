@@ -84,7 +84,7 @@ const MenuTabContent = ({
   saves,
   loadingSave,
   handleDeleteSave,
-  startDemoMode,
+  enterVirtualTabletop,
   startGauntletMode,
   startAdventureMode,
   gauntletContext,
@@ -194,7 +194,7 @@ const MenuTabContent = ({
             className="action-button"
             onClick={() => {
               toggleMenu(false);
-              startDemoMode();
+              enterVirtualTabletop();
             }}
             style={{
               background: 'linear-gradient(to right, #1a1a2e, #4a0e4e)',
@@ -732,18 +732,18 @@ const MenuTabContent = ({
       <div className="menu-section">
         <h3>Performance & Visuals</h3>
         <label>
-          Anime4K Upscaling:
+          Anime4K Map Upscaling:
           <select
             value={state.settings.anime4KMode || ''}
             onChange={(e) => handleSettingChange('anime4KMode', e.target.value || null)}
           >
             <option value="">Disabled</option>
-            <option value="A">Mode A (Fast)</option>
-            <option value="B">Mode B (Fast)</option>
-            <option value="C">Mode C (Fast)</option>
-            <option value="AA">Mode A+A (Fast)</option>
-            <option value="BB">Mode B+B (Fast)</option>
-            <option value="CA">Mode C+A (Fast)</option>
+            <option value="A">Restore + Sharpen (A, Balanced)</option>
+            <option value="B">Soft Restore (B, Fewer Halos)</option>
+            <option value="C">Denoise + Upscale (C, Clean Sources)</option>
+            <option value="AA">Strong Restore + Sharpen (A+A)</option>
+            <option value="BB">Strong Soft Restore (B+B)</option>
+            <option value="CA">Denoise, Restore + Sharpen (C+A)</option>
           </select>
         </label>
         <label>

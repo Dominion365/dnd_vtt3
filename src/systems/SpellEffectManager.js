@@ -2619,6 +2619,30 @@ function parseDuration(duration) {
   return { type: 'instant' };
 }
 
+export const isLastingSpell = (spell = {}) => {
+  const duration = spell.duration?.[0];
+  return Boolean(duration && duration.type !== 'instant');
+};
+
+export const canSpellEndEarly = (spell = {}) => {
+  if (spell.concentration || spell.duration?.[0]?.concentration) return true;
+  const rulesText = JSON.stringify(spell.entries || spell.description || '').toLowerCase();
+  return /(?:dismiss|end) (?:the spell|this effect|it) early|until you dismiss|you can end (?:the spell|this effect|it)/i.test(rulesText);
+};
+
+const formatSpellDuration = (spell = {}) => {
+  const duration = spell.duration?.[0];
+  if (!duration) return null;
+  if (duration.type === 'instant') return 'Instantaneous';
+  if (duration.type === 'permanent') return 'Until dispelled';
+  if (duration.duration) {
+    const amount = duration.duration.amount || 1;
+    const unit = duration.duration.type || 'round';
+    return `${amount} ${unit}${amount === 1 ? '' : 's'}`;
+  }
+  return duration.type;
+};
+
 /**
  * Create an active effect from a spell cast
  */
@@ -2634,6 +2658,8 @@ export function createSpellEffect(spell, caster, targets, spellLevel, currentRou
     durationRounds = definition.duration.hours * 600; // 10 rounds per minute, 60 min per hour
   } else if (definition.duration?.minutes) {
     durationRounds = definition.duration.minutes * 10;
+  } else if (definition.duration?.days) {
+    durationRounds = definition.duration.days * 14400;
   }
   
   // Handle upcasting duration
@@ -2660,6 +2686,9 @@ export function createSpellEffect(spell, caster, targets, spellLevel, currentRou
     bonuses: definition.bonuses ? [...definition.bonuses] : [],
     conditions: definition.conditions ? [...definition.conditions] : [],
     concentration: definition.concentration || false,
+    cancellable: canSpellEndEarly(spell),
+    durationLabel: formatSpellDuration(spell),
+    sourceType: 'spell',
     appliedRound: currentRound,
     expiresRound: durationRounds > 0 ? currentRound + durationRounds : null,
     durationRounds,

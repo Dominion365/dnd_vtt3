@@ -13,6 +13,7 @@ import {
   FACTION_IDS
 } from './PersonalMissionData';
 import { generateDiversePool } from './PersonalMissionGenerator';
+import SponsorIcon from './SponsorIcon';
 import './PersonalMissionSelectionPanel.css';
 
 // Faction display info
@@ -31,7 +32,8 @@ const PersonalMissionSelectionPanel = ({
   characterId, 
   characterName,
   onClose,
-  onMissionSelected 
+  onMissionSelected,
+  embedded = false
 }) => {
   const { state, dispatch } = useGame();
   const { state: gauntletState } = useGauntlet();
@@ -125,7 +127,7 @@ const PersonalMissionSelectionPanel = ({
         style={{ backgroundColor: factionInfo.color }}
         title={`${factionInfo.name}: +${amount} standing`}
       >
-        <span className="faction-icon">{factionInfo.icon}</span>
+        <SponsorIcon factionId={factionId} className="faction-icon" title={factionInfo.name} />
         <span className="faction-amount">+{amount}</span>
       </div>
     );
@@ -233,7 +235,7 @@ const PersonalMissionSelectionPanel = ({
   // Loading state
   if (!missionPool?.availableMissions) {
     return (
-      <div className="personal-mission-selection-panel loading">
+      <div className={`personal-mission-selection-panel loading ${embedded ? 'embedded' : ''}`}>
         <div className="loading-spinner">⏳</div>
         <p>Generating mission offers...</p>
       </div>
@@ -244,7 +246,7 @@ const PersonalMissionSelectionPanel = ({
   if (currentMission && currentMission.status === 'active') {
     const activeMission = currentMission.missionData;
     return (
-      <div className="personal-mission-selection-panel has-mission">
+      <div className={`personal-mission-selection-panel has-mission ${embedded ? 'embedded' : ''}`}>
         <div className="panel-header">
           <h2>Active Personal Mission</h2>
           <button className="close-btn" onClick={onClose}>✕</button>
@@ -277,7 +279,7 @@ const PersonalMissionSelectionPanel = ({
   }
   
   return (
-    <div className="personal-mission-selection-panel">
+    <div className={`personal-mission-selection-panel ${embedded ? 'embedded' : ''}`}>
       <div className="panel-header">
         <h2>Personal Missions</h2>
         <span className="character-name">{characterName}</span>

@@ -16,6 +16,7 @@ import { getAvailableMissionsForPlayer, getGroupMission } from './SponsorMission
 import MissionPreviewCard from './MissionPreviewCard';
 import SponsorDialoguePanel from './SponsorDialoguePanel';
 import { getQuestsForFaction } from '../../FactionQuests';
+import SponsorIcon from './SponsorIcon';
 import './SponsorVisitScreen.css';
 
 const SponsorVisitScreen = memo(({ 
@@ -31,7 +32,8 @@ const SponsorVisitScreen = memo(({
   onStartQuest,
   onBack,
   onClose,
-  isRotated = false
+  isRotated = false,
+  uiScale = 1
 }) => {
   const [selectedMission, setSelectedMission] = useState(null);
   const [activeTab, setActiveTab] = useState('missions'); // 'missions' | 'dialogue' | 'info'
@@ -119,12 +121,17 @@ const SponsorVisitScreen = memo(({
           ← Back
         </button>
         <div className="faction-title">
-          <span className="faction-icon">{faction.icon}</span>
+          <SponsorIcon faction={faction} className="faction-icon" />
           <h1 className="faction-name">{faction.name}</h1>
+          <button
+            className="close-btn sponsor-title-close"
+            onClick={onClose}
+            aria-label="Close sponsor meeting"
+            title="Close"
+          >
+            ✕
+          </button>
         </div>
-        <button className="close-btn" onClick={onClose}>
-          ✕
-        </button>
       </div>
       
       {/* Main Content Area */}
@@ -361,12 +368,25 @@ const SponsorVisitScreen = memo(({
           }}
           onStandingChange={onStandingChange}
           isRotated={isRotated}
+          uiScale={uiScale}
         />
       )}
     </div>
   );
   
-  return createPortal(content, document.body);
+  return createPortal(
+    <div
+      className="sponsor-visit-scale-layer"
+      style={{
+        '--rest-ui-scale': uiScale,
+        width: `${100 / uiScale}vw`,
+        height: `${100 / uiScale}vh`
+      }}
+    >
+      {content}
+    </div>,
+    document.body
+  );
 });
 
 SponsorVisitScreen.displayName = 'SponsorVisitScreen';

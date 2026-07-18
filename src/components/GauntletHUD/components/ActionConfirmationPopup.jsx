@@ -118,20 +118,21 @@ const ActionConfirmationPopup = ({
   // ========== ROGUE SNEAK ATTACK DETECTION ==========
   const sneakAttackInfo = useMemo(() => {
     // Only check for weapon attacks
-    if (type !== 'WEAPON_ATTACK' && type !== 'UNARMED_STRIKE') {
+    if (type !== 'WEAPON_ATTACK') {
       return { eligible: false, reason: null };
     }
     
     // Check if attacker is a Rogue
-    const isRogue = attacker?.class === 'Rogue' || 
+    const isRogue = attacker?.class === 'Rogue' ||
+                    attacker?.characterClass === 'Rogue' ||
                     attacker?.classes?.some(c => c.name === 'Rogue' || c.class === 'Rogue');
     if (!isRogue) {
       return { eligible: false, reason: null };
     }
     
     // Check weapon eligibility (finesse or ranged)
-    const weapon = actionData;
-    const weaponEligible = weapon ? isWeaponSneakAttackEligible(weapon) : true; // Default to eligible for basic attacks
+    const weapon = actionData?.weapon || actionData;
+    const weaponEligible = weapon ? isWeaponSneakAttackEligible(weapon) : false;
     
     // Check if ally is within 5ft of target (for Sneak Attack without advantage)
     const targetGridX = target?.gridX;
@@ -297,7 +298,7 @@ const ActionConfirmationPopup = ({
         )}
         
         {/* Sneak Attack not eligible - show reason */}
-        {sneakAttackInfo.reason && !sneakAttackInfo.eligible && attacker?.class === 'Rogue' && (
+        {sneakAttackInfo.reason && !sneakAttackInfo.eligible && (attacker?.class === 'Rogue' || attacker?.characterClass === 'Rogue') && (
           <div className="sneak-attack-indicator unavailable">
             <span className="sneak-attack-icon">🗡️</span>
             <span className="sneak-attack-unavailable">{sneakAttackInfo.reason}</span>

@@ -246,7 +246,9 @@ const SponsorDialoguePanel = memo(({
         '--faction-color': faction.colors.primary,
         '--faction-secondary': faction.colors.secondary,
         '--faction-glow': faction.colors.glow,
-        '--ui-scale': uiScale
+        '--ui-scale': uiScale,
+        width: `${100 / uiScale}vw`,
+        height: `${100 / uiScale}vh`
       }}
     >
       <div className="sponsor-dialogue-panel">

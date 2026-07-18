@@ -12,7 +12,7 @@ import { rollDice, getSkillDiceNotation } from '../../utils/dice';
 import { useNotifications } from '../NotificationContext';
 
 // Import state and reducers
-import { createInitialState } from './gameState';
+import { createInitialState, LIVE_SESSION_SNAPSHOT_KEY, LIVE_SESSION_SNAPSHOT_VERSION } from './gameState';
 import { combatReducer } from './reducers/combatReducer';
 import { playerCharacterReducer } from './reducers/playerCharacterReducer';
 import { uiReducer } from './reducers/uiReducer';
@@ -21,12 +21,136 @@ import { missionReducer } from './reducers/missionReducer';
 import { networkReducer } from './reducers/networkReducer';
 import { getCoopHeroes } from '../../config/coopHeroes';
 import networkManager from '../../systems/NetworkManager';
+import { applyGauntletGoalAction } from '../../components/Gauntlet/GauntletLogic';
 
 // Import coordinate utilities for backward compatibility
 import * as coordinateUtils from './coordinateUtils';
 import { serializeState, deserializeState } from '../../utils/stateSerializer';
 
 const GameContext = createContext();
+
+const MOUNTAIN_PASS_CAVE_ROOFLESS_MAP = '/assets/campaign/demo_village/mountain_pass/mountain-pass-cave-roofless.png';
+
+const isMountainPassCoveredMap = (mapName = '') => {
+  const normalized = String(mapName).replace(/\\/g, '/').toLowerCase();
+  return normalized.includes('/assets/campaign/demo_village/mountain_pass/mountain-pass-cave-covered') ||
+    normalized.includes('campaign/demo_village/mountain_pass/mountain-pass-cave-covered');
+};
+
+const createMountainPassCaveZones = () => ({
+  noTouchZones: [],
+  monsterSpawnZones: [],
+  playerSpawnZones: [],
+  specialSpawnA: [],
+  specialSpawnB: [],
+  buildingEntryZones: [
+    {
+      _id: 'mountain-pass-cave-roof-removal',
+      type: 'buildingEntry',
+      name: 'Mountain Cave Cutaway',
+      triggerZones: [
+        {
+          shape: 'rectangle',
+          startX: 2960,
+          startY: 760,
+          endX: 3560,
+          endY: 1160,
+          points: []
+        }
+      ],
+      morphRegion: {
+        shape: 'rectangle',
+        startX: 1580,
+        startY: 80,
+        endX: 3780,
+        endY: 1940,
+        points: []
+      },
+      targetMap: MOUNTAIN_PASS_CAVE_ROOFLESS_MAP,
+      targetMapData: '',
+      metadata: {
+        adventureId: 'demo-village',
+        placeId: 'mountain-pass-cave',
+        phase: 'mountain-pass'
+      }
+    }
+  ]
+});
+
+const getRestorableSessionState = (currentState) => ({
+  ...currentState,
+  selectedChar: null,
+  highlightedEntity: null,
+  isDragging: false,
+  dragStartX: 0,
+  dragStartY: 0,
+  movementMode: { active: false, characterId: null },
+  targetingMode: { active: false, attackType: null, characterId: null, range: 0, aoeSize: 0 },
+  interactionMode: { active: false, characterId: null, range: 0 },
+  pendingMovement: null,
+  pendingAction: null,
+  spellCastingState: {
+    ...currentState.spellCastingState,
+    active: false,
+    casterId: null,
+    caster: null,
+    spell: null,
+    spellLevel: null,
+    casterStats: null,
+    targetingMode: null,
+    selectedTargets: []
+  },
+  lastSpellCast: null,
+  spellCharge: null,
+  pendingHitEffect: null,
+  actionResultPopup: null,
+  currentDiceRoll: null,
+  diceState: {
+    ...currentState.diceState,
+    active: false,
+    onComplete: null,
+    showPopup: false
+  },
+  activeAttackAnimation: {
+    ...currentState.activeAttackAnimation,
+    active: false
+  },
+  activeHitAnimation: {
+    ...currentState.activeHitAnimation,
+    active: false
+  },
+  turnNotification: {
+    ...currentState.turnNotification,
+    visible: false
+  },
+  remoteDragState: {},
+  fogRecalcTrigger: 0,
+  mapLayerCache: {},
+  mapPixelToGridCell: null,
+  gridCellToMapPixel: null,
+  gridCellToCanvasPixel: null,
+  canvasPixelToGridCell: null,
+  mapPixelToCanvasPixel: null,
+  networkState: {
+    ...currentState.networkState,
+    connected: false,
+    connecting: false,
+    playerId: null,
+    roomCode: null,
+    roomPassword: null,
+    isHost: false,
+    players: [],
+    hostId: null,
+    serverPlayers: [],
+    connectionError: null,
+    lastPing: null
+  },
+  musicPlayerState: {
+    ...currentState.musicPlayerState,
+    isPlaying: false,
+    audioRef: null
+  }
+});
 
 export const useGame = () => {
   const context = useContext(GameContext);
@@ -54,22 +178,121 @@ const combinedReducer = (state, action) => {
   }
 
   try {
+    // Mission lifecycle is cross-cutting: combat actions are otherwise consumed by
+    // the combat reducer before the mission reducer can observe them.
+    if (action.type === 'END_COMBAT') {
+      state = missionReducer(state, { type: 'RESOLVE_PERSONAL_MISSIONS_AFTER_COMBAT' }) || state;
+    }
+
+    if (action.type === 'ADVANCE_TURN') {
+      const outgoing = state.turnOrder?.[state.currentTurnIndex];
+      if (outgoing?.id && state.playerCharacters?.has?.(outgoing.id)) {
+        state = missionReducer(state, {
+          type: 'PROCESS_PERSONAL_MISSION_EVENT',
+          payload: { characterId: outgoing.id, event: { type: 'TURN_END' }, state }
+        }) || state;
+      }
+
+      const turnCount = state.turnOrder?.length || 0;
+      const wrapsRound = turnCount > 0 && state.currentTurnIndex >= turnCount - 1;
+      if (wrapsRound) {
+        const anyPlayerDown = Array.from(state.playerCharacters?.values?.() || []).some(character =>
+          (character.hitPoints?.current ?? character.currentHp ?? 0) <= 0
+        );
+        state = missionReducer(state, {
+          type: 'BROADCAST_PERSONAL_MISSION_EVENT',
+          payload: {
+            event: {
+              type: 'ROUND_END',
+              allyWasUnconsciousThisRound: anyPlayerDown,
+              allyEndedRoundAtZero: anyPlayerDown
+            }
+          }
+        }) || state;
+      }
+    }
+
+    if (action.type === 'RECORD_COMBAT_ATTACK' && state.playerCharacters?.has?.(action.payload?.attackerId)) {
+      state = missionReducer(state, {
+        type: 'PROCESS_PERSONAL_MISSION_EVENT',
+        payload: { characterId: action.payload.attackerId, event: { type: 'ACTION_USED' }, state }
+      }) || state;
+    }
+
+    if (action.type === 'RECORD_COMBAT_DAMAGE' && state.playerCharacters?.has?.(action.payload?.attackerId)) {
+      const enemies = state.enemies || [];
+      const target = enemies.find(enemy => enemy.id === action.payload?.targetId);
+      const highestCR = Math.max(0, ...enemies.map(enemy => enemy.cr || 0));
+      state = missionReducer(state, {
+        type: 'RECORD_PERSONAL_MISSION_DAMAGE',
+        payload: {
+          attackerId: action.payload.attackerId,
+          targetId: action.payload.targetId,
+          damage: action.payload.damage,
+          targetIsHighestCR: Boolean(target && (target.cr || 0) >= highestCR)
+        }
+      }) || state;
+    }
+
+    if (action.type === 'APPLY_HELP_ADVANTAGE' && action.payload?.helperId) {
+      state = missionReducer(state, {
+        type: 'PROCESS_PERSONAL_MISSION_EVENT',
+        payload: {
+          characterId: action.payload.helperId,
+          event: { type: 'ADVANTAGE_GRANTED', targetId: action.payload.targetId },
+          state
+        }
+      }) || state;
+    }
+
+    if (action.type === 'USE_ACTION' || action.type === 'USE_BONUS_ACTION') {
+      const activeCharacter = state.turnOrder?.[state.currentTurnIndex];
+      if (activeCharacter?.id && state.playerCharacters?.has?.(activeCharacter.id)) {
+        state = missionReducer(state, {
+          type: 'PROCESS_PERSONAL_MISSION_EVENT',
+          payload: { characterId: activeCharacter.id, event: { type: 'ACTION_USED' }, state }
+        }) || state;
+      }
+    }
+
+    if (action.type === 'CONFIRM_PICKUP_FLOOR_ITEM' && state.pendingFloorItemPickup?.characterId) {
+      state = missionReducer(state, {
+        type: 'PROCESS_PERSONAL_MISSION_EVENT',
+        payload: { characterId: state.pendingFloorItemPickup.characterId, event: { type: 'LOOT' }, state }
+      }) || state;
+    }
+
+    if (action.type === 'PICKUP_ALL_FLOOR_ITEMS' && action.payload?.characterId) {
+      const cache = state.floorItemCaches?.find?.(entry => entry.id === action.payload.cacheId);
+      const count = Math.max(1, cache?.items?.filter?.(item => !item.hidden)?.length || 0);
+      for (let index = 0; index < count; index += 1) {
+        state = missionReducer(state, {
+          type: 'PROCESS_PERSONAL_MISSION_EVENT',
+          payload: { characterId: action.payload.characterId, event: { type: 'LOOT' }, state }
+        }) || state;
+      }
+    }
+
     // Try combat reducer first (handles combat, movement, map actions)
     const combatResult = combatReducer(state, action);
     if (combatResult !== null) {
-      return combatResult;
+      let result = combatResult;
+      if (action.type === 'START_COMBAT') {
+        result = missionReducer(result, { type: 'LOCK_MISSIONS_FOR_COMBAT' }) || result;
+      }
+      return applyGauntletGoalAction(state, result, action);
     }
 
     // Try player character reducer (handles all PC-related actions)
     const pcResult = playerCharacterReducer(state, action);
     if (pcResult !== null) {
-      return pcResult;
+      return applyGauntletGoalAction(state, pcResult, action);
     }
 
     // Try UI reducer (handles settings, panels, UI state)
     const uiResult = uiReducer(state, action);
     if (uiResult !== null) {
-      return uiResult;
+      return applyGauntletGoalAction(state, uiResult, action);
     }
 
     // Try wall drawing reducer (handles wall drawing mode and custom walls)
@@ -92,7 +315,7 @@ const combinedReducer = (state, action) => {
 
     // If no reducer handled the action, return unchanged state
     console.warn(`[GameContext] Unhandled action type: ${action.type}`);
-    return state;
+    return applyGauntletGoalAction(state, state, action);
   } catch (error) {
     console.error('[GameContext] Error in combinedReducer:', error, 'Action:', action);
     console.error('State at error:', state);
@@ -109,6 +332,49 @@ export const GameProvider = ({ children }) => {
   useEffect(() => {
     stateRef.current = state;
   }, [state]);
+
+  const saveLiveSessionSnapshot = React.useCallback((stateToSave = stateRef.current) => {
+    if (typeof window === 'undefined' || window.isPlayerWindow) return;
+
+    try {
+      localStorage.setItem(LIVE_SESSION_SNAPSHOT_KEY, JSON.stringify({
+        version: LIVE_SESSION_SNAPSHOT_VERSION,
+        savedAt: Date.now(),
+        state: serializeState(getRestorableSessionState(stateToSave))
+      }));
+    } catch (error) {
+      console.error('Error saving live session snapshot:', error);
+    }
+  }, []);
+
+  useEffect(() => {
+    const saveTimeout = window.setTimeout(() => {
+      saveLiveSessionSnapshot(state);
+    }, 1200);
+
+    return () => window.clearTimeout(saveTimeout);
+  }, [state, saveLiveSessionSnapshot]);
+
+  useEffect(() => {
+    const saveNow = () => saveLiveSessionSnapshot(stateRef.current);
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        saveNow();
+      }
+    };
+
+    window.addEventListener('pagehide', saveNow);
+    window.addEventListener('beforeunload', saveNow);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    const intervalId = window.setInterval(saveNow, 10000);
+
+    return () => {
+      window.removeEventListener('pagehide', saveNow);
+      window.removeEventListener('beforeunload', saveNow);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.clearInterval(intervalId);
+    };
+  }, [saveLiveSessionSnapshot]);
 
   // Intercept dispatch to broadcast actions to player windows
   const dispatch = React.useCallback((action) => {
@@ -365,6 +631,11 @@ export const GameProvider = ({ children }) => {
           }
         }
 
+        if (!isCancelled && isMountainPassCoveredMap(state.selectedMap)) {
+          dispatch({ type: 'LOAD_ZONES_FROM_JSON', payload: createMountainPassCaveZones() });
+          dispatch({ type: 'CLEAR_ALL_ACTIVE_MORPH_ZONES' });
+        }
+
         // Automatically try to load corresponding wall data JSON
         if (!isCancelled) {
           try {
@@ -451,49 +722,91 @@ export const GameProvider = ({ children }) => {
     'gridTransparency', 'gridColor', 'showGrid', 'showMapWalls', 'physicalGridSize'
   ];
 
+  const buildNetworkGameStatePayload = React.useCallback((currentState = stateRef.current) => {
+    const hostSettings = {};
+    HOST_CONTROLLED_SETTINGS.forEach(key => {
+      if (currentState.settings[key] !== undefined) {
+        hostSettings[key] = currentState.settings[key];
+      }
+    });
+
+    return {
+      selectedMap: currentState.selectedMap,
+      gridSize: currentState.gridSize,
+      gridOffsetX: currentState.gridOffsetX,
+      gridOffsetY: currentState.gridOffsetY,
+      gridConfiguration: currentState.gridConfiguration,
+      characters: currentState.characters,
+      enemies: currentState.enemies,
+      floorItems: currentState.floorItems,
+      floorItemCaches: currentState.floorItemCaches,
+      pendingFloorItemPickup: currentState.pendingFloorItemPickup,
+      visionSystem: currentState.visionSystem,
+      combatState: currentState.combatState,
+      turnOrder: currentState.turnOrder,
+      currentTurnIndex: currentState.currentTurnIndex,
+      rightPanel: {
+        chatLogs: currentState.rightPanel?.chatLogs || [],
+        diceRolls: currentState.rightPanel?.diceRolls || [],
+        combatActive: currentState.rightPanel?.combatActive,
+        combatants: currentState.rightPanel?.combatants || [],
+        currentTurn: currentState.rightPanel?.currentTurn,
+        round: currentState.rightPanel?.round,
+        activeTab: currentState.rightPanel?.activeTab
+      },
+      mapWalls: currentState.mapWalls,
+      doors: currentState.doors,
+      customWalls: currentState.customWalls,
+      mapZones: currentState.mapZones,
+      weatherEffects: currentState.weatherEffects,
+      timeOfDay: currentState.timeOfDay,
+      demoModeActive: currentState.demoModeActive,
+      gauntletModeActive: currentState.gauntletModeActive,
+      adventureModeActive: currentState.adventureModeActive,
+      factionWarsModeActive: currentState.factionWarsModeActive,
+      gauntletState: currentState.gauntletState,
+      adventureState: currentState.adventureState,
+      crowdFavor: currentState.crowdFavor,
+      turnState: currentState.turnState,
+      combatLog: currentState.combatLog,
+      activeEffects: currentState.activeEffects,
+      concentratingCharacters: currentState.concentratingCharacters,
+      hostSettings
+    };
+  }, []);
+
   // Handle REQUEST_GAME_STATE_FOR_SYNC - send full state to server for relay
   React.useEffect(() => {
     if (state.networkState.pendingGameStateSync && state.networkState.isHost) {
-      // Package key game state for sync
-      const hostSettings = {};
-      HOST_CONTROLLED_SETTINGS.forEach(key => {
-        if (state.settings[key] !== undefined) {
-          hostSettings[key] = state.settings[key];
-        }
-      });
-
-      const gameStatePayload = {
-        selectedMap: state.selectedMap,
-        gridSize: state.gridSize,
-        gridOffsetX: state.gridOffsetX,
-        gridOffsetY: state.gridOffsetY,
-        gridConfiguration: state.gridConfiguration,
-        characters: state.characters,
-        enemies: state.enemies,
-        visionSystem: state.visionSystem,
-        combatState: state.combatState,
-        turnOrder: state.turnOrder,
-        currentTurnIndex: state.currentTurnIndex,
-        rightPanel: {
-          combatActive: state.rightPanel?.combatActive,
-          combatants: state.rightPanel?.combatants || [],
-          currentTurn: state.rightPanel?.currentTurn,
-          round: state.rightPanel?.round
-        },
-        mapWalls: state.mapWalls,
-        doors: state.doors,
-        customWalls: state.customWalls,
-        weatherEffects: state.weatherEffects,
-        timeOfDay: state.timeOfDay,
-        hostSettings
-      };
-
-      networkManager.sendFullGameState(gameStatePayload);
+      networkManager.sendFullGameState(buildNetworkGameStatePayload(stateRef.current));
 
       // Clear the pending flag
       dispatch({ type: 'CLEAR_PENDING_GAME_STATE_SYNC' });
     }
-  }, [state.networkState.pendingGameStateSync]);
+  }, [state.networkState.pendingGameStateSync, state.networkState.isHost, buildNetworkGameStatePayload, dispatch]);
+
+  React.useEffect(() => {
+    if (!state.networkState.connected || !state.networkState.isHost || !state.networkState.roomCode) {
+      return undefined;
+    }
+
+    const sendRoomSnapshot = () => {
+      networkManager.sendFullGameState(buildNetworkGameStatePayload(stateRef.current));
+    };
+
+    const firstSnapshotTimeout = window.setTimeout(sendRoomSnapshot, 1000);
+    const intervalId = window.setInterval(sendRoomSnapshot, 15000);
+
+    return () => {
+      window.clearTimeout(firstSnapshotTimeout);
+      window.clearInterval(intervalId);
+    };
+  }, [
+    state.networkState.connected,
+    state.networkState.isHost,
+    state.networkState.roomCode,
+    buildNetworkGameStatePayload
+  ]);
 
   // Create action creators
   const actionCreators = {
@@ -548,28 +861,44 @@ export const GameProvider = ({ children }) => {
     },
 
     // Network-aware combat actions
-    startCombat: () => {
-      const allCombatants = [...state.characters, ...state.enemies];
-      const initiatives = allCombatants.map(entity => {
-        const notation = getSkillDiceNotation(entity, 'agility');
-        const result = rollDice(notation);
-        return {
-          entity,
-          initiative: result.total,
-          roll: result
-        };
-      });
+    startCombat: (options = {}) => {
+      if (state.gauntletState?.deployment?.active && !options?.ignoreDeployment) {
+        dispatch({
+          type: 'ADD_CHAT_MESSAGE',
+          payload: {
+            sender: 'War Table',
+            content: 'Finish the deployment phase before rolling initiative.',
+            type: 'system',
+            timestamp: Date.now()
+          }
+        });
+        return;
+      }
 
-      const turnOrder = initiatives
-        .sort((a, b) => b.initiative - a.initiative)
-        .map(item => ({
-          ...item.entity,
-          initiative: item.initiative,
-          hp: item.entity.hp ?? item.entity.hitPoints?.current ?? 10,
-          maxHp: item.entity.maxHp ?? item.entity.hitPoints?.max ?? 10,
-          themeColor: item.entity.themeColor || '#4A90E2',
-          portraitPath: item.entity.portraitPath || item.entity.portrait
-        }));
+      let turnOrder = options.turnOrder;
+      if (!Array.isArray(turnOrder) || turnOrder.length === 0) {
+        const allCombatants = [...state.characters, ...state.enemies];
+        const initiatives = allCombatants.map(entity => {
+          const notation = getSkillDiceNotation(entity, 'agility');
+          const result = rollDice(notation);
+          return {
+            entity,
+            initiative: result.total,
+            roll: result
+          };
+        });
+
+        turnOrder = initiatives
+          .sort((a, b) => b.initiative - a.initiative)
+          .map(item => ({
+            ...item.entity,
+            initiative: item.initiative,
+            hp: item.entity.hp ?? item.entity.hitPoints?.current ?? 10,
+            maxHp: item.entity.maxHp ?? item.entity.hitPoints?.max ?? 10,
+            themeColor: item.entity.themeColor || '#4A90E2',
+            portraitPath: item.entity.portraitPath || item.entity.portrait || item.entity.image
+          }));
+      }
 
       if (state.networkState.connected && state.networkState.roomCode) {
         networkManager.startCombat(turnOrder);
@@ -845,6 +1174,7 @@ export const GameProvider = ({ children }) => {
     clearPendingAIMove: (dummyTokenId) => dispatch({ type: 'CLEAR_PENDING_AI_MOVE', payload: { dummyTokenId } }),
 
     startDemoMode: () => dispatch({ type: 'START_DEMO_MODE' }),
+    enterVirtualTabletop: () => dispatch({ type: 'ENTER_VIRTUAL_TABLETOP' }),
     endDemoMode: () => dispatch({ type: 'END_DEMO_MODE' }),
     startGauntletMode: () => dispatch({ type: 'START_GAUNTLET_MODE' }),
     endGauntletMode: () => dispatch({ type: 'END_GAUNTLET_MODE' }),

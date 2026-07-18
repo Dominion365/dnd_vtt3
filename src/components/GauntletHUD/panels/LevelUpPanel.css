@@ -29,7 +29,7 @@
 }
 
 .level-up-icon {
-  font-size: 28px;
+  font-size: calc(28px * var(--hud-font-scale, 1));
   animation: levelUpBounce 1s ease infinite;
 }
 
@@ -46,14 +46,14 @@
 }
 
 .level-up-text {
-  font-size: 1.4rem;
+  font-size: calc(1.4rem * var(--hud-font-scale, 1));
   font-weight: 700;
   color: var(--accent-gold);
   text-shadow: 0 0 15px var(--accent-gold-glow);
 }
 
 .level-up-subtitle {
-  font-size: 0.85rem;
+  font-size: calc(0.85rem * var(--hud-font-scale, 1));
   color: var(--text-secondary);
 }
 
@@ -89,7 +89,7 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  font-size: 0.85rem;
+  font-size: calc(0.85rem * var(--hud-font-scale, 1));
   font-weight: 700;
 }
 
@@ -105,7 +105,7 @@
 }
 
 .level-arrow {
-  font-size: 1.2rem;
+  font-size: calc(1.2rem * var(--hud-font-scale, 1));
   color: var(--accent-gold);
 }
 
@@ -114,13 +114,13 @@
 }
 
 .character-name {
-  font-size: 1rem;
+  font-size: calc(1rem * var(--hud-font-scale, 1));
   font-weight: 600;
   color: var(--accent-gold);
 }
 
 .character-class {
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
   color: var(--text-muted);
 }
 
@@ -136,7 +136,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 0.85rem;
+  font-size: calc(0.85rem * var(--hud-font-scale, 1));
   font-weight: 600;
   color: var(--accent-purple);
   margin-bottom: 10px;
@@ -145,7 +145,7 @@
 }
 
 .section-icon {
-  font-size: 16px;
+  font-size: calc(16px * var(--hud-font-scale, 1));
 }
 
 /* HP Section */
@@ -190,14 +190,14 @@
 }
 
 .hp-choice-title {
-  font-size: 0.85rem;
+  font-size: calc(0.85rem * var(--hud-font-scale, 1));
   font-weight: 600;
   color: var(--text-primary);
   margin-bottom: 6px;
 }
 
 .hp-choice-value {
-  font-size: 1.2rem;
+  font-size: calc(1.2rem * var(--hud-font-scale, 1));
   font-weight: 700;
   color: var(--color-health);
 }
@@ -210,7 +210,7 @@
 }
 
 .roll-value {
-  font-size: 1.4rem;
+  font-size: calc(1.4rem * var(--hud-font-scale, 1));
   font-weight: bold;
   color: var(--color-health);
 }
@@ -225,7 +225,7 @@
   color: var(--color-danger);
   border-radius: 4px;
   padding: 2px 8px;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -236,7 +236,7 @@
 }
 
 .rerolled-badge {
-  font-size: 0.65rem;
+  font-size: calc(0.65rem * var(--hud-font-scale, 1));
   color: var(--text-muted);
   font-style: italic;
 }
@@ -246,7 +246,7 @@
   padding: 12px;
   text-align: center;
   color: var(--color-warning);
-  font-size: 0.85rem;
+  font-size: calc(0.85rem * var(--hud-font-scale, 1));
   font-weight: 600;
   font-style: italic;
 }
@@ -256,7 +256,7 @@
   align-items: center;
   justify-content: center;
   gap: 16px;
-  font-size: 1.4rem;
+  font-size: calc(1.4rem * var(--hud-font-scale, 1));
   font-weight: 700;
   margin: 12px 0;
 }
@@ -267,7 +267,7 @@
 
 .hp-arrow {
   color: var(--color-success);
-  font-size: 1rem;
+  font-size: calc(1rem * var(--hud-font-scale, 1));
 }
 
 .hp-new {
@@ -277,7 +277,7 @@
 
 .hp-formula {
   text-align: center;
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   color: var(--text-muted);
   font-style: italic;
 }
@@ -304,12 +304,12 @@
 }
 
 .slot-level {
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--hud-font-scale, 1));
   color: var(--text-secondary);
 }
 
 .slot-values {
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--hud-font-scale, 1));
   color: var(--text-primary);
   font-weight: 500;
 }
@@ -320,7 +320,7 @@
 }
 
 .new-level-badge {
-  font-size: 0.6rem;
+  font-size: calc(0.6rem * var(--hud-font-scale, 1));
   font-weight: 700;
   color: var(--color-mana);
   background: rgba(74, 158, 255, 0.2);
@@ -330,7 +330,7 @@
 
 /* New Spell Level Section */
 .new-spell-level-section .new-spell-level-info {
-  font-size: 0.85rem;
+  font-size: calc(0.85rem * var(--hud-font-scale, 1));
   color: var(--text-primary);
   text-align: center;
   margin-bottom: 10px;
@@ -343,7 +343,7 @@
   background: rgba(74, 158, 255, 0.2);
   border: 1px solid rgba(74, 158, 255, 0.4);
   color: var(--color-mana);
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--hud-font-scale, 1));
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -367,12 +367,12 @@
   padding: 8px 10px;
   background: rgba(155, 89, 182, 0.15);
   border-radius: 6px;
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--hud-font-scale, 1));
   color: var(--text-primary);
 }
 
 .feature-icon {
-  font-size: 14px;
+  font-size: calc(14px * var(--hud-font-scale, 1));
   color: var(--accent-purple);
 }
 
@@ -394,7 +394,7 @@
   background: rgba(40, 40, 60, 0.4);
   border: 1px solid var(--border-subtle);
   color: var(--text-secondary);
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--hud-font-scale, 1));
   font-weight: 500;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -418,13 +418,13 @@
 }
 
 .asi-instructions {
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
   color: var(--text-muted);
   text-align: center;
 }
 
 .asi-remaining {
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--hud-font-scale, 1));
   color: var(--accent-purple);
   text-align: center;
   font-weight: 600;
@@ -467,14 +467,14 @@
 }
 
 .ability-abbr {
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   font-weight: 700;
   color: var(--accent-purple);
   margin-bottom: 2px;
 }
 
 .ability-name {
-  font-size: 0.65rem;
+  font-size: calc(0.65rem * var(--hud-font-scale, 1));
   color: var(--text-muted);
   margin-bottom: 4px;
 }
@@ -487,18 +487,18 @@
 }
 
 .ability-current {
-  font-size: 1rem;
+  font-size: calc(1rem * var(--hud-font-scale, 1));
   font-weight: 600;
   color: var(--text-primary);
 }
 
 .ability-arrow {
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--hud-font-scale, 1));
   color: var(--color-success);
 }
 
 .ability-new {
-  font-size: 1rem;
+  font-size: calc(1rem * var(--hud-font-scale, 1));
   font-weight: 700;
   color: var(--color-success);
 }
@@ -507,7 +507,7 @@
   position: absolute;
   top: 4px;
   right: 4px;
-  font-size: 0.65rem;
+  font-size: calc(0.65rem * var(--hud-font-scale, 1));
   font-weight: 700;
   color: var(--color-success);
   background: rgba(74, 255, 122, 0.2);
@@ -516,7 +516,7 @@
 }
 
 .maxed-badge {
-  font-size: 0.55rem;
+  font-size: calc(0.55rem * var(--hud-font-scale, 1));
   font-weight: 700;
   color: var(--accent-gold);
   margin-top: 4px;
@@ -530,7 +530,7 @@
 }
 
 .feat-instructions {
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
   color: var(--text-muted);
 }
 
@@ -561,14 +561,14 @@
 }
 
 .feat-name {
-  font-size: 0.85rem;
+  font-size: calc(0.85rem * var(--hud-font-scale, 1));
   font-weight: 600;
   color: var(--text-primary);
   margin-bottom: 4px;
 }
 
 .feat-description {
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   color: var(--text-muted);
   line-height: 1.4;
 }
@@ -588,7 +588,7 @@
   background: rgba(60, 60, 80, 0.6);
   border: 1px solid var(--border-subtle);
   color: var(--text-secondary);
-  font-size: 0.85rem;
+  font-size: calc(0.85rem * var(--hud-font-scale, 1));
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -604,7 +604,7 @@
   background: linear-gradient(135deg, var(--accent-gold), #ffaa00);
   border: none;
   color: #1a1a2e;
-  font-size: 0.85rem;
+  font-size: calc(0.85rem * var(--hud-font-scale, 1));
   font-weight: 700;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -650,7 +650,7 @@
   padding: 12px 16px;
   background: rgba(74, 158, 255, 0.1);
   border-bottom: 1px solid var(--border-subtle);
-  font-size: 0.95rem;
+  font-size: calc(0.95rem * var(--hud-font-scale, 1));
   font-weight: 600;
   color: var(--color-mana);
 }
@@ -682,19 +682,19 @@
 }
 
 .spell-selection-name {
-  font-size: 0.85rem;
+  font-size: calc(0.85rem * var(--hud-font-scale, 1));
   font-weight: 600;
   color: var(--text-primary);
 }
 
 .spell-selection-school {
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   color: var(--accent-purple);
   margin: 2px 0;
 }
 
 .spell-selection-desc {
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   color: var(--text-muted);
   line-height: 1.4;
 }

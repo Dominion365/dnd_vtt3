@@ -1,9 +1,24 @@
 import React, { useRef, useEffect, useState } from 'react';
-import DiceBox from '@3d-dice/dice-box';
 import { useGame } from '../../context/GameContext';
 import { parseDiceNotation, getDiceRollSoundPath, hasDiceRollSound } from '../../utils/dice';
 import sfxManager from '../../utils/sfxManager';
 import './DiceBox.css';
+
+let diceBoxModulePromise = null;
+
+const loadDiceBoxRuntime = async () => {
+  if (!diceBoxModulePromise) {
+    diceBoxModulePromise = import('@3d-dice/dice-box')
+      .then((module) => module.default || module)
+      .catch((error) => {
+        // Allow a later retry if loading was interrupted during startup/HMR.
+        diceBoxModulePromise = null;
+        throw error;
+      });
+  }
+
+  return diceBoxModulePromise;
+};
 
 /**
  * DiceBoxComponent - 3D dice rolling component
@@ -11,6 +26,7 @@ import './DiceBox.css';
  * 
  * @param {string} position - 'center' | 'topLeft' | 'topRight' | 'bottomLeft' | 'bottomRight'
  * @param {string} diceColor - Hex color for dice theme (e.g., '#ff0000')
+ * @param {string} diceTextColor - Hex color for the 3D dice numerals
  */
 const DiceBoxComponent = ({ 
   onRollComplete, 
@@ -20,7 +36,9 @@ const DiceBoxComponent = ({
   visible = true,
   position = 'center',
   diceColor = null,
+  diceTextColor = null,
   diceScale = null, // Per-player dice scale
+  diceRollLocation = 'inward', // 'hud' | 'inward' | 'center'
   rollTrigger: propRollTrigger = 0 // Accept rollTrigger as prop for reliable updates
 }) => {
   const { state } = useGame();
@@ -30,7 +48,7 @@ const DiceBoxComponent = ({
   const [isRolling, setIsRolling] = useState(false);
   
   // Track config to detect changes requiring reinit
-  const configRef = useRef({ diceColor: null, diceScale: null, position: null });
+  const configRef = useRef({ diceColor: null, diceTextColor: null, diceScale: null, position: null });
   
   // Queue for pending rolls when init is in progress
   const pendingRollRef = useRef(null);
@@ -46,11 +64,13 @@ const DiceBoxComponent = ({
   useEffect(() => {
     const currentConfig = configRef.current;
     const effectiveColor = diceColor || state.settings.themeColor || '#1e88e5';
+    const effectiveTextColor = diceTextColor || '#ffffff';
     const effectiveScale = diceScale || state.settings.diceScale || 6;
     
     // Only reinit on color/scale changes, NOT position (position is just CSS)
     if (isInitialized && (
       currentConfig.diceColor !== effectiveColor ||
+      currentConfig.diceTextColor !== effectiveTextColor ||
       currentConfig.diceScale !== effectiveScale
     )) {
       // Cleanup old instance and reinitialize
@@ -68,7 +88,7 @@ const DiceBoxComponent = ({
       }
       setIsInitialized(false);
     }
-  }, [diceColor, diceScale, state.settings.diceScale, state.settings.themeColor, isInitialized]);
+  }, [diceColor, diceTextColor, diceScale, state.settings.diceScale, state.settings.themeColor, isInitialized]);
 
   // Clear any stale dice on mount (from previous sessions)
   useEffect(() => {
@@ -83,11 +103,20 @@ const DiceBoxComponent = ({
 
     const initDiceBox = async () => {
       try {
+        const DiceBox = await loadDiceBoxRuntime();
+
         // Add ID to container for selector
         containerRef.current.id = containerId;
         
         // Determine dice theme color - use prop first, then global setting, then default
         const effectiveThemeColor = diceColor || state.settings.themeColor || '#1e88e5';
+        const effectiveTextColor = diceTextColor || '#ffffff';
+        const normalizedTextColor = /^#[0-9a-f]{6}$/i.test(effectiveTextColor)
+          ? effectiveTextColor.toLowerCase()
+          : '#ffffff';
+        // Version the theme path so the WebGL runtime cannot reuse a stale
+        // numeral atlas after a player changes dice appearance.
+        const diceTheme = `dice-text-v2-${normalizedTextColor.slice(1)}`;
         
         // Adjust scale for corner positions (smaller)
         // Use per-player scale prop, fall back to global setting
@@ -98,6 +127,7 @@ const DiceBoxComponent = ({
         // Store current config for change detection
         configRef.current = {
           diceColor: effectiveThemeColor,
+          diceTextColor: normalizedTextColor,
           diceScale: baseScale,
           position: position
         };
@@ -108,7 +138,7 @@ const DiceBoxComponent = ({
           id: 'dice-canvas-main',
           container: `#${containerId}`,
           assetPath: '/assets/dice-box/',
-          theme: 'default',
+          theme: diceTheme,
           themeColor: effectiveThemeColor,
           offscreen: true,
           scale: effectiveScale,
@@ -156,14 +186,14 @@ const DiceBoxComponent = ({
           }, 50);
         }
       } catch (error) {
-        // Failed to initialize DiceBox
+        console.error('[DiceBox] Failed to initialize 3D dice:', error);
       }
     };
 
     initDiceBox();
 
     // No cleanup here - cleanup happens in separate effect
-  }, [isInitialized, position, diceColor, diceScale, containerId, state.settings.diceScale, state.settings.themeColor, onRollComplete]);
+  }, [isInitialized, position, diceColor, diceTextColor, diceScale, containerId, state.settings.diceScale, state.settings.themeColor, onRollComplete]);
 
   // Separate cleanup effect that only runs on true unmount
   useEffect(() => {
@@ -293,6 +323,13 @@ const DiceBoxComponent = ({
   const traySize = state.settings.diceTraySize || 400;
   const isCornerPosition = position !== 'center';
   const cornerTraySize = Math.min(300, traySize * 0.6);
+  // Corner result cards occupy the outer edge of the HUD. Keep the physical
+  // dice tray immediately inward so a die can never settle on top of its total.
+  const cornerDiceInset = 'clamp(300px, 30vw, 390px)';
+  const normalizedRollLocation = ['hud', 'inward', 'center'].includes(diceRollLocation)
+    ? diceRollLocation
+    : 'inward';
+  const cornerOffset = normalizedRollLocation === 'hud' ? '20px' : cornerDiceInset;
   
   // Calculate position styles based on position prop
   const getPositionStyles = () => {
@@ -304,13 +341,24 @@ const DiceBoxComponent = ({
       transition: 'opacity 0.3s ease',
       zIndex: 999999
     };
+
+    if (normalizedRollLocation === 'center') {
+      return {
+        ...baseStyles,
+        top: '50%',
+        left: '50%',
+        transform: 'translate(-50%, -50%)',
+        width: `${traySize}px`,
+        height: `${traySize}px`
+      };
+    }
     
     switch (position) {
       case 'topLeft':
         return {
           ...baseStyles,
           top: '20px',
-          left: '20px',
+          left: cornerOffset,
           width: `${cornerTraySize}px`,
           height: `${cornerTraySize}px`
         };
@@ -318,7 +366,7 @@ const DiceBoxComponent = ({
         return {
           ...baseStyles,
           top: '20px',
-          right: '20px',
+          right: cornerOffset,
           width: `${cornerTraySize}px`,
           height: `${cornerTraySize}px`
         };
@@ -326,7 +374,7 @@ const DiceBoxComponent = ({
         return {
           ...baseStyles,
           bottom: '20px',
-          left: '20px',
+          left: cornerOffset,
           width: `${cornerTraySize}px`,
           height: `${cornerTraySize}px`
         };
@@ -334,7 +382,7 @@ const DiceBoxComponent = ({
         return {
           ...baseStyles,
           bottom: '20px',
-          right: '20px',
+          right: cornerOffset,
           width: `${cornerTraySize}px`,
           height: `${cornerTraySize}px`
         };

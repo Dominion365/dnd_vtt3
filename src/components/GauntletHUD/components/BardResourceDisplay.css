@@ -50,7 +50,7 @@
   gap: 2px;
   padding: 3px 6px;
   border-radius: 4px;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
   cursor: pointer;
   transition: all 0.2s ease;
   border: 1px solid rgba(155, 89, 182, 0.4);
@@ -92,16 +92,16 @@
 }
 
 .bard-resources-compact .resource-icon {
-  font-size: 1rem;
+  font-size: calc(1rem * var(--hud-font-scale, 1));
 }
 
 .bard-resources-compact .resource-count {
   font-weight: 600;
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
 }
 
 .bard-resources-compact .die-size {
-  font-size: 0.65rem;
+  font-size: calc(0.65rem * var(--hud-font-scale, 1));
   opacity: 0.8;
   margin-left: 2px;
   background: rgba(0, 0, 0, 0.3);
@@ -172,7 +172,7 @@
 }
 
 .bard-resources-compact .dropdown-header {
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   color: #bbb;
   padding-bottom: 4px;
   border-bottom: 1px solid rgba(155, 89, 182, 0.3);
@@ -184,7 +184,7 @@
   justify-content: space-between;
   align-items: center;
   padding: 3px 6px;
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   background: rgba(155, 89, 182, 0.1);
   border-radius: 3px;
   margin-bottom: 2px;
@@ -203,7 +203,7 @@
   display: inline-block;
   padding: 3px 8px;
   margin: 2px;
-  font-size: 0.65rem;
+  font-size: calc(0.65rem * var(--hud-font-scale, 1));
   border-radius: 3px;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -276,7 +276,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--hud-font-scale, 1));
   margin-bottom: 6px;
 }
 
@@ -289,7 +289,7 @@
 }
 
 .bard-resource .resource-icon {
-  font-size: 1rem;
+  font-size: calc(1rem * var(--hud-font-scale, 1));
 }
 
 .bard-resource .resource-label {
@@ -303,12 +303,12 @@
   color: #fff;
   padding: 2px 6px;
   border-radius: 4px;
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   font-weight: 600;
 }
 
 .bard-resource .uses-count {
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
   color: #aaa;
 }
 
@@ -317,7 +317,7 @@
   background: rgba(155, 89, 182, 0.3);
   padding: 2px 6px;
   border-radius: 4px;
-  font-size: 0.65rem;
+  font-size: calc(0.65rem * var(--hud-font-scale, 1));
   color: #ddd;
 }
 
@@ -325,7 +325,7 @@
   background: rgba(46, 204, 113, 0.3);
   padding: 2px 6px;
   border-radius: 4px;
-  font-size: 0.6rem;
+  font-size: calc(0.6rem * var(--hud-font-scale, 1));
   color: #2ecc71;
 }
 
@@ -333,12 +333,12 @@
   background: rgba(149, 165, 166, 0.3);
   padding: 2px 6px;
   border-radius: 4px;
-  font-size: 0.6rem;
+  font-size: calc(0.6rem * var(--hud-font-scale, 1));
   color: #95a5a6;
 }
 
 .bard-resource .expand-icon {
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   color: #888;
 }
 
@@ -386,7 +386,7 @@
 .inspiration-info {
   display: flex;
   justify-content: space-between;
-  font-size: 0.65rem;
+  font-size: calc(0.65rem * var(--hud-font-scale, 1));
   color: #888;
   margin-top: 4px;
 }
@@ -408,7 +408,7 @@
   border: 1px solid rgba(46, 204, 113, 0.5);
   border-radius: 4px;
   color: #fff;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -441,7 +441,7 @@
   padding: 4px 8px;
   background: rgba(155, 89, 182, 0.15);
   border-radius: 4px;
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
 }
 
 .inspired-ally .ally-name {
@@ -455,7 +455,7 @@
 }
 
 .inspired-ally .expire-timer {
-  font-size: 0.6rem;
+  font-size: calc(0.6rem * var(--hud-font-scale, 1));
   color: #e74c3c;
   background: rgba(231, 76, 60, 0.2);
   padding: 2px 4px;
@@ -468,7 +468,7 @@
 }
 
 .font-info {
-  font-size: 0.65rem;
+  font-size: calc(0.65rem * var(--hud-font-scale, 1));
   color: #888;
   margin-bottom: 4px;
 }
@@ -485,7 +485,7 @@
   border: 1px solid rgba(155, 89, 182, 0.4);
   border-radius: 4px;
   color: #fff;
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -514,7 +514,7 @@
 }
 
 .countercharm-info {
-  font-size: 0.65rem;
+  font-size: calc(0.65rem * var(--hud-font-scale, 1));
   color: #888;
 }
 
@@ -554,7 +554,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  font-size: 0.65rem;
+  font-size: calc(0.65rem * var(--hud-font-scale, 1));
   color: #888;
 }
 
@@ -588,7 +588,7 @@
   border: 1px solid rgba(155, 89, 182, 0.5);
   border-radius: 4px;
   color: #fff;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -624,7 +624,7 @@
 }
 
 .subclass-btn .btn-icon {
-  font-size: 1rem;
+  font-size: calc(1rem * var(--hud-font-scale, 1));
 }
 
 .subclass-btn .btn-text {
@@ -673,11 +673,11 @@
   
   .bard-resources-compact .resource-compact-btn {
     padding: 2px 4px;
-    font-size: 0.7rem;
+    font-size: calc(0.7rem * var(--hud-font-scale, 1));
   }
   
   .bard-resources-compact .resource-icon {
-    font-size: 0.9rem;
+    font-size: calc(0.9rem * var(--hud-font-scale, 1));
   }
   
   .bard-resource-display {
@@ -690,6 +690,6 @@
   }
   
   .bard-resource .resource-header {
-    font-size: 0.75rem;
+    font-size: calc(0.75rem * var(--hud-font-scale, 1));
   }
 }

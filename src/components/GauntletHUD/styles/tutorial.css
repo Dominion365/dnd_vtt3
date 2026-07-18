@@ -1,0 +1,181 @@
+/**
+ * Per-player Gauntlet tutorial prompts and highlights.
+ */
+
+.gauntlet-player-hud.hud-tutorial-current {
+  border-color: rgba(255, 215, 0, 0.85);
+  box-shadow:
+    0 0 28px rgba(255, 215, 0, 0.35),
+    0 8px 32px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.hud-tutorial-card {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: clamp(220px, 24vw, 300px);
+  max-height: min(390px, calc(100vh - 32px));
+  overflow-y: auto;
+  background: linear-gradient(135deg, rgba(16, 18, 28, 0.98), rgba(32, 26, 42, 0.98));
+  border: 1px solid rgba(255, 215, 0, 0.65);
+  border-radius: 10px;
+  box-shadow:
+    0 12px 30px rgba(0, 0, 0, 0.55),
+    0 0 24px rgba(255, 215, 0, 0.18);
+  color: var(--text-primary);
+  padding: 14px;
+  pointer-events: auto;
+  z-index: 30000;
+}
+
+.gauntlet-player-hud.bottomLeft .hud-tutorial-card,
+.gauntlet-player-hud.topRight .hud-tutorial-card {
+  left: calc(100% + 14px);
+  right: auto;
+}
+
+.gauntlet-player-hud.bottomRight .hud-tutorial-card,
+.gauntlet-player-hud.topLeft .hud-tutorial-card {
+  right: calc(100% + 14px);
+  left: auto;
+}
+
+.gauntlet-player-hud.hud-tutorial-current .hud-content-area {
+  scroll-padding-top: 16px;
+  scroll-padding-bottom: 16px;
+}
+
+.hud-tutorial-progress {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: rgba(255, 255, 255, 0.64);
+  font-size: calc(0.72rem * var(--hud-font-scale, 1));
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.hud-tutorial-progress-bar {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  margin: 8px 0 12px;
+  overflow: hidden;
+}
+
+.hud-tutorial-progress-bar > div {
+  height: 100%;
+  background: linear-gradient(90deg, #ffd86b, #b989ff);
+  transition: width 0.25s ease;
+}
+
+.hud-tutorial-card h3 {
+  margin: 0 0 8px;
+  color: #ffd86b;
+  font-size: calc(1rem * var(--hud-font-scale, 1));
+  line-height: 1.2;
+}
+
+.hud-tutorial-card p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.84);
+  font-size: calc(0.86rem * var(--hud-font-scale, 1));
+  line-height: 1.45;
+}
+
+.hud-tutorial-waiting {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(255, 215, 0, 0.1);
+  color: rgba(255, 246, 205, 0.9);
+  font-size: calc(0.78rem * var(--hud-font-scale, 1));
+}
+
+.hud-tutorial-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.hud-tutorial-actions button {
+  min-width: 82px;
+  height: 34px;
+  border-radius: 7px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.hud-tutorial-back {
+  color: rgba(255, 255, 255, 0.78);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.hud-tutorial-back:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.hud-tutorial-next {
+  color: #19131d;
+  background: linear-gradient(135deg, #ffe08a, #c9a2ff);
+  border: 0;
+}
+
+.hud-tutorial-next:hover {
+  filter: brightness(1.08);
+}
+
+.gauntlet-player-hud[data-active-tutorial-target="hud-root"] {
+  outline: 2px solid #ffd86b;
+  outline-offset: 3px;
+  box-shadow:
+    0 0 0 3px rgba(255, 216, 107, 0.14),
+    0 0 24px rgba(255, 216, 107, 0.58),
+    0 8px 32px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  animation: hudTutorialGlow 1.35s ease-in-out infinite;
+}
+
+.gauntlet-player-hud[data-active-tutorial-target="character-info"] [data-tutorial-id="character-info"],
+.gauntlet-player-hud[data-active-tutorial-target="header-controls"] [data-tutorial-id="header-controls"],
+.gauntlet-player-hud[data-active-tutorial-target="settings-button"] [data-tutorial-id="settings-button"],
+.gauntlet-player-hud[data-active-tutorial-target="tab-actions"] [data-tutorial-id="tab-actions"],
+.gauntlet-player-hud[data-active-tutorial-target="tab-inventory"] [data-tutorial-id="tab-inventory"],
+.gauntlet-player-hud[data-active-tutorial-target="tab-equipment"] [data-tutorial-id="tab-equipment"],
+.gauntlet-player-hud[data-active-tutorial-target="tab-spells"] [data-tutorial-id="tab-spells"],
+.gauntlet-player-hud[data-active-tutorial-target="tab-skills"] [data-tutorial-id="tab-skills"],
+.gauntlet-player-hud[data-active-tutorial-target="tab-initiative"] [data-tutorial-id="tab-initiative"],
+.gauntlet-player-hud[data-active-tutorial-target="action-economy"] [data-tutorial-id="action-economy"],
+.gauntlet-player-hud[data-active-tutorial-target="movement-button"] [data-tutorial-id="movement-button"],
+.gauntlet-player-hud[data-active-tutorial-target="quick-actions"] [data-tutorial-id="quick-actions"],
+.gauntlet-player-hud[data-active-tutorial-target="attacks-section"] [data-tutorial-id="attacks-section"],
+.gauntlet-player-hud[data-active-tutorial-target="standard-actions"] [data-tutorial-id="standard-actions"],
+.gauntlet-player-hud[data-active-tutorial-target="inventory-list"] [data-tutorial-id="inventory-list"],
+.gauntlet-player-hud[data-active-tutorial-target="equipment-grid"] [data-tutorial-id="equipment-grid"],
+.gauntlet-player-hud[data-active-tutorial-target="spells-list"] [data-tutorial-id="spells-list"],
+.gauntlet-player-hud[data-active-tutorial-target="skills-list"] [data-tutorial-id="skills-list"],
+.gauntlet-player-hud[data-active-tutorial-target="initiative-list"] [data-tutorial-id="initiative-list"],
+.gauntlet-player-hud[data-active-tutorial-target="end-turn"] [data-tutorial-id="end-turn"] {
+  position: relative;
+  outline: 2px solid #ffd86b;
+  outline-offset: 3px;
+  box-shadow:
+    0 0 0 3px rgba(255, 216, 107, 0.14),
+    0 0 24px rgba(255, 216, 107, 0.58);
+  animation: hudTutorialGlow 1.35s ease-in-out infinite;
+  z-index: 4;
+}
+
+@keyframes hudTutorialGlow {
+  0%, 100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.18);
+  }
+}

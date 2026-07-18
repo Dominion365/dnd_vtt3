@@ -25,6 +25,8 @@
 
 /* Widgets */
 @import './widgets.css';
+@import './tutorial.css';
+@import './adventure.css';
 
 /* Panels (slide-out, settings, etc.) */
 @import './panels.css';

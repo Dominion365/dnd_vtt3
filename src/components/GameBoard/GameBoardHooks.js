@@ -6,9 +6,11 @@ import { transformMapCoordsToCanvas, transformMapCoordsToCanvasFreeGrid } from '
 
 export const useAutoConfirmMovement = (state, dispatch, moveConfirmTimerRef) => {
   useEffect(() => {
-    // In gauntlet mode, the HUD handles movement confirmation with its own 8-second timer
+    const adventureExplorationActive = state.adventureModeActive && state.adventureState?.step === 'active';
+
+    // In turn-based table modes, the HUD handles movement confirmation with its own timer
     // So we skip the 3-second auto-confirm here
-    if (state.pendingMovement && state.settings.moveConfirmationMode === 'auto' && !state.gauntletModeActive) {
+    if (state.pendingMovement && state.settings.moveConfirmationMode === 'auto' && !state.gauntletModeActive && !adventureExplorationActive) {
       if (moveConfirmTimerRef.current) {
         clearTimeout(moveConfirmTimerRef.current);
       }
@@ -30,7 +32,7 @@ export const useAutoConfirmMovement = (state, dispatch, moveConfirmTimerRef) => 
         moveConfirmTimerRef.current = null;
       }
     }
-  }, [state.pendingMovement, state.settings.moveConfirmationMode, dispatch]);
+  }, [state.pendingMovement, state.settings.moveConfirmationMode, state.gauntletModeActive, state.adventureModeActive, state.adventureState?.step, dispatch]);
 };
 
 // Helper function to find nearby doors within 1 square using proper coordinate transformation
@@ -404,10 +406,15 @@ export const useCanvasResize = (state, dispatch, updateSettings, updateFogOfWar,
       const canvasHeight = window.innerHeight;
 
       const dpr = window.devicePixelRatio || 1;
-      canvas.width = canvasWidth * dpr;
-      canvas.height = canvasHeight * dpr;
+      canvas.width = Math.round(canvasWidth * dpr);
+      canvas.height = Math.round(canvasHeight * dpr);
       canvas.style.width = `${canvasWidth}px`;
       canvas.style.height = `${canvasHeight}px`;
+      // Keep input and rendering tied to the scale used for this pixel buffer.
+      // window.devicePixelRatio can change while this tab is in the background.
+      canvas.__vttDevicePixelRatio = dpr;
+      canvas.__vttLogicalWidth = canvasWidth;
+      canvas.__vttLogicalHeight = canvasHeight;
 
       const ctx = canvas.getContext('2d');
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -652,14 +659,37 @@ export const useCanvasResize = (state, dispatch, updateSettings, updateFogOfWar,
       }
     };
 
+    let resizeFrame = null;
+    const scheduleResize = () => {
+      if (resizeFrame !== null) cancelAnimationFrame(resizeFrame);
+      // Wait until Chrome has restored the tab's viewport and display scale.
+      resizeFrame = requestAnimationFrame(() => {
+        resizeFrame = requestAnimationFrame(() => {
+          resizeFrame = null;
+          resizeCanvas();
+        });
+      });
+    };
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') scheduleResize();
+    };
+
     resizeCanvas();
-    window.addEventListener('resize', resizeCanvas);
-    // Remove focus event listener to prevent selection loss when alt-tabbing
-    // window.addEventListener('focus', resizeCanvas); // Handle window focus (alt-tab return)
+    window.addEventListener('resize', scheduleResize);
+    window.addEventListener('focus', scheduleResize);
+    window.addEventListener('pageshow', scheduleResize);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    document.addEventListener('fullscreenchange', scheduleResize);
+    window.visualViewport?.addEventListener('resize', scheduleResize);
 
     return () => {
-      window.removeEventListener('resize', resizeCanvas);
-      // window.removeEventListener('focus', resizeCanvas);
+      if (resizeFrame !== null) cancelAnimationFrame(resizeFrame);
+      window.removeEventListener('resize', scheduleResize);
+      window.removeEventListener('focus', scheduleResize);
+      window.removeEventListener('pageshow', scheduleResize);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      document.removeEventListener('fullscreenchange', scheduleResize);
+      window.visualViewport?.removeEventListener('resize', scheduleResize);
     };
   }, [state.settings.physicalGridSize, state.gridSize, state.gridConfiguration.gridColumns, state.gridConfiguration.gridRows, state.gridConfiguration.mapPixelWidth, state.gridConfiguration.mapPixelHeight]);
   // Added dependencies to ensure resize recalculates when config changes
@@ -693,9 +723,9 @@ export const useFogOfWarLogic = (state, updateFogOfWar, updateExploredCells, can
       if (explorationMode !== 'reset') {
         // Handle exploration memory for shadowcast system (grid-based)
         if (state.visionSystem === 'shadowcast') {
-          if (state.visibleCells) {
+          if (visionData.visibleCells) {
             const currentExplored = new Set(state.exploredCells || []);
-            state.visibleCells.forEach(cellKey => {
+            visionData.visibleCells.forEach(cellKey => {
               currentExplored.add(cellKey);
             });
             updateExploredCells(currentExplored);

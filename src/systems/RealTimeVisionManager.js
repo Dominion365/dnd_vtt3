@@ -6,6 +6,7 @@
 
 import { getLineSegmentIntersection, distanceSquared } from '../utils/geometryUtils.js';
 import { transformMapToCanvas, gridToCanvas } from '../utils/coordinateTransform.js';
+import { getVisionRangeGrid } from '../utils/visionUtils.js';
 
 export class RealTimeVisionManager {
   constructor() {
@@ -25,8 +26,9 @@ export class RealTimeVisionManager {
     const visionSources = this.collectVisionSources(state);
 
     if (visionSources.length === 0) {
-      // When no vision sources exist, provide full vision (no fog)
-      this.visionPolygons = this.createFullVisionPolygon(state);
+      // Fog should conceal the map until a player token provides vision.
+      this.visionPolygons = [];
+      this.lastVisionSources = [];
       return { visionPolygons: this.visionPolygons };
     }
 
@@ -138,7 +140,7 @@ export class RealTimeVisionManager {
     const useSelectedCharVision = state.selectedChar && !state.selectedChar.isDummyToken && (isGm || state.selectedChar.isPlayer);
 
     if (useSelectedCharVision) {
-      const visionRangeGrid = 15;
+      const visionRangeGrid = getVisionRangeGrid(state.selectedChar);
       const visionRangePixels = visionRangeGrid * effectiveGridSize;
       const canvasPos = gridToCanvas(state.selectedChar.gridX, state.selectedChar.gridY, gridConfig, effectiveGridSize);
 
@@ -155,13 +157,14 @@ export class RealTimeVisionManager {
       if (state.settings.linkVision !== false && state.characters && state.characters.length > 0) {
         state.characters.forEach(character => {
           if (character.isPlayer && character.id !== state.selectedChar.id) {
+            const characterVisionRangeGrid = getVisionRangeGrid(character);
             const canvasPosOther = gridToCanvas(character.gridX, character.gridY, gridConfig, effectiveGridSize);
 
             sources.push({
               id: character.id,
               type: 'character',
               originPixels: { x: canvasPosOther.canvasX, y: canvasPosOther.canvasY },
-              visionRangePixels: visionRangeGrid * effectiveGridSize,
+              visionRangePixels: characterVisionRangeGrid * effectiveGridSize,
               fovAngle: 360,
               rotation: 0
             });
@@ -170,9 +173,9 @@ export class RealTimeVisionManager {
       }
     } else if (state.characters && state.characters.length > 0) {
       // If no character is selected, provide vision for all player characters
-      const visionRangeGrid = 15;
       state.characters.forEach(character => {
         if (character.isPlayer) {
+          const visionRangeGrid = getVisionRangeGrid(character);
           const canvasPosOther = gridToCanvas(character.gridX, character.gridY, gridConfig, effectiveGridSize);
 
           sources.push({

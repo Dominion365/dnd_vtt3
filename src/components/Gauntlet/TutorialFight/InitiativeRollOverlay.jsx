@@ -269,7 +269,10 @@ const InitiativeRollOverlay = ({
     });
     setEnemyResults(monsterRolls);
     
-    // Trigger rolls for each player based on their dice mode
+    // Trigger rolls for each player based on their dice mode. Digital rolls
+    // must be queued because the global dice state can host only one active
+    // 3D roll (and one completion callback) at a time.
+    const digitalRolls = [];
     players.forEach(player => {
       const diceMode = player.hudSettings?.diceMode || 'auto';
       const bonus = getInitiativeBonus(player.character);
@@ -284,38 +287,7 @@ const InitiativeRollOverlay = ({
           [player.id]: { roll, bonus, total, accepted: false, mode: 'auto' }
         }));
       } else if (diceMode === 'digital') {
-        // 3D dice - trigger dice box
-        dispatch({
-          type: 'SHOW_3D_DICE',
-          payload: {
-            notation: '1d20',
-            autoRoll: true,
-            position: player.hudCorner,
-            rollerId: player.id,
-            rollerName: player.name,
-            rollerToken: player.character?.images?.token || player.character?.tokenPath,
-            rollType: 'initiative',
-            rollLabel: 'Initiative',
-            modifier: bonus,
-            diceColor: player.hudSettings?.diceColor || '#9b59b6',
-            diceScale: player.hudSettings?.diceScale || 6,
-            showPopup: false, // We'll show our own accept widget
-            onComplete: (result) => {
-              if (mountedRef.current) {
-                setPlayerResults(prev => ({
-                  ...prev,
-                  [player.id]: { 
-                    roll: result.total, 
-                    bonus, 
-                    total: result.total + bonus, 
-                    accepted: false,
-                    mode: 'digital'
-                  }
-                }));
-              }
-            }
-          }
-        });
+        digitalRolls.push({ player, bonus });
       } else if (diceMode === 'manual-raw' || diceMode === 'manual-total') {
         // Manual input - show input widget
         setPlayerResults(prev => ({
@@ -331,7 +303,58 @@ const InitiativeRollOverlay = ({
         }));
       }
     });
-    
+
+    const rollNextDigitalPlayer = (index) => {
+      if (!mountedRef.current) return;
+
+      const queuedRoll = digitalRolls[index];
+      if (!queuedRoll) {
+        dispatch({ type: 'HIDE_3D_DICE' });
+        return;
+      }
+
+      const { player, bonus } = queuedRoll;
+      dispatch({
+        type: 'SHOW_3D_DICE',
+        payload: {
+          notation: '1d20',
+          autoRoll: true,
+          position: player.hudCorner,
+          rollerId: player.id,
+          rollerName: player.name,
+          rollerToken: player.character?.images?.token || player.character?.tokenPath,
+          rollType: 'initiative',
+          rollLabel: 'Initiative',
+          modifier: bonus,
+          diceColor: player.hudSettings?.diceColor || '#9b59b6',
+          diceScale: player.hudSettings?.diceScale || 6,
+          showPopup: false,
+          onComplete: (result) => {
+            if (!mountedRef.current) return;
+
+            setPlayerResults(prev => ({
+              ...prev,
+              [player.id]: {
+                roll: result.total,
+                bonus,
+                total: result.total + bonus,
+                accepted: false,
+                mode: 'digital'
+              }
+            }));
+
+            // Give the dice box one render to install the next character's
+            // callback before starting their roll.
+            setTimeout(() => rollNextDigitalPlayer(index + 1), 200);
+          }
+        }
+      });
+    };
+
+    if (digitalRolls.length > 0) {
+      rollNextDigitalPlayer(0);
+    }
+
     setPhase('accepting');
   }, [phase, players, enemies, dispatch, getInitiativeBonus, getMonsterInitiativeBonus, onStartRolling]);
   

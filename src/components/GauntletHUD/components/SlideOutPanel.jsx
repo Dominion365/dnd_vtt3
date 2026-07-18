@@ -8,8 +8,18 @@
 
 import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { useDragScroll } from '../../../hooks/useDragScroll';
+import { useGame } from '../../../context/GameContext';
 
-const SlideOutPanel = ({ title, direction = 'right', corner = 'bottomLeft', onClose, children, isRotated = false, swipeToClose = true, draggable = true, rightPanelOpen = false, className }) => {
+const getPanelFontScale = (settings = {}) => {
+  const numericScale = Number(settings.fontScale);
+  if (Number.isFinite(numericScale)) return Math.max(0.85, Math.min(1.25, numericScale));
+  if (settings.fontSize === 'small') return 0.92;
+  if (settings.fontSize === 'large') return 1.12;
+  return 1;
+};
+
+const SlideOutPanel = ({ title, direction = 'right', corner = 'bottomLeft', ownerCorner = corner, onClose, children, isRotated = false, swipeToClose = true, draggable = true, rightPanelOpen = false, className }) => {
+  const { state } = useGame();
   const panelRef = useRef(null);
   const contentRef = useRef(null);
   const headerRef = useRef(null);
@@ -20,6 +30,9 @@ const SlideOutPanel = ({ title, direction = 'right', corner = 'bottomLeft', onCl
   const [isDragging, setIsDragging] = useState(false);
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
   const dragStartRef = useRef(null);
+  const ownerHudSettings = state?.gauntletHudSettings?.[ownerCorner] || {};
+  const panelTheme = ownerHudSettings.colorTint || 'purple';
+  const panelFontScale = getPanelFontScale(ownerHudSettings);
 
   // Add touch scrolling to content - disable bounce-back for precise scrolling
   useDragScroll({
@@ -239,6 +252,7 @@ const SlideOutPanel = ({ title, direction = 'right', corner = 'bottomLeft', onCl
     
     const style = {
       opacity: 1 - swipeOffset / 200,
+      '--hud-font-scale': panelFontScale,
       // Always apply base transform (rotation + scaling)
       transform: baseTransform,
       // Force hardware acceleration for smooth rotation
@@ -267,6 +281,7 @@ const SlideOutPanel = ({ title, direction = 'right', corner = 'bottomLeft', onCl
         ref={panelRef}
         className={`${panelClasses} ${className || ''} ${isDragging ? 'dragging' : ''}`}
         style={getPanelStyle()}
+        data-theme={panelTheme}
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}

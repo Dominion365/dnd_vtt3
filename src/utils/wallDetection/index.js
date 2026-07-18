@@ -7,6 +7,7 @@ export {
   loadOpenCV,
   isOpenCVReady,
   detectWalls,
+  detectRooflessBattlemapWalls,
   getEdgePreview
 } from './WallDetector';
 

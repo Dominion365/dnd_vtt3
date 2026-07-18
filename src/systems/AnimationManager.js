@@ -18,6 +18,9 @@ import * as NatureEffects from './animations/NatureEffects';
 import * as ElementalEffects from './animations/ElementalEffects';
 import * as LightEffects from './animations/LightEffects';
 import * as ShapeChangeEffects from './animations/ShapeChangeEffects';
+import * as ControlEffects from './animations/ControlEffects';
+import * as SignatureEffects from './animations/SignatureEffects';
+import * as ClassAbilityEffects from './animations/ClassAbilityEffects';
 
 export const ANIMATION_TYPES = {
   GUNFIRE: 'gunfire',
@@ -37,6 +40,7 @@ export const ANIMATION_TYPES = {
   TENTACLE_SLAM: 'tentacle_slam',
   GRENADE_THROW: 'grenade_throw',
   EXPLOSION: 'explosion',
+  FIREBALL: 'fireball',
   DEBRIS: 'debris',
   HIT_IMPACT: 'hit_impact',
   BLOOD_SPLATTER: 'blood_splatter',
@@ -72,6 +76,7 @@ export const ANIMATION_TYPES = {
   WEB_TRAP: 'web_trap',
   BLADE_BARRIER: 'blade_barrier',
   LIGHTNING_STORM: 'lightning_storm',
+  LIGHTNING_BOLT: 'lightning_bolt',
   METEOR_FALL: 'meteor_fall',
   SUNBURST: 'sunburst',
   BONE_SPIRIT: 'bone_spirit',
@@ -99,6 +104,30 @@ export const ANIMATION_TYPES = {
   FAIRY_LIGHTS: 'fairy_lights',
   ENERGY_BEAM: 'energy_beam',
   HEALING_PARTICLES: 'healing_particles',
+  SLEEP_CLOUD: 'sleep_cloud',
+  HYPNOTIC_PATTERN: 'hypnotic_pattern',
+  HOLD_PERSON: 'hold_person',
+  MIRROR_IMAGE: 'mirror_image',
+  BLUR_FIELD: 'blur_field',
+  HASTE_SURGE: 'haste_surge',
+  SLOW_FIELD: 'slow_field',
+  COUNTERSPELL: 'counterspell',
+  DISPEL_MAGIC: 'dispel_magic',
+  CLOUDKILL: 'cloudkill',
+  BANISHMENT: 'banishment',
+  FEAR_CONE: 'fear_cone',
+  DISINTEGRATE_RAY: 'disintegrate_ray',
+  WALL_OF_FORCE: 'wall_of_force',
+  PRISMATIC_SPRAY: 'prismatic_spray',
+  FORCECAGE: 'forcecage',
+  CLOUD_OF_DAGGERS: 'cloud_of_daggers',
+  BIGBYS_HAND: 'bigbys_hand',
+  RESILIENT_SPHERE: 'resilient_sphere',
+  POWER_WORD_KILL: 'power_word_kill',
+  TIME_STOP: 'time_stop',
+  CONFUSION_FIELD: 'confusion_field',
+  SPELL_SIGNATURE: 'spell_signature',
+  CLASS_ABILITY: 'class_ability',
 
   // Spell Charging Effects
   SPELL_CHARGE_AURA: 'spell_charge_aura',
@@ -137,6 +166,7 @@ const RENDER_MAP = {
 
   [ANIMATION_TYPES.GRENADE_THROW]: ExplosionEffects.renderGrenadeThrow,
   [ANIMATION_TYPES.EXPLOSION]: ExplosionEffects.renderExplosion,
+  [ANIMATION_TYPES.FIREBALL]: ExplosionEffects.renderFireball,
   [ANIMATION_TYPES.DEBRIS]: ExplosionEffects.renderDebris,
 
   [ANIMATION_TYPES.HIT_IMPACT]: TokenEffects.renderHitImpact,
@@ -157,12 +187,16 @@ const RENDER_MAP = {
   [ANIMATION_TYPES.RADIANT_NOVA]: AreaEffects.renderRadiantNova,
   [ANIMATION_TYPES.SUNBURST]: AreaEffects.renderSunburst,
   [ANIMATION_TYPES.GLITTER_BURST]: AreaEffects.renderGlitterBurst,
+  [ANIMATION_TYPES.PRISMATIC_SPRAY]: AreaEffects.renderPrismaticSpray,
+  [ANIMATION_TYPES.CLOUD_OF_DAGGERS]: AreaEffects.renderCloudOfDaggers,
 
   [ANIMATION_TYPES.FLOATING_TEXT]: StatusEffects.renderFloatingText,
   [ANIMATION_TYPES.SLEEP_ZZZ]: StatusEffects.renderSleepZzz,
 
   [ANIMATION_TYPES.WALL_RISE]: BarrierEffects.renderWallRise,
   [ANIMATION_TYPES.BLADE_BARRIER]: BarrierEffects.renderBladeBarrier,
+  [ANIMATION_TYPES.FORCECAGE]: BarrierEffects.renderForcecage,
+  [ANIMATION_TYPES.RESILIENT_SPHERE]: BarrierEffects.renderResilientSphere,
 
   [ANIMATION_TYPES.TELEPORT_FLASH]: TeleportEffects.renderTeleportFlash,
 
@@ -184,6 +218,7 @@ const RENDER_MAP = {
   [ANIMATION_TYPES.SACRED_FLAME]: DivineEffects.renderSacredFlame,
   [ANIMATION_TYPES.HEALING_PULSE]: DivineEffects.renderHealingPulse,
   [ANIMATION_TYPES.SPIRITUAL_WEAPON]: DivineEffects.renderSpiritualWeapon,
+  [ANIMATION_TYPES.BIGBYS_HAND]: DivineEffects.renderBigbysHand,
   [ANIMATION_TYPES.SPECTRAL_HAND]: DivineEffects.renderSpectralHand,
   [ANIMATION_TYPES.DARK_TENDRILS]: DivineEffects.renderDarkTendrils,
   [ANIMATION_TYPES.SANCTUARY_SHIELD]: DivineEffects.renderSanctuaryShield,
@@ -196,6 +231,7 @@ const RENDER_MAP = {
   [ANIMATION_TYPES.WEB_TRAP]: NatureEffects.renderWebTrap,
 
   [ANIMATION_TYPES.LIGHTNING_STORM]: ElementalEffects.renderLightningStorm,
+  [ANIMATION_TYPES.LIGHTNING_BOLT]: ElementalEffects.renderLightningBolt,
   [ANIMATION_TYPES.METEOR_FALL]: ElementalEffects.renderMeteorFall,
   [ANIMATION_TYPES.DARKNESS_CLOUD]: ElementalEffects.renderDarknessCloud,
   [ANIMATION_TYPES.BONE_SPIRIT]: ElementalEffects.renderBoneSpirit,
@@ -210,8 +246,28 @@ const RENDER_MAP = {
   [ANIMATION_TYPES.ENERGY_BEAM]: LightEffects.renderEnergyBeam,
   [ANIMATION_TYPES.HEALING_PARTICLES]: LightEffects.renderHealingParticles,
 
+  [ANIMATION_TYPES.SLEEP_CLOUD]: ControlEffects.renderSleepCloud,
+  [ANIMATION_TYPES.HYPNOTIC_PATTERN]: ControlEffects.renderHypnoticPattern,
+  [ANIMATION_TYPES.HOLD_PERSON]: ControlEffects.renderHoldPerson,
+  [ANIMATION_TYPES.MIRROR_IMAGE]: ControlEffects.renderMirrorImage,
+  [ANIMATION_TYPES.BLUR_FIELD]: ControlEffects.renderBlurField,
+  [ANIMATION_TYPES.HASTE_SURGE]: ControlEffects.renderHasteSurge,
+  [ANIMATION_TYPES.SLOW_FIELD]: ControlEffects.renderSlowField,
+  [ANIMATION_TYPES.COUNTERSPELL]: ControlEffects.renderCounterspell,
+  [ANIMATION_TYPES.DISPEL_MAGIC]: ControlEffects.renderDispelMagic,
+  [ANIMATION_TYPES.CLOUDKILL]: ControlEffects.renderCloudkill,
+  [ANIMATION_TYPES.BANISHMENT]: ControlEffects.renderBanishment,
+  [ANIMATION_TYPES.FEAR_CONE]: ControlEffects.renderFearCone,
+  [ANIMATION_TYPES.POWER_WORD_KILL]: ControlEffects.renderPowerWordKill,
+  [ANIMATION_TYPES.TIME_STOP]: ControlEffects.renderTimeStop,
+  [ANIMATION_TYPES.CONFUSION_FIELD]: ControlEffects.renderConfusionField,
+  [ANIMATION_TYPES.SPELL_SIGNATURE]: SignatureEffects.renderSpellSignature,
+  [ANIMATION_TYPES.CLASS_ABILITY]: ClassAbilityEffects.renderClassAbilityEffect,
+
   [ANIMATION_TYPES.POLYMORPH]: ShapeChangeEffects.renderPolymorph,
-  [ANIMATION_TYPES.WILD_SHAPE]: ShapeChangeEffects.renderWildShape
+  [ANIMATION_TYPES.WILD_SHAPE]: ShapeChangeEffects.renderWildShape,
+  [ANIMATION_TYPES.DISINTEGRATE_RAY]: BeamEffects.renderDisintegrateRay,
+  [ANIMATION_TYPES.WALL_OF_FORCE]: BarrierEffects.renderWallOfForce
 };
 
 export class AnimationManager {
@@ -231,6 +287,39 @@ export class AnimationManager {
 
     this.activeAnimations.push(animation);
     return animation;
+  }
+
+  createOrUpdateSustainedAnimation(key, type, params) {
+    if (!key) {
+      return this.createAnimation(type, params);
+    }
+
+    const existing = this.activeAnimations.find(anim => anim.params?.sustained && anim.params.sustainKey === key);
+    if (existing) {
+      existing.type = type;
+      existing.params = {
+        ...existing.params,
+        ...params,
+        sustained: true,
+        sustainKey: key
+      };
+      existing.completed = false;
+      return existing;
+    }
+
+    return this.createAnimation(type, {
+      ...params,
+      sustained: true,
+      sustainKey: key,
+      duration: params.loopDuration || params.duration || 2000
+    });
+  }
+
+  retainSustainedAnimations(activeKeys) {
+    const keys = activeKeys instanceof Set ? activeKeys : new Set(activeKeys || []);
+    this.activeAnimations = this.activeAnimations.filter(anim => (
+      !anim.params?.sustained || keys.has(anim.params.sustainKey)
+    ));
   }
 
   // ==========================================
@@ -379,7 +468,21 @@ export class AnimationManager {
     });
   }
 
-  playSpellCone(fromX, fromY, toX, toY, colorConfig, length = 5) {
+  playFireball(fromX, fromY, toX, toY, colorConfig, radius = 4) {
+    this.createAnimation(ANIMATION_TYPES.FIREBALL, {
+      fromX,
+      fromY,
+      x: toX,
+      y: toY,
+      radius,
+      duration: 1650,
+      color: colorConfig.primary,
+      secondaryColor: colorConfig.secondary,
+      coreColor: '#fff8c8'
+    });
+  }
+
+  playSpellCone(fromX, fromY, toX, toY, colorConfig, length = 5, variant = 'arcane') {
     const angle = Math.atan2(toY - fromY, toX - fromX);
     this.createAnimation(ANIMATION_TYPES.SPELL_CONE, {
       x: fromX,
@@ -387,7 +490,9 @@ export class AnimationManager {
       angle,
       length,
       duration: 600,
-      color: colorConfig.primary
+      color: colorConfig.primary,
+      secondaryColor: colorConfig.secondary,
+      variant
     });
   }
 
@@ -547,6 +652,19 @@ export class AnimationManager {
     });
   }
 
+  playLightningBolt(fromX, fromY, toX, toY, colorConfig, length = 20) {
+    this.createAnimation(ANIMATION_TYPES.LIGHTNING_BOLT, {
+      fromX,
+      fromY,
+      toX,
+      toY,
+      length,
+      duration: 850,
+      color: colorConfig.primary,
+      secondaryColor: colorConfig.secondary
+    });
+  }
+
   playMeteorFall(x, y, colorConfig) {
     this.createAnimation(ANIMATION_TYPES.METEOR_FALL, {
       x,
@@ -632,14 +750,45 @@ export class AnimationManager {
     });
   }
 
-  playSpiritualWeapon(x, y, colorConfig) {
+  playSpiritualWeapon(x, y, colorConfig, weaponType = 'mace') {
     this.createAnimation(ANIMATION_TYPES.SPIRITUAL_WEAPON, {
       x,
       y,
       duration: 1000,
       color: colorConfig.primary,
-      secondaryColor: colorConfig.secondary
+      secondaryColor: colorConfig.secondary,
+      weaponType
     });
+  }
+
+  playSpiritualWeaponStrike(weapon, target, options = {}) {
+    const weaponType = (options.weaponType || weapon.spiritualWeaponType || weapon.form || 'mace').toLowerCase();
+    const color = options.color || weapon.themeColor || '#add8e6';
+    const secondaryColor = options.secondaryColor || '#ffffff';
+    const strikeTiming = DivineEffects.getSpiritualWeaponStrikeTiming(weaponType);
+    const duration = options.duration || strikeTiming.duration;
+
+    const strikeAnim = this.createAnimation(ANIMATION_TYPES.SPIRITUAL_WEAPON, {
+      x: weapon.gridX,
+      y: weapon.gridY,
+      targetX: target.gridX,
+      targetY: target.gridY,
+      duration,
+      color,
+      secondaryColor,
+      weaponType,
+      strike: true,
+      persistent: true,
+      showTokenBase: options.showTokenBase ?? false
+    });
+
+    if (options.hitEffectType && options.hitEffectType !== HIT_EFFECT_TYPES.NONE) {
+      setTimeout(() => {
+        this.playHitImpact(target.gridX, target.gridY, options.hitEffectType, weapon.gridX, weapon.gridY);
+      }, Math.max(0, Math.min(duration - 80, duration * strikeTiming.contact)));
+    }
+
+    return strikeAnim;
   }
 
   playRadiantNova(x, y, radius, colorConfig) {
@@ -950,6 +1099,11 @@ export class AnimationManager {
       case 'bite':
         return this.playBiteAttack(toX, toY, fromX, fromY);
 
+      case 'spiritualWeapon':
+      case 'spiritual-weapon':
+      case 'spectralWeapon':
+        return this.playSpiritualWeaponStrike(attacker, target, options);
+
       case 'claw':
       case 'talon':
         return this.playClawSlash(toX, toY, fromX, fromY);
@@ -1023,8 +1177,8 @@ export class AnimationManager {
       y,
       text,
       color,
-      duration: 3000,
-      riseDistance: 1.5
+      duration: 4800,
+      riseDistance: 1.15
     });
   }
 
@@ -1114,6 +1268,10 @@ export class AnimationManager {
 
   update(currentTime) {
     this.activeAnimations = this.activeAnimations.filter(anim => {
+      if (anim.params?.sustained) {
+        return true;
+      }
+
       const elapsed = currentTime - anim.startTime;
 
       if (elapsed > anim.params.duration) {
@@ -1129,7 +1287,11 @@ export class AnimationManager {
     const currentTime = Date.now();
 
     this.activeAnimations.forEach(anim => {
-      const progress = (currentTime - anim.startTime) / anim.params.duration;
+      const duration = anim.params.loopDuration || anim.params.duration || 1000;
+      const elapsed = currentTime - anim.startTime;
+      const progress = anim.params?.sustained
+        ? ((elapsed % duration) / duration)
+        : elapsed / duration;
       const renderer = RENDER_MAP[anim.type];
 
       if (renderer) {

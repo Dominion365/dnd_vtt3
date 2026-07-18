@@ -5,6 +5,8 @@
 
 import { COMBAT_EVENT_FAVOR_CHANGES, getCrowdFavorDescriptor } from '../systems/ShowboatSystem';
 
+export const CROWD_FAVOR_RULES_VERSION = 6;
+
 // ============================================================================
 // STARTING FAVOR CALCULATION
 // ============================================================================
@@ -12,28 +14,30 @@ import { COMBAT_EVENT_FAVOR_CHANGES, getCrowdFavorDescriptor } from '../systems/
 /**
  * Check if equipment has flashy properties (gold, silver, ornate, etc.)
  */
-function hasFlashyEquipment(equipment) {
-  if (!equipment) return false;
-  
-  const flashyKeywords = ['gold', 'silver', 'ornate', 'jeweled', 'gleaming', 'radiant', 'brilliant'];
-  
-  const checkItem = (item) => {
-    if (!item) return false;
-    const itemName = (item.name || '').toLowerCase();
-    const itemDesc = (item.description || '').toLowerCase();
-    return flashyKeywords.some(keyword => 
-      itemName.includes(keyword) || itemDesc.includes(keyword)
-    );
-  };
-  
-  return (
-    checkItem(equipment.mainHand) ||
-    checkItem(equipment.offHand) ||
-    checkItem(equipment.armor) ||
-    checkItem(equipment.head) ||
-    checkItem(equipment.neck) ||
-    checkItem(equipment.cloak)
-  );
+const FLASHY_EQUIPMENT_KEYWORDS = ['gold', 'silver', 'ornate', 'jeweled', 'gleaming', 'radiant', 'brilliant'];
+
+function getEquippedItems(equipment = {}) {
+  return Object.entries(equipment).flatMap(([slot, value]) => {
+    if (Array.isArray(value)) {
+      return value.filter(Boolean).map(item => ({ item, slot }));
+    }
+    return value ? [{ item: value, slot }] : [];
+  });
+}
+
+function isFlashyEquipmentItem(item) {
+  if (!item) return false;
+  const searchableText = `${item.name || ''} ${item.description || ''}`.toLowerCase();
+  return FLASHY_EQUIPMENT_KEYWORDS.some(keyword => searchableText.includes(keyword));
+}
+
+function getEquipmentHeatModifier(item) {
+  return Number(
+    item?.crowdFavorBonus ??
+    item?.favorBonus ??
+    item?.merchantProperties?.favorBonus ??
+    0
+  ) || 0;
 }
 
 /**
@@ -42,98 +46,94 @@ function hasFlashyEquipment(equipment) {
  * @param {Object} gauntletState - Current gauntlet game state
  * @returns {number} Starting favor value (0-100)
  */
-export function calculateStartingFavor(character, gauntletState = {}) {
-  let baseFavor = 25; // Default starting point
-  
-  // === Equipment Bonuses ===
+export function calculateStartingFavorBreakdown(character, gauntletState = {}) {
+  let total = 0;
+  const modifiers = [];
+  const addModifier = (label, amount) => {
+    const numericAmount = Math.floor(Number(amount) || 0);
+    if (numericAmount === 0) return;
+    total += numericAmount;
+    modifiers.push({ label, amount: numericAmount });
+  };
+
+  addModifier('Arena baseline', 10);
+
   const equipment = character.equipment || {};
-  
-  // Check for "Crowd Pleaser" trait on weapons/armor
-  if (equipment.mainHand?.crowdFavorBonus) {
-    baseFavor += equipment.mainHand.crowdFavorBonus;
-  }
-  if (equipment.armor?.crowdFavorBonus) {
-    baseFavor += equipment.armor.crowdFavorBonus;
-  }
-  // Flashy equipment (gold/silver) gives +2-5
-  if (hasFlashyEquipment(equipment)) {
-    baseFavor += 3;
-  }
-  
-  // === Previous Wave Performance ===
+  const equippedItems = getEquippedItems(equipment);
+  equippedItems.forEach(({ item, slot }) => {
+    addModifier(`${item.name || slot} (equipment)`, getEquipmentHeatModifier(item));
+  });
+  const flashyItem = equippedItems.find(({ item }) => isFlashyEquipmentItem(item));
+  if (flashyItem) addModifier(`Flashy equipment: ${flashyItem.item.name || flashyItem.slot}`, 3);
+
   const lastWaveStats = gauntletState.lastWaveStats?.[character.id];
   if (lastWaveStats) {
-    // Bonus for kills
-    baseFavor += (lastWaveStats.kills || 0) * 2;
-    // Bonus for dramatic moments
-    baseFavor += (lastWaveStats.criticalHits || 0) * 3;
-    // Penalty for going down
-    baseFavor -= (lastWaveStats.timesDown || 0) * 5;
+    addModifier('Previous fight: kills', (lastWaveStats.kills || 0) * 2);
+    addModifier('Previous fight: critical hits', (lastWaveStats.criticalHits || 0) * 3);
+    addModifier('Previous fight: times downed', (lastWaveStats.timesDown || 0) * -5);
   }
-  
-  // === Faction Standing ===
+
   const standings = gauntletState.factionStandings || {};
-  let highestStanding = 0;
-  Object.values(standings).forEach(standing => {
-    if (standing > highestStanding) highestStanding = standing;
-  });
-  // High favor with any faction gives starting bonus
-  if (highestStanding >= 50) baseFavor += 10;
-  else if (highestStanding >= 25) baseFavor += 5;
-  
-  // === Rest Phase Events ===
+  const highestStanding = Math.max(0, ...Object.values(standings).map(value => Number(value) || 0));
+  if (highestStanding >= 50) addModifier('Strong faction reputation', 10);
+  else if (highestStanding >= 25) addModifier('Known to a faction', 5);
+
   const restEvents = gauntletState.restEvents?.[character.id] || [];
   restEvents.forEach(event => {
-    switch(event.type) {
-      case 'crowd_interaction':
-        baseFavor += 5; // Met fans
-        break;
-      case 'publicity_stunt':
-        baseFavor += 8; // Staged event
-        break;
-      case 'scandal':
-        baseFavor -= 10; // Bad press
-        break;
-      case 'mysterious_reputation':
-        baseFavor += 3; // Intrigue
-        break;
-      default:
-        break;
-    }
+    if (event.type === 'crowd_interaction') addModifier('Met the fans', 5);
+    if (event.type === 'publicity_stunt') addModifier('Publicity stunt', 8);
+    if (event.type === 'scandal') addModifier('Scandal', -10);
+    if (event.type === 'mysterious_reputation') addModifier('Mysterious reputation', 3);
   });
-  
-  // === Character Traits ===
-  // Certain backgrounds/feats
+
+  const nextFightHeatBonuses = gauntletState.nextFightHeatBonuses?.[character.id] || [];
+  nextFightHeatBonuses.forEach(bonus => {
+    addModifier(`${bonus.label || 'Temporary bonus'} (this fight only)`, bonus.amount);
+  });
+
   const background = character.background?.name || character.background;
-  if (background === 'Entertainer') baseFavor += 5;
-  if (background === 'Gladiator') baseFavor += 8;
-  if (background === 'Criminal' || background === 'Charlatan') baseFavor -= 3; // Seen as dishonorable
-  if (background === 'Noble') baseFavor += 3; // Has fans in high places
-  if (background === 'Folk Hero') baseFavor += 4; // People's champion
-  if (background === 'Soldier') baseFavor += 2; // Military discipline respected
-  
-  // === Class Bonuses ===
+  const backgroundModifiers = {
+    Entertainer: 5,
+    Gladiator: 8,
+    Criminal: -3,
+    Charlatan: -3,
+    Noble: 3,
+    'Folk Hero': 4,
+    Soldier: 2
+  };
+  addModifier(`${background || 'Unknown'} background`, backgroundModifiers[background]);
+
   const characterClass = character.class || character.classes?.[0]?.name;
-  if (characterClass === 'Bard') baseFavor += 3; // Natural performer
-  if (characterClass === 'Paladin') baseFavor += 2; // Honorable fighter
-  if (characterClass === 'Barbarian') baseFavor += 2; // Crowd loves berserkers
-  
-  // === Win Streak Bonus ===
+  const classModifiers = { Bard: 3, Paladin: 2, Barbarian: 2 };
+  addModifier(`${characterClass || 'Unknown'} reputation`, classModifiers[characterClass]);
+
   const winStreak = gauntletState.winStreak || 0;
-  if (winStreak >= 5) baseFavor += 10;
-  else if (winStreak >= 3) baseFavor += 5;
-  else if (winStreak >= 1) baseFavor += 2;
-  
-  // === Crowd Memory (favor from previous combat, decayed) ===
-  const previousFavor = gauntletState.crowdFavor?.[character.id]?.current || 0;
-  if (previousFavor > baseFavor) {
-    // Carry over some of the previous favor (decayed by 20%)
-    const carryOver = Math.floor((previousFavor - baseFavor) * 0.8);
-    baseFavor += carryOver;
+  if (winStreak >= 5) addModifier(`${winStreak}-fight win streak`, 10);
+  else if (winStreak >= 3) addModifier(`${winStreak}-fight win streak`, 5);
+  else if (winStreak >= 1) addModifier(`${winStreak}-fight win streak`, 2);
+
+  const previousFavorState = gauntletState.crowdFavor?.[character.id];
+  const configuredRetentionRate = Number(gauntletState.heatRetentionRate ?? 0.25);
+  const retentionRate = Math.max(0, Math.min(1, configuredRetentionRate));
+  if (previousFavorState) {
+    const previousStartingFavor = Number(previousFavorState.starting) || 0;
+    const previousEndingFavor = Number(previousFavorState.current) || 0;
+    const heatEarnedInCombat = Math.max(0, previousEndingFavor - previousStartingFavor);
+    const retainedHeat = Math.floor(heatEarnedInCombat * retentionRate);
+    addModifier(`Arena memory (${Math.round(retentionRate * 100)}% of ${heatEarnedInCombat} earned)`, retainedHeat);
   }
-  
-  // Clamp to valid range
-  return Math.max(0, Math.min(100, Math.floor(baseFavor)));
+
+  const unclampedTotal = total;
+  total = Math.max(0, Math.min(100, Math.floor(total)));
+  if (total !== unclampedTotal) {
+    modifiers.push({ label: total === 100 ? 'Maximum Heat' : 'Minimum Heat', amount: total - unclampedTotal });
+  }
+
+  return { total, modifiers, retentionRate };
+}
+
+export function calculateStartingFavor(character, gauntletState = {}) {
+  return calculateStartingFavorBreakdown(character, gauntletState).total;
 }
 
 // ============================================================================
@@ -259,11 +259,14 @@ export function createFavorHistoryEntry(round, change, reason, source = 'combat_
  * @returns {Object} Initial crowd favor state
  */
 export function initializeCrowdFavor(character, gauntletState = {}) {
-  const startingFavor = calculateStartingFavor(character, gauntletState);
+  const startingBreakdown = calculateStartingFavorBreakdown(character, gauntletState);
+  const startingFavor = startingBreakdown.total;
   
   return {
+    rulesVersion: CROWD_FAVOR_RULES_VERSION,
     current: startingFavor,
     starting: startingFavor,
+    startingBreakdown,
     history: [{
       round: 0,
       change: startingFavor,
@@ -448,6 +451,7 @@ export function getDebrisEffect(crowdFavor) {
 
 export default {
   calculateStartingFavor,
+  calculateStartingFavorBreakdown,
   calculateCombatEventFavor,
   updateFavorFromCombatEvent,
   createFavorHistoryEntry,

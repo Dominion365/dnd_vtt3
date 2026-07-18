@@ -15,6 +15,7 @@ import { getSizeSpaceOccupation } from '../../config/sizeModifiers';
 import { transformCompendiumItem } from '../../utils/compendiumTransformers';
 import { normalizePathForRenderer } from '../../utils/pathUtils';
 import networkManager from '../../systems/NetworkManager';
+import { getSuggestedTargets, isFriendlyFireSpellTarget, isValidSpellTarget } from '../../utils/targetSelection';
 export const useGameBoardInput = ({
   canvasRef,
   videoRef,
@@ -151,6 +152,158 @@ export const useGameBoardInput = ({
     return { x: targetX, y: targetY };
   };
 
+  const isAdventureExplorationActive = Boolean(
+    state.adventureModeActive &&
+    state.adventureState?.step === 'active' &&
+    state.combatState !== 'active' &&
+    state.combatState !== 'rolling_initiative'
+  );
+  const activeAdventureCharacterId = state.adventureState?.exploration?.currentCharacterId;
+  const usesTurnMovementLimits = state.gauntletModeActive || isAdventureExplorationActive;
+  const normalizeHudCorner = (corner) => ({
+    'top-left': 'topLeft',
+    'top-right': 'topRight',
+    'bottom-left': 'bottomLeft',
+    'bottom-right': 'bottomRight'
+  }[corner] || corner);
+  const getHudSettingsForEntity = (entity) => {
+    if (!entity?.id) return null;
+
+    const corner = normalizeHudCorner(entity.hudCorner);
+    return state.gauntletHudSettings?.[corner] ||
+      Object.values(state.gauntletHudSettings || {}).find(settings => settings?.assignedCharacterId === entity.id) ||
+      null;
+  };
+  const shouldRequireMoveConfirmation = (entity) => {
+    if (!usesTurnMovementLimits || !entity?.isPlayer) return false;
+    const hudSettings = getHudSettingsForEntity(entity);
+    return hudSettings?.requireMoveConfirmation !== false;
+  };
+  const commitMovementWithoutConfirmation = (entity, fromX, fromY, toX, toY) => {
+    if (!usesTurnMovementLimits || !entity?.isPlayer) return;
+
+    const movementDistance = Math.max(
+      Math.abs(toX - fromX),
+      Math.abs(toY - fromY)
+    ) * 5;
+    if (movementDistance <= 0) return;
+
+    const deployment = state.gauntletState?.deployment;
+    if (deployment?.active) {
+      dispatch({
+        type: 'UPDATE_GAUNTLET_STATE',
+        payload: {
+          deployment: {
+            ...deployment,
+            moved: {
+              ...(deployment.moved || {}),
+              [entity.id]: true
+            }
+          }
+        }
+      });
+      return;
+    }
+
+    dispatch({
+      type: 'USE_MOVEMENT',
+      payload: { amount: movementDistance }
+    });
+    dispatch({
+      type: 'RECORD_COMBAT_MOVEMENT',
+      payload: {
+        characterId: entity.id,
+        distance: movementDistance
+      }
+    });
+    dispatch({
+      type: 'PROCESS_PERSONAL_MISSION_EVENT',
+      payload: {
+        characterId: entity.id,
+        event: {
+          type: 'MOVEMENT',
+          distance: movementDistance
+        }
+      }
+    });
+  };
+  const getMovementBudget = (entity) => {
+    const deployment = state.gauntletState?.deployment;
+    if (deployment?.active && entity?.isPlayer) {
+      const movementMax = deployment.maxFeet || 30;
+      const movementUsed = deployment.moved?.[entity.id] ? movementMax : 0;
+      return {
+        charSpeed: movementMax,
+        movementMax,
+        movementUsed,
+        movementRemaining: movementMax - movementUsed,
+        remainingSquares: Math.floor((movementMax - movementUsed) / 5)
+      };
+    }
+
+    const charSpeed = typeof entity?.speed === 'object' ? (entity.speed?.walk || 30) : (entity?.speed || 30);
+    const movementMax = state.turnState?.movementMax ?? charSpeed;
+    const movementUsed = state.turnState?.movementUsed || 0;
+    const movementRemaining = Math.max(0, movementMax - movementUsed);
+
+    return {
+      charSpeed,
+      movementMax,
+      movementUsed,
+      movementRemaining,
+      remainingSquares: Math.floor(movementRemaining / 5)
+    };
+  };
+
+  const blockIfNoTurnMovementRemaining = (entity) => {
+    if (!usesTurnMovementLimits || !entity?.isPlayer) return false;
+
+    const { movementMax, movementUsed, movementRemaining } = getMovementBudget(entity);
+    if (movementRemaining > 0) return false;
+
+    dispatch({
+      type: 'ADD_CHAT_MESSAGE',
+      payload: {
+        sender: 'System',
+        content: `${entity.name || 'Character'} has used all their movement (${movementUsed}/${movementMax} ft)! Use Dash for extra movement.`,
+        type: 'system',
+        timestamp: Date.now()
+      }
+    });
+    return true;
+  };
+
+  const getTurnMovementPathLimit = (entity, fallbackSquares = 999) => {
+    if (!usesTurnMovementLimits || !entity?.isPlayer) return fallbackSquares;
+    return getMovementBudget(entity).remainingSquares;
+  };
+
+  const blockAdventureTokenControl = (entity) => {
+    if (!isAdventureExplorationActive) return false;
+
+    const name = entity?.name || 'This token';
+    let content = null;
+
+    if (!entity?.isPlayer) {
+      content = `${name} is part of the story until combat starts.`;
+    } else if (activeAdventureCharacterId && activeAdventureCharacterId !== entity.id) {
+      content = `${name} is waiting. Use that player's Take Turn button when the table chooses them.`;
+    }
+
+    if (!content) return false;
+
+    dispatch({
+      type: 'ADD_CHAT_MESSAGE',
+      payload: {
+        sender: 'System',
+        content,
+        type: 'system',
+        timestamp: Date.now()
+      }
+    });
+    return true;
+  };
+
   // DM Kill Switch - track if 'K' key is held down
   const isKillKeyHeldRef = useRef(false);
 
@@ -206,7 +359,12 @@ export const useGameBoardInput = ({
         return;
       }
 
-      const allEntities = [...state.characters, ...state.enemies];
+      const allEntities = [...new Map([
+        ...(state.playerCharacters?.values ? [...state.playerCharacters.values()] : []),
+        ...(state.characters || []),
+        ...(state.enemies || []),
+        ...(state.turnOrder || [])
+      ].filter(entity => entity?.id != null).map(entity => [String(entity.id), entity])).values()];
       const clickedEntity = allEntities.find(
         entity => isClickWithinTokenBounds(pos.worldX, pos.worldY, entity, state)
       );
@@ -502,8 +660,12 @@ export const useGameBoardInput = ({
           }
         }
 
+        if (blockAdventureTokenControl(clickedEntity)) {
+          return;
+        }
+
         // Check if this is a long press (context menu trigger)
-        if (!state.gauntletModeActive && state.settings.tokenLongPressMenuEnabled !== false && state.settings.gestureLongPressEnabled !== false && !state.wallDrawingMode?.active) { // Only allow context menu in normal mode
+        if (!usesTurnMovementLimits && state.settings.tokenLongPressMenuEnabled !== false && state.settings.gestureLongPressEnabled !== false && !state.wallDrawingMode?.active) { // Only allow context menu in normal mode
           longPressStartPosRef.current = { x: e.clientX, y: e.clientY };
           longPressTimeoutRef.current = setTimeout(() => {
             // Calculate menu position near the token
@@ -615,10 +777,14 @@ export const useGameBoardInput = ({
         }
       }
 
+      if (blockAdventureTokenControl(clickedEntity)) {
+        return;
+      }
+
       selectCharacter(clickedEntity);
 
       // Check if this is a long press (context menu trigger)
-      if (!state.gauntletModeActive && state.settings.tokenLongPressMenuEnabled !== false && state.settings.gestureLongPressEnabled !== false && !state.wallDrawingMode?.active && !state.dummyTokenMode) { // Only allow context menu in normal mode
+      if (!usesTurnMovementLimits && state.settings.tokenLongPressMenuEnabled !== false && state.settings.gestureLongPressEnabled !== false && !state.wallDrawingMode?.active && !state.dummyTokenMode) { // Only allow context menu in normal mode
         longPressStartPosRef.current = { x: e.clientX, y: e.clientY };
         longPressTimeoutRef.current = setTimeout(() => {
           // Calculate menu position near the token
@@ -1147,30 +1313,12 @@ export const useGameBoardInput = ({
         return;
       }
 
-      // In gauntlet mode, check if character has already moved this turn (unless Dash was used)
-      if (state.gauntletModeActive) {
-        // Get character speed to check for dash
-        const movingChar = state.characters.find(c => c.id === state.movementMode.characterId) ||
-          (state.playerCharacters instanceof Map ? state.playerCharacters.get(state.movementMode.characterId) : null);
-        const charSpeed = movingChar ?
-          (typeof movingChar.speed === 'object' ? (movingChar.speed?.walk || 30) : (movingChar.speed || 30)) : 30;
-        const hasDashed = state.turnState?.movementMax > charSpeed;
-        const hasAlreadyMoved = (state.turnState?.movementUsed || 0) > 0;
-
-        if (hasAlreadyMoved && !hasDashed) {
-          console.log('[Gauntlet] Character has already moved this turn via movement mode. Use Dash for extra movement.');
-          dispatch({
-            type: 'ADD_CHAT_MESSAGE',
-            payload: {
-              sender: 'System',
-              content: `You have already moved this turn! Use Dash for extra movement.`,
-              type: 'system',
-              timestamp: Date.now()
-            }
-          });
-          dispatch({ type: 'CANCEL_ALL_MODES' });
-          return;
-        }
+      // In turn-based modes, allow split movement until the remaining feet are gone.
+      const movingCharForBudget = state.characters.find(c => c.id === state.movementMode.characterId) ||
+        (state.playerCharacters instanceof Map ? state.playerCharacters.get(state.movementMode.characterId) : null);
+      if (blockIfNoTurnMovementRemaining(movingCharForBudget || characterForPermission)) {
+        dispatch({ type: 'CANCEL_ALL_MODES' });
+        return;
       }
 
       // Find character in characters array or playerCharacters Map (Gauntlet mode)
@@ -1194,6 +1342,11 @@ export const useGameBoardInput = ({
 
       if (!character) {
         console.warn('[Movement] Character not found for movement mode:', state.movementMode.characterId);
+        return;
+      }
+
+      if (blockAdventureTokenControl(character)) {
+        dispatch({ type: 'CANCEL_ALL_MODES' });
         return;
       }
 
@@ -1237,8 +1390,9 @@ export const useGameBoardInput = ({
 
       // Validate movement with pathfinding from current position
       // Use character's speed for max path length, or allow longer paths if no reachableCells
-      const charSpeed = typeof character.speed === 'object' ? (character.speed?.walk || 30) : (character.speed || 30);
-      const maxPathLength = hasReachableCells ? Math.ceil(charSpeed / 5) : 999;
+      const maxPathLength = hasReachableCells
+        ? getTurnMovementPathLimit(character, 999)
+        : getTurnMovementPathLimit(character, 999);
 
       const path = findPath(
         character.gridX,
@@ -1277,21 +1431,24 @@ export const useGameBoardInput = ({
           characterGridPos: { x: character.gridX, y: character.gridY }
         });
 
-        // Move character immediately (pending)
         moveCharacter(pos.gridX, pos.gridY);
 
-        // Set pending movement
-        dispatch({
-          type: 'SET_PENDING_MOVEMENT',
-          payload: {
-            characterId: character.id,
-            fromX,
-            fromY,
-            toX: pos.gridX,
-            toY: pos.gridY,
-            timestamp: Date.now()
-          }
-        });
+        if (shouldRequireMoveConfirmation(character)) {
+          dispatch({
+            type: 'SET_PENDING_MOVEMENT',
+            payload: {
+              characterId: character.id,
+              fromX,
+              fromY,
+              toX: pos.gridX,
+              toY: pos.gridY,
+              timestamp: Date.now()
+            }
+          });
+        } else {
+          commitMovementWithoutConfirmation(character, fromX, fromY, pos.gridX, pos.gridY);
+          dispatch({ type: 'CANCEL_ALL_MODES' });
+        }
 
       } else {
         console.log('[Movement Input] No valid path found, cancelling movement');
@@ -1344,10 +1501,18 @@ export const useGameBoardInput = ({
 
       const dx = pos.gridX - (casterGridX ?? pos.gridX);
       const dy = pos.gridY - (casterGridY ?? pos.gridY);
-      const distance = Math.sqrt(dx * dx + dy * dy) * 5; // feet
+      const distance = Math.max(Math.abs(dx), Math.abs(dy)) * 5;
 
       // If single target or multi target, we need to select an entity
-      const allEntities = [...state.characters, ...state.enemies];
+      const entitySources = [
+        ...(Array.isArray(state.characters) ? state.characters : []),
+        ...(Array.isArray(state.enemies) ? state.enemies : []),
+        ...Array.from(state.playerCharacters?.values() || []),
+        ...Array.from(state.entityInstances?.values() || [])
+      ];
+      const allEntities = [...new Map(entitySources
+        .filter(entity => entity?.id != null)
+        .map(entity => [String(entity.id), entity])).values()];
       const clickedTarget = allEntities.find(
         entity => isClickWithinTokenBounds(pos.worldX, pos.worldY, entity, state)
       );
@@ -1359,10 +1524,51 @@ export const useGameBoardInput = ({
         return;
       }
 
+      if (targetingMode.type === 'self') {
+        if (!clickedTarget || String(clickedTarget.id) !== String(caster.id)) return;
+
+        dispatch({
+          type: 'SET_PENDING_ACTION',
+          payload: {
+            type: spellLevel === 0 ? 'CAST_CANTRIP' : 'CAST_SPELL',
+            actorId: caster.id,
+            actorName: caster.name || caster.role,
+            actorToken: caster.portraitPath || caster.images?.token,
+            targetId: caster.id,
+            targetName: caster.name || caster.role,
+            targetToken: caster.portraitPath || caster.images?.token,
+            actionName: spell.name,
+            actionIcon: 'Spell',
+            actionData: spell,
+            spellLevel,
+            range: 'Self'
+          }
+        });
+        return;
+      }
+
       if (targetingMode.type === 'single' || targetingMode.type === 'multi') {
         if (clickedTarget) {
-          // Determine if this is friendly fire
-          const isFriendlyFire = clickedTarget.isPlayer === (caster.isPlayer !== false);
+          if (!isValidSpellTarget(targetingMode, caster, clickedTarget)) return;
+          const validTargetIds = new Set(
+            getSuggestedTargets(spell, caster, state).map(target => String(target.id))
+          );
+          if (!validTargetIds.has(String(clickedTarget.id))) return;
+
+          if (targetingMode.type === 'multi') {
+            const selectedTargets = state.spellCastingState.selectedTargets || [];
+            const selectedIds = selectedTargets.map(target => typeof target === 'string' ? target : target.id);
+            const alreadySelected = selectedIds.some(id => String(id) === String(clickedTarget.id));
+            const nextTargets = alreadySelected
+              ? selectedTargets.filter(target => String(typeof target === 'string' ? target : target.id) !== String(clickedTarget.id))
+              : selectedTargets.length < (targetingMode.maxTargets || 1)
+                ? [...selectedTargets, clickedTarget]
+                : selectedTargets;
+            dispatch({ type: 'UPDATE_SPELL_SELECTED_TARGETS', payload: { selectedTargets: nextTargets } });
+            return;
+          }
+
+          const isFriendlyFire = isFriendlyFireSpellTarget(targetingMode, caster, clickedTarget);
 
           // Get damage info from spell
           const damageType = spell.damageInflict?.[0] || spell.damage?.type || 'force';
@@ -1401,8 +1607,10 @@ export const useGameBoardInput = ({
         const widthInCells = aoeWidth / 5;
 
         // Get caster position for cone/line calculations
-        let casterGridX = casterGridX ?? caster?.gridX;
-        let casterGridY = casterGridY ?? caster?.gridY;
+        const originGridX = casterGridX ?? caster?.gridX;
+        const originGridY = casterGridY ?? caster?.gridY;
+        const placementGridX = targetingMode.centeredOnCaster ? originGridX : pos.gridX;
+        const placementGridY = targetingMode.centeredOnCaster ? originGridY : pos.gridY;
 
         // Find targets based on AoE shape
         allEntities.forEach(ent => {
@@ -1414,8 +1622,8 @@ export const useGameBoardInput = ({
             case 'circle':
             case 'sphere': {
               // Simple circle check centered on click position
-              const dx = entX - pos.gridX;
-              const dy = entY - pos.gridY;
+              const dx = entX - placementGridX;
+              const dy = entY - placementGridY;
               const distance = Math.sqrt(dx * dx + dy * dy);
               isInAoE = distance <= radiusInCells;
               break;
@@ -1427,11 +1635,11 @@ export const useGameBoardInput = ({
               const coneAngle = Math.PI / 6; // 30 degrees each side = 60 degree total cone
 
               // Calculate angle from caster to click point
-              const targetAngle = Math.atan2(pos.gridY - casterGridY, pos.gridX - casterGridX);
+              const targetAngle = Math.atan2(pos.gridY - originGridY, pos.gridX - originGridX);
 
               // Calculate angle and distance from caster to entity
-              const dx = entX - casterGridX;
-              const dy = entY - casterGridY;
+              const dx = entX - originGridX;
+              const dy = entY - originGridY;
               const distanceToEnt = Math.sqrt(dx * dx + dy * dy);
               const angleToEnt = Math.atan2(dy, dx);
 
@@ -1444,10 +1652,11 @@ export const useGameBoardInput = ({
               break;
             }
 
+            case 'wall':
             case 'line': {
               // Line from caster toward click point with width
-              const dx = pos.gridX - casterGridX;
-              const dy = pos.gridY - casterGridY;
+              const dx = pos.gridX - originGridX;
+              const dy = pos.gridY - originGridY;
               const lineLength = Math.sqrt(dx * dx + dy * dy);
 
               if (lineLength === 0) break;
@@ -1457,8 +1666,8 @@ export const useGameBoardInput = ({
               const dirY = dy / lineLength;
 
               // Vector from caster to entity
-              const toEntX = entX - casterGridX;
-              const toEntY = entY - casterGridY;
+              const toEntX = entX - originGridX;
+              const toEntY = entY - originGridY;
 
               // Project entity onto line direction
               const projection = toEntX * dirX + toEntY * dirY;
@@ -1478,16 +1687,27 @@ export const useGameBoardInput = ({
             case 'cube': {
               // Cube centered on click position
               const halfSize = radiusInCells;
-              const dx = Math.abs(entX - pos.gridX);
-              const dy = Math.abs(entY - pos.gridY);
+              const dx = Math.abs(entX - placementGridX);
+              const dy = Math.abs(entY - placementGridY);
               isInAoE = dx <= halfSize && dy <= halfSize;
+              break;
+            }
+
+            case 'cylinder':
+            case 'hemisphere':
+            case 'square': {
+              const areaDx = entX - placementGridX;
+              const areaDy = entY - placementGridY;
+              isInAoE = aoeShape === 'square'
+                ? Math.abs(areaDx) <= radiusInCells && Math.abs(areaDy) <= radiusInCells
+                : Math.sqrt(areaDx * areaDx + areaDy * areaDy) <= radiusInCells;
               break;
             }
 
             default:
               // Default to circle
-              const defaultDx = entX - pos.gridX;
-              const defaultDy = entY - pos.gridY;
+              const defaultDx = entX - placementGridX;
+              const defaultDy = entY - placementGridY;
               isInAoE = Math.sqrt(defaultDx * defaultDx + defaultDy * defaultDy) <= radiusInCells;
           }
 
@@ -1496,20 +1716,36 @@ export const useGameBoardInput = ({
           }
         });
 
+        const confirmedAreaTargets = targetingMode.selectiveArea
+          ? targets
+            .filter(target => isValidSpellTarget(targetingMode, caster, target))
+            .slice(0, targetingMode.maxTargets || targets.length)
+          : targets;
+
         dispatch({
-          type: 'CAST_SPELL',
+          type: 'SET_PENDING_ACTION',
           payload: {
-            characterId: caster.id,
-            spell,
+            type: 'CAST_SPELL_MULTI',
+            actorId: caster.id,
+            actorName: caster.name || caster.role,
+            actorToken: caster.portraitPath || caster.images?.token,
+            targets: confirmedAreaTargets.map(target => ({
+              id: target.id,
+              name: target.name || target.role,
+              token: target.portraitPath || target.images?.token,
+              isFriendlyFire: target.isPlayer === (caster.isPlayer !== false)
+            })),
+            targetName: `${aoeShape} at ${Math.round(placementGridX)}, ${Math.round(placementGridY)}`,
+            actionName: spell.name,
+            actionIcon: 'Area',
+            actionData: spell,
             spellLevel,
-            targets: targets,
-            targetLocation: { gridX: pos.gridX, gridY: pos.gridY },
-            aoeShape: aoeShape,
-            aoeSize: aoeSize,
-            casterPosition: { gridX: casterGridX, gridY: casterGridY }
+            targetLocation: { gridX: placementGridX, gridY: placementGridY },
+            aoeShape,
+            aoeSize,
+            casterPosition: { gridX: originGridX, gridY: originGridY }
           }
         });
-        dispatch({ type: 'COMPLETE_SPELL_CAST' });
       }
 
       return;
@@ -1997,25 +2233,12 @@ export const useGameBoardInput = ({
       const clickedDoor = checkDoorClick(pos.worldX, pos.worldY, state, canvasRef, videoRef);
 
       if (!clickedEntity && !floorItemAtDestination && !clickedDoor && state.selectedChar) {
-        // In gauntlet mode, check if character has already moved this turn (unless Dash was used)
-        if (state.gauntletModeActive) {
-          const charSpeed = typeof state.selectedChar.speed === 'object' ? (state.selectedChar.speed?.walk || 30) : (state.selectedChar.speed || 30);
-          const hasDashed = state.turnState?.movementMax > charSpeed;
-          const hasAlreadyMoved = (state.turnState?.movementUsed || 0) > 0;
+        if (blockAdventureTokenControl(state.selectedChar)) {
+          return;
+        }
 
-          if (hasAlreadyMoved && !hasDashed) {
-            console.log('[Gauntlet] Character has already moved this turn via click movement. Use Dash for extra movement.');
-            dispatch({
-              type: 'ADD_CHAT_MESSAGE',
-              payload: {
-                sender: 'System',
-                content: `${state.selectedChar.name || 'Character'} has already moved this turn! Use Dash for extra movement.`,
-                type: 'system',
-                timestamp: Date.now()
-              }
-            });
-            return;
-          }
+        if (blockIfNoTurnMovementRemaining(state.selectedChar)) {
+          return;
         }
 
         // Check if character is dying/unconscious
@@ -2033,7 +2256,7 @@ export const useGameBoardInput = ({
           pos.gridX,
           pos.gridY,
           allWalls,
-          999,
+          getTurnMovementPathLimit(state.selectedChar, 999),
           state.gridConfiguration.gridColumns,
           state.gridConfiguration.gridRows,
           state.gridSize,
@@ -2094,13 +2317,12 @@ export const useGameBoardInput = ({
             }
           }
 
-          // In gauntlet mode, show confirmation popup instead of moving immediately
-          if (state.gauntletModeActive) {
-            const fromX = state.selectedChar.gridX;
-            const fromY = state.selectedChar.gridY;
+          const fromX = state.selectedChar.gridX;
+          const fromY = state.selectedChar.gridY;
 
-            moveCharacter(pos.gridX, pos.gridY);
+          moveCharacter(pos.gridX, pos.gridY);
 
+          if (shouldRequireMoveConfirmation(state.selectedChar)) {
             dispatch({
               type: 'SET_PENDING_MOVEMENT',
               payload: {
@@ -2113,7 +2335,7 @@ export const useGameBoardInput = ({
               }
             });
           } else {
-            moveCharacter(pos.gridX, pos.gridY);
+            commitMovementWithoutConfirmation(state.selectedChar, fromX, fromY, pos.gridX, pos.gridY);
             // handleProximityPickup(state.selectedChar.id, pos.gridX, pos.gridY, path); // Removed
           }
         }
@@ -2137,25 +2359,12 @@ export const useGameBoardInput = ({
       const clickedDoor = checkDoorClick(pos.worldX, pos.worldY, state, canvasRef, videoRef);
 
       if (!clickedEntity && !floorItemAtDestination && !clickedDoor) {
-        // In gauntlet mode, check if character has already moved this turn (unless Dash was used)
-        if (state.gauntletModeActive) {
-          const charSpeed = typeof state.selectedChar.speed === 'object' ? (state.selectedChar.speed?.walk || 30) : (state.selectedChar.speed || 30);
-          const hasDashed = state.turnState?.movementMax > charSpeed;
-          const hasAlreadyMoved = (state.turnState?.movementUsed || 0) > 0;
+        if (blockAdventureTokenControl(state.selectedChar)) {
+          return;
+        }
 
-          if (hasAlreadyMoved && !hasDashed) {
-            console.log('[Gauntlet] Character has already moved this turn via click_drag movement. Use Dash for extra movement.');
-            dispatch({
-              type: 'ADD_CHAT_MESSAGE',
-              payload: {
-                sender: 'System',
-                content: `${state.selectedChar.name || 'Character'} has already moved this turn! Use Dash for extra movement.`,
-                type: 'system',
-                timestamp: Date.now()
-              }
-            });
-            return;
-          }
+        if (blockIfNoTurnMovementRemaining(state.selectedChar)) {
+          return;
         }
 
         // Validate movement with pathfinding
@@ -2165,7 +2374,7 @@ export const useGameBoardInput = ({
           pos.gridX,
           pos.gridY,
           allWalls,
-          999,
+          getTurnMovementPathLimit(state.selectedChar, 999),
           state.gridConfiguration.gridColumns,
           state.gridConfiguration.gridRows,
           state.gridSize,
@@ -2178,13 +2387,12 @@ export const useGameBoardInput = ({
         );
 
         if (path) {
-          // In gauntlet mode, show confirmation popup instead of moving immediately
-          if (state.gauntletModeActive) {
-            const fromX = state.selectedChar.gridX;
-            const fromY = state.selectedChar.gridY;
+          const fromX = state.selectedChar.gridX;
+          const fromY = state.selectedChar.gridY;
 
-            moveCharacter(pos.gridX, pos.gridY);
+          moveCharacter(pos.gridX, pos.gridY);
 
+          if (shouldRequireMoveConfirmation(state.selectedChar)) {
             dispatch({
               type: 'SET_PENDING_MOVEMENT',
               payload: {
@@ -2197,7 +2405,7 @@ export const useGameBoardInput = ({
               }
             });
           } else {
-            moveCharacter(pos.gridX, pos.gridY);
+            commitMovementWithoutConfirmation(state.selectedChar, fromX, fromY, pos.gridX, pos.gridY);
             // handleProximityPickup(state.selectedChar.id, pos.gridX, pos.gridY, path); // Removed
           }
         }
@@ -2243,31 +2451,22 @@ export const useGameBoardInput = ({
         return;
       }
 
-      // In gauntlet mode, check if character has already moved this turn (unless Dash was used)
-      if (state.gauntletModeActive && draggedCharacter.isPlayer) {
-        const charSpeed = typeof draggedCharacter.speed === 'object' ? (draggedCharacter.speed?.walk || 30) : (draggedCharacter.speed || 30);
-        const hasDashed = state.turnState?.movementMax > charSpeed;
-        const hasAlreadyMoved = (state.turnState?.movementUsed || 0) > 0;
+      if (blockAdventureTokenControl(draggedCharacter)) {
+        setIsDragOutsideRange(false);
+        setIsDragging(false);
+        setDraggedCharacter(null);
+        setDragStartPos(null);
+        setDragCurrentPos(null);
+        return;
+      }
 
-        if (hasAlreadyMoved && !hasDashed) {
-          console.log('[Gauntlet] Character has already moved this turn via drag movement. Use Dash for extra movement.');
-          dispatch({
-            type: 'ADD_CHAT_MESSAGE',
-            payload: {
-              sender: 'System',
-              content: `${draggedCharacter.name || 'Character'} has already moved this turn! Use Dash for extra movement.`,
-              type: 'system',
-              timestamp: Date.now()
-            }
-          });
-          // Reset drag state without moving
-          setIsDragOutsideRange(false);
-          setIsDragging(false);
-          setDraggedCharacter(null);
-          setDragStartPos(null);
-          setDragCurrentPos(null);
-          return;
-        }
+      if (blockIfNoTurnMovementRemaining(draggedCharacter)) {
+        setIsDragOutsideRange(false);
+        setIsDragging(false);
+        setDraggedCharacter(null);
+        setDragStartPos(null);
+        setDragCurrentPos(null);
+        return;
       }
 
       // Use the grid coordinates already calculated by getGridPosition() in dragCurrentPos
@@ -2314,7 +2513,7 @@ export const useGameBoardInput = ({
             finalGridX,
             finalGridY,
             allWalls,
-            999,
+            getTurnMovementPathLimit(draggedCharacter, 999),
             state.gridConfiguration.gridColumns,
             state.gridConfiguration.gridRows,
             state.gridSize,
@@ -2396,13 +2595,12 @@ export const useGameBoardInput = ({
             }
           }
 
-          // In gauntlet mode, show confirmation popup instead of moving immediately
-          if (state.gauntletModeActive) {
-            const fromX = draggedCharacter.gridX;
-            const fromY = draggedCharacter.gridY;
+          const fromX = draggedCharacter.gridX;
+          const fromY = draggedCharacter.gridY;
 
-            moveCharacter(finalGridX, finalGridY);
+          moveCharacter(finalGridX, finalGridY);
 
+          if (shouldRequireMoveConfirmation(draggedCharacter)) {
             dispatch({
               type: 'SET_PENDING_MOVEMENT',
               payload: {
@@ -2415,7 +2613,7 @@ export const useGameBoardInput = ({
               }
             });
           } else {
-            moveCharacter(finalGridX, finalGridY);
+            commitMovementWithoutConfirmation(draggedCharacter, fromX, fromY, finalGridX, finalGridY);
             // handleProximityPickup(draggedCharacter.id, finalGridX, finalGridY, path); // Removed
           }
         } else {
@@ -2985,6 +3183,10 @@ export const useGameBoardInput = ({
           }
         }
 
+        if (blockAdventureTokenControl(clickedEntity)) {
+          return;
+        }
+
         // Check permissions for selecting/moving this character
         if (!canPerformAction(currentRole, 'move_token', clickedEntity)) {
           console.log('[Touch] Permission denied for role:', currentRole, 'character:', clickedEntity?.name);
@@ -3017,7 +3219,7 @@ export const useGameBoardInput = ({
 
         // Start long press timer for context menu (touch equivalent of right-click)
         // Only in non-gauntlet mode to match mouse behavior
-        if (!state.gauntletModeActive && state.settings.tokenLongPressMenuEnabled !== false && !state.wallDrawingMode?.active && !state.dummyTokenMode) {
+        if (!usesTurnMovementLimits && state.settings.tokenLongPressMenuEnabled !== false && !state.wallDrawingMode?.active && !state.dummyTokenMode) {
           touchLongPressTimeoutRef.current = setTimeout(() => {
             // Calculate menu position
             const canvas = canvasRef.current;
@@ -3071,7 +3273,7 @@ export const useGameBoardInput = ({
         e.preventDefault();
       }
     }
-  }, [state.dummyTokenMode, state.mapDimensions, updateDummyTokens, state.characters, state.enemies, state.gauntletModeActive, state.turnOrder, state.currentTurnIndex, selectCharacter, state.settings.fogOfWarEnabled, state.visionSystem, dispatch, state.network?.currentRole]);
+  }, [state.dummyTokenMode, state.mapDimensions, updateDummyTokens, state.characters, state.enemies, state.gauntletModeActive, state.turnOrder, state.currentTurnIndex, selectCharacter, state.settings.fogOfWarEnabled, state.visionSystem, dispatch, state.network?.currentRole, blockAdventureTokenControl, usesTurnMovementLimits]);
 
   const handleTouchMove = useCallback((e) => {
     // Two-finger pinch zoom
@@ -3330,31 +3532,24 @@ export const useGameBoardInput = ({
             return;
           }
 
-          // In gauntlet mode, check movement restrictions
-          if (state.gauntletModeActive && draggedCharacter.isPlayer) {
-            const charSpeed = typeof draggedCharacter.speed === 'object' ? (draggedCharacter.speed?.walk || 30) : (draggedCharacter.speed || 30);
-            const hasDashed = state.turnState?.movementMax > charSpeed;
-            const hasAlreadyMoved = (state.turnState?.movementUsed || 0) > 0;
+          if (blockAdventureTokenControl(draggedCharacter)) {
+            setIsDragOutsideRange(false);
+            setIsDragging(false);
+            setDraggedCharacter(null);
+            setDragStartPos(null);
+            setDragCurrentPos(null);
+            touchDragIdRef.current = null;
+            return;
+          }
 
-            if (hasAlreadyMoved && !hasDashed) {
-              dispatch({
-                type: 'ADD_CHAT_MESSAGE',
-                payload: {
-                  sender: 'System',
-                  content: `${draggedCharacter.name || 'Character'} has already moved this turn! Use Dash for extra movement.`,
-                  type: 'system',
-                  timestamp: Date.now()
-                }
-              });
-              // Reset without moving
-              setIsDragOutsideRange(false);
-              setIsDragging(false);
-              setDraggedCharacter(null);
-              setDragStartPos(null);
-              setDragCurrentPos(null);
-              touchDragIdRef.current = null;
-              return;
-            }
+          if (blockIfNoTurnMovementRemaining(draggedCharacter)) {
+            setIsDragOutsideRange(false);
+            setIsDragging(false);
+            setDraggedCharacter(null);
+            setDragStartPos(null);
+            setDragCurrentPos(null);
+            touchDragIdRef.current = null;
+            return;
           }
 
           const finalGridX = pos.gridX;
@@ -3398,7 +3593,7 @@ export const useGameBoardInput = ({
               finalGridX,
               finalGridY,
               allWalls,
-              999,
+              getTurnMovementPathLimit(draggedCharacter, 999),
               state.gridConfiguration.gridColumns,
               state.gridConfiguration.gridRows,
               state.gridSize,
@@ -3444,13 +3639,12 @@ export const useGameBoardInput = ({
                 return;
               }
 
-              // Move the character
-              if (state.gauntletModeActive) {
-                const fromX = draggedCharacter.gridX;
-                const fromY = draggedCharacter.gridY;
+              const fromX = draggedCharacter.gridX;
+              const fromY = draggedCharacter.gridY;
 
-                moveCharacter(finalGridX, finalGridY);
+              moveCharacter(finalGridX, finalGridY);
 
+              if (shouldRequireMoveConfirmation(draggedCharacter)) {
                 dispatch({
                   type: 'SET_PENDING_MOVEMENT',
                   payload: {
@@ -3463,7 +3657,7 @@ export const useGameBoardInput = ({
                   }
                 });
               } else {
-                moveCharacter(finalGridX, finalGridY);
+                commitMovementWithoutConfirmation(draggedCharacter, fromX, fromY, finalGridX, finalGridY);
               }
             } else {
               console.warn('[Touch] Pathfinding failed, token not moved');
@@ -3496,7 +3690,7 @@ export const useGameBoardInput = ({
     }
 
     lastTouchDistanceRef.current = null;
-  }, [state.dummyTokenMode, updateDummyTokens, isDragging, draggedCharacter, dragCurrentPos, isPanning, reachableCells, dashReachableCells, state.combatState, state.gauntletModeActive, state.turnState, moveCharacter, dispatch, allWalls, state.settings.fogOfWarEnabled, state.visionSystem, updateFogOfWar]);
+  }, [state.dummyTokenMode, updateDummyTokens, isDragging, draggedCharacter, dragCurrentPos, isPanning, reachableCells, dashReachableCells, state.combatState, state.gauntletModeActive, state.turnState, state.gauntletHudSettings, moveCharacter, dispatch, allWalls, state.settings.fogOfWarEnabled, state.visionSystem, updateFogOfWar, blockAdventureTokenControl, usesTurnMovementLimits]);
 
   // Global touch drop handler (similar to DropZone.jsx)
   // This enables touch dragging from Compendium (which uses DraggableItem/globalDragData)
@@ -3577,8 +3771,8 @@ export const useGameBoardInput = ({
       }
     }
 
-    // Don't show token context menu in gauntlet mode
-    if (state.gauntletModeActive) return;
+    // Don't show token context menu in turn-based table modes
+    if (state.gauntletModeActive || isAdventureExplorationActive) return;
 
     // Don't show context menu in wall drawing mode
     if (state.wallDrawingMode?.active) return;

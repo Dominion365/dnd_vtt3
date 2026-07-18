@@ -45,7 +45,8 @@ const PersonalMissionProgressPopup = ({
   const mission = missionData.missionData;
   const progress = missionData.progress;
   const isLocked = missionData.lockedIn;
-  const isComplete = isPersonalMissionComplete(mission, progress);
+  const isComplete = missionData.status === 'completed' || isPersonalMissionComplete(mission, progress);
+  const isFailed = missionData.status === 'failed';
   const progressText = formatPersonalMissionProgress(mission, progress);
   
   // Calculate progress percentage for bar
@@ -191,6 +192,22 @@ const PersonalMissionProgressPopup = ({
           {isComplete && (
             <div className="status-complete">
               ✅ Mission Complete!
+            </div>
+          )}
+          {isComplete && missionData.rewardSummary && (
+            <div className="status-complete mission-resolution-detail">
+              Rewards granted: {missionData.rewardSummary.crowdFavor || 0} favor, {missionData.rewardSummary.gold || 0} gp
+              {missionData.rewardSummary.tokens?.amount
+                ? `, ${missionData.rewardSummary.tokens.amount} ${missionData.rewardSummary.tokens.color} token${missionData.rewardSummary.tokens.amount === 1 ? '' : 's'}`
+                : ''}
+            </div>
+          )}
+          {isFailed && (
+            <div className="status-failed">
+              Mission Failed
+              <span className="mission-resolution-detail">
+                {missionData.failureReason || 'The objective was not completed before combat ended.'}
+              </span>
             </div>
           )}
           {!isLocked && missionData.status === 'active' && (

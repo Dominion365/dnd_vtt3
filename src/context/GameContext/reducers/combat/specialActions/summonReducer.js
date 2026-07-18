@@ -5,6 +5,42 @@
 
 import { getSizeScale, getSizeSpaceOccupation } from '../../../../../config/sizeModifiers';
 
+const getEntityOccupiedCells = (entity) => {
+  const sizeOccupation = entity.sizeOccupation || getSizeSpaceOccupation(entity.size || 'Medium');
+  const width = sizeOccupation.width || 1;
+  const height = sizeOccupation.height || 1;
+  const cells = [];
+  const baseX = Math.floor(entity.gridX || 0);
+  const baseY = Math.floor(entity.gridY || 0);
+
+  for (let dx = 0; dx < width; dx++) {
+    for (let dy = 0; dy < height; dy++) {
+      cells.push(`${baseX + dx},${baseY + dy}`);
+    }
+  }
+
+  return cells;
+};
+
+const isSummonSpaceOccupied = (state, gridX, gridY, sizeOccupation) => {
+  const occupiedCells = new Set(
+    [...(state.characters || []), ...(state.enemies || [])]
+      .flatMap(getEntityOccupiedCells)
+  );
+  const width = sizeOccupation.width || 1;
+  const height = sizeOccupation.height || 1;
+
+  for (let dx = 0; dx < width; dx++) {
+    for (let dy = 0; dy < height; dy++) {
+      if (occupiedCells.has(`${Math.floor(gridX) + dx},${Math.floor(gridY) + dy}`)) {
+        return true;
+      }
+    }
+  }
+
+  return false;
+};
+
 export const summonReducer = (state, action) => {
   switch (action.type) {
     // ========================================================================
@@ -16,6 +52,26 @@ export const summonReducer = (state, action) => {
       const { summonerId, creature, gridX, gridY, duration } = action.payload;
       
       const summonId = `summon-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+      const sizeOccupation = creature.sizeOccupation || getSizeSpaceOccupation(creature.size || 'Medium');
+      const summonDuration = typeof duration === 'object'
+        ? duration.rounds || 10
+        : duration || creature.duration?.rounds || creature.summonDuration || 10;
+      const summoner = state.characters?.find(c => c.id === summonerId);
+      const isPlayerSummon = summoner?.isPlayer || state.playerCharacters?.has(summonerId);
+
+      if ((creature.requiresUnoccupiedSpace || creature.occupiesSpace) && isSummonSpaceOccupied(state, gridX, gridY, sizeOccupation)) {
+        return {
+          ...state,
+          actionResultPopup: {
+            actorName: summoner?.name || 'Caster',
+            actionName: 'Summon',
+            actionIcon: 'âœ¨',
+            result: 'That space is occupied.',
+            isSuccess: false,
+            timestamp: Date.now()
+          }
+        };
+      }
       
       const summonedCreature = {
         ...creature,
@@ -24,15 +80,11 @@ export const summonReducer = (state, action) => {
         gridY,
         summonerId,
         isSummon: true,
-        summonDuration: duration || 10, // rounds
+        summonDuration, // rounds
         summonedRound: state.rightPanel?.round || 1,
         sizeScale: getSizeScale(creature.size || 'Medium'),
-        sizeOccupation: getSizeSpaceOccupation(creature.size || 'Medium')
+        sizeOccupation
       };
-      
-      // Add to characters or enemies based on summoner
-      const summoner = state.characters?.find(c => c.id === summonerId);
-      const isPlayerSummon = summoner?.isPlayer || state.playerCharacters?.has(summonerId);
       
       return {
         ...state,
@@ -46,8 +98,8 @@ export const summonReducer = (state, action) => {
           ...state.summonedCreatures,
           [summonId]: {
             summonerId,
-            creatureName: creature.name,
-            duration,
+            creatureName: creature.displayName || creature.name,
+            duration: summonDuration,
             startRound: state.rightPanel?.round || 1
           }
         },

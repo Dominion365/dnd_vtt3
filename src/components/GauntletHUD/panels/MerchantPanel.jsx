@@ -18,7 +18,10 @@ import { generateMerchantInventory } from '../../../systems/MerchantInventoryGen
 import { RARITY_CONFIG } from '../../../config/gauntletMerchantItems';
 import { MERCHANTS, getMerchant } from '../../Gauntlet/RestPhase/merchants/MerchantData';
 import MerchantDialogue from '../../Gauntlet/RestPhase/merchants/MerchantDialogue';
-import ItemDescriptionPopup from '../components/ItemDescriptionPopup';
+import CompendiumItemWindow from '../../Compendium/CompendiumItemWindow';
+import { useDragScroll } from '../../../hooks/useDragScroll';
+import ItemArtwork from '../components/ItemArtwork';
+import { calculateReservationTerms, applyReservationBarter } from '../../../systems/MerchantReservationSystem';
 import './MerchantPanel.css';
 
 // Fallback sample items if no inventory is provided
@@ -65,6 +68,9 @@ const MerchantPanel = ({
   merchantName = "Forge-Boss Dranvek", 
   merchantQuote = "Your gold, my goods. Simple transaction.",
   hudSettings = {},
+  corner = 'bottomLeft',
+  isRotated = false,
+  anchorRef = null,
   onBuyItem,
   onSellItem,
   onClose,
@@ -83,10 +89,22 @@ const MerchantPanel = ({
   const [showDialogue, setShowDialogue] = useState(false); // Track dialogue popup visibility
   const [storageMessage, setStorageMessage] = useState(null); // Fading message for storage feedback
   const [showItemDescription, setShowItemDescription] = useState(null); // Item description popup (long-press)
+  const [reservationOffer, setReservationOffer] = useState(null);
+  const [reservationRolling, setReservationRolling] = useState(false);
   
   // Long-press handling refs for item info popup
   const longPressTimerRef = useRef(null);
   const isLongPressRef = useRef(false);
+  const longPressStartRef = useRef(null);
+  const itemListRef = useRef(null);
+
+  useDragScroll({
+    containerRef: itemListRef,
+    enabled: true,
+    direction: 'vertical',
+    friction: 0.9,
+    overscrollBehavior: 'clamp'
+  });
 
   // Get current merchant data from MERCHANTS config
   const currentMerchant = useMemo(() => getMerchant(merchantId), [merchantId]);
@@ -168,6 +186,16 @@ const MerchantPanel = ({
   const partyGold = gauntlet?.state?.partyGold || 0;
   const playerGold = characterGold > 0 ? characterGold : partyGold;
   const playerInventory = character?.inventory?.items || [];
+  const characterHeat = Number(state.crowdFavor?.[effectiveCharacterId]?.current) || 0;
+  const merchantFaction = currentMerchant?.affiliatedFaction || null;
+  const personalFactionStanding = gauntlet?.state?.individualFactionStandings?.[effectiveCharacterId]?.[merchantFaction];
+  const groupFactionStanding = gauntlet?.state?.groupFactionStandings?.[merchantFaction] ?? 0;
+  const factionStanding = personalFactionStanding ?? groupFactionStanding;
+  const reservationEffects = [
+    ...(gauntlet?.state?.activeBuildingEvents || []),
+    ...(gauntlet?.state?.sponsorBoons || []),
+    ...(state.activeEffects?.[effectiveCharacterId] || [])
+  ];
 
   // Get player storage to check if items are already reserved
   const playerStorage = gauntlet?.state?.playerStorage?.[effectiveCharacterId] || [];
@@ -227,8 +255,8 @@ const MerchantPanel = ({
                selectedItem?.rarity === 'veryRare' ? 18 : 
                selectedItem?.rarity === 'epic' ? 20 : 12;
     
-    // Check if 3D dice is enabled in HUD settings
-    const use3DDice = hudSettings.diceMode === 'digital' && state.settings?.use3DDice;
+    // Each player's HUD choice controls their merchant dice.
+    const use3DDice = hudSettings.diceMode === 'digital';
     
     if (use3DDice) {
       // Use the useDice hook's trigger3DDiceRoll for proper dicebox integration
@@ -341,60 +369,91 @@ const MerchantPanel = ({
     }, 2000);
   };
 
-  // Handle reserve item for later purchase
+  // Open a merchant negotiation before committing gold or storage space.
   const handleReserveItem = (item) => {
-    console.log('[MerchantPanel] handleReserveItem called:', {
-      item: item?.name,
-      storageSlotsFull,
-      effectiveCharacterId,
-      hasGauntlet: !!gauntlet,
-      hasAddToStorage: !!gauntlet?.addToStorage
-    });
-    
     if (storageSlotsFull) {
-      console.log('[MerchantPanel] Storage is full, cannot reserve');
       showStorageMessage('Storage is full!', 'error');
       return;
     }
-    
     if (isInStorage(item)) {
-      console.log('[MerchantPanel] Item already in storage');
       showStorageMessage('Item already in storage!', 'warning');
       return;
     }
-    
-    const reservePrice = Math.floor(item.price * priceModifier);
-    
-    if (gauntlet?.addToStorage && effectiveCharacterId) {
-      console.log('[MerchantPanel] Calling gauntlet.addToStorage with:', {
-        characterId: effectiveCharacterId,
-        itemName: item.name,
+
+    const lockedUnitPrice = Math.floor(item.price * priceModifier);
+    setReservationOffer({
+      item,
+      terms: calculateReservationTerms({
+        unitPrice: lockedUnitPrice,
+        quantity: item.quantity,
+        heat: characterHeat,
+        factionStanding,
+        priceModifier,
         merchantId,
-        reservePrice
+        factionId: merchantFaction,
+        effects: reservationEffects
+      })
+    });
+  };
+
+  const completeReservation = () => {
+    if (!reservationOffer) return;
+    const { item, terms } = reservationOffer;
+    if (playerGold < terms.deposit) {
+      setReservationOffer(current => ({ ...current, error: `You need ${terms.deposit} gp for the downpayment.` }));
+      return;
+    }
+
+    const reservationData = {
+      depositPaid: terms.deposit,
+      depositRate: terms.rate,
+      depositBreakdown: terms.adjustments,
+      reservationTotal: terms.totalPrice
+    };
+    if (gauntlet?.addToStorage && effectiveCharacterId) {
+      gauntlet.addToStorage(effectiveCharacterId, item, merchantId, terms.lockedUnitPrice, reservationData);
+    } else if (effectiveCharacterId) {
+      dispatch({
+        type: 'ADD_TO_STORAGE',
+        payload: { characterId: effectiveCharacterId, item, merchantId, price: terms.lockedUnitPrice, ...reservationData }
       });
-      gauntlet.addToStorage(effectiveCharacterId, item, merchantId, reservePrice);
-      showStorageMessage(`${item.name} added to storage!`, 'success');
-    } else {
-      console.warn('[MerchantPanel] Cannot add to storage - missing gauntlet context or characterId', {
-        hasGauntlet: !!gauntlet,
-        hasAddToStorage: !!gauntlet?.addToStorage,
-        effectiveCharacterId
-      });
-      
-      // Fallback: Try using dispatch directly if gauntlet context is not available
-      if (effectiveCharacterId) {
-        console.log('[MerchantPanel] Using dispatch fallback for ADD_TO_STORAGE');
+    }
+
+    if (terms.deposit > 0) {
+      if (characterGold > 0) {
         dispatch({
-          type: 'ADD_TO_STORAGE',
-          payload: { 
-            characterId: effectiveCharacterId, 
-            item, 
-            merchantId, 
-            price: reservePrice 
-          }
+          type: 'UPDATE_PC_CURRENCY',
+          payload: { characterId: effectiveCharacterId, currencyType: 'gold', value: characterGold - terms.deposit }
         });
-        showStorageMessage(`${item.name} added to storage!`, 'success');
+      } else {
+        gauntlet?.spendGold?.(terms.deposit);
       }
+    }
+    showStorageMessage(`${item.name}${terms.reservedQuantity > 1 ? ` ×${terms.reservedQuantity}` : ''} reserved${terms.deposit > 0 ? ` for ${terms.deposit} gp` : ' with no deposit'}!`, 'success');
+    setReservationOffer(null);
+  };
+
+  const processReservationBarter = (roll) => {
+    const modifier = getHaggleBonuses().totalBonus;
+    setReservationOffer(current => current ? ({
+      ...current,
+      terms: applyReservationBarter(current.terms, { roll, modifier, dc: 13 }),
+      error: null
+    }) : current);
+    setReservationRolling(false);
+  };
+
+  const barterReservation = () => {
+    if (!reservationOffer || reservationOffer.terms.barter) return;
+    const modifier = getHaggleBonuses().totalBonus;
+    const use3DDice = hudSettings.diceMode === 'digital';
+    if (use3DDice) {
+      setReservationRolling(true);
+      trigger3DDiceRoll(modifier >= 0 ? `1d20+${modifier}` : `1d20${modifier}`, result => {
+        processReservationBarter(result.rolls ? result.rolls[0] : result.total - modifier);
+      });
+    } else {
+      processReservationBarter(Math.floor(Math.random() * 20) + 1);
     }
   };
 
@@ -446,10 +505,26 @@ const MerchantPanel = ({
   // Long-press handlers for item icons to show item description popup
   const handleItemIconTouchStart = (item, e) => {
     isLongPressRef.current = false;
+    const touch = e.touches?.[0];
+    longPressStartRef.current = touch ? { x: touch.clientX, y: touch.clientY } : null;
     longPressTimerRef.current = setTimeout(() => {
       isLongPressRef.current = true;
       setShowItemDescription(item);
     }, 500); // 500ms for long-press
+  };
+
+  const handleItemIconPointerMove = (x, y) => {
+    const start = longPressStartRef.current;
+    if (!start || Math.hypot(x - start.x, y - start.y) < 8) return;
+    if (longPressTimerRef.current) {
+      clearTimeout(longPressTimerRef.current);
+      longPressTimerRef.current = null;
+    }
+  };
+
+  const handleItemIconTouchMove = (e) => {
+    const touch = e.touches?.[0];
+    if (touch) handleItemIconPointerMove(touch.clientX, touch.clientY);
   };
   
   const handleItemIconTouchEnd = (e) => {
@@ -457,6 +532,7 @@ const MerchantPanel = ({
       clearTimeout(longPressTimerRef.current);
       longPressTimerRef.current = null;
     }
+    longPressStartRef.current = null;
     // Prevent default only if it was a long press (to avoid closing immediately)
     if (isLongPressRef.current) {
       e.preventDefault();
@@ -467,10 +543,15 @@ const MerchantPanel = ({
   const handleItemIconMouseDown = (item, e) => {
     e.preventDefault();
     isLongPressRef.current = false;
+    longPressStartRef.current = { x: e.clientX, y: e.clientY };
     longPressTimerRef.current = setTimeout(() => {
       isLongPressRef.current = true;
       setShowItemDescription(item);
     }, 500);
+  };
+
+  const handleItemIconMouseMove = (e) => {
+    handleItemIconPointerMove(e.clientX, e.clientY);
   };
   
   const handleItemIconMouseUp = (e) => {
@@ -478,6 +559,7 @@ const MerchantPanel = ({
       clearTimeout(longPressTimerRef.current);
       longPressTimerRef.current = null;
     }
+    longPressStartRef.current = null;
     isLongPressRef.current = false;
   };
   
@@ -486,25 +568,45 @@ const MerchantPanel = ({
       clearTimeout(longPressTimerRef.current);
       longPressTimerRef.current = null;
     }
+    longPressStartRef.current = null;
   };
+
+  if (showDialogue) {
+    return (
+      <div className="merchant-panel merchant-panel-dialogue">
+        <MerchantDialogue
+          merchantId={merchantId}
+          character={character}
+          embedded
+          onClose={() => setShowDialogue(false)}
+          onReturnToShop={() => setShowDialogue(false)}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="merchant-panel">
       {/* Merchant Selector */}
       <div className="merchant-selector">
-        <div className="merchant-selector-label">Choose Merchant:</div>
-        <div className="merchant-selector-buttons">
-          {allMerchants.map(merchant => (
-            <button
-              key={merchant.id}
-              className={`merchant-selector-btn ${merchantId === merchant.id ? 'active' : ''}`}
-              onClick={() => handleMerchantChange(merchant.id)}
-              title={`${merchant.name} - ${merchant.specialty}`}
-            >
-              <span className="merchant-selector-icon">{merchant.icon}</span>
-              <span className="merchant-selector-name">{merchant.name.split(' ')[0]}</span>
-            </button>
-          ))}
+        <label className="merchant-selector-label" htmlFor={`merchant-select-${effectiveCharacterId}`}>
+          Merchant
+        </label>
+        <div className="merchant-selector-control">
+          <span className="merchant-selector-icon" aria-hidden="true">{displayMerchantIcon}</span>
+          <select
+            id={`merchant-select-${effectiveCharacterId}`}
+            className="merchant-selector-select"
+            value={merchantId}
+            onChange={(event) => handleMerchantChange(event.target.value)}
+            aria-label="Choose merchant"
+          >
+            {allMerchants.map(merchant => (
+              <option key={merchant.id} value={merchant.id}>
+                {merchant.name}
+              </option>
+            ))}
+          </select>
         </div>
       </div>
 
@@ -517,38 +619,50 @@ const MerchantPanel = ({
           {displayMerchantLocation && <div className="merchant-location">📍 {displayMerchantLocation}</div>}
           <div className="merchant-quote">"{displayMerchantQuote}"</div>
           {currentMerchant?.specialInfo && (
-            <div className="merchant-special-info">💡 {currentMerchant.specialInfo}</div>
+            <div
+              className="merchant-special-info"
+              title={currentMerchant.specialInfo}
+              aria-label={currentMerchant.specialInfo}
+            >
+              💡 {currentMerchant.specialInfo}
+            </div>
           )}
         </div>
         <button 
           className="merchant-talk-btn"
           onClick={() => setShowDialogue(true)}
           title="Talk to merchant"
+          aria-label={`Talk to ${displayMerchantName}`}
         >
-          💬 Talk
+          💬
         </button>
       </div>
 
-      {/* Tab Bar */}
-      <div className="merchant-tabs">
-        <button 
-          className={`merchant-tab ${activeTab === 'buy' ? 'active' : ''}`}
-          onClick={() => setActiveTab('buy')}
-        >
-          Buy
-        </button>
-        <button 
-          className={`merchant-tab ${activeTab === 'sell' ? 'active' : ''}`}
-          onClick={() => setActiveTab('sell')}
-        >
-          Sell
-        </button>
-      </div>
+      {/* Shop controls */}
+      <div className="merchant-shop-controls">
+        <div className="merchant-tabs" role="tablist" aria-label="Merchant inventory mode">
+          <button
+            className={`merchant-tab ${activeTab === 'buy' ? 'active' : ''}`}
+            onClick={() => setActiveTab('buy')}
+            role="tab"
+            aria-selected={activeTab === 'buy'}
+          >
+            Buy
+          </button>
+          <button
+            className={`merchant-tab ${activeTab === 'sell' ? 'active' : ''}`}
+            onClick={() => setActiveTab('sell')}
+            role="tab"
+            aria-selected={activeTab === 'sell'}
+          >
+            Sell
+          </button>
+        </div>
 
-      {/* Gold Display */}
-      <div className="merchant-gold-display">
-        <span>Your Gold:</span>
-        <span className="merchant-gold-value">💰 {playerGold} gp</span>
+        <div className="merchant-gold-display" title="Your gold">
+          <span className="merchant-gold-label">Gold</span>
+          <span className="merchant-gold-value">💰 {playerGold} gp</span>
+        </div>
       </div>
 
       {/* Storage Feedback Message */}
@@ -576,7 +690,12 @@ const MerchantPanel = ({
       )}
 
       {/* Items List */}
-      <div className={`merchant-items-list ${cannotShopThisRound ? 'shopping-disabled' : ''}`}>
+      <div
+        ref={itemListRef}
+        className={`merchant-items-list ${cannotShopThisRound ? 'shopping-disabled' : ''}`}
+        tabIndex={0}
+        aria-label={`${activeTab === 'buy' ? 'Items for sale' : 'Items to sell'}`}
+      >
         {cannotShopThisRound ? (
           <div className="merchant-empty cannot-shop">
             <div className="cannot-shop-icon">🚫</div>
@@ -603,17 +722,22 @@ const MerchantPanel = ({
                   <div 
                     className="merchant-item-icon long-press-target"
                     onMouseDown={(e) => handleItemIconMouseDown(item, e)}
+                    onMouseMove={handleItemIconMouseMove}
                     onMouseUp={handleItemIconMouseUp}
                     onMouseLeave={handleItemIconMouseLeave}
                     onTouchStart={(e) => handleItemIconTouchStart(item, e)}
+                    onTouchMove={handleItemIconTouchMove}
                     onTouchEnd={handleItemIconTouchEnd}
                     title="Hold for item details"
                   >
-                    {itemIcon}
+                    <ItemArtwork item={item} fallback={itemIcon} />
                   </div>
                   <div className="merchant-item-details">
-                    <div className="merchant-item-name" style={{ color: getRarityColor(item) }}>
-                      {item.name}
+                    <div className="merchant-item-name">
+                      <span>{item.name}</span>
+                      <span className="merchant-item-rarity" style={{ color: getRarityColor(item) }}>
+                        {item.rarity || 'common'}
+                      </span>
                       {item.limited && <span className="limited-tag">★ Limited</span>}
                       {itemInStorage && <span className="reserved-tag">📦 Reserved</span>}
                     </div>
@@ -636,6 +760,9 @@ const MerchantPanel = ({
                     <span className={priceModifier < 1 ? 'discounted' : priceModifier > 1 ? 'increased' : ''}>
                       {finalPrice} gp
                     </span>
+                    {!canAfford && (
+                      <span className="merchant-item-shortfall">{finalPrice - playerGold} gp short</span>
+                    )}
                   </div>
                   <div className="merchant-item-actions">
                     <button 
@@ -678,13 +805,15 @@ const MerchantPanel = ({
                   <div 
                     className="merchant-item-icon long-press-target"
                     onMouseDown={(e) => handleItemIconMouseDown(item, e)}
+                    onMouseMove={handleItemIconMouseMove}
                     onMouseUp={handleItemIconMouseUp}
                     onMouseLeave={handleItemIconMouseLeave}
                     onTouchStart={(e) => handleItemIconTouchStart(item, e)}
+                    onTouchMove={handleItemIconTouchMove}
                     onTouchEnd={handleItemIconTouchEnd}
                     title="Hold for item details"
                   >
-                    {item.icon || '📦'}
+                    <ItemArtwork item={item} fallback={item.icon || '📦'} />
                   </div>
                   <div className="merchant-item-details">
                     <div className="merchant-item-name">{item.name}</div>
@@ -707,17 +836,6 @@ const MerchantPanel = ({
           )
         )}
       </div>
-
-      {/* Merchant Dialogue Popup */}
-      {showDialogue && (
-        <MerchantDialogue
-          merchantId={merchantId}
-          character={character}
-          isFlipped={hudSettings.isFlipped || false}
-          onClose={() => setShowDialogue(false)}
-          onReturnToShop={() => setShowDialogue(false)}
-        />
-      )}
 
       {/* Haggle Modal */}
       {showHaggle && (
@@ -773,7 +891,7 @@ const MerchantPanel = ({
                       <span className="dc-rarity">({selectedItem?.rarity || 'common'})</span>
                     </span>
                   </div>
-                  {hudSettings.diceMode === 'digital' && state.settings?.use3DDice && (
+                  {hudSettings.diceMode === 'digital' && (
                     <div className="haggle-dice-mode">
                       🎲 3D Dice Enabled
                     </div>
@@ -836,13 +954,71 @@ const MerchantPanel = ({
         </div>
       )}
 
-      {/* Item Description Popup (long-press on item icon) */}
+      {reservationOffer && (
+        <div className="reservation-modal-overlay" onClick={() => !reservationRolling && setReservationOffer(null)}>
+          <section className="reservation-modal" role="dialog" aria-modal="true" aria-label={`Reserve ${reservationOffer.item.name}`} onClick={event => event.stopPropagation()}>
+            <header className="reservation-heading">
+              <span className="reservation-merchant-icon" aria-hidden="true">{displayMerchantIcon}</span>
+              <div><strong>Set It Aside</strong><span>{displayMerchantName}</span></div>
+            </header>
+            <blockquote>
+              {reservationOffer.terms.deposit === 0
+                ? '“Your name is collateral enough. I’ll keep it for you.”'
+                : '“Ten percent says you mean to return. Reputation may make the promise cheaper.”'}
+            </blockquote>
+            <div className="reservation-item-summary">
+              <span>{getItemIcon(reservationOffer.item)}</span>
+              <div>
+                <strong>{reservationOffer.item.name}</strong>
+                <small>{reservationOffer.terms.reservedQuantity > 1 ? `${reservationOffer.terms.reservedQuantity} in stock · ` : ''}Price locked at {reservationOffer.terms.totalPrice} gp</small>
+              </div>
+            </div>
+            <div className="reservation-terms">
+              <div className="reservation-total-row"><span>Downpayment</span><strong>{reservationOffer.terms.deposit} gp <small>({Math.round(reservationOffer.terms.rate * 100)}%)</small></strong></div>
+              <div className="reservation-total-row balance"><span>Due when collected</span><strong>{reservationOffer.terms.balance} gp</strong></div>
+              <div className="reservation-adjustments">
+                <div><span>Merchant’s usual terms</span><b>10%</b></div>
+                {reservationOffer.terms.adjustments.map((adjustment, index) => (
+                  <div key={`${adjustment.label}-${index}`} className={adjustment.waived || adjustment.rate < 0 ? 'favorable' : 'unfavorable'}>
+                    <span>{adjustment.label}</span>
+                    <b>{adjustment.waived ? 'WAIVED' : `${adjustment.rate > 0 ? '+' : ''}${Math.round(adjustment.rate * 100)}%`}</b>
+                  </div>
+                ))}
+              </div>
+            </div>
+            {reservationOffer.terms.barter ? (
+              <div className={`reservation-barter-result ${reservationOffer.terms.barter.success ? 'success' : 'failure'}`} role="status">
+                <strong>Persuasion: {reservationOffer.terms.barter.roll} {reservationOffer.terms.barter.modifier >= 0 ? '+' : '−'} {Math.abs(reservationOffer.terms.barter.modifier)} = {reservationOffer.terms.barter.total} vs DC {reservationOffer.terms.barter.dc}</strong>
+                <span>{reservationOffer.terms.barter.message}</span>
+              </div>
+            ) : (
+              <button type="button" className="reservation-barter" onClick={barterReservation} disabled={reservationRolling}>
+                {reservationRolling ? 'Rolling Persuasion…' : `Barter the deposit (Persuasion ${getHaggleBonuses().totalBonus >= 0 ? '+' : ''}${getHaggleBonuses().totalBonus})`}
+              </button>
+            )}
+            {reservationOffer.error && <div className="reservation-error" role="alert">{reservationOffer.error}</div>}
+            <div className="reservation-actions">
+              <button type="button" className="reservation-cancel" onClick={() => setReservationOffer(null)} disabled={reservationRolling}>Not now</button>
+              <button type="button" className="reservation-confirm" onClick={completeReservation} disabled={reservationRolling || playerGold < reservationOffer.terms.deposit}>
+                {reservationOffer.terms.deposit === 0 ? 'Reserve — No Deposit' : `Pay ${reservationOffer.terms.deposit} gp & Reserve`}
+              </button>
+            </div>
+            <small className="reservation-credit-note">The downpayment is credited toward the final purchase. Removing the reservation forfeits it.</small>
+          </section>
+        </div>
+      )}
+
+      {/* Item compendium window (long-press on item icon) */}
       {showItemDescription && (
-        <ItemDescriptionPopup
+        <CompendiumItemWindow
           item={showItemDescription}
-          corner={hudSettings.corner || 'bottomLeft'}
-          isRotated={hudSettings.isRotated || false}
+          category="items"
           onClose={() => setShowItemDescription(null)}
+          compact={true}
+          hudCorner={corner}
+          rotated={isRotated}
+          anchorRef={anchorRef}
+          matchAnchorSize={true}
         />
       )}
     </div>

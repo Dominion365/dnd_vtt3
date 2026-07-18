@@ -21,7 +21,6 @@ import {
   PERFORMANCE_OPTIONS,
   GAMBLING_CONFIG,
   RUMOR_CONFIG,
-  rollD20,
   getSkillModifier,
   selectRumor,
   selectRandomEvent,
@@ -29,6 +28,8 @@ import {
   rollDice
 } from './TavernData';
 import { useDragScroll } from '../../../../hooks/useDragScroll';
+import { rollHudEventD20 } from '../../../../utils/hudEventDice';
+import RestTimeConfirmation from '../RestTimeConfirmation';
 import './TavernPanel.css';
 
 /**
@@ -173,7 +174,7 @@ const RumorDisplay = ({ rumorResult, onClose }) => {
 /**
  * Random Event Display
  */
-const RandomEventDisplay = ({ event, onChoice, onClose }) => {
+const RandomEventDisplay = ({ event, onChoice, onClose, isRolling = false, availableTime = 0 }) => {
   if (!event) return null;
   
   return (
@@ -187,15 +188,27 @@ const RandomEventDisplay = ({ event, onChoice, onClose }) => {
       
       {event.choices ? (
         <div className="event-choices">
-          {event.choices.map((choice, index) => (
+          {event.choices.map((choice, index) => {
+            const directTimeCost = choice.effect?.type === 'restTime' && choice.effect.amount < 0
+              ? Math.abs(choice.effect.amount)
+              : 0;
+            const lacksTime = directTimeCost > availableTime;
+            return (
             <button 
               key={index}
               className="event-choice-btn"
               onClick={() => onChoice(choice)}
+              disabled={isRolling || lacksTime}
             >
-              {choice.text}
+              <span>{isRolling ? 'Rolling…' : choice.text}</span>
+              {!isRolling && choice.effect?.type === 'restTime' && choice.effect.amount < 0 && (
+                <small>{lacksTime ? 'Not enough time' : `Costs ● ${Math.abs(choice.effect.amount)} time`}</small>
+              )}
+              {!isRolling && choice.effect?.type === 'skill_check' && choice.effect.failure?.restTime < 0 && (
+                <small>Risk: lose ● {Math.abs(choice.effect.failure.restTime)} time</small>
+              )}
             </button>
-          ))}
+          )})}
         </div>
       ) : (
         <div className="event-effects">
@@ -222,11 +235,12 @@ const RandomEventDisplay = ({ event, onChoice, onClose }) => {
 const TavernPanel = ({ 
   corner, 
   character, 
-  onClose 
+  hudSettings = {},
+  onClose,
+  hudRef
 }) => {
   const { state, dispatch } = useGame();
   const gauntlet = useGauntletOptional();
-  const uiScale = state?.settings?.uiScale ?? 1;
   
   // Active mini-game state
   const [activeMinigame, setActiveMinigame] = useState(null);
@@ -238,6 +252,23 @@ const TavernPanel = ({
   const [activityResult, setActivityResult] = useState(null);
   const [rumorResult, setRumorResult] = useState(null);
   const [randomEvent, setRandomEvent] = useState(null);
+  const [isRollingEvent, setIsRollingEvent] = useState(false);
+  const [timePrompt, setTimePrompt] = useState(null);
+  const restTimeEntry = gauntlet?.state?.restTime?.[character?.id];
+  const availableTime = restTimeEntry?.available ?? 4;
+
+  const requestTimedActivity = useCallback((activity, action, cost = 1) => {
+    setTimePrompt({ activity, action, cost });
+  }, []);
+
+  const confirmTimedActivity = useCallback(() => {
+    if (!timePrompt) return;
+    if (gauntlet?.spendRestTime?.(character?.id, timePrompt.cost, timePrompt.activity)) {
+      const action = timePrompt.action;
+      setTimePrompt(null);
+      action?.();
+    }
+  }, [timePrompt, gauntlet, character?.id]);
   
   // Get activities used this rest phase
   const activitiesUsed = state.gauntletState?.restActivitiesUsed?.[character?.id] || {};
@@ -272,12 +303,13 @@ const TavernPanel = ({
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   
   // Handle gathering rumors
-  const handleGatherRumors = useCallback(() => {
-    if (activitiesUsed.rumors) return;
-    
-    const roll = rollD20();
+  const handleGatherRumors = useCallback(async () => {
+    if (activitiesUsed.rumors || isRollingEvent) return;
     const skill = 'persuasion'; // Could let player choose
     const bonus = getSkillModifier(character, skill);
+    setIsRollingEvent(true);
+    const roll = await rollHudEventD20({ dispatch, hudSettings, corner, character, modifier: bonus, label: 'Gather Rumors — Persuasion Check' });
+    setIsRollingEvent(false);
     const total = roll + bonus;
     
     const result = selectRumor(roll, total);
@@ -303,10 +335,10 @@ const TavernPanel = ({
     });
     
     setRumorResult(result);
-  }, [character, activitiesUsed.rumors, dispatch]);
+  }, [character, activitiesUsed.rumors, dispatch, hudSettings, corner, isRollingEvent]);
   
   // Handle random event choice
-  const handleEventChoice = useCallback((choice) => {
+  const handleEventChoice = useCallback(async (choice) => {
     if (!choice || !choice.effect) {
       setRandomEvent(null);
       return;
@@ -328,6 +360,9 @@ const TavernPanel = ({
           payload: { characterId: character?.id, amount: goldAmount } 
         });
         break;
+      case 'restTime':
+        gauntlet?.adjustRestTime?.(character?.id, effect.amount, effect.reason || randomEvent?.name || 'Tavern event');
+        break;
       case 'trigger':
         if (effect.action === 'bar_fight') {
           setRandomEvent(null);
@@ -336,8 +371,17 @@ const TavernPanel = ({
         }
         break;
       case 'skill_check':
-        const skillRoll = rollD20();
         const skillBonus = getSkillModifier(character, effect.skill);
+        setIsRollingEvent(true);
+        const skillRoll = await rollHudEventD20({
+          dispatch,
+          hudSettings,
+          corner,
+          character,
+          modifier: skillBonus,
+          label: `${effect.skill.replace(/_/g, ' ')} check (DC ${effect.dc})`
+        });
+        setIsRollingEvent(false);
         const skillTotal = skillRoll + skillBonus;
         const success = skillTotal >= effect.dc;
         
@@ -348,6 +392,9 @@ const TavernPanel = ({
           if (effect.success.gold) {
             dispatch?.({ type: 'ADD_GOLD', payload: { characterId: character?.id, amount: effect.success.gold } });
           }
+          if (effect.success.restTime) {
+            gauntlet?.adjustRestTime?.(character?.id, effect.success.restTime, effect.success.reason || randomEvent?.name || 'Tavern event');
+          }
         } else if (!success && effect.failure) {
           if (effect.failure.damage) {
             const damage = rollDice(effect.failure.damage);
@@ -355,6 +402,9 @@ const TavernPanel = ({
           }
           if (effect.failure.crowdFavor) {
             dispatch?.({ type: 'UPDATE_CROWD_FAVOR', payload: { amount: effect.failure.crowdFavor } });
+          }
+          if (effect.failure.restTime) {
+            gauntlet?.adjustRestTime?.(character?.id, effect.failure.restTime, effect.failure.reason || randomEvent?.name || 'Tavern delay');
           }
         }
         break;
@@ -369,7 +419,7 @@ const TavernPanel = ({
     }
     
     setRandomEvent(null);
-  }, [character, dispatch]);
+  }, [character, dispatch, hudSettings, corner, gauntlet, randomEvent]);
   
   // Handle minigame completion
   const handleMinigameComplete = useCallback((result) => {
@@ -400,10 +450,23 @@ const TavernPanel = ({
       title={`🍺 ${TAVERN_INFO.name}`}
       corner={corner}
       onClose={onClose}
-      width={420}
-      uiScale={uiScale}
+      uiScale={1}
+      followHudScale={false}
+      anchorRef={hudRef}
+      matchAnchorSize
+      className="rest-activity-hud-popup"
+      popupId={`tavern-${character?.id || corner}`}
     >
       <div className="tavern-panel">
+        {timePrompt && (
+          <RestTimeConfirmation
+            activity={timePrompt.activity}
+            cost={timePrompt.cost}
+            available={availableTime}
+            onConfirm={confirmTimedActivity}
+            onCancel={() => setTimePrompt(null)}
+          />
+        )}
         {/* Random Event Overlay */}
         {randomEvent && (
           <div className="tavern-overlay">
@@ -411,6 +474,8 @@ const TavernPanel = ({
               event={randomEvent}
               onChoice={handleEventChoice}
               onClose={() => setRandomEvent(null)}
+              isRolling={isRollingEvent}
+              availableTime={availableTime}
             />
           </div>
         )}
@@ -439,6 +504,8 @@ const TavernPanel = ({
         {activeMinigame === 'performance' && (
           <PerformanceMinigame
             character={character}
+            corner={corner}
+            hudSettings={hudSettings}
             onComplete={handleMinigameComplete}
             onCancel={() => setActiveMinigame(null)}
           />
@@ -457,6 +524,8 @@ const TavernPanel = ({
         {activeMinigame === 'barfight' && (
           <BarFightMinigame
             character={character}
+            corner={corner}
+            hudSettings={hudSettings}
             onComplete={handleMinigameComplete}
             onCancel={() => setActiveMinigame(null)}
           />
@@ -502,12 +571,12 @@ const TavernPanel = ({
               {/* Perform for Tips */}
               <div 
                 className={`tavern-activity ${activitiesUsed.performance ? 'used' : ''}`}
-                onClick={() => !activitiesUsed.performance && setActiveMinigame('performance')}
+                onClick={() => !activitiesUsed.performance && requestTimedActivity('Perform for Tips', () => setActiveMinigame('performance'))}
               >
                 <div className="activity-icon">🎭</div>
                 <div className="activity-content">
                   <h4>Perform for Tips</h4>
-                  <p>Entertain the crowd for gold and favor</p>
+                  <p>Entertain the crowd for gold and favor · ● 1 time</p>
                 </div>
                 {activitiesUsed.performance ? (
                   <span className="activity-status used">Done</span>
@@ -519,12 +588,12 @@ const TavernPanel = ({
               {/* Gamble */}
               <div 
                 className={`tavern-activity ${gamblingAttempts <= 0 ? 'used' : ''}`}
-                onClick={() => gamblingAttempts > 0 && setActiveMinigame('gambling')}
+                onClick={() => gamblingAttempts > 0 && requestTimedActivity('Gamble', () => setActiveMinigame('gambling'))}
               >
                 <div className="activity-icon">🎲</div>
                 <div className="activity-content">
                   <h4>Gamble</h4>
-                  <p>Try your luck at games of chance</p>
+                  <p>Try your luck at games of chance · ● 1 time</p>
                 </div>
                 {gamblingAttempts <= 0 ? (
                   <span className="activity-status used">Done</span>
@@ -536,12 +605,12 @@ const TavernPanel = ({
               {/* Gather Rumors */}
               <div 
                 className={`tavern-activity ${activitiesUsed.rumors ? 'used' : ''}`}
-                onClick={handleGatherRumors}
+                onClick={() => !activitiesUsed.rumors && requestTimedActivity('Gather Rumors', handleGatherRumors)}
               >
                 <div className="activity-icon">🗣️</div>
                 <div className="activity-content">
                   <h4>Gather Rumors</h4>
-                  <p>Listen for useful information</p>
+                  <p>Listen for useful information · ● 1 time</p>
                 </div>
                 {activitiesUsed.rumors ? (
                   <span className="activity-status used">Done</span>
@@ -553,12 +622,12 @@ const TavernPanel = ({
               {/* Bar Fight */}
               <div 
                 className={`tavern-activity risky ${activitiesUsed.barFight ? 'used' : ''}`}
-                onClick={() => !activitiesUsed.barFight && setActiveMinigame('barfight')}
+                onClick={() => !activitiesUsed.barFight && requestTimedActivity('Start a Fight', () => setActiveMinigame('barfight'))}
               >
                 <div className="activity-icon">👊</div>
                 <div className="activity-content">
                   <h4>Start a Fight</h4>
-                  <p>Risky, but the crowd loves it!</p>
+                  <p>Risky, but the crowd loves it! · ● 1 time</p>
                 </div>
                 {activitiesUsed.barFight ? (
                   <span className="activity-status used">Done</span>
@@ -571,6 +640,7 @@ const TavernPanel = ({
               <div 
                 className="tavern-activity multiplayer"
                 onClick={() => {
+                  requestTimedActivity("Play Liar's Dice", () => {
                   // Check for existing lobbies to automatically join
                   const existingLobbies = gauntlet?.state?.liarsDiceLobbies || {};
                   console.log('[TavernPanel] Liar\'s Dice clicked. Character:', character?.id, 'Existing lobbies:', existingLobbies);
@@ -604,12 +674,13 @@ const TavernPanel = ({
                   // Always open the minigame - if we joined a lobby, isHost will be false
                   // If no lobby was found, the minigame will create a new lobby
                   setActiveMinigame('liarsdice');
+                  });
                 }}
               >
                 <div className="activity-icon">🎲🎭</div>
                 <div className="activity-content">
                   <h4>Liar's Dice</h4>
-                  <p>Bluff your way to victory!</p>
+                  <p>Bluff your way to victory! · ● 1 time</p>
                 </div>
                 <span className="activity-status multiplayer">👥</span>
               </div>

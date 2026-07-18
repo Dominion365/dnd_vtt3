@@ -1537,9 +1537,6 @@ const ActionsTabContent = ({ character, dispatch, isCurrentTurn, state, animatio
       actionSystemRef.current.cancelReadyAction(character);
     };
 
-    // Gauntlet Goal Widget
-    const gauntletGoal = character ? state.gauntletState?.goals?.[character.id] : null;
-
     // If no character, show assign character action
     if (!character) {
         return (
@@ -1562,15 +1559,6 @@ const ActionsTabContent = ({ character, dispatch, isCurrentTurn, state, animatio
 
     return (
         <div className="actions-container-wrapper" ref={actionsRef}>
-             {state.gauntletModeActive && gauntletGoal && (
-                 <div className="secret-goal-widget">
-                     <span className="goal-title">Secret Goal</span>
-                     <span className={gauntletGoal.completed ? 'goal-complete' : ''}>
-                         {gauntletGoal.text}
-                         {gauntletGoal.completed && " ✓"}
-                     </span>
-                 </div>
-             )}
             <div className="actions-grid">
             {actions
               .filter(action => !(action.action === 'SHOWBOAT' && !state.gauntletModeActive))

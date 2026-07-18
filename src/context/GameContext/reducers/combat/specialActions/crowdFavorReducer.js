@@ -15,7 +15,12 @@ export const crowdFavorReducer = (state, action) => {
     case 'INITIALIZE_CROWD_FAVOR': {
       // Initialize crowd favor for a character at combat start
       const { characterId: initCharId, character: initChar } = action.payload;
-      const initialFavor = initializeCrowdFavor(initChar, state.gauntletState);
+      // Individual Heat lives at the root of game state. Include the previous
+      // scores when calculating the next fight so the crowd remembers champions.
+      const initialFavor = initializeCrowdFavor(initChar, {
+        ...state.gauntletState,
+        crowdFavor: state.crowdFavor
+      });
       
       return {
         ...state,
@@ -25,11 +30,52 @@ export const crowdFavorReducer = (state, action) => {
         }
       };
     }
+
+    case 'GRANT_NEXT_FIGHT_HEAT_BONUS': {
+      const { characterId, bonus } = action.payload || {};
+      if (!characterId || !bonus) return state;
+
+      const currentBonuses = state.gauntletState?.nextFightHeatBonuses?.[characterId] || [];
+      const normalizedBonus = {
+        id: bonus.id || `heat-bonus-${Date.now()}`,
+        label: bonus.label || 'Temporary Heat bonus',
+        amount: Math.floor(Number(bonus.amount) || 0),
+        source: bonus.source || 'rest_activity',
+        fightsRemaining: 1,
+        awardedAt: Date.now()
+      };
+      if (normalizedBonus.amount === 0) return state;
+
+      return {
+        ...state,
+        gauntletState: {
+          ...state.gauntletState,
+          nextFightHeatBonuses: {
+            ...(state.gauntletState?.nextFightHeatBonuses || {}),
+            [characterId]: [
+              ...currentBonuses.filter(existing => existing.id !== normalizedBonus.id),
+              normalizedBonus
+            ]
+          }
+        }
+      };
+    }
+
+    case 'CONSUME_NEXT_FIGHT_HEAT_BONUSES': {
+      if (!state.gauntletState?.nextFightHeatBonuses) return state;
+      return {
+        ...state,
+        gauntletState: {
+          ...state.gauntletState,
+          nextFightHeatBonuses: {}
+        }
+      };
+    }
     
     case 'UPDATE_CROWD_FAVOR': {
       // Update crowd favor for a character
       const { characterId: favorCharId, change: favorChange, reason: favorReason, source: favorSource } = action.payload;
-      const currentFavorState = state.crowdFavor[favorCharId] || { current: 25, starting: 25, history: [], combatStats: {} };
+      const currentFavorState = state.crowdFavor[favorCharId] || { current: 10, starting: 10, history: [], combatStats: {} };
       const newFavorValue = Math.max(0, Math.min(100, currentFavorState.current + favorChange));
       const currentRound = state.rightPanel?.round || 1;
       
@@ -52,7 +98,7 @@ export const crowdFavorReducer = (state, action) => {
     case 'UPDATE_CROWD_FAVOR_COMBAT_STATS': {
       // Update combat stats for crowd favor tracking
       const { characterId: statsCharId, stat: statName, value: statValue } = action.payload;
-      const charFavorState = state.crowdFavor[statsCharId] || { current: 25, starting: 25, history: [], combatStats: {} };
+      const charFavorState = state.crowdFavor[statsCharId] || { current: 10, starting: 10, history: [], combatStats: {} };
       
       return {
         ...state,
@@ -199,7 +245,7 @@ export const crowdFavorReducer = (state, action) => {
       const showboatResult = resolveShowboat(rollChar, showboatOption, rollResult);
       
       // Update crowd favor
-      const charFavor = state.crowdFavor[rollCharId] || { current: 25, starting: 25, history: [], combatStats: {} };
+      const charFavor = state.crowdFavor[rollCharId] || { current: 10, starting: 10, history: [], combatStats: {} };
       const newFavor = Math.max(0, Math.min(100, charFavor.current + showboatResult.favorChange));
       const resolveRound = state.rightPanel?.round || 1;
       

@@ -3,7 +3,6 @@
  * Shared constants and helper functions for GauntletPlayerHUD components
  */
 
-// Tab icons
 export const TabIcons = {
   chat: '💬',
   initiative: '⚔️',
@@ -14,7 +13,16 @@ export const TabIcons = {
   actions: '▶️'
 };
 
-// Ability Scores configuration
+export const TabLabels = {
+  chat: 'Chat',
+  initiative: 'Initiative',
+  skills: 'Skills',
+  inventory: 'Inventory',
+  equipment: 'Equipment',
+  spells: 'Spells',
+  actions: 'Actions'
+};
+
 export const ABILITY_SCORES = [
   { key: 'strength', abbrev: 'STR', label: 'Strength' },
   { key: 'dexterity', abbrev: 'DEX', label: 'Dexterity' },
@@ -24,7 +32,6 @@ export const ABILITY_SCORES = [
   { key: 'charisma', abbrev: 'CHA', label: 'Charisma' }
 ];
 
-// Skills configuration
 export const SKILLS_CONFIG = [
   { key: 'acrobatics', label: 'Acrobatics', ability: 'DEX' },
   { key: 'animalHandling', label: 'Animal Handling', ability: 'WIS' },
@@ -43,10 +50,9 @@ export const SKILLS_CONFIG = [
   { key: 'religion', label: 'Religion', ability: 'INT' },
   { key: 'sleightOfHand', label: 'Sleight of Hand', ability: 'DEX' },
   { key: 'stealth', label: 'Stealth', ability: 'DEX' },
-  { key: 'survival', label: 'Survival', ability: 'WIS' },
+  { key: 'survival', label: 'Survival', ability: 'WIS' }
 ];
 
-// Equipment slots - Must match EquipmentManagementPanel.jsx and InventoryTab.jsx
 export const EQUIPMENT_SLOTS = [
   { key: 'mainHand', label: 'Main Hand', icon: '⚔️', types: ['weapon'] },
   { key: 'offHand', label: 'Off Hand', icon: '✋', types: ['weapon', 'shield'] },
@@ -62,17 +68,14 @@ export const EQUIPMENT_SLOTS = [
   { key: 'boots', label: 'Boots', icon: '👢', types: ['wondrous'] }
 ];
 
-// Get slide direction based on corner
-// For top corners (topLeft, topRight), we swap the direction so popups open on opposite sides
-// This creates the 180° rotation effect for equipment management popups
 export const getSlideDirection = (corner) => {
   switch (corner) {
     case 'bottomLeft':
       return 'right';
     case 'topRight':
-      return 'left';  // Changed from 'right' to 'left'
+      return 'left';
     case 'topLeft':
-      return 'right'; // Changed from 'left' to 'right'
+      return 'right';
     case 'bottomRight':
       return 'left';
     default:
@@ -80,7 +83,6 @@ export const getSlideDirection = (corner) => {
   }
 };
 
-// Get descriptive health status for monsters
 export const getHealthStatus = (current, max) => {
   const percent = (current / max) * 100;
   if (percent >= 100) return 'Uninjured';
@@ -90,7 +92,6 @@ export const getHealthStatus = (current, max) => {
   return 'Near Death';
 };
 
-// Get icon based on item type
 export const getItemTypeIcon = (type) => {
   switch (type) {
     case 'weapon': return '⚔️';
@@ -104,22 +105,20 @@ export const getItemTypeIcon = (type) => {
   }
 };
 
-// Get spell school icon (emoji fallback)
 export const getSchoolIcon = (school) => {
   const schools = {
-    'Abjuration': '🛡️',
-    'Conjuration': '🌀',
-    'Divination': '👁️',
-    'Enchantment': '💫',
-    'Evocation': '💥',
-    'Illusion': '🌫️',
-    'Necromancy': '💀',
-    'Transmutation': '🔄'
+    Abjuration: '🛡️',
+    Conjuration: '🌀',
+    Divination: '👁️',
+    Enchantment: '💫',
+    Evocation: '💥',
+    Illusion: '🌫️',
+    Necromancy: '💀',
+    Transmutation: '🔄'
   };
   return schools[school] || '✨';
 };
 
-// Calculate cantrip damage scaling based on character level
 export const getCantripDamageScaling = (characterLevel) => {
   if (characterLevel >= 17) return { dice: 4, label: '4d' };
   if (characterLevel >= 11) return { dice: 3, label: '3d' };

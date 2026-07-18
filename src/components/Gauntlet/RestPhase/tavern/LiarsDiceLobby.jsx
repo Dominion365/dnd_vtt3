@@ -101,18 +101,25 @@ const DiceCountSelector = ({ count, onCountChange }) => {
       <label>Dice per Player</label>
       <div className="dice-slider">
         <button 
+          type="button"
+          aria-label="Use one fewer die per player"
           onClick={() => onCountChange(Math.max(min, count - 1))}
           disabled={count <= min}
         >
           −
         </button>
-        <div className="dice-display">
-          {Array(count).fill(0).map((_, i) => (
-            <span key={i} className="dice-icon">🎲</span>
-          ))}
-          <span className="dice-count-label">{count}</span>
+        <div
+          className="dice-display"
+          role="status"
+          aria-live="polite"
+          aria-label={`${count} dice per player`}
+        >
+          <span className="dice-stack-icon" aria-hidden="true">🎲</span>
+          <span className="dice-count-label" aria-hidden="true">× <strong>{count}</strong></span>
         </div>
         <button 
+          type="button"
+          aria-label="Use one more die per player"
           onClick={() => onCountChange(Math.min(max, count + 1))}
           disabled={count >= max}
         >
@@ -234,7 +241,18 @@ const LiarsDiceLobby = ({
   // Sync settings changes to context when host modifies them (resets other players' ready state)
   useEffect(() => {
     const lid = myLobbyId || lobbyId;
-    if (isHost && lid && gauntlet && createdLobbyRef.current) {
+    // The host may reopen an already-persisted lobby. In that case this
+    // component did not create the lobby during the current mount, but its
+    // controls must still be allowed to update the shared settings.
+    const sharedLobby = lid ? gauntlet?.state?.liarsDiceLobbies?.[lid] : null;
+    const settingsChanged = sharedLobby && (
+      sharedLobby.betAmount !== betAmount
+      || sharedLobby.diceCount !== dicePerPlayer
+      || sharedLobby.gameMode !== gameMode
+      || sharedLobby.enableSpotOn !== enableSpotOn
+    );
+
+    if (isHost && lid && gauntlet && settingsChanged) {
       gauntlet.dispatch({
         type: 'UPDATE_LIARS_DICE_SETTINGS',
         payload: {
@@ -291,6 +309,7 @@ const LiarsDiceLobby = ({
   // Sync from existing lobby if joining (get host's settings)
   // Also resets local ready state when settings change
   const prevSettingsRef = React.useRef(null);
+  const hasHydratedHostSettingsRef = React.useRef(false);
   useEffect(() => {
     const lid = myLobbyId || lobbyId;
     if (lid && gauntlet) {
@@ -319,11 +338,17 @@ const LiarsDiceLobby = ({
         
         prevSettingsRef.current = newSettings;
         
-        // Always sync settings from lobby (host sets them, others read them)
-        setBetAmount(newSettings.betAmount);
-        setDicePerPlayer(newSettings.diceCount);
-        setGameMode(newSettings.gameMode);
-        setEnableSpotOn(newSettings.enableSpotOn);
+        // Guests follow the shared lobby continuously. The host only hydrates
+        // once when opening/reopening the table; continuously copying the
+        // shared value back into host state can undo a click before its update
+        // has reached the context reducer.
+        if (!isHost || !hasHydratedHostSettingsRef.current) {
+          setBetAmount(newSettings.betAmount);
+          setDicePerPlayer(newSettings.diceCount);
+          setGameMode(newSettings.gameMode);
+          setEnableSpotOn(newSettings.enableSpotOn);
+          if (isHost) hasHydratedHostSettingsRef.current = true;
+        }
       }
     }
   }, [myLobbyId, lobbyId, gauntlet?.state?.liarsDiceLobbies, isHost]);

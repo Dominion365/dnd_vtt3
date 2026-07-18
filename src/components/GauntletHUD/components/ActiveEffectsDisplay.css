@@ -21,7 +21,7 @@
   background: linear-gradient(135deg, rgba(255, 140, 0, 0.3), rgba(255, 100, 0, 0.2));
   border: 1px solid rgba(255, 140, 0, 0.5);
   border-radius: 4px;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
   color: #FF8C00;
   animation: concentration-pulse 2s ease-in-out infinite;
 }
@@ -44,7 +44,7 @@
   padding: 2px 6px;
   background: rgba(128, 128, 128, 0.4);
   border-radius: 4px;
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   color: #aaa;
 }
 
@@ -57,7 +57,7 @@
   background: linear-gradient(135deg, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.3));
   border: 1px solid var(--effect-color, #888);
   border-radius: 4px;
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   color: #fff;
   cursor: default;
   transition: all 0.2s ease;
@@ -91,7 +91,7 @@
 }
 
 .effect-icon {
-  font-size: 0.9rem;
+  font-size: calc(0.9rem * var(--hud-font-scale, 1));
 }
 
 .effect-name {
@@ -105,12 +105,12 @@
   padding: 1px 4px;
   background: rgba(0, 0, 0, 0.5);
   border-radius: 3px;
-  font-size: 0.65rem;
+  font-size: calc(0.65rem * var(--hud-font-scale, 1));
   font-weight: bold;
 }
 
 .concentration-indicator {
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   color: #FF8C00;
 }
 
@@ -154,12 +154,12 @@
   align-items: center;
   gap: 4px;
   margin-bottom: 6px;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
   color: #aaa;
 }
 
 .section-icon {
-  font-size: 0.85rem;
+  font-size: calc(0.85rem * var(--hud-font-scale, 1));
 }
 
 .section-title {
@@ -189,7 +189,7 @@
 }
 
 .effect-icon-large {
-  font-size: 1.5rem;
+  font-size: calc(1.5rem * var(--hud-font-scale, 1));
 }
 
 .effect-info {
@@ -198,13 +198,13 @@
 }
 
 .effect-name-large {
-  font-size: 0.9rem;
+  font-size: calc(0.9rem * var(--hud-font-scale, 1));
   font-weight: bold;
   color: #fff;
 }
 
 .effect-caster {
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   color: #aaa;
 }
 
@@ -212,7 +212,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
 }
 
 .effect-bonuses,
@@ -251,7 +251,7 @@
 }
 
 .timer-text {
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   color: #aaa;
   min-width: 50px;
 }
@@ -265,5 +265,5 @@
   border: 1px solid rgba(255, 140, 0, 0.4);
   border-radius: 4px;
   color: #FF8C00;
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
 }

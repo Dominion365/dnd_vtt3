@@ -3,6 +3,65 @@
  * Connection management, role changes, room management
  */
 
+const hasGameStatePayload = (gameState) => (
+  gameState &&
+  Object.keys(gameState).some((key) => key !== 'lastFullSyncAt')
+);
+
+const applyNetworkGameState = (state, gameState) => {
+  const gs = gameState || {};
+  const newState = { ...state };
+
+  if (gs.selectedMap) newState.selectedMap = gs.selectedMap;
+
+  if (gs.gridSize !== undefined) newState.gridSize = gs.gridSize;
+  if (gs.gridOffsetX !== undefined) newState.gridOffsetX = gs.gridOffsetX;
+  if (gs.gridOffsetY !== undefined) newState.gridOffsetY = gs.gridOffsetY;
+  if (gs.gridConfiguration) newState.gridConfiguration = { ...newState.gridConfiguration, ...gs.gridConfiguration };
+
+  if (gs.characters) newState.characters = gs.characters;
+  if (gs.enemies) newState.enemies = gs.enemies;
+  if (gs.floorItems) newState.floorItems = gs.floorItems;
+  if (gs.floorItemCaches) newState.floorItemCaches = gs.floorItemCaches;
+  if (gs.pendingFloorItemPickup !== undefined) newState.pendingFloorItemPickup = gs.pendingFloorItemPickup;
+
+  if (gs.hostSettings) {
+    newState.settings = { ...newState.settings, ...gs.hostSettings };
+    newState.networkState = {
+      ...newState.networkState,
+      hostSettings: gs.hostSettings
+    };
+  }
+
+  if (gs.visionSystem) newState.visionSystem = gs.visionSystem;
+  if (gs.combatState) newState.combatState = gs.combatState;
+  if (gs.turnOrder) newState.turnOrder = gs.turnOrder;
+  if (gs.currentTurnIndex !== undefined) newState.currentTurnIndex = gs.currentTurnIndex;
+  if (gs.rightPanel) newState.rightPanel = { ...newState.rightPanel, ...gs.rightPanel };
+
+  if (gs.mapWalls) newState.mapWalls = gs.mapWalls;
+  if (gs.doors) newState.doors = gs.doors;
+  if (gs.customWalls) newState.customWalls = gs.customWalls;
+  if (gs.mapZones) newState.mapZones = gs.mapZones;
+
+  if (gs.weatherEffects) newState.weatherEffects = gs.weatherEffects;
+  if (gs.timeOfDay) newState.timeOfDay = gs.timeOfDay;
+
+  if (gs.demoModeActive !== undefined) newState.demoModeActive = gs.demoModeActive;
+  if (gs.gauntletModeActive !== undefined) newState.gauntletModeActive = gs.gauntletModeActive;
+  if (gs.adventureModeActive !== undefined) newState.adventureModeActive = gs.adventureModeActive;
+  if (gs.factionWarsModeActive !== undefined) newState.factionWarsModeActive = gs.factionWarsModeActive;
+  if (gs.gauntletState) newState.gauntletState = { ...newState.gauntletState, ...gs.gauntletState };
+  if (gs.adventureState) newState.adventureState = { ...newState.adventureState, ...gs.adventureState };
+  if (gs.crowdFavor) newState.crowdFavor = gs.crowdFavor;
+  if (gs.turnState) newState.turnState = gs.turnState;
+  if (gs.combatLog) newState.combatLog = gs.combatLog;
+  if (gs.activeEffects) newState.activeEffects = gs.activeEffects;
+  if (gs.concentratingCharacters) newState.concentratingCharacters = gs.concentratingCharacters;
+
+  return newState;
+};
+
 export const networkReducer = (state, action) => {
   switch (action.type) {
     case 'NETWORK_CONNECTING':
@@ -65,8 +124,8 @@ export const networkReducer = (state, action) => {
         networkPermissions: action.payload.permissions
       };
 
-    case 'ROOM_JOINED':
-      return {
+    case 'ROOM_JOINED': {
+      const joinedState = {
         ...state,
         networkState: {
           ...state.networkState,
@@ -78,6 +137,11 @@ export const networkReducer = (state, action) => {
         },
         networkPermissions: action.payload.permissions
       };
+      const roomGameState = action.payload.roomState?.gameState;
+      return hasGameStatePayload(roomGameState)
+        ? applyNetworkGameState(joinedState, roomGameState)
+        : joinedState;
+    }
 
     case 'PLAYER_JOINED':
       return {
@@ -239,55 +303,8 @@ export const networkReducer = (state, action) => {
         }
       };
 
-    case 'SYNC_NETWORK_GAME_STATE': {
-      // Apply full game state from host (for newly joined clients)
-      const gs = action.payload;
-      const newState = { ...state };
-      
-      // Sync map
-      if (gs.selectedMap) newState.selectedMap = gs.selectedMap;
-      
-      // Sync grid configuration
-      if (gs.gridSize !== undefined) newState.gridSize = gs.gridSize;
-      if (gs.gridOffsetX !== undefined) newState.gridOffsetX = gs.gridOffsetX;
-      if (gs.gridOffsetY !== undefined) newState.gridOffsetY = gs.gridOffsetY;
-      if (gs.gridConfiguration) newState.gridConfiguration = { ...newState.gridConfiguration, ...gs.gridConfiguration };
-      
-      // Sync tokens (characters and enemies)
-      if (gs.characters) newState.characters = gs.characters;
-      if (gs.enemies) newState.enemies = gs.enemies;
-      
-      // Sync host-controlled settings
-      if (gs.hostSettings) {
-        newState.settings = { ...newState.settings, ...gs.hostSettings };
-        newState.networkState = {
-          ...newState.networkState,
-          hostSettings: gs.hostSettings
-        };
-      }
-      
-      // Sync vision system
-      if (gs.visionSystem) newState.visionSystem = gs.visionSystem;
-      
-      // Sync combat state
-      if (gs.combatState) newState.combatState = gs.combatState;
-      if (gs.turnOrder) newState.turnOrder = gs.turnOrder;
-      if (gs.currentTurnIndex !== undefined) newState.currentTurnIndex = gs.currentTurnIndex;
-      if (gs.rightPanel) {
-        newState.rightPanel = { ...newState.rightPanel, ...gs.rightPanel };
-      }
-      
-      // Sync walls and doors
-      if (gs.mapWalls) newState.mapWalls = gs.mapWalls;
-      if (gs.doors) newState.doors = gs.doors;
-      if (gs.customWalls) newState.customWalls = gs.customWalls;
-      
-      // Sync weather and time
-      if (gs.weatherEffects) newState.weatherEffects = gs.weatherEffects;
-      if (gs.timeOfDay) newState.timeOfDay = gs.timeOfDay;
-      
-      return newState;
-    }
+    case 'SYNC_NETWORK_GAME_STATE':
+      return applyNetworkGameState(state, action.payload);
 
     case 'APPLY_HOST_SETTINGS': {
       // Host changed settings that clients must follow

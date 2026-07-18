@@ -21,7 +21,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.9rem;
+  font-size: calc(0.9rem * var(--hud-font-scale, 1));
   font-weight: 600;
   color: var(--accent-gold);
 }
@@ -63,7 +63,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 18px;
+  font-size: calc(18px * var(--hud-font-scale, 1));
 }
 
 .inventory-item-details {
@@ -72,7 +72,7 @@
 }
 
 .inventory-item-name {
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--hud-font-scale, 1));
   font-weight: 500;
   white-space: nowrap;
   overflow: hidden;
@@ -80,12 +80,12 @@
 }
 
 .inventory-item-desc {
-  font-size: 0.65rem;
+  font-size: calc(0.65rem * var(--hud-font-scale, 1));
   color: var(--text-muted);
 }
 
 .inventory-item-qty {
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
   color: var(--text-secondary);
 }
 
@@ -100,7 +100,7 @@
   background: rgba(155, 89, 182, 0.2);
   border: 1px solid var(--border-subtle);
   color: var(--text-secondary);
-  font-size: 0.6rem;
+  font-size: calc(0.6rem * var(--hud-font-scale, 1));
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -150,6 +150,16 @@
   background: rgba(147, 112, 219, 0.3);
 }
 
+.inv-action-btn.cast-scroll {
+  background: rgba(251, 191, 36, 0.16);
+  border-color: rgba(251, 191, 36, 0.4);
+  color: #fbbf24;
+}
+
+.inv-action-btn.cast-scroll:hover {
+  background: rgba(251, 191, 36, 0.3);
+}
+
 /* Equipped item styling */
 .inventory-item.equipped {
   background: rgba(74, 255, 122, 0.1);
@@ -158,7 +168,7 @@
 
 .equipped-badge {
   margin-left: 6px;
-  font-size: 0.65rem;
+  font-size: calc(0.65rem * var(--hud-font-scale, 1));
   color: #4aff7a;
   background: rgba(74, 255, 122, 0.2);
   padding: 1px 4px;
@@ -201,7 +211,7 @@
   display: flex;
   align-items: center;
   gap: 3px;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
   font-weight: 600;
   padding: 2px 4px;
   border-radius: 4px;
@@ -228,7 +238,7 @@
   border: 1px solid rgba(251, 191, 36, 0.3);
   border-radius: 6px;
   color: #fbbf24;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -242,6 +252,204 @@
 /* ═══════════════════════════════════════════════════════════════════════════════
    GOLD TRANSFER MODAL
    ═══════════════════════════════════════════════════════════════════════════════ */
+
+.gold-transfer-popup-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: transparent;
+  pointer-events: none;
+}
+
+.gold-transfer-hud-popup {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  width: 340px;
+  max-width: calc(100vw - 40px);
+  max-height: 70vh;
+  overflow: hidden;
+  background: var(--hud-tint-bg, rgba(30, 25, 45, 0.98));
+  border: 1px solid var(--border-subtle, rgba(100, 80, 140, 0.4));
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.65), 0 0 20px rgba(155, 89, 182, 0.2);
+  color: var(--text-primary, #e8e8e8);
+  pointer-events: auto;
+  animation: goldTransferPopupIn 0.2s ease-out both;
+}
+
+.gold-transfer-hud-popup.rotated {
+  transform: rotate(180deg);
+  animation-name: goldTransferPopupInRotated;
+}
+
+@keyframes goldTransferPopupIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes goldTransferPopupInRotated {
+  from {
+    opacity: 0;
+    transform: rotate(180deg) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(180deg) translateY(0);
+  }
+}
+
+.gold-transfer-popup-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 32px;
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--border-subtle, rgba(100, 80, 140, 0.3));
+  flex-shrink: 0;
+}
+
+.gold-transfer-popup-title {
+  min-width: 0;
+  overflow: hidden;
+  color: #fbbf24;
+  font-size: calc(12px * var(--hud-font-scale, 1));
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gold-transfer-popup-close {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  border-radius: 5px;
+  background: rgba(239, 68, 68, 0.18);
+  color: #ff8a8a;
+  font-size: calc(16px * var(--hud-font-scale, 1));
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.gold-transfer-popup-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(155, 89, 182, 0.4) rgba(255, 255, 255, 0.05);
+}
+
+.gold-transfer-popup-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.gold-transfer-popup-body::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.gold-transfer-popup-body::-webkit-scrollbar-thumb {
+  background: rgba(155, 89, 182, 0.4);
+  border-radius: 3px;
+}
+
+.gold-transfer-hud-popup .gold-transfer-content {
+  gap: 7px;
+  padding: 8px;
+  overflow: visible;
+}
+
+.gold-transfer-hud-popup .gold-transfer-balance {
+  padding: 6px 8px;
+  border-radius: 6px;
+  font-size: calc(11px * var(--hud-font-scale, 1));
+}
+
+.gold-transfer-hud-popup .gold-transfer-balance strong {
+  font-size: calc(12px * var(--hud-font-scale, 1));
+}
+
+.gold-transfer-hud-popup .gold-transfer-section {
+  gap: 5px;
+}
+
+.gold-transfer-hud-popup .gold-transfer-label {
+  font-size: calc(9px * var(--hud-font-scale, 1));
+}
+
+.gold-transfer-hud-popup .gold-transfer-recipients {
+  gap: 4px;
+}
+
+.gold-transfer-hud-popup .gold-transfer-recipient {
+  gap: 7px;
+  padding: 5px 7px;
+  border-radius: 6px;
+}
+
+.gold-transfer-hud-popup .recipient-portrait {
+  width: 28px;
+  height: 28px;
+}
+
+.gold-transfer-hud-popup .recipient-name {
+  font-size: calc(10px * var(--hud-font-scale, 1));
+}
+
+.gold-transfer-hud-popup .recipient-gold {
+  font-size: calc(9px * var(--hud-font-scale, 1));
+}
+
+.gold-transfer-hud-popup .gold-transfer-amount,
+.gold-transfer-hud-popup .gold-transfer-presets {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.gold-transfer-hud-popup .gold-amount-btn,
+.gold-transfer-hud-popup .gold-amount-input {
+  width: 100%;
+  min-width: 0;
+  height: 28px;
+  padding: 0 2px;
+  border-radius: 5px;
+  font-size: calc(10px * var(--hud-font-scale, 1));
+}
+
+.gold-transfer-hud-popup .gold-amount-input {
+  font-size: calc(12px * var(--hud-font-scale, 1));
+}
+
+.gold-transfer-hud-popup .gold-transfer-presets {
+  margin-top: 2px;
+}
+
+.gold-transfer-hud-popup .gold-transfer-presets button {
+  min-width: 0;
+  padding: 4px 2px;
+  font-size: calc(9px * var(--hud-font-scale, 1));
+}
+
+.gold-transfer-hud-popup .gold-transfer-actions {
+  gap: 6px;
+  padding: 7px 8px;
+}
+
+.gold-transfer-hud-popup .gold-transfer-cancel,
+.gold-transfer-hud-popup .gold-transfer-send {
+  min-width: 0;
+  padding: 7px 5px;
+  border-radius: 6px;
+  font-size: calc(10px * var(--hud-font-scale, 1));
+}
 
 .gold-transfer-modal-overlay {
   position: fixed;
@@ -307,7 +515,7 @@
 /* Visual indicator for draggable area */
 .gold-transfer-header.draggable::before {
   content: "⠿";
-  font-size: 12px;
+  font-size: calc(12px * var(--hud-font-scale, 1));
   color: rgba(255, 255, 255, 0.3);
   margin-right: 8px;
 }
@@ -319,7 +527,7 @@
 }
 
 .gold-transfer-title {
-  font-size: 1.1rem;
+  font-size: calc(1.1rem * var(--hud-font-scale, 1));
   font-weight: 600;
   color: #fbbf24;
 }
@@ -331,7 +539,7 @@
   background: rgba(255, 255, 255, 0.1);
   border-radius: 6px;
   color: #e2e8f0;
-  font-size: 1rem;
+  font-size: calc(1rem * var(--hud-font-scale, 1));
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -356,13 +564,13 @@
   border: 1px solid rgba(251, 191, 36, 0.2);
   border-radius: 10px;
   text-align: center;
-  font-size: 0.95rem;
+  font-size: calc(0.95rem * var(--hud-font-scale, 1));
   color: #e2e8f0;
 }
 
 .gold-transfer-balance strong {
   color: #fbbf24;
-  font-size: 1.1rem;
+  font-size: calc(1.1rem * var(--hud-font-scale, 1));
 }
 
 .gold-transfer-section {
@@ -372,7 +580,7 @@
 }
 
 .gold-transfer-label {
-  font-size: 0.85rem;
+  font-size: calc(0.85rem * var(--hud-font-scale, 1));
   font-weight: 600;
   color: #94a3b8;
   text-transform: uppercase;
@@ -441,16 +649,16 @@
 .recipient-name {
   font-weight: 600;
   color: #e2e8f0;
-  font-size: 0.9rem;
+  font-size: calc(0.9rem * var(--hud-font-scale, 1));
 }
 
 .recipient-gold {
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--hud-font-scale, 1));
   color: #fbbf24;
 }
 
 .recipient-check {
-  font-size: 1.2rem;
+  font-size: calc(1.2rem * var(--hud-font-scale, 1));
   color: #22c55e;
 }
 
@@ -468,7 +676,7 @@
   background: rgba(147, 112, 219, 0.1);
   border-radius: 8px;
   color: #e2e8f0;
-  font-size: 0.9rem;
+  font-size: calc(0.9rem * var(--hud-font-scale, 1));
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -486,7 +694,7 @@
   background: rgba(0, 0, 0, 0.3);
   border-radius: 8px;
   color: #fbbf24;
-  font-size: 1.1rem;
+  font-size: calc(1.1rem * var(--hud-font-scale, 1));
   font-weight: 600;
   text-align: center;
 }
@@ -510,7 +718,7 @@
   background: rgba(147, 112, 219, 0.08);
   border-radius: 6px;
   color: #94a3b8;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -536,7 +744,7 @@
   background: rgba(147, 112, 219, 0.1);
   border-radius: 10px;
   color: #94a3b8;
-  font-size: 0.9rem;
+  font-size: calc(0.9rem * var(--hud-font-scale, 1));
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -555,7 +763,7 @@
   background: linear-gradient(135deg, rgba(251, 191, 36, 0.5), rgba(251, 191, 36, 0.3));
   border-radius: 10px;
   color: #1a1a2e;
-  font-size: 0.95rem;
+  font-size: calc(0.95rem * var(--hud-font-scale, 1));
   font-weight: 700;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -604,7 +812,7 @@
 }
 
 .spell-transcribe-icon {
-  font-size: 2.5rem;
+  font-size: calc(2.5rem * var(--hud-font-scale, 1));
   filter: drop-shadow(0 0 8px rgba(147, 112, 219, 0.5));
 }
 
@@ -613,14 +821,14 @@
 }
 
 .spell-transcribe-name {
-  font-size: 1.1rem;
+  font-size: calc(1.1rem * var(--hud-font-scale, 1));
   font-weight: 600;
   color: #e2e8f0;
   margin-bottom: 4px;
 }
 
 .spell-transcribe-level {
-  font-size: 0.85rem;
+  font-size: calc(0.85rem * var(--hud-font-scale, 1));
   color: #a78bfa;
   font-style: italic;
 }
@@ -641,13 +849,13 @@
 }
 
 .spell-transcribe-label {
-  font-size: 0.9rem;
+  font-size: calc(0.9rem * var(--hud-font-scale, 1));
   color: #94a3b8;
   font-weight: 500;
 }
 
 .spell-transcribe-value {
-  font-size: 0.95rem;
+  font-size: calc(0.95rem * var(--hud-font-scale, 1));
   font-weight: 600;
   color: #e2e8f0;
 }
@@ -662,7 +870,7 @@
   border: 1px solid rgba(239, 68, 68, 0.3);
   border-radius: 8px;
   color: #f87171;
-  font-size: 0.85rem;
+  font-size: calc(0.85rem * var(--hud-font-scale, 1));
   text-align: center;
   font-weight: 500;
 }
@@ -673,7 +881,7 @@
   border: 1px solid rgba(147, 112, 219, 0.2);
   border-radius: 8px;
   color: #94a3b8;
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--hud-font-scale, 1));
   line-height: 1.4;
 }
 
@@ -717,7 +925,7 @@
 }
 
 .crowd-favor-icon {
-  font-size: 1rem;
+  font-size: calc(1rem * var(--hud-font-scale, 1));
 }
 
 .crowd-favor-bar-compact {
@@ -736,7 +944,7 @@
 }
 
 .crowd-favor-value-compact {
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
   font-weight: 600;
   color: #fbbf24;
   min-width: 24px;
@@ -780,17 +988,17 @@
 }
 
 .mission-type-icon {
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--hud-font-scale, 1));
   opacity: 0.7;
 }
 
 .mission-icon {
-  font-size: 0.9rem;
+  font-size: calc(0.9rem * var(--hud-font-scale, 1));
 }
 
 .mission-name {
   flex: 1;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
   color: #e2e8f0;
   white-space: nowrap;
   overflow: hidden;
@@ -798,7 +1006,7 @@
 }
 
 .mission-progress {
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   font-weight: 600;
   padding: 2px 6px;
   background: rgba(0, 0, 0, 0.2);
@@ -806,7 +1014,7 @@
 }
 
 .mission-locked-icon {
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   opacity: 0.6;
 }
 
@@ -817,7 +1025,7 @@
   background: rgba(239, 68, 68, 0.2);
   border-radius: 4px;
   color: #f87171;
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   cursor: pointer;
   transition: all 0.2s ease;
   display: flex;
@@ -844,7 +1052,7 @@
 .no-missions-message {
   padding: 10px;
   text-align: center;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
   color: #64748b;
   font-style: italic;
 }
@@ -872,11 +1080,11 @@
 }
 
 .mission-cancel-icon {
-  font-size: 1.5rem;
+  font-size: calc(1.5rem * var(--hud-font-scale, 1));
 }
 
 .mission-cancel-name {
-  font-size: 1rem;
+  font-size: calc(1rem * var(--hud-font-scale, 1));
   font-weight: 600;
   color: #e2e8f0;
 }
@@ -891,13 +1099,13 @@
 
 .mission-cancel-warning strong {
   display: block;
-  font-size: 0.95rem;
+  font-size: calc(0.95rem * var(--hud-font-scale, 1));
   color: #f87171;
   margin-bottom: 8px;
 }
 
 .mission-cancel-warning p {
-  font-size: 0.85rem;
+  font-size: calc(0.85rem * var(--hud-font-scale, 1));
   color: #e2e8f0;
   margin: 0 0 10px;
 }
@@ -914,7 +1122,7 @@
 .penalty-row {
   display: flex;
   justify-content: space-between;
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--hud-font-scale, 1));
   color: #94a3b8;
 }
 
@@ -932,7 +1140,7 @@
 }
 
 .mission-cancel-safe p {
-  font-size: 0.85rem;
+  font-size: calc(0.85rem * var(--hud-font-scale, 1));
   color: #4ade80;
   margin: 0;
 }
@@ -964,7 +1172,7 @@
 }
 
 .mission-detail-icon {
-  font-size: 2rem;
+  font-size: calc(2rem * var(--hud-font-scale, 1));
 }
 
 .mission-detail-title {
@@ -972,14 +1180,14 @@
 }
 
 .mission-detail-name {
-  font-size: 1.05rem;
+  font-size: calc(1.05rem * var(--hud-font-scale, 1));
   font-weight: 600;
   color: #e2e8f0;
   margin-bottom: 4px;
 }
 
 .mission-detail-difficulty {
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
   font-weight: 700;
   letter-spacing: 1px;
 }
@@ -988,7 +1196,7 @@
   padding: 10px;
   background: rgba(0, 0, 0, 0.2);
   border-radius: 8px;
-  font-size: 0.85rem;
+  font-size: calc(0.85rem * var(--hud-font-scale, 1));
   color: #cbd5e1;
   line-height: 1.4;
 }
@@ -1004,12 +1212,12 @@
 }
 
 .mission-detail-progress-label {
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--hud-font-scale, 1));
   color: #94a3b8;
 }
 
 .mission-detail-progress-value {
-  font-size: 0.9rem;
+  font-size: calc(0.9rem * var(--hud-font-scale, 1));
   font-weight: 600;
   color: #60a5fa;
 }
@@ -1031,7 +1239,7 @@
 }
 
 .mission-detail-section-title {
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--hud-font-scale, 1));
   font-weight: 600;
   margin-bottom: 6px;
   color: #94a3b8;
@@ -1045,7 +1253,7 @@
 }
 
 .reward-item {
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--hud-font-scale, 1));
   color: #4ade80;
   background: rgba(74, 222, 128, 0.15);
   padding: 4px 8px;
@@ -1053,7 +1261,7 @@
 }
 
 .penalty-item {
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--hud-font-scale, 1));
   color: #f87171;
   background: rgba(239, 68, 68, 0.15);
   padding: 4px 8px;

@@ -55,7 +55,7 @@
   border-radius: 3px;
   color: #e0e0e0;
   cursor: pointer;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
   transition: all 0.2s ease;
 }
 
@@ -81,12 +81,12 @@
 }
 
 .resource-compact-btn .resource-icon {
-  font-size: 0.9rem;
+  font-size: calc(0.9rem * var(--hud-font-scale, 1));
 }
 
 .resource-compact-btn .resource-count {
   font-weight: bold;
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
 }
 
 /* Conversion Dropdown */
@@ -106,7 +106,7 @@
 .conversion-header {
   color: #9b59b6;
   font-weight: bold;
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--hud-font-scale, 1));
   margin-bottom: 6px;
   text-align: center;
   border-bottom: 1px solid rgba(155, 89, 182, 0.3);
@@ -118,7 +118,7 @@
 }
 
 .conversion-label {
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   color: #aaa;
   margin-bottom: 4px;
 }
@@ -131,7 +131,7 @@
   border: 1px solid rgba(155, 89, 182, 0.4);
   border-radius: 3px;
   color: #e0e0e0;
-  font-size: 0.65rem;
+  font-size: calc(0.65rem * var(--hud-font-scale, 1));
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -164,7 +164,7 @@
 .metamagic-header {
   color: #9b59b6;
   font-weight: bold;
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--hud-font-scale, 1));
   margin-bottom: 6px;
   text-align: center;
   border-bottom: 1px solid rgba(155, 89, 182, 0.3);
@@ -198,17 +198,17 @@
 }
 
 .metamagic-option-btn .mm-icon {
-  font-size: 1rem;
+  font-size: calc(1rem * var(--hud-font-scale, 1));
 }
 
 .metamagic-option-btn .mm-name {
   flex: 1;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
   font-weight: 500;
 }
 
 .metamagic-option-btn .mm-cost {
-  font-size: 0.65rem;
+  font-size: calc(0.65rem * var(--hud-font-scale, 1));
   color: #9b59b6;
   font-weight: bold;
 }
@@ -279,12 +279,12 @@
 }
 
 .sorcerer-resource .resource-icon {
-  font-size: 1rem;
+  font-size: calc(1rem * var(--hud-font-scale, 1));
 }
 
 .sorcerer-resource .resource-label {
   flex: 1;
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--hud-font-scale, 1));
   font-weight: 600;
   color: #d0d0d0;
 }
@@ -295,7 +295,7 @@
 .sorcerer-resource .cost-badge,
 .sorcerer-resource .passive-badge,
 .sorcerer-resource .active-badge {
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   font-weight: bold;
   padding: 2px 6px;
   border-radius: 10px;
@@ -310,7 +310,7 @@
 }
 
 .sorcerer-resource .expand-icon {
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   color: #888;
 }
 
@@ -357,7 +357,7 @@
   justify-content: space-between;
   align-items: center;
   margin-top: 4px;
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
 }
 
 .spell-dc {
@@ -379,7 +379,7 @@
 }
 
 .innate-sorcery-info {
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   color: #aaa;
 }
 
@@ -400,7 +400,7 @@
   border: none;
   border-radius: 4px;
   color: white;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
   font-weight: bold;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -430,7 +430,7 @@
 
 .conversion-title {
   display: block;
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   color: #888;
   margin-bottom: 4px;
 }
@@ -450,7 +450,7 @@
   border: 1px solid rgba(155, 89, 182, 0.3);
   border-radius: 4px;
   color: #e0e0e0;
-  font-size: 0.65rem;
+  font-size: calc(0.65rem * var(--hud-font-scale, 1));
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -513,7 +513,7 @@
 }
 
 .metamagic-item .mm-icon {
-  font-size: 1.2rem;
+  font-size: calc(1.2rem * var(--hud-font-scale, 1));
 }
 
 .metamagic-item .mm-details {
@@ -522,19 +522,19 @@
 
 .metamagic-item .mm-name {
   display: block;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
   font-weight: 600;
   color: #e0e0e0;
 }
 
 .metamagic-item .mm-desc {
   display: block;
-  font-size: 0.65rem;
+  font-size: calc(0.65rem * var(--hud-font-scale, 1));
   color: #888;
 }
 
 .metamagic-item .mm-cost {
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   font-weight: bold;
   color: #9b59b6;
 }
@@ -547,7 +547,7 @@
 .restoration-info {
   display: flex;
   justify-content: space-between;
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   color: #aaa;
 }
 
@@ -563,7 +563,7 @@
   border: none;
   border-radius: 4px;
   color: white;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
   font-weight: bold;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -593,7 +593,7 @@
 .bend-luck-info {
   display: flex;
   justify-content: space-between;
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   color: #aaa;
 }
 
@@ -609,7 +609,7 @@
   border: none;
   border-radius: 4px;
   color: white;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
   font-weight: bold;
   cursor: pointer;
 }
@@ -622,7 +622,7 @@
   padding: 6px;
   background: linear-gradient(135deg, rgba(255, 107, 107, 0.2), rgba(77, 150, 255, 0.2));
   border-radius: 4px;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
 }
 
 .surge-label {
@@ -632,7 +632,7 @@
 .surge-roll {
   font-weight: bold;
   color: #f1c40f;
-  font-size: 1rem;
+  font-size: calc(1rem * var(--hud-font-scale, 1));
 }
 
 /* Draconic */
@@ -641,7 +641,7 @@
 }
 
 .element-badge {
-  font-size: 0.65rem;
+  font-size: calc(0.65rem * var(--hud-font-scale, 1));
   padding: 2px 8px;
   border-radius: 10px;
   color: white;
@@ -651,7 +651,7 @@
 
 .draconic-info,
 .wings-info {
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   color: #aaa;
   display: flex;
   flex-direction: column;
@@ -680,7 +680,7 @@
   border: none;
   border-radius: 4px;
   color: white;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
   font-weight: bold;
   cursor: pointer;
 }
@@ -698,7 +698,7 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   color: #aaa;
 }
 
@@ -718,7 +718,7 @@
   border: none;
   border-radius: 4px;
   color: white;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
   font-weight: bold;
   cursor: pointer;
 }
@@ -738,7 +738,7 @@
 }
 
 .aberrant-info {
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   color: #aaa;
 }
 

@@ -427,6 +427,7 @@ export const generateCuratedWave = async (waveNumber, modifiers = []) => {
             gridX: gridX,
             gridY: gridY,
             isPlayer: false,
+            portraitPath: finalImagePath,
             image: finalImagePath,
             templateId: template.id,
             cr: template.cr,

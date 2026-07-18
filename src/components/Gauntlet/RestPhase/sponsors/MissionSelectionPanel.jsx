@@ -288,14 +288,14 @@ const MissionSelectionPanel = memo(({
   character,
   onClose,
   isGroup = false,
-  onProposeGroupMission
+  onProposeGroupMission,
+  hudRef
 }) => {
   const { state, dispatch } = useGame();
   const [filter, setFilter] = useState('all'); // 'all', 'easy', 'medium', 'hard'
   const [detailMission, setDetailMission] = useState(null);
   const [longPressTimer, setLongPressTimer] = useState(null);
 
-  const uiScale = state?.settings?.uiScale ?? 1;
   const factionStandings = state.gauntletState?.factionStandings || {};
   const inCombat = state.combatState === 'active';
   
@@ -405,9 +405,13 @@ const MissionSelectionPanel = memo(({
       title={isGroup ? "👥 Group Mission" : "🎯 Personal Mission"}
       corner={corner}
       onClose={onClose}
-      width={420}
       enableSounds={false}
-      uiScale={uiScale}
+      uiScale={1}
+      followHudScale={false}
+      anchorRef={hudRef}
+      matchAnchorSize
+      className="rest-activity-hud-popup"
+      popupId={`mission-selection-${character?.id || corner}`}
     >
       <div className="mission-selection-panel">
         {/* Current Mission */}

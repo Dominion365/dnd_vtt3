@@ -23,11 +23,11 @@
 }
 
 .focus-points-compact .fp-icon {
-  font-size: 14px;
+  font-size: calc(14px * var(--hud-font-scale, 1));
 }
 
 .focus-points-compact .fp-count {
-  font-size: 12px;
+  font-size: calc(12px * var(--hud-font-scale, 1));
   font-weight: bold;
   color: #e6d5ff;
 }
@@ -49,12 +49,12 @@
 }
 
 .focus-points-header .fp-icon {
-  font-size: 16px;
+  font-size: calc(16px * var(--hud-font-scale, 1));
 }
 
 .focus-points-header .fp-label {
   flex: 1;
-  font-size: 12px;
+  font-size: calc(12px * var(--hud-font-scale, 1));
   font-weight: bold;
   color: #e6d5ff;
   text-transform: uppercase;
@@ -62,7 +62,7 @@
 }
 
 .focus-points-header .fp-dc {
-  font-size: 11px;
+  font-size: calc(11px * var(--hud-font-scale, 1));
   color: #c9b3e6;
   background: rgba(138, 43, 226, 0.3);
   padding: 2px 6px;
@@ -119,19 +119,19 @@
 }
 
 .fp-current {
-  font-size: 18px;
+  font-size: calc(18px * var(--hud-font-scale, 1));
   font-weight: bold;
   color: #9b59b6;
 }
 
 .fp-separator {
-  font-size: 14px;
+  font-size: calc(14px * var(--hud-font-scale, 1));
   color: #666;
   margin: 0 2px;
 }
 
 .fp-max {
-  font-size: 12px;
+  font-size: calc(12px * var(--hud-font-scale, 1));
   color: #888;
 }
 
@@ -171,11 +171,11 @@
 }
 
 .fp-ability .ability-icon {
-  font-size: 16px;
+  font-size: calc(16px * var(--hud-font-scale, 1));
 }
 
 .fp-ability .ability-cost {
-  font-size: 9px;
+  font-size: calc(9px * var(--hud-font-scale, 1));
   color: #9b59b6;
   font-weight: bold;
 }

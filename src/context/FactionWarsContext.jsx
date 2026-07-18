@@ -84,10 +84,6 @@ function getInitialState(config = {}) {
         pendingEvents: [],     // Delayed events (triggers after X days)
         eventCooldowns: {},    // { eventId: dayAvailableAgain }
 
-        // Quests
-        activeQuests: {},      // { factionId: { tier, questId, progress } }
-        completedQuests: [],
-
         // Skill Checks
         pendingSkillCheck: null,  // { skill, dc, modifier, character, onSuccess, onFailure }
         lastSkillCheckResult: null,
@@ -345,27 +341,6 @@ function factionWarsReducer(state, action) {
         }
 
         // ─── QUESTS ────────────────────────────────────────────────────────────────
-        case 'START_QUEST': {
-            const { factionId, questId, tier } = action.payload;
-            return {
-                ...state,
-                activeQuests: {
-                    ...state.activeQuests,
-                    [factionId]: { questId, tier, progress: 0 },
-                },
-            };
-        }
-
-        case 'COMPLETE_QUEST': {
-            const { factionId, questId } = action.payload;
-            const { [factionId]: completed, ...remainingQuests } = state.activeQuests;
-            return {
-                ...state,
-                activeQuests: remainingQuests,
-                completedQuests: [...state.completedQuests, { factionId, questId, day: state.daysElapsed }],
-            };
-        }
-
         // ─── UI ────────────────────────────────────────────────────────────────────
         case 'TOGGLE_CALENDAR': {
             return { ...state, calendarOpen: !state.calendarOpen };

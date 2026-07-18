@@ -9,6 +9,7 @@ import React, { useState, useCallback, useMemo } from 'react';
 import { useGame } from '../../../../context/GameContext';
 import { useGauntletOptional } from '../../../../context/GauntletContext';
 import HudPopup from '../HudPopup';
+import RestTimeConfirmation from '../RestTimeConfirmation';
 import {
   ARENA_LOCATIONS,
   WALK_CONFIG,
@@ -16,9 +17,11 @@ import {
   selectEncounter,
   resolveSkillCheck,
   rollDice,
-  rollD20,
   getSkillModifier,
-  getCharacterClass
+  getCharacterClass,
+  getClassBonus,
+  formatEncounterEffectDuration,
+  getEncounterEffectDescription
 } from './RandomEncounterData';
 import './WalkTheGroundsPanel.css';
 
@@ -44,10 +47,28 @@ const LocationCard = ({ location, onSelect, disabled }) => {
 /**
  * Skill Selection Component
  */
-const SkillSelector = ({ skills, character, onSelect }) => {
+const SkillSelector = ({ skills, skillCheck, character, onSelect }) => {
+  const checkConditions = getClassBonus(character, skillCheck || {});
+  const rollReason = checkConditions.hasAdvantage && !checkConditions.hasDisadvantage
+    ? checkConditions.advantageReason
+    : checkConditions.hasDisadvantage && !checkConditions.hasAdvantage
+      ? checkConditions.disadvantageReason
+      : null;
+
   return (
     <div className="skill-selector">
       <h4>Choose your approach:</h4>
+      {rollReason && (
+        <div className={`grounds-roll-rule ${checkConditions.hasAdvantage ? 'advantage' : 'disadvantage'}`}>
+          <strong>{checkConditions.hasAdvantage ? 'Roll 2d20, keep highest' : 'Roll 2d20, keep lowest'}</strong>
+          <span>{rollReason}</span>
+        </div>
+      )}
+      {checkConditions.classBonusReason && (
+        <div className="grounds-class-bonus">
+          +{checkConditions.bonus} — {checkConditions.classBonusReason}
+        </div>
+      )}
       <div className="skill-options">
         {skills.map(skill => {
           const modifier = getSkillModifier(character, skill);
@@ -79,7 +100,8 @@ const EncounterDisplay = ({
   onSkillSelect, 
   onChoice, 
   onContinue,
-  gold 
+  gold,
+  isRolling
 }) => {
   const [showSkillSelector, setShowSkillSelector] = useState(false);
   
@@ -128,7 +150,7 @@ const EncounterDisplay = ({
       )}
       
       {/* Skill Check Button */}
-      {hasSkillCheck && !showSkillSelector && (
+      {hasSkillCheck && !showSkillSelector && !isRolling && (
         <button 
           className="encounter-action-btn"
           onClick={() => setShowSkillSelector(true)}
@@ -141,13 +163,22 @@ const EncounterDisplay = ({
       {showSkillSelector && encounter.skillCheck && (
         <SkillSelector 
           skills={encounter.skillCheck.skills}
+          skillCheck={encounter.skillCheck}
           character={character}
           onSelect={handleSkillCheck}
         />
       )}
+
+      {isRolling && (
+        <div className="grounds-rolling-status" role="status">
+          <span className="grounds-rolling-dice">🎲</span>
+          <strong>Rolling the check…</strong>
+          <span>The result will appear after the dice settle.</span>
+        </div>
+      )}
       
       {/* Choices */}
-      {hasChoices && (
+      {hasChoices && !isRolling && (
         <div className="encounter-choices">
           {encounter.choices.map((choice, index) => {
             // Check if choice has cost requirement
@@ -184,7 +215,20 @@ const EncounterDisplay = ({
  * Encounter Result Display
  */
 const EncounterResult = ({ result, onClose }) => {
+  const [inspectedEffect, setInspectedEffect] = useState(null);
   if (!result) return null;
+  const totalModifier = (result.modifier || 0) + (result.classBonus || 0);
+  const inspectedDescription = inspectedEffect
+    ? getEncounterEffectDescription(inspectedEffect)
+    : '';
+  const inspectedName = inspectedEffect?.name
+    || inspectedEffect?.item?.name
+    || inspectedEffect?.hint
+    || 'Reward details';
+  const inspectedTarget = inspectedEffect?.to?.replace?.(/_/g, ' ');
+  const canInspectEffect = (effect) => (
+    ['buff', 'debuff', 'item', 'knowledge', 'reputation'].includes(effect?.type)
+  );
   
   const getOutcomeClass = () => {
     switch (result.outcome) {
@@ -211,26 +255,49 @@ const EncounterResult = ({ result, onClose }) => {
       {/* Roll Display */}
       {result.roll !== undefined && (
         <div className="result-roll-display">
-          <div className="dice-container">
-            <span className="dice-icon">🎲</span>
-            <span className={`roll-value ${result.roll === 20 ? 'nat-20' : result.roll === 1 ? 'nat-1' : ''}`}>
-              {result.finalRoll || result.roll}
+          <div className="grounds-kept-roll">
+            <span className="grounds-die-icon">🎲</span>
+            <span className={`grounds-roll-value ${result.finalRoll === 20 ? 'nat-20' : result.finalRoll === 1 ? 'nat-1' : ''}`}>
+              {result.finalRoll ?? result.roll}
             </span>
-            {result.secondRoll && (
-              <span className="roll-secondary">
-                ({result.hasAdvantage ? 'Adv' : 'Dis'}: {result.roll}, {result.secondRoll})
-              </span>
-            )}
+            <span className="grounds-kept-label">kept d20</span>
           </div>
-          
-          <div className="roll-breakdown">
-            <span className="roll-modifier">
-              {result.modifier >= 0 ? '+' : ''}{result.modifier}
-              {result.classBonus > 0 && ` (+${result.classBonus} class)`}
+
+          {result.secondRoll !== null && result.secondRoll !== undefined && (
+            <div className="grounds-roll-selection">
+              <strong>{result.hasAdvantage ? 'Advantage' : 'Disadvantage'}</strong>
+              <span>Rolled {result.roll} and {result.secondRoll}</span>
+            </div>
+          )}
+
+          {(result.advantageReason || result.disadvantageReason) && (
+            <div className={`grounds-roll-reason ${result.hasAdvantage ? 'advantage' : 'disadvantage'}`}>
+              {result.advantageReason || result.disadvantageReason}
+            </div>
+          )}
+
+          <div className="grounds-roll-equation" aria-label={`Roll ${result.finalRoll ?? result.roll}, modifier ${totalModifier}, total ${result.total}, difficulty ${result.dc}`}>
+            <span className="grounds-equation-value">
+              <strong>{result.finalRoll ?? result.roll}</strong>
+              <small>d20</small>
             </span>
-            <span className="roll-total">= {result.total}</span>
-            <span className="roll-vs">vs DC {result.dc}</span>
+            <span className="grounds-equation-operator">{totalModifier >= 0 ? '+' : '−'}</span>
+            <span className="grounds-equation-value">
+              <strong>{Math.abs(totalModifier)}</strong>
+              <small>{result.classBonus ? 'skill + class' : 'skill'}</small>
+            </span>
+            <span className="grounds-equation-operator">=</span>
+            <span className="grounds-equation-value total">
+              <strong>{result.total}</strong>
+              <small>total</small>
+            </span>
+            <span className="grounds-equation-dc">DC {result.dc}</span>
           </div>
+          {result.classBonusReason && (
+            <div className="grounds-class-bonus result-bonus">
+              Includes +{result.classBonus} — {result.classBonusReason}
+            </div>
+          )}
         </div>
       )}
       
@@ -276,12 +343,12 @@ const EncounterResult = ({ result, onClose }) => {
               )}
               {effect.type === 'buff' && (
                 <span className="gain">
-                  ✨ {effect.name} ({effect.duration > 0 ? `${effect.duration} combat(s)` : 'Permanent'})
+                  ✨ {effect.name} ({formatEncounterEffectDuration(effect.duration)})
                 </span>
               )}
               {effect.type === 'debuff' && (
                 <span className="loss">
-                  ⚡ {effect.name} ({effect.duration > 0 ? `${effect.duration} combat(s)` : 'Permanent'})
+                  ⚡ {effect.name} ({formatEncounterEffectDuration(effect.duration)})
                 </span>
               )}
               {effect.type === 'item' && (
@@ -299,8 +366,62 @@ const EncounterResult = ({ result, onClose }) => {
                   🏛️ +{effect.amount} Reputation ({effect.faction})
                 </span>
               )}
+              {effect.type === 'restTime' && (
+                <span className={effect.amount > 0 ? 'positive' : 'negative'}>
+                  ⌛ {effect.amount > 0 ? '+' : ''}{effect.amount} time
+                </span>
+              )}
+              {canInspectEffect(effect) && (
+                <button
+                  type="button"
+                  className="grounds-effect-scroll"
+                  onClick={() => setInspectedEffect(effect)}
+                  aria-label={`Read details for ${effect.name || effect.item?.name || 'this reward'}`}
+                  title="Read effect details"
+                >
+                  📜
+                </button>
+              )}
             </div>
           ))}
+        </div>
+      )}
+
+      {inspectedEffect && (
+        <div className="grounds-effect-detail" role="dialog" aria-label={`${inspectedName} details`}>
+          <div className="grounds-effect-detail-header">
+            <span className="grounds-effect-detail-icon">📜</span>
+            <strong>{inspectedName}</strong>
+            <button
+              type="button"
+              className="grounds-effect-detail-close"
+              onClick={() => setInspectedEffect(null)}
+              aria-label="Close reward details"
+            >
+              ×
+            </button>
+          </div>
+          <p>{inspectedDescription}</p>
+          <div className="grounds-effect-stats">
+            {inspectedEffect.type && (
+              <div><span>Type</span><strong>{inspectedEffect.type.replace(/_/g, ' ')}</strong></div>
+            )}
+            {inspectedEffect.item?.type && (
+              <div><span>Item type</span><strong>{inspectedEffect.item.type.replace(/_/g, ' ')}</strong></div>
+            )}
+            {inspectedEffect.duration !== undefined && (
+              <div><span>Duration</span><strong>{formatEncounterEffectDuration(inspectedEffect.duration)}</strong></div>
+            )}
+            {inspectedEffect.bonus !== undefined && (
+              <div><span>Bonus</span><strong>+{inspectedEffect.bonus}</strong></div>
+            )}
+            {inspectedEffect.penalty !== undefined && (
+              <div><span>Penalty</span><strong>{inspectedEffect.penalty}</strong></div>
+            )}
+            {inspectedTarget && (
+              <div><span>Applies to</span><strong>{inspectedTarget}</strong></div>
+            )}
+          </div>
         </div>
       )}
       
@@ -318,17 +439,20 @@ const EncounterResult = ({ result, onClose }) => {
 const WalkTheGroundsPanel = ({ 
   corner, 
   character, 
-  onClose 
+  onClose,
+  hudRef
 }) => {
   const { state, dispatch } = useGame();
   const gauntlet = useGauntletOptional();
-  const uiScale = state?.settings?.uiScale ?? 1;
   
   // State
   const [phase, setPhase] = useState('location'); // 'location' | 'encounter' | 'result'
   const [selectedLocation, setSelectedLocation] = useState(null);
   const [currentEncounter, setCurrentEncounter] = useState(null);
   const [encounterResult, setEncounterResult] = useState(null);
+  const [isRolling, setIsRolling] = useState(false);
+  const [pendingLocation, setPendingLocation] = useState(null);
+  const availableTime = gauntlet?.state?.restTime?.[character?.id]?.available ?? 4;
   
   // Get activities used this rest phase
   const activitiesUsed = state.gauntletState?.restActivitiesUsed?.[character?.id] || {};
@@ -350,6 +474,8 @@ const WalkTheGroundsPanel = ({
   
   // Location list
   const locations = useMemo(() => Object.values(ARENA_LOCATIONS), []);
+  const hudSettings = state.gauntletHudSettings?.[corner] || {};
+  const use3DDice = hudSettings.diceMode === 'digital';
   
   // Handle location selection
   const handleSelectLocation = useCallback((location) => {
@@ -401,7 +527,12 @@ const WalkTheGroundsPanel = ({
         case 'crowdFavor':
           dispatch?.({ 
             type: 'UPDATE_CROWD_FAVOR', 
-            payload: { amount: effect.amount } 
+            payload: {
+              characterId: character?.id,
+              change: effect.amount,
+              reason: currentEncounter?.name || 'Walk the Grounds',
+              source: 'walk_the_grounds'
+            }
           });
           break;
           
@@ -450,6 +581,14 @@ const WalkTheGroundsPanel = ({
             payload: { faction: effect.faction, amount: effect.amount } 
           });
           break;
+
+        case 'restTime':
+          gauntlet?.adjustRestTime?.(
+            character?.id,
+            Number(effect.amount) || 0,
+            effect.reason || currentEncounter?.name || 'Walk the Grounds event'
+          );
+          break;
           
         default:
           break;
@@ -459,33 +598,84 @@ const WalkTheGroundsPanel = ({
     });
     
     return processedEffects;
-  }, [character, dispatch]);
+  }, [character, currentEncounter?.name, dispatch, gauntlet]);
+
+  const confirmLocation = useCallback(() => {
+    if (!pendingLocation) return;
+    if (gauntlet?.spendRestTime?.(character?.id, 1, `Explore ${pendingLocation.name}`)) {
+      const location = pendingLocation;
+      setPendingLocation(null);
+      handleSelectLocation(location);
+    }
+  }, [pendingLocation, gauntlet, character?.id, handleSelectLocation]);
   
+  const rollEncounterCheck = useCallback((skillCheck, skill, onResolved) => {
+    const conditions = getClassBonus(character, skillCheck);
+    const usesTwoDice = conditions.hasAdvantage !== conditions.hasDisadvantage;
+
+    if (!use3DDice) {
+      onResolved(resolveSkillCheck(character, skillCheck, skill));
+      return;
+    }
+
+    setIsRolling(true);
+    const modifier = getSkillModifier(character, skill) + conditions.bonus;
+    dispatch?.({
+      type: 'SHOW_3D_DICE',
+      payload: {
+        notation: usesTwoDice ? '2d20' : '1d20',
+        selectionMode: conditions.hasAdvantage && !conditions.hasDisadvantage
+          ? 'highest'
+          : conditions.hasDisadvantage && !conditions.hasAdvantage
+            ? 'lowest'
+            : null,
+        autoRoll: true,
+        position: corner,
+        rollerId: character?.id || null,
+        rollerName: character?.name || 'Unknown',
+        rollerToken: character?.images?.token || character?.tokenPath || character?.portraitPath || null,
+        rollType: 'skill',
+        rollLabel: `${skill.replace(/_/g, ' ')} check (DC ${skillCheck.dc})`,
+        modifier,
+        diceColor: hudSettings.diceColor || '#9b59b6',
+        diceTextColor: hudSettings.diceTextColor || null,
+        diceScale: hudSettings.diceScale || 6,
+        showPopup: true,
+        popupDuration: 3000,
+        onComplete: (diceResult) => {
+          const result = resolveSkillCheck(character, skillCheck, skill, diceResult?.rolls || []);
+          setIsRolling(false);
+          onResolved(result);
+        }
+      }
+    });
+  }, [character, corner, dispatch, hudSettings.diceColor, hudSettings.diceScale, hudSettings.diceTextColor, use3DDice]);
+
   // Handle skill check for encounter
   const handleSkillCheck = useCallback((skill) => {
-    if (!currentEncounter?.skillCheck) return;
-    
-    const checkResult = resolveSkillCheck(character, currentEncounter.skillCheck, skill);
-    const outcomeData = currentEncounter.outcomes?.[checkResult.outcome] || 
-                        currentEncounter.outcomes?.failure || 
-                        { message: 'The challenge is resolved.', effects: [] };
-    
-    // Apply effects
-    const processedEffects = applyEffects(outcomeData.effects || []);
-    
-    setEncounterResult({
-      ...checkResult,
-      message: outcomeData.message,
-      effects: processedEffects
+    if (!currentEncounter?.skillCheck || isRolling) return;
+
+    rollEncounterCheck(currentEncounter.skillCheck, skill, (checkResult) => {
+      const outcomeData = currentEncounter.outcomes?.[checkResult.outcome] ||
+                          currentEncounter.outcomes?.failure ||
+                          { message: 'The challenge is resolved.', effects: [] };
+
+      // Apply effects only after the dice animation has resolved.
+      const processedEffects = applyEffects(outcomeData.effects || []);
+
+      setEncounterResult({
+        ...checkResult,
+        message: outcomeData.message,
+        effects: processedEffects
+      });
+      setPhase('result');
+
+      dispatch?.({
+        type: 'USE_REST_ACTIVITY',
+        payload: { characterId: character?.id, activity: 'walk' }
+      });
     });
-    setPhase('result');
-    
-    // Mark walk as used
-    dispatch?.({ 
-      type: 'USE_REST_ACTIVITY', 
-      payload: { characterId: character?.id, activity: 'walk' } 
-    });
-  }, [currentEncounter, character, applyEffects, dispatch]);
+  }, [currentEncounter, isRolling, rollEncounterCheck, applyEffects, dispatch, character]);
   
   // Handle choice selection
   const handleChoice = useCallback((choice) => {
@@ -499,24 +689,27 @@ const WalkTheGroundsPanel = ({
     
     // Handle choice with skill check
     if (choice.skillCheck) {
-      const roll = rollD20();
-      const modifier = getSkillModifier(character, choice.skillCheck.skill);
-      const total = roll + modifier;
-      const success = total >= choice.skillCheck.dc;
-      
-      const effectData = success ? choice.successEffect : choice.failureEffect;
-      const processedEffects = effectData ? applyEffects([effectData]) : [];
-      
-      setEncounterResult({
-        roll,
-        modifier,
-        total,
-        dc: choice.skillCheck.dc,
-        skill: choice.skillCheck.skill,
-        outcome: success ? 'success' : 'failure',
-        message: effectData?.description || (success ? 'Success!' : 'Failed...'),
-        effects: processedEffects
+      const normalizedCheck = {
+        ...choice.skillCheck,
+        skills: choice.skillCheck.skills || [choice.skillCheck.skill]
+      };
+      const skill = choice.skillCheck.skill || normalizedCheck.skills[0];
+      rollEncounterCheck(normalizedCheck, skill, (checkResult) => {
+        const success = checkResult.outcome === 'success' || checkResult.outcome === 'criticalSuccess';
+        const effectData = success ? choice.successEffect : choice.failureEffect;
+        const processedEffects = effectData ? applyEffects([effectData]) : [];
+        setEncounterResult({
+          ...checkResult,
+          message: effectData?.description || (success ? 'Success!' : 'Failed...'),
+          effects: processedEffects
+        });
+        setPhase('result');
+        dispatch?.({
+          type: 'USE_REST_ACTIVITY',
+          payload: { characterId: character?.id, activity: 'walk' }
+        });
       });
+      return;
     } else {
       // Direct effect
       let effectsToApply = [];
@@ -555,7 +748,7 @@ const WalkTheGroundsPanel = ({
       type: 'USE_REST_ACTIVITY', 
       payload: { characterId: character?.id, activity: 'walk' } 
     });
-  }, [character, applyEffects, dispatch]);
+  }, [character, applyEffects, dispatch, rollEncounterCheck]);
   
   // Handle continue (for encounters without interaction)
   const handleContinue = useCallback(() => {
@@ -599,10 +792,23 @@ const WalkTheGroundsPanel = ({
       title="🚶 Walk the Grounds"
       corner={corner}
       onClose={onClose}
-      width={450}
-      uiScale={uiScale}
+      uiScale={1}
+      followHudScale={false}
+      anchorRef={hudRef}
+      matchAnchorSize
+      className="rest-activity-hud-popup"
+      popupId={`walk-grounds-${character?.id || corner}`}
     >
       <div className="walk-grounds-panel">
+        {pendingLocation && (
+          <RestTimeConfirmation
+            activity={`Explore ${pendingLocation.name}`}
+            cost={1}
+            available={availableTime}
+            onConfirm={confirmLocation}
+            onCancel={() => setPendingLocation(null)}
+          />
+        )}
         {/* Already Walked Message */}
         {hasWalked && phase === 'location' && (
           <div className="already-walked">
@@ -616,8 +822,8 @@ const WalkTheGroundsPanel = ({
           <>
             <div className="walk-header">
               <p className="walk-intro">
-                Choose an area of the arena to explore. You may encounter interesting 
-                situations, helpful NPCs, or dangerous challenges.
+                Browse the locations freely. Choosing one to explore costs ● 1 time and may
+                reveal helpful NPCs, opportunities, or dangerous challenges.
               </p>
               <div className="walk-info">
                 <span className="character-class">
@@ -631,7 +837,7 @@ const WalkTheGroundsPanel = ({
                 <LocationCard
                   key={location.id}
                   location={location}
-                  onSelect={handleSelectLocation}
+                  onSelect={setPendingLocation}
                   disabled={hasWalked}
                 />
               ))}
@@ -656,6 +862,7 @@ const WalkTheGroundsPanel = ({
               onSkillSelect={handleSkillCheck}
               onChoice={handleChoice}
               onContinue={handleContinue}
+              isRolling={isRolling}
             />
           </div>
         )}

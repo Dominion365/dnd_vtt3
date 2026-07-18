@@ -7,7 +7,7 @@
   bottom: 20px;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 1000;
+  z-index: 9500;
   
   background: linear-gradient(135deg, rgba(26, 26, 46, 0.95) 0%, rgba(22, 33, 62, 0.95) 100%);
   border: 2px solid rgba(74, 144, 226, 0.6);
@@ -24,6 +24,47 @@
   animation: slideUpFadeIn 0.3s ease-out;
 }
 
+.spell-targeting-prompt.hud-positioned {
+  left: auto;
+  right: auto;
+  bottom: auto;
+  top: auto;
+  transform: none;
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+}
+
+.spell-targeting-prompt.bottomLeft {
+  left: 420px;
+  bottom: 20px;
+}
+
+.spell-targeting-prompt.bottomRight {
+  right: 420px;
+  bottom: 20px;
+}
+
+.spell-targeting-prompt.topLeft {
+  left: 420px;
+  top: 20px;
+}
+
+.spell-targeting-prompt.topRight {
+  right: 420px;
+  top: 20px;
+}
+
+.spell-targeting-prompt.rotated {
+  transform: rotate(180deg);
+  transform-origin: center;
+  animation: topSideSpellTargetingFadeIn 0.3s ease-out;
+}
+
+.spell-targeting-prompt.rotated .spell-cancel-btn,
+.spell-targeting-prompt.rotated .spell-school-icon {
+  transform: rotate(180deg);
+}
+
 @keyframes slideUpFadeIn {
   from {
     opacity: 0;
@@ -32,6 +73,17 @@
   to {
     opacity: 1;
     transform: translateX(-50%) translateY(0);
+  }
+}
+
+@keyframes topSideSpellTargetingFadeIn {
+  from {
+    opacity: 0;
+    transform: rotate(180deg) translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(180deg) translateY(0);
   }
 }
 
@@ -262,7 +314,31 @@
 }
 
 .target-type-icon {
-  font-size: 14px;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 50%;
+  font-size: 12px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.target-token-image {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.target-token-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .target-type-icon.player {
@@ -363,24 +439,23 @@
 }
 
 .target-item.warning {
-  animation: warningPulse 1s ease-in-out infinite;
-}
-
-@keyframes warningPulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 200, 0, 0); }
-  50% { box-shadow: 0 0 8px 2px rgba(255, 200, 0, 0.3); }
+  box-shadow: none;
 }
 
 .wrong-target-badge {
-  font-size: 12px;
-  margin-left: 4px;
-  animation: shake 0.5s ease-in-out infinite;
-}
-
-@keyframes shake {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-2px); }
-  75% { transform: translateX(2px); }
+  width: 12px;
+  height: 12px;
+  flex: 0 0 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 2px;
+  border-radius: 50%;
+  background: #d6a441;
+  color: #21170a;
+  font-size: 8px;
+  font-weight: 800;
+  line-height: 1;
 }
 
 /* ========================================================================
@@ -484,12 +559,14 @@
    ======================================================================== */
 
 .wrong-target-warning {
-  padding: 8px 12px;
-  margin-top: 8px;
+  align-self: center;
+  padding: 3px 7px;
+  margin: 3px 8px 0;
   background: rgba(255, 200, 0, 0.15);
   border: 1px solid rgba(255, 200, 0, 0.4);
-  border-radius: 6px;
-  font-size: 11px;
+  border-radius: 3px;
+  font-size: 9px;
+  line-height: 1.2;
   color: #ffc800;
   text-align: center;
 }
@@ -601,11 +678,212 @@
   border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
+/* Player-HUD targeting panel: compact, anchored, and independently scrollable. */
+.spell-targeting-prompt.hud-positioned {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 0;
+}
+
+.spell-targeting-prompt.hud-positioned .spell-targeting-header {
+  flex: 0 0 auto;
+  gap: 6px;
+  padding: 6px 8px;
+}
+
+.spell-targeting-prompt.hud-positioned .spell-school-icon {
+  font-size: 17px;
+}
+
+.spell-targeting-prompt.hud-positioned .spell-targeting-title .spell-name {
+  font-size: 12px;
+}
+
+.spell-targeting-prompt.hud-positioned .spell-targeting-title .spell-level {
+  font-size: 8px;
+  margin-top: 1px;
+}
+
+.spell-targeting-prompt.hud-positioned .spell-cancel-btn {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  font-size: 11px;
+}
+
+.spell-targeting-prompt.hud-positioned .spell-targeting-content {
+  flex: 0 0 auto;
+  padding: 5px 8px;
+}
+
+.spell-targeting-prompt.hud-positioned .spell-info-row {
+  padding: 1px 0;
+}
+
+.spell-targeting-prompt.hud-positioned .spell-info-label,
+.spell-targeting-prompt.hud-positioned .targeting-rules .spell-info-value {
+  font-size: 8px;
+}
+
+.spell-targeting-prompt.hud-positioned .spell-info-value {
+  font-size: 9px;
+}
+
+.spell-targeting-prompt.hud-positioned .multi-target-counter {
+  flex: 0 0 auto;
+  gap: 4px;
+  margin: 2px 6px;
+  padding: 4px 6px;
+}
+
+.spell-targeting-prompt.hud-positioned .counter-label {
+  font-size: 8px;
+}
+
+.spell-targeting-prompt.hud-positioned .counter-value {
+  font-size: 11px;
+}
+
+.spell-targeting-prompt.hud-positioned .target-selection-list {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  margin: 2px 6px 0;
+  padding-top: 4px;
+}
+
+.spell-targeting-prompt.hud-positioned .target-list-header {
+  flex: 0 0 auto;
+  margin-bottom: 4px;
+}
+
+.spell-targeting-prompt.hud-positioned .target-list-title,
+.spell-targeting-prompt.hud-positioned .spell-intent-badge {
+  font-size: 8px;
+}
+
+.spell-targeting-prompt.hud-positioned .target-list-items {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  gap: 3px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(155, 89, 182, 0.4) rgba(255, 255, 255, 0.05);
+}
+
+.spell-targeting-prompt.hud-positioned .target-list-items::-webkit-scrollbar {
+  width: 6px;
+}
+
+.spell-targeting-prompt.hud-positioned .target-list-items::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 3px;
+}
+
+.spell-targeting-prompt.hud-positioned .target-list-items::-webkit-scrollbar-thumb {
+  background: rgba(155, 89, 182, 0.4);
+  border-radius: 3px;
+}
+
+.spell-targeting-prompt.hud-positioned .target-list-items::-webkit-scrollbar-thumb:hover {
+  background: rgba(155, 89, 182, 0.6);
+}
+
+.spell-targeting-prompt.hud-positioned .target-item {
+  gap: 4px;
+  padding: 4px 5px;
+  border-radius: 4px;
+}
+
+.spell-targeting-prompt.hud-positioned .target-info {
+  min-width: 0;
+  gap: 3px;
+}
+
+.spell-targeting-prompt.hud-positioned .target-checkbox,
+.spell-targeting-prompt.hud-positioned .target-type-icon {
+  font-size: 10px;
+}
+
+.spell-targeting-prompt.hud-positioned .target-type-icon {
+  width: 16px;
+  height: 16px;
+  flex-basis: 16px;
+}
+
+.spell-targeting-prompt.hud-positioned .target-name {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.spell-targeting-prompt.hud-positioned .target-stats {
+  flex: 0 0 auto;
+  gap: 4px;
+  font-size: 8px;
+}
+
+.spell-targeting-prompt.hud-positioned .spell-targeting-footer {
+  flex: 0 0 auto;
+  gap: 5px;
+  margin-top: 3px;
+  padding: 5px 8px;
+}
+
+.spell-targeting-prompt.hud-positioned .spell-instruction {
+  font-size: 7px;
+  line-height: 1.2;
+}
+
+.spell-targeting-prompt.hud-positioned .spell-footer-buttons {
+  gap: 4px;
+}
+
+.spell-targeting-prompt.hud-positioned .spell-cancel-btn-footer,
+.spell-targeting-prompt.hud-positioned .spell-cast-btn {
+  padding: 4px 7px;
+  font-size: 8px;
+}
+
+@media (max-width: 1200px) {
+  .spell-targeting-prompt.bottomLeft,
+  .spell-targeting-prompt.topLeft {
+    left: 350px;
+  }
+
+  .spell-targeting-prompt.bottomRight,
+  .spell-targeting-prompt.topRight {
+    right: 350px;
+  }
+}
+
 /* Responsive - ensure it doesn't get too wide on mobile */
 @media (max-width: 480px) {
   .spell-targeting-prompt {
     min-width: 260px;
     max-width: calc(100vw - 40px);
+    bottom: 10px;
+  }
+
+  .spell-targeting-prompt.hud-positioned {
+    left: 20px !important;
+    right: auto !important;
+    max-height: calc(100vh - 20px);
+  }
+
+  .spell-targeting-prompt.topLeft,
+  .spell-targeting-prompt.topRight {
+    top: 10px;
+  }
+
+  .spell-targeting-prompt.bottomLeft,
+  .spell-targeting-prompt.bottomRight {
     bottom: 10px;
   }
   

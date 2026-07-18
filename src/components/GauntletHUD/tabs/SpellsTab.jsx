@@ -15,9 +15,8 @@ import { EQUIPMENT_SLOTS, getSchoolIcon, getCantripDamageScaling } from '../hudC
 
 // Spell Info Popup Component - Opens as a floating popup, not dimming the HUD
 // Uses portal to render outside HUD for proper positioning
-const SpellInfoPopup = ({ spell, character, corner, isRotated, onClose, onCast }) => {
+const SpellInfoPopup = ({ spell, character, corner, isRotated, anchorRef, onClose, onCast }) => {
   const [selectedSlotLevel, setSelectedSlotLevel] = useState(spell.level || 1);
-  const popupRef = useRef(null);
   const spellcasting = character?.spellcasting || {};
   const slots = spellcasting.spellSlots || {};
 
@@ -99,19 +98,24 @@ const SpellInfoPopup = ({ spell, character, corner, isRotated, onClose, onCast }
   };
   
   // Check if can cast
-  const canCast = isCantrip || getSlotInfo(selectedSlotLevel).remaining > 0;
-  
-  // Handle click outside to close - but don't dim
-  const handleBackdropClick = (e) => {
-    if (popupRef.current && !popupRef.current.contains(e.target)) {
-      onClose();
-    }
-  };
-  
-  // Prevent propagation to avoid closing when clicking inside popup
-  const handlePopupClick = (e) => {
-    e.stopPropagation();
-  };
+  const scriptoriumUses = spell._scriptoriumUsesRemaining || 0;
+  const hasScriptoriumCast = spell._castFromScriptorium === true && scriptoriumUses > 0;
+  const canCast = isCantrip || (spell._castFromScriptorium === true
+    ? hasScriptoriumCast
+    : getSlotInfo(selectedSlotLevel).remaining > 0);
+
+  const hudRect = anchorRef?.current?.getBoundingClientRect();
+  const popupStyle = hudRect ? {
+    width: `${hudRect.width}px`,
+    maxWidth: `${hudRect.width}px`,
+    maxHeight: `${hudRect.height}px`,
+    ...(isLeftHud
+      ? { left: `${hudRect.right + 10}px`, right: 'auto' }
+      : { right: `${window.innerWidth - hudRect.left + 10}px`, left: 'auto' }),
+    ...(corner === 'topLeft' || corner === 'topRight'
+      ? { top: `${hudRect.top}px`, bottom: 'auto' }
+      : { bottom: `${window.innerHeight - hudRect.bottom}px`, top: 'auto' })
+  } : undefined;
   
   const positionClasses = [
     'spell-info-popup', corner,
@@ -120,18 +124,12 @@ const SpellInfoPopup = ({ spell, character, corner, isRotated, onClose, onCast }
   ].filter(Boolean).join(' ');
   
   // Use portal to render outside the HUD's overflow container
-  // Transparent backdrop allows HUD to remain visible and usable
+  // The backdrop is pointer-transparent so every HUD remains independently usable.
   return createPortal(
-    <div 
-      className="spell-info-backdrop"
-      onClick={handleBackdropClick}
-      onTouchEnd={handleBackdropClick}
-    >
+    <div className="spell-info-backdrop">
       <div 
-        ref={popupRef}
         className={positionClasses}
-        onClick={handlePopupClick}
-        onTouchEnd={handlePopupClick}
+        style={popupStyle}
       >
         {/* Header */}
         <div className="spell-info-header">
@@ -256,7 +254,11 @@ const SpellInfoPopup = ({ spell, character, corner, isRotated, onClose, onCast }
             onClick={handleCast}
             disabled={!canCast}
           >
-            {isCantrip ? '✨ Cast Cantrip' : `✨ Cast at Level ${selectedSlotLevel}`}
+            {isCantrip
+              ? 'Cast Cantrip'
+              : hasScriptoriumCast
+                ? 'Cast with Scriptorium'
+                : `Cast at Level ${selectedSlotLevel}`}
           </button>
         </div>
       </div>
@@ -266,12 +268,10 @@ const SpellInfoPopup = ({ spell, character, corner, isRotated, onClose, onCast }
 };
 
 // Spells Tab Component
-const SpellsTab = ({ character, onOpenSpellPrep, isRestPhase, corner, isRotated }) => {
+const SpellsTab = ({ character, onOpenSpellPrep, isRestPhase, corner, isRotated, hudRef }) => {
   const { dispatch } = useGame();
   const [showSpellInfo, setShowSpellInfo] = useState(null);
   const [showCompendiumPopup, setShowCompendiumPopup] = useState(null);
-  const longPressTimerRef = useRef(null);
-  const isLongPressRef = useRef(false);
   
   if (!character) {
     return <div className="chat-message system">Assign a character to view spells.</div>;
@@ -346,59 +346,13 @@ const SpellsTab = ({ character, onOpenSpellPrep, isRestPhase, corner, isRotated 
     }
   };
   
-  // Long-press handlers for Info button
-  const handleInfoMouseDown = (spell, e) => {
-    e.preventDefault();
-    isLongPressRef.current = false;
-    longPressTimerRef.current = setTimeout(() => {
-      isLongPressRef.current = true;
-      setShowCompendiumPopup(spell);
-    }, 500);
-  };
-  
-  const handleInfoMouseUp = (spell, e) => {
-    e.preventDefault();
-    if (longPressTimerRef.current) {
-      clearTimeout(longPressTimerRef.current);
-      longPressTimerRef.current = null;
-    }
-    if (!isLongPressRef.current) {
-      setShowSpellInfo(spell);
-    }
-    isLongPressRef.current = false;
-  };
-  
-  const handleInfoMouseLeave = () => {
-    if (longPressTimerRef.current) {
-      clearTimeout(longPressTimerRef.current);
-      longPressTimerRef.current = null;
-    }
-  };
-  
-  const handleInfoTouchStart = (spell) => {
-    isLongPressRef.current = false;
-    longPressTimerRef.current = setTimeout(() => {
-      isLongPressRef.current = true;
-      setShowCompendiumPopup(spell);
-    }, 500);
-  };
-  
-  const handleInfoTouchEnd = (spell, e) => {
-    if (longPressTimerRef.current) {
-      clearTimeout(longPressTimerRef.current);
-      longPressTimerRef.current = null;
-    }
-    if (!isLongPressRef.current) {
-      e.preventDefault();
-      setShowSpellInfo(spell);
-    }
-    isLongPressRef.current = false;
-  };
-  
   // Check if spell can be cast
   const canCastSpellCheck = (spell) => {
     const level = spell.level || 0;
     if (level === 0) return true; // Cantrips always available
+    if (spell._castFromScriptorium === true) {
+      return (spell._scriptoriumUsesRemaining || 0) > 0;
+    }
     
     // Check if there's an available slot at this level or higher
     for (let l = level; l <= 9; l++) {
@@ -452,7 +406,7 @@ const SpellsTab = ({ character, onOpenSpellPrep, isRestPhase, corner, isRotated 
       )}
       
       {/* Spells List */}
-      <div className="spells-list-section">
+      <div className="spells-list-section" data-tutorial-id="spells-list">
         {Object.entries(spellsByLevel)
           .sort(([a], [b]) => parseInt(a) - parseInt(b))
           .map(([level, spells]) => {
@@ -496,6 +450,7 @@ const SpellsTab = ({ character, onOpenSpellPrep, isRestPhase, corner, isRotated 
                         </div>
                         <div className="spell-meta">
                           {spell.school} • {spell.time?.[0]?.number || 1} {spell.time?.[0]?.unit || 'action'}
+                          {spell._castFromScriptorium === true && ` • Scriptorium ${spell._scriptoriumUsesRemaining || 0}/1`}
                         </div>
                       </div>
                       <div className="spell-actions">
@@ -509,12 +464,8 @@ const SpellsTab = ({ character, onOpenSpellPrep, isRestPhase, corner, isRotated 
                         </button>
                         <button 
                           className="spell-action-btn info"
-                          onMouseDown={(e) => handleInfoMouseDown(spell, e)}
-                          onMouseUp={(e) => handleInfoMouseUp(spell, e)}
-                          onMouseLeave={handleInfoMouseLeave}
-                          onTouchStart={() => handleInfoTouchStart(spell)}
-                          onTouchEnd={(e) => handleInfoTouchEnd(spell, e)}
-                          title="Tap for quick info, hold for full compendium"
+                          onClick={() => setShowCompendiumPopup(spell)}
+                          title="Open spell compendium"
                         >
                           ℹ️
                         </button>
@@ -534,12 +485,13 @@ const SpellsTab = ({ character, onOpenSpellPrep, isRestPhase, corner, isRotated 
           character={character}
           corner={corner}
           isRotated={isRotated}
+          anchorRef={hudRef}
           onClose={() => setShowSpellInfo(null)}
           onCast={handleCastSpell}
         />
       )}
       
-      {/* Spell Compendium Window (long-press) - Uses existing compendium component */}
+      {/* Spell Compendium Window - Uses existing compendium component */}
       {showCompendiumPopup && (
         <CompendiumItemWindow
           item={showCompendiumPopup}
@@ -548,6 +500,8 @@ const SpellsTab = ({ character, onOpenSpellPrep, isRestPhase, corner, isRotated 
           compact={true}
           hudCorner={corner}
           rotated={isRotated}
+          anchorRef={hudRef}
+          matchAnchorSize={true}
         />
       )}
     </div>
@@ -555,8 +509,9 @@ const SpellsTab = ({ character, onOpenSpellPrep, isRestPhase, corner, isRotated 
 };
 
 // Equipment Tab Component
-export const EquipmentTab = ({ character, onOpenManagement, crowdFavor = 0, gauntletMode = false, corner = 'bottomLeft', isRotated = false }) => {
+export const EquipmentTab = ({ character, onOpenManagement, crowdFavor = 0, crowdFavorState = null, nextFightHeatBonuses = [], gauntletMode = false, secretGoal = null, corner = 'bottomLeft', isRotated = false }) => {
   const [showItemDescription, setShowItemDescription] = useState(null);
+  const [showHeatDetails, setShowHeatDetails] = useState(false);
   const longPressTimerRef = useRef(null);
   const isLongPressRef = useRef(false);
   
@@ -611,21 +566,88 @@ export const EquipmentTab = ({ character, onOpenManagement, crowdFavor = 0, gaun
   }
   
   const equipped = character.equipment || character.inventory?.equipped || {};
+  const startingHeat = crowdFavorState?.starting ?? crowdFavor;
+  const startingModifiers = crowdFavorState?.startingBreakdown?.modifiers || [];
+  const lastHeatChange = [...(crowdFavorState?.history || [])]
+    .reverse()
+    .find(entry => entry.source !== 'initialization' && Number(entry.change) !== 0);
   
   return (
     <div className="equipment-tab-content">
+      {gauntletMode && secretGoal && (
+        <div className="secret-goal-widget">
+          <div className="secret-goal-title">🎯 Secret Goal</div>
+          <div className="secret-goal-text">{secretGoal.text}</div>
+          <div className={`secret-goal-status ${secretGoal.completed ? 'completed' : ''}`}>
+            {secretGoal.completed ? '✓ Completed!' : 'In Progress'}
+          </div>
+        </div>
+      )}
+
       {/* Compact Crowd Favor Widget - Gauntlet Mode Only */}
       {gauntletMode && (
-        <div className="crowd-favor-compact">
-          <span className="crowd-favor-icon">🏟️</span>
-          <div className="crowd-favor-bar-compact">
-            <div 
-              className="crowd-favor-fill-compact"
-              style={{ width: `${Math.min(100, crowdFavor)}%` }}
-            />
-          </div>
-          <span className="crowd-favor-value-compact">{crowdFavor}</span>
-        </div>
+        <>
+          <button
+            type="button"
+            className={`crowd-favor-compact heat-details-toggle ${showHeatDetails ? 'expanded' : ''}`}
+            onClick={() => setShowHeatDetails(value => !value)}
+            aria-expanded={showHeatDetails}
+            title="Show Heat details"
+          >
+            <span className="crowd-favor-icon">🏟️</span>
+            <div className="crowd-favor-bar-compact">
+              <div
+                className="crowd-favor-fill-compact"
+                style={{ width: `${Math.min(100, crowdFavor)}%` }}
+              />
+            </div>
+            <span className="crowd-favor-value-compact">{crowdFavor}</span>
+            <span className="heat-details-chevron" aria-hidden="true">▾</span>
+          </button>
+
+          {showHeatDetails && (
+            <div className="heat-details-panel">
+              <div className="heat-details-heading">
+                <span>Starting Heat</span>
+                <strong>{startingHeat}</strong>
+              </div>
+              <div className="heat-modifier-list">
+                {startingModifiers.map((modifier, index) => (
+                  <div className="heat-modifier-row" key={`${modifier.label}-${index}`}>
+                    <span>{modifier.label}</span>
+                    <strong className={modifier.amount >= 0 ? 'gain' : 'loss'}>
+                      {modifier.amount >= 0 ? '+' : ''}{modifier.amount}
+                    </strong>
+                  </div>
+                ))}
+              </div>
+              {nextFightHeatBonuses.length > 0 && (
+                <div className="heat-upcoming-bonuses">
+                  <span className="heat-upcoming-heading">Next fight</span>
+                  {nextFightHeatBonuses.map((bonus, index) => (
+                    <div className="heat-modifier-row" key={`${bonus.id || bonus.label}-${index}`}>
+                      <span>{bonus.label} (one fight)</span>
+                      <strong className={bonus.amount >= 0 ? 'gain' : 'loss'}>
+                        {bonus.amount >= 0 ? '+' : ''}{bonus.amount}
+                      </strong>
+                    </div>
+                  ))}
+                </div>
+              )}
+              <div className={`heat-last-change ${lastHeatChange?.change > 0 ? 'gain' : lastHeatChange?.change < 0 ? 'loss' : ''}`}>
+                <span className="heat-last-change-label">Latest change</span>
+                {lastHeatChange ? (
+                  <span>
+                    <strong>{lastHeatChange.change > 0 ? '+' : ''}{lastHeatChange.change}</strong>
+                    {' — '}{lastHeatChange.reason}
+                  </span>
+                ) : (
+                  <span>No gains or losses yet.</span>
+                )}
+              </div>
+            </div>
+          )}
+        </>
       )}
       
       {/* Manage Equipment Button */}
@@ -640,7 +662,7 @@ export const EquipmentTab = ({ character, onOpenManagement, crowdFavor = 0, gaun
         </button>
       </div>
       
-      <div className="equipment-grid">
+      <div className="equipment-grid" data-tutorial-id="equipment-grid">
         {EQUIPMENT_SLOTS.map(({ key, label, icon }) => {
           const item = equipped[key];
           const isEmpty = !item;

@@ -25,7 +25,7 @@
   
   /* Compact base size */
   max-width: 280px;
-  font-size: 0.85rem;
+  font-size: calc(0.85rem * var(--hud-font-scale, 1));
   
   /* Improve rendering quality */
   will-change: transform, opacity;
@@ -33,6 +33,11 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   transform-style: preserve-3d;
+}
+
+.action-result-popup:has(.action-result-target-list) {
+  width: min(380px, calc(100vw - 24px));
+  max-width: 380px;
 }
 
 /* Horizontal positioning variants */
@@ -162,7 +167,7 @@
 }
 
 .action-result-actor-name {
-  font-size: 1rem;
+  font-size: calc(1rem * var(--hud-font-scale, 1));
   font-weight: bold;
   color: #ffd700;
   text-shadow: 0 0 8px rgba(255, 215, 0, 0.5);
@@ -179,11 +184,11 @@
 }
 
 .action-result-action-icon {
-  font-size: 1rem;
+  font-size: calc(1rem * var(--hud-font-scale, 1));
 }
 
 .action-result-action-name {
-  font-size: 0.9rem;
+  font-size: calc(0.9rem * var(--hud-font-scale, 1));
   font-weight: 600;
   color: rgba(255, 255, 255, 0.95);
 }
@@ -196,15 +201,128 @@
 }
 
 .action-result-arrow {
-  font-size: 1rem;
+  font-size: calc(1rem * var(--hud-font-scale, 1));
   color: rgba(255, 255, 255, 0.6);
   margin: 0 4px;
 }
 
 .action-result-target-name {
-  font-size: 0.85rem;
+  font-size: calc(0.85rem * var(--hud-font-scale, 1));
   font-weight: 500;
   color: rgba(255, 255, 255, 0.9);
+}
+
+.action-result-target-list {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 240px;
+  overflow-y: auto;
+  pointer-events: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(214, 164, 65, 0.72) rgba(0, 0, 0, 0.25);
+}
+
+.action-result-target-list::-webkit-scrollbar {
+  width: 5px;
+}
+
+.action-result-target-list::-webkit-scrollbar-thumb {
+  background: rgba(214, 164, 65, 0.72);
+  border-radius: 2px;
+}
+
+.action-result-target-row {
+  display: grid;
+  grid-template-columns: minmax(92px, 0.8fr) minmax(150px, 1.2fr);
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 4px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.26);
+}
+
+.action-result-target-row.hit {
+  border-left: 3px solid #b95643;
+}
+
+.action-result-target-row.miss {
+  border-left: 3px solid #777;
+  opacity: 0.78;
+}
+
+.action-result-target-row.friendly-fire {
+  border-color: rgba(214, 164, 65, 0.65);
+}
+
+.target-result-identity,
+.target-result-rolls,
+.target-result-damage {
+  display: flex;
+  align-items: center;
+}
+
+.target-result-identity {
+  min-width: 0;
+  gap: 5px;
+}
+
+.target-result-token {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.target-result-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: calc(0.72rem * var(--hud-font-scale, 1));
+  font-weight: 600;
+}
+
+.target-result-ally {
+  padding: 1px 3px;
+  border-radius: 2px;
+  background: rgba(214, 164, 65, 0.25);
+  color: #e1bd6c;
+  font-size: calc(0.5rem * var(--hud-font-scale, 1));
+  font-weight: 700;
+}
+
+.target-result-rolls {
+  justify-content: space-between;
+  gap: 7px;
+  font-size: calc(0.67rem * var(--hud-font-scale, 1));
+}
+
+.target-result-outcome,
+.target-result-attack {
+  color: rgba(255, 255, 255, 0.68);
+  white-space: nowrap;
+}
+
+.target-result-damage {
+  justify-content: flex-end;
+  gap: 3px;
+  color: rgba(255, 255, 255, 0.72);
+  white-space: nowrap;
+}
+
+.target-result-damage strong {
+  color: #ff7564;
+  font-size: calc(0.82rem * var(--hud-font-scale, 1));
+}
+
+.target-result-faces {
+  color: #e7c86e;
 }
 
 /* Friendly fire warning */
@@ -218,7 +336,7 @@
 .friendly-fire-warning {
   color: #ffa500;
   font-weight: bold;
-  font-size: 0.9rem;
+  font-size: calc(0.9rem * var(--hud-font-scale, 1));
   margin-left: 8px;
   animation: warningPulse 0.5s ease-in-out infinite alternate;
 }
@@ -236,7 +354,7 @@
   padding: 6px 12px;
   background: rgba(0, 0, 0, 0.3);
   border-radius: 8px;
-  font-size: 0.95rem;
+  font-size: calc(0.95rem * var(--hud-font-scale, 1));
 }
 
 /* DiceSVG component integration */
@@ -247,7 +365,7 @@
 
 /* Advantage/Disadvantage indicator */
 .roll-adv-indicator {
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   font-weight: bold;
   padding: 2px 6px;
   border-radius: 4px;
@@ -322,7 +440,7 @@
 }
 
 .roll-total {
-  font-size: 1.2rem;
+  font-size: calc(1.2rem * var(--hud-font-scale, 1));
   font-weight: bold;
   color: #ffd700;
   text-shadow: 0 0 8px rgba(255, 215, 0, 0.5);
@@ -341,7 +459,7 @@
   background: linear-gradient(135deg, #ffd700, #ff8c00);
   color: #000;
   font-weight: bold;
-  font-size: 0.9rem;
+  font-size: calc(0.9rem * var(--hud-font-scale, 1));
   padding: 4px 12px;
   border-radius: 4px;
   text-transform: uppercase;
@@ -369,7 +487,7 @@
   background: linear-gradient(135deg, #ff4444, #8b0000);
   color: #fff;
   font-weight: bold;
-  font-size: 0.9rem;
+  font-size: calc(0.9rem * var(--hud-font-scale, 1));
   padding: 4px 12px;
   border-radius: 4px;
   text-transform: uppercase;
@@ -396,20 +514,20 @@
 }
 
 .damage-value {
-  font-size: 1.4rem;
+  font-size: calc(1.4rem * var(--hud-font-scale, 1));
   font-weight: bold;
   color: #ff4444;
   text-shadow: 0 0 8px rgba(255, 0, 0, 0.5);
 }
 
 .damage-type {
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--hud-font-scale, 1));
   color: rgba(255, 255, 255, 0.7);
   text-transform: capitalize;
 }
 
 .damage-miss {
-  font-size: 1.1rem;
+  font-size: calc(1.1rem * var(--hud-font-scale, 1));
   font-weight: bold;
   color: rgba(255, 255, 255, 0.5);
   text-transform: uppercase;
@@ -418,7 +536,7 @@
 
 /* Effect description */
 .action-result-effect {
-  font-size: 1rem;
+  font-size: calc(1rem * var(--hud-font-scale, 1));
   color: rgba(255, 255, 255, 0.8);
   text-align: center;
   font-style: italic;
@@ -469,7 +587,7 @@
   background: linear-gradient(135deg, rgba(76, 175, 80, 0.9), rgba(56, 142, 60, 0.9));
   border: 2px solid rgba(76, 175, 80, 0.6);
   color: #fff;
-  font-size: 1.1rem;
+  font-size: calc(1.1rem * var(--hud-font-scale, 1));
   font-weight: bold;
   padding: 10px 32px;
   border-radius: 8px;
@@ -492,7 +610,7 @@
 
 /* Auto-dismiss countdown display (no button) */
 .action-result-countdown {
-  font-size: 1rem;
+  font-size: calc(1rem * var(--hud-font-scale, 1));
   font-weight: bold;
   color: #ffd700;
   text-shadow: 0 0 8px rgba(255, 215, 0, 0.5);
@@ -531,13 +649,13 @@
 }
 
 .save-label {
-  font-size: 0.9rem;
+  font-size: calc(0.9rem * var(--hud-font-scale, 1));
   font-weight: 600;
   color: rgba(255, 255, 255, 0.9);
 }
 
 .save-dc {
-  font-size: 0.85rem;
+  font-size: calc(0.85rem * var(--hud-font-scale, 1));
   font-weight: bold;
   color: #ffd700;
   background: rgba(0, 0, 0, 0.3);
@@ -571,7 +689,7 @@
 }
 
 .save-result-badge {
-  font-size: 0.9rem;
+  font-size: calc(0.9rem * var(--hud-font-scale, 1));
   font-weight: bold;
   padding: 4px 12px;
   border-radius: 4px;
@@ -608,28 +726,28 @@
   }
   
   .action-result-actor-name {
-    font-size: 1.2rem;
+    font-size: calc(1.2rem * var(--hud-font-scale, 1));
   }
   
   .action-result-action-name {
-    font-size: 1rem;
+    font-size: calc(1rem * var(--hud-font-scale, 1));
   }
   
   .action-result-roll {
-    font-size: 1.1rem;
+    font-size: calc(1.1rem * var(--hud-font-scale, 1));
     padding: 8px 16px;
   }
   
   .roll-total {
-    font-size: 1.4rem;
+    font-size: calc(1.4rem * var(--hud-font-scale, 1));
   }
   
   .damage-value {
-    font-size: 1.6rem;
+    font-size: calc(1.6rem * var(--hud-font-scale, 1));
   }
   
   .action-result-confirm-btn {
     padding: 8px 24px;
-    font-size: 1rem;
+    font-size: calc(1rem * var(--hud-font-scale, 1));
   }
 }

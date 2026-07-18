@@ -6,6 +6,7 @@
 
 import { ACTION_DEFINITIONS, RESOLUTION_STEPS, getActionDefinition } from './ActionDefinitions';
 import { normalizeDamageType, getWeaponDamageType } from '../utils/damageTypeUtils';
+import { getEffectiveArmorClass } from '../utils/combatStats';
 import {
   createSkillCheckRequest,
   createAttackRollRequest,
@@ -439,7 +440,7 @@ export class ActionExecutionSystem {
     context.state = ACTION_STATES.AWAITING_ACTOR_ROLL;
 
     // Get target AC
-    const targetAC = target.ac || target.armorClass || 10;
+    const targetAC = getEffectiveArmorClass(target, this.gameState);
 
     // Check for advantage from invisible condition
     const hasInvisible = actor.conditions?.includes('invisible');

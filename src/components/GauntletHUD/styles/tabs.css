@@ -25,7 +25,7 @@
   align-items: center;
   justify-content: center;
   gap: 2px;
-  font-size: 16px;
+  font-size: calc(16px * var(--hud-font-scale, 1));
   transition: all 0.2s ease;
 }
 
@@ -41,7 +41,7 @@
 }
 
 .hud-tab-label {
-  font-size: 0.55rem;
+  font-size: calc(0.55rem * var(--hud-font-scale, 1));
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
@@ -49,6 +49,7 @@
 /* Content Area */
 .hud-content-area {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
   padding: 12px;
@@ -62,6 +63,18 @@
   user-select: none;
   /* Ensure proper touch behavior */
   position: relative;
+}
+
+/* Chat owns its message scrolling so the nested view cannot grow past the HUD. */
+.hud-content-area.chat-content-active {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.hud-content-area.chat-content-active > .chat-tab-content {
+  flex: 1;
+  min-height: 0;
 }
 
 .hud-content-area::-webkit-scrollbar {

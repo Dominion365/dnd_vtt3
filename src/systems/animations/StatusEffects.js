@@ -1,12 +1,12 @@
 export const renderFloatingText = (ctx, params, progress, gridSize, offsetX, offsetY) => {
     if (progress > 1) return;
 
-    const x = params.x * gridSize + offsetX;
-    const y = params.y * gridSize + offsetY;
+    const x = params.x * gridSize + offsetX + gridSize / 2;
+    const y = params.y * gridSize + offsetY + gridSize / 2;
 
     // Float upward and fade out
-    const riseOffset = params.riseDistance * gridSize * progress;
-    const opacity = 1 - progress;
+    const riseOffset = params.riseDistance * gridSize * Math.min(1, progress / 0.8);
+    const opacity = progress < 0.55 ? 1 : Math.max(0, 1 - (progress - 0.55) / 0.45);
 
     ctx.save();
     ctx.font = 'bold 24px Arial';

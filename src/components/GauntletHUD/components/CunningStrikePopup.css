@@ -23,7 +23,7 @@
   animation: cunningStrikeEnter 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
   
   max-width: 280px;
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--hud-font-scale, 1));
 }
 
 /* Position classes */
@@ -92,11 +92,11 @@
 }
 
 .cunning-strike-icon {
-  font-size: 1.3rem;
+  font-size: calc(1.3rem * var(--hud-font-scale, 1));
 }
 
 .cunning-strike-title {
-  font-size: 1rem;
+  font-size: calc(1rem * var(--hud-font-scale, 1));
   font-weight: bold;
   color: rgba(200, 100, 255, 0.95);
   text-shadow: 0 0 10px rgba(148, 0, 211, 0.6);
@@ -107,7 +107,7 @@
   background: rgba(148, 0, 211, 0.3);
   padding: 3px 8px;
   border-radius: 4px;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
   font-weight: bold;
   color: #e0b0ff;
 }
@@ -127,12 +127,12 @@
 }
 
 .dice-label {
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   color: rgba(255, 255, 255, 0.6);
 }
 
 .dice-available {
-  font-size: 0.9rem;
+  font-size: calc(0.9rem * var(--hud-font-scale, 1));
   font-weight: bold;
   color: #e0b0ff;
   text-shadow: 0 0 8px rgba(148, 0, 211, 0.5);
@@ -143,13 +143,13 @@
 }
 
 .dice-total {
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--hud-font-scale, 1));
   color: rgba(255, 255, 255, 0.5);
 }
 
 .damage-warning {
   text-align: center;
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   color: #ffa500;
   margin-top: 4px;
 }
@@ -197,7 +197,7 @@
 }
 
 .effect-icon {
-  font-size: 1rem;
+  font-size: calc(1rem * var(--hud-font-scale, 1));
 }
 
 .effect-name {
@@ -210,19 +210,19 @@
   background: rgba(148, 0, 211, 0.3);
   padding: 2px 6px;
   border-radius: 4px;
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   font-weight: bold;
   color: #e0b0ff;
 }
 
 .effect-description {
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   color: rgba(255, 255, 255, 0.7);
   line-height: 1.3;
 }
 
 .effect-save {
-  font-size: 0.65rem;
+  font-size: calc(0.65rem * var(--hud-font-scale, 1));
   color: rgba(255, 215, 0, 0.8);
   margin-top: 4px;
   font-style: italic;
@@ -235,7 +235,7 @@
 }
 
 .cunning-strike-timer .timer-value {
-  font-size: 0.9rem;
+  font-size: calc(0.9rem * var(--hud-font-scale, 1));
   font-weight: bold;
   color: rgba(200, 100, 255, 0.9);
   text-shadow: 0 0 8px rgba(148, 0, 211, 0.5);
@@ -268,7 +268,7 @@
   padding: 8px 12px;
   border: none;
   border-radius: 6px;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
   font-weight: 600;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -323,7 +323,7 @@
 @media (pointer: coarse) {
   .cunning-strike-btn {
     padding: 10px 14px;
-    font-size: 0.8rem;
+    font-size: calc(0.8rem * var(--hud-font-scale, 1));
   }
   
   .effect-option {

@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Stronghold Upgrade Asset Viewer</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #111418;
+      --panel: #191d22;
+      --panel-2: #20262c;
+      --line: rgba(255, 255, 255, 0.12);
+      --text: #f0e6d1;
+      --muted: #b5b0a4;
+      --gold: #d3aa55;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(94, 132, 141, 0.18), transparent 34rem),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(17, 20, 24, 0.92);
+      backdrop-filter: blur(14px);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1rem;
+      letter-spacing: 0;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    button {
+      min-height: 34px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #222931;
+      color: var(--text);
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.86rem;
+      padding: 6px 10px;
+    }
+
+    button.active {
+      border-color: rgba(211, 170, 85, 0.7);
+      background: rgba(211, 170, 85, 0.18);
+      color: #ffe6b0;
+    }
+
+    main {
+      padding: 18px;
+    }
+
+    .section {
+      display: none;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(25, 29, 34, 0.9);
+      overflow: hidden;
+    }
+
+    .card h2 {
+      margin: 0;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      color: #ffe4aa;
+      font-size: 0.92rem;
+      text-transform: capitalize;
+    }
+
+    .tiers {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0;
+    }
+
+    .asset {
+      min-height: 190px;
+      padding: 10px;
+      border-right: 1px solid var(--line);
+      background:
+        linear-gradient(45deg, #383838 25%, transparent 25%),
+        linear-gradient(-45deg, #383838 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #383838 75%),
+        linear-gradient(-45deg, transparent 75%, #383838 75%),
+        #292929;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+      background-size: 20px 20px;
+    }
+
+    .asset:last-child {
+      border-right: 0;
+    }
+
+    .asset img {
+      display: block;
+      width: 100%;
+      height: 150px;
+      object-fit: contain;
+      filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45));
+    }
+
+    .asset span {
+      display: block;
+      margin-top: 6px;
+      color: #ddd1bd;
+      font-size: 0.78rem;
+      text-align: center;
+    }
+
+    .compare {
+      display: grid;
+      gap: 18px;
+    }
+
+    .stage {
+      position: relative;
+      width: min(100%, 1672px);
+      aspect-ratio: 1672 / 941;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #000;
+    }
+
+    .stage img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .stage .label {
+      position: absolute;
+      left: 12px;
+      top: 12px;
+      z-index: 5;
+      padding: 6px 9px;
+      border: 1px solid rgba(211, 170, 85, 0.45);
+      border-radius: 6px;
+      background: rgba(8, 10, 12, 0.84);
+      color: #ffe4aa;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .solo {
+      display: grid;
+      grid-template-columns: minmax(220px, 320px) 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .list {
+      position: sticky;
+      top: 76px;
+      display: grid;
+      gap: 6px;
+      max-height: calc(100vh - 94px);
+      overflow: auto;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(25, 29, 34, 0.92);
+    }
+
+    .single-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      overflow: hidden;
+    }
+
+    .single-card h2 {
+      margin: 0;
+      padding: 12px;
+      border-bottom: 1px solid var(--line);
+      color: #ffe4aa;
+      font-size: 1rem;
+      text-transform: capitalize;
+    }
+
+    .single-tiers {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .single-tiers .asset {
+      min-height: 520px;
+    }
+
+    .single-tiers .asset img {
+      height: 470px;
+    }
+
+    @media (max-width: 900px) {
+      header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .solo,
+      .single-tiers {
+        grid-template-columns: 1fr;
+      }
+
+      .single-tiers .asset {
+        min-height: 300px;
+      }
+
+      .single-tiers .asset img {
+        height: 260px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Stronghold Upgrade Asset Viewer</h1>
+    <div class="controls">
+      <button class="active" data-view="grid">Grid</button>
+      <button data-view="composite">Cavern</button>
+      <button data-view="single">One Building</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="grid" class="section active">
+      <div class="grid" id="assetGrid"></div>
+    </section>
+
+    <section id="composite" class="section">
+      <div class="compare">
+        <div class="stage">
+          <img src="/assets/campaign/gauntlet/settlement/previews/tier-1-cutouts-v2-recomposited.png?v=integrated-tiers-5" alt="Tier 1 composite" />
+          <span class="label">Tier 1</span>
+        </div>
+        <div class="stage">
+          <img src="/assets/campaign/gauntlet/settlement/previews/tier-2-upgrades-recomposited.png?v=integrated-tiers-5" alt="Tier 2 composite" />
+          <span class="label">Tier 2</span>
+        </div>
+        <div class="stage">
+          <img src="/assets/campaign/gauntlet/settlement/previews/tier-3-upgrades-recomposited.png?v=integrated-tiers-5" alt="Tier 3 composite" />
+          <span class="label">Tier 3</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="single" class="section">
+      <div class="solo">
+        <nav class="list" id="buildingList"></nav>
+        <article class="single-card" id="singleCard"></article>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const buildings = [
+      'shrine_unbroken_oath',
+      'arcanum_library',
+      'apothecary_black_vial',
+      'shady_broker',
+      'pactstone',
+      'hall_of_triumph',
+      'gong_of_cyrelei',
+      'sanctum_shared_fate',
+      'quartermasters_vault',
+      'travelling_bard',
+      'training_ring'
+    ];
+
+    const assetVersion = 'integrated-tiers-5';
+    const titleize = (id) => id.replaceAll('_', ' ');
+    const assetPath = (id, tier) => `/assets/campaign/gauntlet/settlement/overlays/${id}/tier-${tier}-scene-cut-v2.png?v=${assetVersion}`;
+
+    const makeTier = (id, tier) => `
+      <div class="asset">
+        <img src="${assetPath(id, tier)}" alt="${titleize(id)} tier ${tier}" />
+        <span>Tier ${tier}</span>
+      </div>
+    `;
+
+    const renderGrid = () => {
+      document.getElementById('assetGrid').innerHTML = buildings.map((id) => `
+        <article class="card">
+          <h2>${titleize(id)}</h2>
+          <div class="tiers">
+            ${[1, 2, 3].map((tier) => makeTier(id, tier)).join('')}
+          </div>
+        </article>
+      `).join('');
+    };
+
+    const renderSingle = (selectedId) => {
+      document.querySelectorAll('#buildingList button').forEach((button) => {
+        button.classList.toggle('active', button.dataset.id === selectedId);
+      });
+
+      document.getElementById('singleCard').innerHTML = `
+        <h2>${titleize(selectedId)}</h2>
+        <div class="single-tiers">
+          ${[1, 2, 3].map((tier) => makeTier(selectedId, tier)).join('')}
+        </div>
+      `;
+    };
+
+    const renderList = () => {
+      const list = document.getElementById('buildingList');
+      list.innerHTML = buildings.map((id) => `
+        <button data-id="${id}" type="button">${titleize(id)}</button>
+      `).join('');
+      list.addEventListener('click', (event) => {
+        const button = event.target.closest('button[data-id]');
+        if (button) renderSingle(button.dataset.id);
+      });
+      renderSingle(buildings[0]);
+    };
+
+    document.querySelector('.controls').addEventListener('click', (event) => {
+      const button = event.target.closest('button[data-view]');
+      if (!button) return;
+
+      document.querySelectorAll('.controls button').forEach((control) => {
+        control.classList.toggle('active', control === button);
+      });
+      document.querySelectorAll('.section').forEach((section) => {
+        section.classList.toggle('active', section.id === button.dataset.view);
+      });
+    });
+
+    renderGrid();
+    renderList();
+  </script>
+</body>
+</html>

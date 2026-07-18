@@ -5,6 +5,8 @@
  * Players can perform for tips, gamble, gather rumors, or start bar fights.
  */
 
+import { calculateSkillModifier } from '../../../../models/PlayerCharacter';
+
 // ============================================================================
 // TAVERN CONFIGURATION
 // ============================================================================
@@ -384,7 +386,7 @@ export const BAR_FIGHT_OUTCOMES = {
   win: { 
     crowdFavor: 8, 
     title: 'Tavern Champion', 
-    titleDuration: 1,
+    nextFightHeatBonus: true,
     message: "You stand victorious! The crowd roars your name!"
   },
   lose: { 
@@ -498,6 +500,62 @@ export const TAVERN_EVENTS = [
       { text: 'Laugh it off', effect: { type: 'crowdFavor', amount: 1 } },
       { text: 'Start a fight', effect: { type: 'trigger', action: 'bar_fight' } }
     ]
+  },
+  {
+    id: 'arena_page_shortcut', name: "The Arena Page's Shortcut", weight: 9,
+    description: 'A breathless arena page knows a service tunnel that could save you precious time.',
+    choices: [
+      { text: 'Follow the shortcut', effect: { type: 'restTime', amount: 1, reason: 'Arena page shortcut' } },
+      { text: 'Keep to the known halls', effect: { type: 'nothing' } }
+    ]
+  },
+  {
+    id: 'overlong_toast', name: 'The Overlong Toast', weight: 9,
+    description: 'A retired champion corners you with a story that shows no sign of ending.',
+    choices: [
+      { text: 'Slip away politely', effect: { type: 'skill_check', skill: 'deception', dc: 12, success: { restTime: 1, reason: 'Escaped an overlong toast' }, failure: { restTime: -1, reason: 'Trapped in an overlong toast' } } },
+      { text: 'Hear every glorious detail', effect: { type: 'restTime', amount: -1, reason: 'Heard the champion’s full tale' } }
+    ]
+  },
+  {
+    id: 'quiet_physicker', name: "The Physicker's Corner", weight: 8,
+    description: 'A discreet healer offers a tonic that may put some strength back into your evening.',
+    choices: [
+      { text: 'Accept the restorative tonic', effect: { type: 'restTime', amount: 1, reason: 'Restorative tonic' } },
+      { text: 'Save it for someone worse off', effect: { type: 'crowdFavor', amount: 2 } }
+    ]
+  },
+  {
+    id: 'sponsor_errand', name: "A Sponsor's Little Errand", weight: 7,
+    description: 'A well-dressed agent asks you to deliver a sealed message before the bell.',
+    choices: [
+      { text: 'Run the errand', effect: { type: 'restTime', amount: -1, reason: 'Sponsor’s errand' } },
+      { text: 'Refuse without apology', effect: { type: 'crowdFavor', amount: -1 } }
+    ]
+  },
+  {
+    id: 'stolen_schedule', name: 'The Stolen Schedule', weight: 7,
+    description: 'A crumpled staff roster may reveal when the quiet corridors are unguarded.',
+    choices: [
+      { text: 'Decode the roster', effect: { type: 'skill_check', skill: 'investigation', dc: 13, success: { restTime: 1, reason: 'Decoded the arena schedule' }, failure: { restTime: -1, reason: 'Lost time decoding a false schedule' } } },
+      { text: 'Leave it where it lies', effect: { type: 'nothing' } }
+    ]
+  },
+  {
+    id: 'closing_bell', name: 'An Early Closing Bell', weight: 6,
+    description: 'The staff begin shuttering passages early. You can hurry or lose part of the evening.',
+    choices: [
+      { text: 'Race the closing gates', effect: { type: 'skill_check', skill: 'athletics', dc: 11, success: { crowdFavor: 1 }, failure: { restTime: -1, reason: 'Caught behind the closing gates' } } },
+      { text: 'Wait for the next patrol', effect: { type: 'restTime', amount: -1, reason: 'Waited for the next patrol' } }
+    ]
+  },
+  {
+    id: 'stewards_favor', name: "The Night Steward's Favor", weight: 3,
+    description: 'The night steward quietly offers to rearrange two appointments after you helped their staff.',
+    choices: [
+      { text: 'Accept the rearranged schedule', effect: { type: 'restTime', amount: 2, reason: 'Night steward’s favor' } },
+      { text: 'Give the favor to another champion', effect: { type: 'crowdFavor', amount: 3 } }
+    ]
   }
 ];
 
@@ -537,39 +595,7 @@ export const rollD20 = () => Math.floor(Math.random() * 20) + 1;
  * Get skill modifier from character
  */
 export const getSkillModifier = (character, skill) => {
-  // Check for skill proficiency
-  const skills = character?.skills || {};
-  const skillData = skills[skill];
-  
-  if (skillData) {
-    return skillData.bonus || skillData.modifier || 0;
-  }
-  
-  // Fall back to ability score
-  const abilityMap = {
-    performance: 'charisma',
-    persuasion: 'charisma',
-    intimidation: 'charisma',
-    deception: 'charisma',
-    acrobatics: 'dexterity',
-    stealth: 'dexterity',
-    sleightOfHand: 'dexterity',
-    athletics: 'strength',
-    arcana: 'intelligence',
-    investigation: 'intelligence',
-    insight: 'wisdom',
-    perception: 'wisdom',
-    medicine: 'wisdom',
-    religion: 'intelligence',
-    animalHandling: 'wisdom'
-  };
-  
-  const ability = abilityMap[skill] || 'charisma';
-  const abilityScore = character?.abilityScores?.[ability]?.base || 
-                       character?.abilities?.[ability] || 
-                       10;
-  
-  return Math.floor((abilityScore - 10) / 2);
+  return calculateSkillModifier(character, skill);
 };
 
 /**

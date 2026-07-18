@@ -82,7 +82,7 @@
 }
 
 .spell-school-icon {
-  font-size: 28px;
+  font-size: calc(28px * var(--hud-font-scale, 1));
   line-height: 1;
   filter: drop-shadow(0 0 8px rgba(138, 43, 226, 0.6));
 }
@@ -95,7 +95,7 @@
 }
 
 .spell-name {
-  font-size: 18px;
+  font-size: calc(18px * var(--hud-font-scale, 1));
   font-weight: 700;
   color: #fff;
   text-shadow: 0 2px 8px rgba(138, 43, 226, 0.8);
@@ -103,7 +103,7 @@
 }
 
 .spell-level {
-  font-size: 11px;
+  font-size: calc(11px * var(--hud-font-scale, 1));
   color: #b8a8d0;
   text-transform: uppercase;
   letter-spacing: 1px;
@@ -114,7 +114,7 @@
   border: 1px solid rgba(220, 38, 38, 0.4);
   border-radius: 6px;
   color: #fca5a5;
-  font-size: 18px;
+  font-size: calc(18px * var(--hud-font-scale, 1));
   width: 32px;
   height: 32px;
   display: flex;
@@ -148,7 +148,7 @@
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  font-size: 13px;
+  font-size: calc(13px * var(--hud-font-scale, 1));
 }
 
 .spell-info-row.targeting-rules {
@@ -161,7 +161,7 @@
   color: #a78bfa;
   min-width: 70px;
   text-transform: uppercase;
-  font-size: 11px;
+  font-size: calc(11px * var(--hud-font-scale, 1));
   letter-spacing: 0.5px;
 }
 
@@ -183,7 +183,7 @@
   background: rgba(138, 43, 226, 0.2);
   border: 1px solid rgba(138, 43, 226, 0.4);
   border-radius: 4px;
-  font-size: 11px;
+  font-size: calc(11px * var(--hud-font-scale, 1));
   color: #c4b5fd;
   margin-top: 4px;
 }
@@ -201,7 +201,7 @@
 }
 
 .spell-instruction {
-  font-size: 12px;
+  font-size: calc(12px * var(--hud-font-scale, 1));
   color: #a78bfa;
   text-align: center;
   font-style: italic;

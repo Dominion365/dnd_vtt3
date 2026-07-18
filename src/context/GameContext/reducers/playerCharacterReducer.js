@@ -15,6 +15,7 @@ import {
 import { calculateAC } from '../../../models/PlayerCharacter';
 import { getEquipSlotForItem } from '../../../utils/itemUtils';
 import { bonusApplied, bonusError } from '../gameState';
+import { getSpellScribingCost, normalizeSpellScrollLevel } from '../../../utils/spellScrollRules';
 
 /**
  * Player Character action types handled by this reducer:
@@ -1194,6 +1195,105 @@ export const playerCharacterReducer = (state, action) => {
         playerCharacters: pcsAfterAddItem
       };
 
+    case 'CONSUME_INVENTORY_ITEM': {
+      const { characterId, itemId } = action.payload;
+      const consumeItem = (items = []) => {
+        const item = items.find(entry => entry.id === itemId);
+        if (!item) return items;
+        if ((item.quantity || 1) > 1) {
+          return items.map(entry => entry.id === itemId
+            ? { ...entry, quantity: entry.quantity - 1 }
+            : entry);
+        }
+        return items.filter(entry => entry.id !== itemId);
+      };
+      const updateInventory = (entity) => {
+        if (!entity || entity.id !== characterId) return entity;
+        return {
+          ...entity,
+          inventory: {
+            ...entity.inventory,
+            items: consumeItem(entity.inventory?.items || entity.items || [])
+          },
+          items: consumeItem(entity.items || []),
+          updatedAt: Date.now()
+        };
+      };
+      const playerCharacters = new Map(state.playerCharacters);
+      const playerCharacter = playerCharacters.get(characterId);
+      if (playerCharacter) {
+        playerCharacters.set(characterId, CharacterCalculator.recalculate(updateInventory(playerCharacter)));
+      }
+
+      return {
+        ...state,
+        playerCharacters,
+        characters: (state.characters || []).map(updateInventory),
+        turnOrder: (state.turnOrder || []).map(updateInventory)
+      };
+    }
+
+    case 'ACTIVATE_STRONGHOLD_COMBAT_ABILITY': {
+      const { characterId, ability, mode } = action.payload;
+      const updateCharacter = character => {
+        if (!character || character.id !== characterId || !character.strongholdCombat) return character;
+        const combat = { ...character.strongholdCombat };
+
+        if (ability === 'training') {
+          if ((combat.trainingUses || 0) <= 0) return character;
+          combat.trainingUses -= 1;
+          if (combat.training === 'offense') combat.nextAttackAdvantage = true;
+          if (combat.training === 'defense') combat.nextIncomingDisadvantage = true;
+          if (combat.training === 'mobility') combat.ignoreOpportunityAttacks = true;
+        } else if (ability === 'empowerSpell') {
+          if ((combat.empowerSpellUses || 0) <= 0) return character;
+          combat.empowerSpellUses -= 1;
+          combat.spellEmpowerQueued = mode || 'save-dc';
+        } else if (ability === 'sharedAttackAdvantage' || ability === 'oathReroll' || ability === 'boundReroll') {
+          if (ability === 'boundReroll') {
+            if ((combat.boundHeroRerolls || 0) <= 0) return character;
+            combat.boundHeroRerolls -= 1;
+          }
+          combat.nextAttackAdvantage = true;
+        } else if (ability === 'bardicInspiration') {
+          combat.nextAttackBonusDie = mode || combat.bardicInspirationDie || '1d4';
+        } else if (ability === 'damageReroll') {
+          if ((combat.damageRerolls || 0) <= 0) return character;
+          combat.damageRerolls -= 1;
+          combat.rerollLowDamageDie = true;
+        } else {
+          return character;
+        }
+        return { ...character, strongholdCombat: combat };
+      };
+
+      const updatedPlayers = new Map(state.playerCharacters);
+      const player = updatedPlayers.get(characterId);
+      if (player) updatedPlayers.set(characterId, updateCharacter(player));
+
+      return {
+        ...state,
+        playerCharacters: updatedPlayers,
+        characters: (state.characters || []).map(updateCharacter),
+        turnOrder: (state.turnOrder || []).map(updateCharacter)
+      };
+    }
+
+    case 'CLEAR_STRONGHOLD_COMBAT_FLAG': {
+      const { characterId, flag } = action.payload;
+      const clearFlag = character => character?.id === characterId && character.strongholdCombat
+        ? { ...character, strongholdCombat: { ...character.strongholdCombat, [flag]: false } }
+        : character;
+      const players = new Map(state.playerCharacters);
+      if (players.has(characterId)) players.set(characterId, clearFlag(players.get(characterId)));
+      return {
+        ...state,
+        playerCharacters: players,
+        characters: (state.characters || []).map(clearFlag),
+        turnOrder: (state.turnOrder || []).map(clearFlag)
+      };
+    }
+
     case 'REMOVE_INVENTORY_ITEM':
       const pcsAfterRemoveItem = new Map(state.playerCharacters);
       const pcForRemoveItem = pcsAfterRemoveItem.get(action.payload.characterId);
@@ -1602,7 +1702,9 @@ export const playerCharacterReducer = (state, action) => {
     case 'TRANSCRIBE_SPELL_SCROLL': {
       // Wizard copies a spell scroll to their spellbook
       // This: 1) Deducts gold cost, 2) Adds spell to knownSpells, 3) Removes scroll from inventory
-      const { characterId, scrollItem, spellName, spellLevel, school, cost } = action.payload;
+      const { characterId, scrollItem, spellName, spellLevel, school } = action.payload;
+      const normalizedSpellLevel = normalizeSpellScrollLevel(spellLevel);
+      const cost = getSpellScribingCost(normalizedSpellLevel);
       const pcsAfterTranscribe = new Map(state.playerCharacters);
 
       // Get character from playerCharacters Map
@@ -1643,18 +1745,21 @@ export const playerCharacterReducer = (state, action) => {
       }
 
       // Create the new spell entry for the spellbook
+      const sourceSpell = scrollItem.spellData || scrollItem.spell || {};
       const newSpell = {
+        ...sourceSpell,
         id: `spell-${spellName.toLowerCase().replace(/\s+/g, '-')}-${Date.now()}`,
         name: spellName,
-        level: spellLevel,
-        school: school || scrollItem.school || 'unknown',
+        level: normalizedSpellLevel,
+        school: school || sourceSpell.school || scrollItem.school || 'unknown',
         source: 'Transcribed from scroll',
         // Copy relevant data from scroll if available
-        time: scrollItem.time || [{ number: 1, unit: 'action' }],
-        range: scrollItem.range || { type: 'point', distance: { type: 'feet', amount: 60 } },
-        components: scrollItem.components || { v: true, s: true },
-        duration: scrollItem.duration || [{ type: 'instant' }],
-        entries: scrollItem.entries || scrollItem.effect ? [scrollItem.effect] : [`${spellName} spell effect`],
+        time: sourceSpell.time || scrollItem.time || [{ number: 1, unit: 'action' }],
+        range: sourceSpell.range || scrollItem.range || { type: 'point', distance: { type: 'feet', amount: 60 } },
+        components: sourceSpell.components || scrollItem.components || { v: true, s: true },
+        duration: sourceSpell.duration || scrollItem.duration || [{ type: 'instant' }],
+        entries: sourceSpell.entries || scrollItem.entries ||
+          (scrollItem.effect ? [scrollItem.effect] : [`${spellName} spell effect`]),
         // Mark as from transcription
         transcribed: true,
         transcribedAt: Date.now()
@@ -1716,6 +1821,38 @@ export const playerCharacterReducer = (state, action) => {
         ...state,
         playerCharacters: pcsAfterTranscribe,
         characters: updatedCharacters
+      };
+    }
+
+    case 'CONSUME_SCRIPTORIUM_CAST': {
+      const { characterId, spellId } = action.payload;
+      const consumePreparedCast = entity => {
+        if (!entity || entity.id !== characterId) return entity;
+        const knownSpells = entity.spellcasting?.knownSpells || [];
+        const hasAvailableCast = knownSpells.some(spell => (
+          spell.id === spellId &&
+          spell._castFromScriptorium === true &&
+          (spell._scriptoriumUsesRemaining || 0) > 0
+        ));
+        if (!hasAvailableCast) return entity;
+        return {
+          ...entity,
+          spellcasting: {
+            ...entity.spellcasting,
+            knownSpells: knownSpells.map(spell => spell.id === spellId
+              ? { ...spell, _scriptoriumUsesRemaining: 0 }
+              : spell)
+          }
+        };
+      };
+
+      const players = new Map(state.playerCharacters);
+      if (players.has(characterId)) players.set(characterId, consumePreparedCast(players.get(characterId)));
+      return {
+        ...state,
+        playerCharacters: players,
+        characters: (state.characters || []).map(consumePreparedCast),
+        turnOrder: (state.turnOrder || []).map(consumePreparedCast)
       };
     }
 
@@ -1791,7 +1928,9 @@ export const playerCharacterReducer = (state, action) => {
       if (healingValue) {
         const diceMatch = healingValue.match(/(\d+)d(\d+)(?:\+(\d+))?/i);
         if (diceMatch) {
-          const numDice = parseInt(diceMatch[1]) || 1;
+          const strongholdBonusDice = (pc || charFromState)?.strongholdCombat?.potionBonusDice || 0;
+          const isHealingPotion = /potion/i.test(itemToUse.name || itemToUse.type || '');
+          const numDice = (parseInt(diceMatch[1]) || 1) + (isHealingPotion ? strongholdBonusDice : 0);
           const dieSize = parseInt(diceMatch[2]) || 4;
           const bonus = parseInt(diceMatch[3]) || 0;
 

@@ -32,10 +32,10 @@ import {
   rollTokenReward
 } from '../../../components/Gauntlet/RestPhase/sponsors/PersonalMissionData';
 import {
-  generateDiversePool,
-  initializePersonalMissionProgress
+  generateDiversePool
 } from '../../../components/Gauntlet/RestPhase/sponsors/PersonalMissionGenerator';
 import {
+  initializePersonalMissionProgress,
   processPersonalMissionEvent,
   evaluatePersonalMissionCompletion
 } from '../../../systems/MissionProgressTracker';
@@ -80,6 +80,34 @@ const getDefaultCombatTracking = () => ({
   anyAllyDowned: false,
   leveledSpellsCast: 0
 });
+
+const getMissionCharacter = (state, characterId) =>
+  state.playerCharacters?.get?.(characterId) ||
+  state.characters?.find?.(character => character.id === characterId) ||
+  state.turnOrder?.find?.(character => character.id === characterId) ||
+  null;
+
+const updateMissionCharacterRewards = (state, characterId, gold = 0, tokenReward = null) => {
+  if (!state.playerCharacters?.get?.(characterId)) return state.playerCharacters;
+  const characters = new Map(state.playerCharacters);
+  const character = characters.get(characterId);
+  const inventory = { ...(character.inventory || {}) };
+  const currentGold = Number(inventory.gold ?? inventory.gp ?? character.gold ?? 0);
+  inventory.gold = currentGold + gold;
+
+  if (tokenReward) {
+    const currentTokens = inventory.sponsorTokens || character.sponsorTokens || {};
+    inventory.sponsorTokens = {
+      red: Number(currentTokens.red) || 0,
+      blue: Number(currentTokens.blue) || 0,
+      green: Number(currentTokens.green) || 0,
+      [tokenReward.color]: (Number(currentTokens[tokenReward.color]) || 0) + tokenReward.amount
+    };
+  }
+
+  characters.set(characterId, { ...character, inventory });
+  return characters;
+};
 
 export const missionReducer = (state, action) => {
   switch (action.type) {
@@ -362,7 +390,9 @@ export const missionReducer = (state, action) => {
             ...currentMissionState,
             personalMissions: lockedPersonalMissions,
             groupMission: lockedGroupMission,
-            combatTracking: getDefaultCombatTracking()
+            combatTracking: getDefaultCombatTracking(),
+            personalDamageContributions: {},
+            highestCRDamageByCharacter: {}
           }
         }
       };
@@ -809,7 +839,7 @@ export const missionReducer = (state, action) => {
       }
 
       // Initialize progress tracking for the new mission
-      const progress = initializePersonalMissionProgress(selectedMission);
+      const progress = initializePersonalMissionProgress(selectedMission, characterId);
       const currentPersonalMissions = currentMissionState.personalMissions || {};
 
       return {
@@ -917,7 +947,7 @@ export const missionReducer = (state, action) => {
     }
 
     case 'PROCESS_PERSONAL_MISSION_EVENT': {
-      const { characterId, event, state: gameState, character } = action.payload;
+      const { characterId, event: incomingEvent, state: gameState, character } = action.payload;
 
       const currentMissionState = state.gauntletState?.missionState || {};
       const currentPersonalMissions = currentMissionState.personalMissions || {};
@@ -927,12 +957,36 @@ export const missionReducer = (state, action) => {
         return state;
       }
 
+      let event = incomingEvent;
+      let stateForEvent = state;
+      if (incomingEvent.type === 'KILL') {
+        const tracking = currentMissionState.combatTracking || getDefaultCombatTracking();
+        const isFirstKill = !tracking.firstKillerId;
+        const targetContributions = currentMissionState.personalDamageContributions?.[incomingEvent.targetId] || {};
+        const wasWeakenedByAlly = Object.entries(targetContributions).some(([otherId, damage]) =>
+          otherId !== characterId && damage > 0
+        );
+        event = { ...incomingEvent, isFirstKill, wasWeakenedByAlly };
+        if (isFirstKill) {
+          stateForEvent = {
+            ...state,
+            gauntletState: {
+              ...state.gauntletState,
+              missionState: {
+                ...currentMissionState,
+                combatTracking: { ...tracking, firstKillerId: characterId }
+              }
+            }
+          };
+        }
+      }
+
       // Process event through standard tracker
       const updatedProgress = processPersonalMissionEvent(
         missionData.progress,
         event,
-        gameState,
-        character
+        gameState || stateForEvent,
+        character || getMissionCharacter(stateForEvent, characterId)
       );
 
       // Evaluate if this completed the mission
@@ -968,6 +1022,80 @@ export const missionReducer = (state, action) => {
       return newState;
     }
 
+    case 'BROADCAST_PERSONAL_MISSION_EVENT': {
+      const { event, excludeCharacterId = null } = action.payload || {};
+      const missions = state.gauntletState?.missionState?.personalMissions || {};
+      return Object.entries(missions).reduce((nextState, [characterId, missionData]) => {
+        if (characterId === excludeCharacterId || missionData.status !== 'active') return nextState;
+        return missionReducer(nextState, {
+          type: 'PROCESS_PERSONAL_MISSION_EVENT',
+          payload: { characterId, event, state }
+        });
+      }, state);
+    }
+
+    case 'RECORD_PERSONAL_MISSION_DAMAGE': {
+      const { attackerId, targetId, damage = 0, targetIsHighestCR = false } = action.payload || {};
+      if (!attackerId || !targetId || damage <= 0) return state;
+      const currentMissionState = state.gauntletState?.missionState || {};
+      const contributions = currentMissionState.personalDamageContributions || {};
+      const targetContributions = contributions[targetId] || {};
+      const highestCRDamage = currentMissionState.highestCRDamageByCharacter || {};
+      return {
+        ...state,
+        gauntletState: {
+          ...state.gauntletState,
+          missionState: {
+            ...currentMissionState,
+            personalDamageContributions: {
+              ...contributions,
+              [targetId]: {
+                ...targetContributions,
+                [attackerId]: (targetContributions[attackerId] || 0) + damage
+              }
+            },
+            highestCRDamageByCharacter: targetIsHighestCR
+              ? { ...highestCRDamage, [attackerId]: (highestCRDamage[attackerId] || 0) + damage }
+              : highestCRDamage
+          }
+        }
+      };
+    }
+
+    case 'RESOLVE_PERSONAL_MISSIONS_AFTER_COMBAT': {
+      const missions = state.gauntletState?.missionState?.personalMissions || {};
+      const activeEntries = Object.entries(missions).filter(([, missionData]) => missionData.status === 'active');
+      const damageByCharacter = state.gauntletState?.missionState?.highestCRDamageByCharacter || {};
+      const highestBossDamage = Math.max(0, ...Object.values(damageByCharacter));
+      const uniqueTopDamagers = Object.entries(damageByCharacter).filter(([, damage]) => damage === highestBossDamage && damage > 0);
+      const topDamagerId = uniqueTopDamagers.length === 1 ? uniqueTopDamagers[0][0] : null;
+
+      return activeEntries.reduce((nextState, [characterId]) => {
+        const character = getMissionCharacter(state, characterId);
+        const afterFightEvent = missionReducer(nextState, {
+          type: 'PROCESS_PERSONAL_MISSION_EVENT',
+          payload: {
+            characterId,
+            state,
+            character,
+            event: {
+              type: 'FIGHT_END',
+              topDamagerOnBoss: topDamagerId,
+              currentHp: character?.hitPoints?.current ?? character?.currentHp ?? 0,
+              maxHp: character?.hitPoints?.max ?? character?.maxHp ?? 1,
+              wasConscious: (character?.hitPoints?.current ?? character?.currentHp ?? 0) > 0
+            }
+          }
+        });
+        const resolvedMission = afterFightEvent.gauntletState?.missionState?.personalMissions?.[characterId];
+        if (resolvedMission?.status === 'completed') return afterFightEvent;
+        return missionReducer(afterFightEvent, {
+          type: 'FAIL_PERSONAL_MISSION',
+          payload: { characterId, reason: 'Objective not completed before the fight ended' }
+        });
+      }, state);
+    }
+
     case 'COMPLETE_PERSONAL_MISSION_WITH_REWARDS': {
       const { characterId, missionId } = action.payload;
 
@@ -989,8 +1117,9 @@ export const missionReducer = (state, action) => {
       // Apply rewards
       let newCrowdFavor = { ...state.crowdFavor };
       let newFactionStandings = { ...state.gauntletState?.factionStandings };
-      let newGold = state.gauntletState?.gold || {};
-      let newTokens = { ...state.gauntletState?.tokens } || {};
+      let goldReward = 0;
+      let tokenReward = null;
+      const pendingGauntletRewards = [...(state.gauntletState?.pendingGauntletMissionRewards || [])];
 
       const rewards = mission.rewards;
 
@@ -1005,10 +1134,7 @@ export const missionReducer = (state, action) => {
 
         // Apply gold reward
         if (rewards.gold) {
-          newGold = {
-            ...newGold,
-            [characterId]: (newGold[characterId] || 0) + rewards.gold
-          };
+          goldReward = rewards.gold;
         }
 
         // Apply faction standing rewards
@@ -1018,12 +1144,14 @@ export const missionReducer = (state, action) => {
             const { faction, amount } = rewards.factionStanding.primary;
             const currentStanding = newFactionStandings[faction] || 0;
             newFactionStandings[faction] = Math.min(100, currentStanding + amount);
+            pendingGauntletRewards.push({ id: `${characterId}-${missionId}-primary`, characterId, factionId: faction, amount });
           }
           // Secondary faction
           if (rewards.factionStanding.secondary) {
             const { faction, amount } = rewards.factionStanding.secondary;
             const currentStanding = newFactionStandings[faction] || 0;
             newFactionStandings[faction] = Math.min(100, currentStanding + amount);
+            pendingGauntletRewards.push({ id: `${characterId}-${missionId}-secondary`, characterId, factionId: faction, amount });
           }
         }
 
@@ -1031,15 +1159,7 @@ export const missionReducer = (state, action) => {
         if (rewards.tokens) {
           const tokenCount = rollTokenReward(rewards.tokens.die);
           const tokenColor = rewards.tokens.color;
-
-          if (!newTokens[characterId]) {
-            newTokens[characterId] = { red: 0, blue: 0, green: 0 };
-          }
-
-          newTokens[characterId] = {
-            ...newTokens[characterId],
-            [tokenColor]: (newTokens[characterId][tokenColor] || 0) + tokenCount
-          };
+          tokenReward = { amount: tokenCount, color: tokenColor };
 
           // Store the rolled amount for display
           console.log(`[MissionReducer] Awarded ${tokenCount} ${tokenColor} tokens to ${characterId}`);
@@ -1049,11 +1169,11 @@ export const missionReducer = (state, action) => {
       return {
         ...state,
         crowdFavor: newCrowdFavor,
+        playerCharacters: updateMissionCharacterRewards(state, characterId, goldReward, tokenReward),
         gauntletState: {
           ...state.gauntletState,
           factionStandings: newFactionStandings,
-          gold: newGold,
-          tokens: newTokens,
+          pendingGauntletMissionRewards: pendingGauntletRewards,
           missionState: {
             ...currentMissionState,
             personalMissions: {
@@ -1061,10 +1181,61 @@ export const missionReducer = (state, action) => {
               [characterId]: {
                 ...missionData,
                 status: 'completed',
-                completedAt: Date.now()
+                completedAt: Date.now(),
+                rewardSummary: { gold: goldReward, tokens: tokenReward, crowdFavor: rewards?.crowdFavor || 0 }
               }
             }
           }
+        }
+      };
+    }
+
+    case 'FAIL_PERSONAL_MISSION': {
+      const { characterId, reason = 'Mission failed' } = action.payload;
+      const currentMissionState = state.gauntletState?.missionState || {};
+      const missions = currentMissionState.personalMissions || {};
+      const missionData = missions[characterId];
+      if (!missionData || missionData.status !== 'active') return state;
+      const mission = missionData.missionData || getPersonalMissionById(missionData.selectedMissionId);
+      const penalty = mission?.penalties || {};
+      const crowdFavor = { ...state.crowdFavor };
+      if (penalty.crowdFavor) {
+        const current = crowdFavor[characterId] || { current: 0 };
+        crowdFavor[characterId] = { ...current, current: Math.max(0, (current.current || 0) + penalty.crowdFavor) };
+      }
+      const pending = [...(state.gauntletState?.pendingGauntletMissionRewards || [])];
+      if (penalty.factionStanding?.faction && penalty.factionStanding.amount) {
+        pending.push({
+          id: `${characterId}-${missionData.selectedMissionId}-failure`,
+          characterId,
+          factionId: penalty.factionStanding.faction,
+          amount: penalty.factionStanding.amount
+        });
+      }
+      return {
+        ...state,
+        crowdFavor,
+        gauntletState: {
+          ...state.gauntletState,
+          pendingGauntletMissionRewards: pending,
+          missionState: {
+            ...currentMissionState,
+            personalMissions: {
+              ...missions,
+              [characterId]: { ...missionData, status: 'failed', failedAt: Date.now(), failureReason: reason }
+            }
+          }
+        }
+      };
+    }
+
+    case 'MARK_GAUNTLET_MISSION_REWARDS_APPLIED': {
+      const appliedIds = new Set(action.payload?.ids || []);
+      return {
+        ...state,
+        gauntletState: {
+          ...state.gauntletState,
+          pendingGauntletMissionRewards: (state.gauntletState?.pendingGauntletMissionRewards || []).filter(reward => !appliedIds.has(reward.id))
         }
       };
     }

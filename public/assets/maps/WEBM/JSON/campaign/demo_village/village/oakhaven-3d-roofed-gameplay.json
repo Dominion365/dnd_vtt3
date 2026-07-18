@@ -1,0 +1,2397 @@
+{
+  "version": "1.0",
+  "name": "Oakhaven Village - Grey Wall Manual Trace",
+  "created": "2026-06-20T00:00:00.000Z",
+  "width": 3840,
+  "height": 2160,
+  "grid": {
+    "size": 80,
+    "distance": 5
+  },
+  "background": {
+    "offsetX": 0,
+    "offsetY": 0
+  },
+  "walls": [
+    {
+      "_id": "oakhaven-grey-sight-001",
+      "c": [
+        545,
+        90,
+        1070,
+        90
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-002",
+      "c": [
+        1070,
+        90,
+        1070,
+        500
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-003",
+      "c": [
+        545,
+        500,
+        760,
+        500
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-door-004",
+      "c": [
+        760,
+        500,
+        850,
+        500
+      ],
+      "door": 1,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "move": 20,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-005",
+      "c": [
+        850,
+        500,
+        1070,
+        500
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-006",
+      "c": [
+        545,
+        500,
+        545,
+        90
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-007",
+      "c": [
+        840,
+        90,
+        840,
+        500
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-008",
+      "c": [
+        905,
+        90,
+        905,
+        300
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-009",
+      "c": [
+        600,
+        605,
+        1015,
+        605
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-010",
+      "c": [
+        1015,
+        605,
+        1015,
+        700
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-door-011",
+      "c": [
+        1015,
+        700,
+        1015,
+        820
+      ],
+      "door": 1,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "move": 20,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-012",
+      "c": [
+        1015,
+        820,
+        1015,
+        930
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-013",
+      "c": [
+        1015,
+        930,
+        600,
+        930
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-014",
+      "c": [
+        600,
+        930,
+        600,
+        605
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-015",
+      "c": [
+        1165,
+        275,
+        1660,
+        275
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-016",
+      "c": [
+        1660,
+        275,
+        1660,
+        605
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-017",
+      "c": [
+        1165,
+        605,
+        1400,
+        605
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-door-018",
+      "c": [
+        1400,
+        605,
+        1510,
+        605
+      ],
+      "door": 1,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "move": 20,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-019",
+      "c": [
+        1510,
+        605,
+        1660,
+        605
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-020",
+      "c": [
+        1165,
+        605,
+        1165,
+        275
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-021",
+      "c": [
+        1400,
+        275,
+        1400,
+        605
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-022",
+      "c": [
+        1165,
+        430,
+        1400,
+        430
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-023",
+      "c": [
+        1785,
+        270,
+        2220,
+        270
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-024",
+      "c": [
+        2220,
+        270,
+        2220,
+        1040
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-025",
+      "c": [
+        2220,
+        1040,
+        1785,
+        1040
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-026",
+      "c": [
+        1785,
+        270,
+        1785,
+        850
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-door-027",
+      "c": [
+        1785,
+        850,
+        1785,
+        965
+      ],
+      "door": 1,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "move": 20,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-028",
+      "c": [
+        1785,
+        965,
+        1785,
+        1040
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-029",
+      "c": [
+        1995,
+        270,
+        1995,
+        630
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-030",
+      "c": [
+        1785,
+        630,
+        2220,
+        630
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-031",
+      "c": [
+        2030,
+        630,
+        2030,
+        1040
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-032",
+      "c": [
+        1745,
+        1220,
+        1990,
+        1220
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-door-033",
+      "c": [
+        1990,
+        1220,
+        2110,
+        1220
+      ],
+      "door": 1,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "move": 20,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-034",
+      "c": [
+        2110,
+        1220,
+        2220,
+        1220
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-035",
+      "c": [
+        2220,
+        1220,
+        2220,
+        1665
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-036",
+      "c": [
+        2220,
+        1665,
+        1745,
+        1665
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-037",
+      "c": [
+        1745,
+        1665,
+        1745,
+        1220
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-038",
+      "c": [
+        720,
+        1235,
+        1040,
+        1235
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-039",
+      "c": [
+        1040,
+        1235,
+        1040,
+        1505
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-door-040",
+      "c": [
+        1040,
+        1505,
+        1040,
+        1585
+      ],
+      "door": 1,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "move": 20,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-041",
+      "c": [
+        1040,
+        1585,
+        1040,
+        1590
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-042",
+      "c": [
+        1040,
+        1590,
+        720,
+        1590
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-043",
+      "c": [
+        720,
+        1590,
+        720,
+        1235
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-044",
+      "c": [
+        1185,
+        1700,
+        1185,
+        1510
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-045",
+      "c": [
+        1185,
+        1510,
+        1365,
+        1375
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-046",
+      "c": [
+        1365,
+        1375,
+        1570,
+        1375
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-047",
+      "c": [
+        1570,
+        1375,
+        1570,
+        1700
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-048",
+      "c": [
+        1570,
+        1700,
+        1345,
+        1700
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-door-049",
+      "c": [
+        1345,
+        1700,
+        1240,
+        1700
+      ],
+      "door": 1,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "move": 20,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-050",
+      "c": [
+        1240,
+        1700,
+        1185,
+        1700
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-051",
+      "c": [
+        1500,
+        1375,
+        1500,
+        1540
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-052",
+      "c": [
+        1500,
+        1540,
+        1570,
+        1540
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-053",
+      "c": [
+        730,
+        1785,
+        1015,
+        1785
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-054",
+      "c": [
+        1015,
+        1785,
+        1015,
+        2025
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-055",
+      "c": [
+        730,
+        2025,
+        870,
+        2025
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-door-056",
+      "c": [
+        870,
+        2025,
+        950,
+        2025
+      ],
+      "door": 1,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "move": 20,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-057",
+      "c": [
+        950,
+        2025,
+        1015,
+        2025
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-058",
+      "c": [
+        730,
+        2025,
+        730,
+        1785
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-059",
+      "c": [
+        1105,
+        1995,
+        1230,
+        1995
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-door-060",
+      "c": [
+        1230,
+        1995,
+        1340,
+        1995
+      ],
+      "door": 1,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "move": 20,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-061",
+      "c": [
+        1340,
+        1995,
+        1565,
+        1995
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-062",
+      "c": [
+        1565,
+        1995,
+        1565,
+        2160
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-063",
+      "c": [
+        1565,
+        2160,
+        1105,
+        2160
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-064",
+      "c": [
+        1105,
+        2160,
+        1105,
+        1995
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-065",
+      "c": [
+        1785,
+        1880,
+        1950,
+        1880
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-door-066",
+      "c": [
+        1950,
+        1880,
+        2050,
+        1880
+      ],
+      "door": 1,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "move": 20,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-067",
+      "c": [
+        2050,
+        1880,
+        2200,
+        1880
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-068",
+      "c": [
+        2200,
+        1880,
+        2200,
+        2160
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-069",
+      "c": [
+        2200,
+        2160,
+        1785,
+        2160
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-070",
+      "c": [
+        1785,
+        2160,
+        1785,
+        1880
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-071",
+      "c": [
+        2470,
+        805,
+        2655,
+        805
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-072",
+      "c": [
+        2655,
+        805,
+        2655,
+        1095
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-073",
+      "c": [
+        2470,
+        1095,
+        2545,
+        1095
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-door-074",
+      "c": [
+        2545,
+        1095,
+        2630,
+        1095
+      ],
+      "door": 1,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "move": 20,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-075",
+      "c": [
+        2630,
+        1095,
+        2655,
+        1095
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-076",
+      "c": [
+        2470,
+        1095,
+        2470,
+        805
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-077",
+      "c": [
+        3260,
+        805,
+        3810,
+        805
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-078",
+      "c": [
+        3810,
+        805,
+        3810,
+        1330
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-079",
+      "c": [
+        3260,
+        1330,
+        3375,
+        1330
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-door-080",
+      "c": [
+        3375,
+        1330,
+        3510,
+        1330
+      ],
+      "door": 1,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "move": 20,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-081",
+      "c": [
+        3510,
+        1330,
+        3810,
+        1330
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-082",
+      "c": [
+        3260,
+        805,
+        3260,
+        1010
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-door-083",
+      "c": [
+        3260,
+        1010,
+        3260,
+        1135
+      ],
+      "door": 1,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "move": 20,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-084",
+      "c": [
+        3260,
+        1135,
+        3260,
+        1330
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-085",
+      "c": [
+        3500,
+        805,
+        3500,
+        1330
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-086",
+      "c": [
+        3260,
+        1040,
+        3810,
+        1040
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-087",
+      "c": [
+        3370,
+        1175,
+        3560,
+        1175
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-door-088",
+      "c": [
+        3560,
+        1175,
+        3650,
+        1175
+      ],
+      "door": 1,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "move": 20,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-089",
+      "c": [
+        3650,
+        1175,
+        3810,
+        1175
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-090",
+      "c": [
+        3810,
+        1175,
+        3810,
+        1450
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-091",
+      "c": [
+        3810,
+        1450,
+        3370,
+        1450
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-092",
+      "c": [
+        3370,
+        1450,
+        3370,
+        1175
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-093",
+      "c": [
+        2483,
+        162,
+        2545,
+        99
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-094",
+      "c": [
+        2545,
+        99,
+        2633,
+        98
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-095",
+      "c": [
+        2633,
+        98,
+        2696,
+        160
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-096",
+      "c": [
+        2696,
+        160,
+        2697,
+        248
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-097",
+      "c": [
+        2697,
+        248,
+        2635,
+        311
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-098",
+      "c": [
+        2635,
+        311,
+        2547,
+        312
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-099",
+      "c": [
+        2547,
+        312,
+        2484,
+        250
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-100",
+      "c": [
+        2484,
+        250,
+        2483,
+        162
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-101",
+      "c": [
+        3488,
+        162,
+        3550,
+        99
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-102",
+      "c": [
+        3550,
+        99,
+        3638,
+        98
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-103",
+      "c": [
+        3638,
+        98,
+        3701,
+        160
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-104",
+      "c": [
+        3701,
+        160,
+        3702,
+        248
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-105",
+      "c": [
+        3702,
+        248,
+        3640,
+        311
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-106",
+      "c": [
+        3640,
+        311,
+        3552,
+        312
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-107",
+      "c": [
+        3552,
+        312,
+        3489,
+        250
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-108",
+      "c": [
+        3489,
+        250,
+        3488,
+        162
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-109",
+      "c": [
+        2474,
+        1913,
+        2541,
+        1845
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-110",
+      "c": [
+        2541,
+        1845,
+        2637,
+        1844
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-111",
+      "c": [
+        2637,
+        1844,
+        2705,
+        1911
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-112",
+      "c": [
+        2705,
+        1911,
+        2706,
+        2007
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-113",
+      "c": [
+        2706,
+        2007,
+        2639,
+        2075
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-114",
+      "c": [
+        2639,
+        2075,
+        2543,
+        2076
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-115",
+      "c": [
+        2543,
+        2076,
+        2475,
+        2009
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-116",
+      "c": [
+        2475,
+        2009,
+        2474,
+        1913
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-117",
+      "c": [
+        3479,
+        1913,
+        3546,
+        1845
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-118",
+      "c": [
+        3546,
+        1845,
+        3642,
+        1844
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-119",
+      "c": [
+        3642,
+        1844,
+        3710,
+        1911
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-120",
+      "c": [
+        3710,
+        1911,
+        3711,
+        2007
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-121",
+      "c": [
+        3711,
+        2007,
+        3644,
+        2075
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-122",
+      "c": [
+        3644,
+        2075,
+        3548,
+        2076
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-123",
+      "c": [
+        3548,
+        2076,
+        3480,
+        2009
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-124",
+      "c": [
+        3480,
+        2009,
+        3479,
+        1913
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-125",
+      "c": [
+        2696,
+        160,
+        3488,
+        160
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-126",
+      "c": [
+        2460,
+        250,
+        2460,
+        565
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-127",
+      "c": [
+        3600,
+        250,
+        3600,
+        565
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-128",
+      "c": [
+        2460,
+        565,
+        3035,
+        565
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-door-129",
+      "c": [
+        3035,
+        565,
+        3165,
+        565
+      ],
+      "door": 1,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "move": 20,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-130",
+      "c": [
+        3165,
+        565,
+        3600,
+        565
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-131",
+      "c": [
+        2765,
+        185,
+        2765,
+        565
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-132",
+      "c": [
+        3075,
+        185,
+        3075,
+        565
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-133",
+      "c": [
+        3375,
+        185,
+        3375,
+        565
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-134",
+      "c": [
+        2545,
+        312,
+        2545,
+        805
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-135",
+      "c": [
+        2545,
+        1095,
+        2545,
+        1845
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-136",
+      "c": [
+        3725,
+        312,
+        3725,
+        805
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-137",
+      "c": [
+        3725,
+        1450,
+        3725,
+        1845
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-138",
+      "c": [
+        2706,
+        1950,
+        3090,
+        1950
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-door-139",
+      "c": [
+        3090,
+        1950,
+        3230,
+        1950
+      ],
+      "door": 1,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "move": 20,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    },
+    {
+      "_id": "oakhaven-grey-sight-140",
+      "c": [
+        3230,
+        1950,
+        3479,
+        1950
+      ],
+      "door": 0,
+      "ds": 0,
+      "sight": 20,
+      "light": 20,
+      "sound": 0,
+      "move": 0,
+      "dir": 0,
+      "traceSource": "grey-wall-manual"
+    }
+  ]
+}

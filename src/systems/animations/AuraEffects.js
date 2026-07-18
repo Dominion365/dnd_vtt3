@@ -1,24 +1,37 @@
+import { colorWithAlpha, drawGlowParticle, drawSpark, loopLife, loopPhase, seededRandom } from './ParticleUtils.js';
+
 export const renderAuraSpin = (ctx, params, progress, gridSize, offsetX, offsetY) => {
     const x = params.x * gridSize + offsetX;
     const y = params.y * gridSize + offsetY;
     const radius = gridSize * 0.8;
+    const color = params.color || '#ff6b22';
+    const secondaryColor = params.secondaryColor || '#ffd166';
+    const opacity = params.persistent
+        ? 0.72 + Math.sin(loopPhase(progress)) * 0.16
+        : 1 - Math.abs(0.5 - progress) * 2;
 
     ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(progress * Math.PI * 4); // Spin 2 times
+    ctx.globalCompositeOperation = 'lighter';
 
-    const particles = 6;
-    for (let i=0; i<particles; i++) {
-        const angle = (i / particles) * Math.PI * 2;
-        const px = Math.cos(angle) * radius;
-        const py = Math.sin(angle) * radius;
+    ctx.strokeStyle = colorWithAlpha(secondaryColor, opacity * 0.34);
+    ctx.lineWidth = gridSize * 0.025;
+    ctx.beginPath();
+    ctx.arc(x, y, radius * 0.78, 0, Math.PI * 2);
+    ctx.stroke();
 
-        ctx.fillStyle = params.color;
-        ctx.globalAlpha = 1 - Math.abs(0.5 - progress) * 2; // Fade in/out loop
+    for (let i = 0; i < 32; i++) {
+        const seed = i * 7.3 + 18.6;
+        const angle = loopPhase(progress, 1 + (i % 3)) + seededRandom(seed) * Math.PI * 2;
+        const lane = radius * (0.54 + seededRandom(seed + 2.1) * 0.44);
+        const pulse = 0.5 + Math.sin(loopPhase(progress, 2 + (i % 2)) + i) * 0.5;
+        const px = x + Math.cos(angle) * lane;
+        const py = y + Math.sin(angle) * lane * 0.78;
+        const alpha = opacity * (0.28 + pulse * 0.48);
 
-        ctx.beginPath();
-        ctx.arc(px, py, 4, 0, Math.PI * 2);
-        ctx.fill();
+        drawGlowParticle(ctx, px, py, gridSize * (0.035 + pulse * 0.055), i % 4 === 0 ? secondaryColor : color, alpha, '#fff7d6');
+        if (i % 6 === 0) {
+            drawSpark(ctx, px, py, angle + Math.PI / 2, gridSize * (0.12 + pulse * 0.14), secondaryColor, alpha * 0.7, gridSize * 0.014);
+        }
     }
     ctx.restore();
 };
@@ -28,41 +41,99 @@ export const renderSpiritGuardians = (ctx, params, progress, gridSize, offsetX, 
 
     const x = params.x * gridSize + offsetX;
     const y = params.y * gridSize + offsetY;
-    const radius = gridSize * 1.5;
-    const opacity = progress < 0.2 ? progress / 0.2 : (progress > 0.8 ? (1 - progress) / 0.2 : 1);
+    const radius = (params.radius || 3) * gridSize;
+    const color = params.color || '#aaddff';
+    const secondaryColor = params.secondaryColor || '#ffffff';
+    const opacity = params.persistent ? 1 : (progress < 0.16 ? progress / 0.16 : (progress > 0.84 ? (1 - progress) / 0.16 : 1));
 
     ctx.save();
-    ctx.globalAlpha = opacity;
-    ctx.fillStyle = params.color || '#aaddff';
+    ctx.globalCompositeOperation = 'lighter';
 
-    // Rotating spirits
-    const spirits = 6;
-    const rotation = progress * Math.PI * 2;
+    const pulse = 0.55 + Math.sin(progress * Math.PI * 8) * 0.18;
+    const ringGradient = ctx.createRadialGradient(x, y, radius * 0.28, x, y, radius * 1.08);
+    ringGradient.addColorStop(0, colorWithAlpha(color, 0));
+    ringGradient.addColorStop(0.58, colorWithAlpha(color, opacity * 0.045));
+    ringGradient.addColorStop(0.82, colorWithAlpha(secondaryColor, opacity * 0.11 * pulse));
+    ringGradient.addColorStop(1, colorWithAlpha(color, 0));
+    ctx.fillStyle = ringGradient;
+    ctx.beginPath();
+    ctx.arc(x, y, radius * 1.08, 0, Math.PI * 2);
+    ctx.fill();
 
-    for (let i = 0; i < spirits; i++) {
-        const angle = (i / spirits) * Math.PI * 2 + rotation;
-        const dist = radius + Math.sin(progress * 10 + i) * (gridSize * 0.2);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (let i = 0; i < 3; i++) {
+        const ringRadius = radius * (0.62 + i * 0.13);
+        const start = loopPhase(progress, 1 + i) + i * 1.2;
+        const span = Math.PI * (0.22 + seededRandom(i + 3.8) * 0.22);
+        ctx.globalAlpha = opacity * (0.16 - i * 0.025);
+        ctx.strokeStyle = i % 2 === 0 ? secondaryColor : color;
+        ctx.lineWidth = gridSize * (0.015 + i * 0.004);
+        ctx.shadowColor = secondaryColor;
+        ctx.shadowBlur = gridSize * 0.12;
+        ctx.beginPath();
+        ctx.arc(x, y, ringRadius, start, start + span);
+        ctx.stroke();
+    }
 
+    ctx.shadowColor = color;
+    ctx.shadowBlur = gridSize * 0.1;
+    const drawMote = (px, py, size, fill, alpha) => {
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = fill;
+        ctx.beginPath();
+        ctx.arc(px, py, size, 0, Math.PI * 2);
+        ctx.fill();
+    };
+
+    const guardianCount = 5;
+    for (let i = 0; i < guardianCount; i++) {
+        const baseAngle = (i / guardianCount) * Math.PI * 2;
+        const angle = baseAngle + loopPhase(progress) + Math.sin(loopPhase(progress, 2) + i) * 0.12;
+        const dist = radius * (0.76 + seededRandom(i + 41.7) * 0.22);
         const sx = x + Math.cos(angle) * dist;
         const sy = y + Math.sin(angle) * dist;
+        const tangent = angle + Math.PI / 2;
+        const clusterAlpha = opacity * (0.55 + Math.sin(loopPhase(progress, 2) + i) * 0.18);
 
-        // Simple spirit shape (circle with tail)
-        ctx.beginPath();
-        ctx.arc(sx, sy, 5, 0, Math.PI * 2);
-        ctx.fill();
+        drawGlowParticle(ctx, sx, sy, gridSize * 0.11, secondaryColor, clusterAlpha * 0.42, secondaryColor);
 
-        // Tail
-        ctx.beginPath();
-        ctx.moveTo(sx, sy);
-        ctx.quadraticCurveTo(
-            x + Math.cos(angle - 0.5) * (dist * 0.8),
-            y + Math.sin(angle - 0.5) * (dist * 0.8),
-            x + Math.cos(angle - 1) * (dist * 0.5),
-            y + Math.sin(angle - 1) * (dist * 0.5)
-        );
-        ctx.strokeStyle = params.secondaryColor || params.color || '#ffffff';
-        ctx.lineWidth = 2;
-        ctx.stroke();
+        for (let j = 0; j < 7; j++) {
+            const spread = (seededRandom(i * 31 + j * 5.1) - 0.5) * gridSize * 0.36;
+            const wing = (j % 2 === 0 ? -1 : 1) * gridSize * (0.08 + seededRandom(i * 13 + j) * 0.2);
+            const forward = (seededRandom(i * 17 + j * 2.4) - 0.5) * gridSize * 0.28;
+            const flutter = Math.sin(loopPhase(progress, 3) + i * 2 + j) * gridSize * 0.055;
+            const px = sx + Math.cos(tangent) * forward + Math.cos(angle) * (wing + flutter) + Math.cos(tangent + Math.PI / 2) * spread * 0.25;
+            const py = sy + Math.sin(tangent) * forward + Math.sin(angle) * (wing + flutter) + Math.sin(tangent + Math.PI / 2) * spread * 0.25;
+            const size = gridSize * (0.025 + seededRandom(i * 23 + j * 6.2) * 0.035);
+            drawMote(px, py, size, j % 3 === 0 ? secondaryColor : color, clusterAlpha * (0.5 + seededRandom(j + i) * 0.28));
+        }
+
+        for (let t = 0; t < 3; t++) {
+            const tail = gridSize * (0.16 + t * 0.13);
+            const tailWave = Math.sin(loopPhase(progress, 2) + i + t);
+            const px = sx - Math.cos(tangent) * tail + Math.cos(angle) * tailWave * gridSize * 0.06;
+            const py = sy - Math.sin(tangent) * tail + Math.sin(angle) * tailWave * gridSize * 0.06;
+            drawMote(px, py, gridSize * (0.028 - t * 0.003), color, clusterAlpha * (0.34 - t * 0.07));
+        }
+    }
+
+    ctx.shadowBlur = gridSize * 0.06;
+    const moteCount = 44;
+    for (let i = 0; i < moteCount; i++) {
+        const lane = seededRandom(i + 83.4);
+        const drift = loopLife(progress, seededRandom(i + 90.1), 1 + (i % 2));
+        const angle = drift * Math.PI * 2 + seededRandom(i + 94.2) * 0.28;
+        const dist = radius * (0.28 + seededRandom(i + 101.9) * 0.78);
+        const orbit = angle + loopPhase(progress, lane > 0.5 ? 1 : -1);
+        const px = x + Math.cos(orbit) * dist;
+        const py = y + Math.sin(orbit) * dist;
+        const alpha = opacity * (0.18 + seededRandom(i + 107.6) * 0.32) * Math.sin(drift * Math.PI);
+        const size = gridSize * (0.014 + seededRandom(i + 113.2) * 0.028);
+        drawMote(px, py, size, i % 4 === 0 ? secondaryColor : color, alpha);
+        if (i % 17 === 0) {
+            drawSpark(ctx, px, py, orbit + Math.PI / 2, gridSize * 0.12, secondaryColor, alpha * 0.7, gridSize * 0.015);
+        }
     }
 
     ctx.restore();

@@ -1,0 +1,62 @@
+.stronghold-activities-panel {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(199, 154, 66, 0.24);
+}
+
+.stronghold-activities-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.stronghold-activities-heading h2,
+.stronghold-activity h3 { margin: 0; }
+.stronghold-activities-heading h2 { color: #e0bd70; font-size: 0.9rem; }
+.stronghold-activities-heading span { color: #969991; font-size: 0.58rem; }
+
+.stronghold-activity {
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid rgba(106, 112, 111, 0.42);
+  border-radius: 4px;
+  background: rgba(8, 11, 12, 0.38);
+}
+
+.stronghold-activity h3 { color: #d7c398; font-size: 0.7rem; }
+.broker-character-row { display: grid; grid-template-columns: 110px 58px minmax(0, 1fr); align-items: center; gap: 6px; }
+.broker-character-row > strong { overflow: hidden; color: #e8e3d8; font-size: 0.62rem; text-overflow: ellipsis; white-space: nowrap; }
+.broker-character-row > span { color: #d8bb72; font-size: 0.58rem; }
+.broker-character-row > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.broker-token { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 3px; }
+.broker-token b { color: #aaa99f; font-size: 0.5rem; }
+
+.stronghold-activity button {
+  min-height: 28px;
+  padding: 3px 7px;
+  border: 1px solid #545b5c;
+  border-radius: 3px;
+  background: rgba(17, 21, 23, 0.86);
+  color: #d4d1c8;
+  font-size: 0.54rem;
+  text-transform: capitalize;
+  touch-action: manipulation;
+}
+
+.stronghold-activity button.active { border-color: #c79a42; color: #f0cf84; background: rgba(111, 78, 25, 0.36); }
+.stronghold-activity button:disabled { opacity: 0.35; }
+.stronghold-choice-row { display: grid; grid-template-columns: 110px minmax(0, 1fr); align-items: center; gap: 6px; }
+.stronghold-choice-row > span { overflow: hidden; color: #aaa99f; font-size: 0.58rem; text-overflow: ellipsis; white-space: nowrap; }
+.stronghold-choice-row > div, .stronghold-pick-buttons, .stronghold-selected-items { display: flex; flex-wrap: wrap; gap: 4px; }
+.stronghold-choice-row button { flex: 1 1 auto; }
+.stronghold-selected-items button { border-color: #806f4a; color: #e3c77f; }
+
+@media (max-width: 700px) {
+  .broker-character-row { grid-template-columns: 1fr auto; }
+  .broker-character-row > div { grid-column: 1 / -1; }
+  .stronghold-choice-row { grid-template-columns: 1fr; }
+}

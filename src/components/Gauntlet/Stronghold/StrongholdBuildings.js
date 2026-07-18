@@ -1,3 +1,5 @@
+import { getStrongholdTierRule } from './StrongholdUpgradeRules';
+
 /**
  * StrongholdBuildings.js - Building definitions for Player Stronghold/Base
  * 
@@ -265,6 +267,57 @@ const BUILDINGS = {
   // ═══════════════════════════════════════════════════════════════════════════
   // TIER 2: COMBAT UNLOCK - Battle Requirements
   // ═══════════════════════════════════════════════════════════════════════════
+
+  arena_war_table: {
+    id: 'arena_war_table',
+    name: "Tactician's War Table",
+    type: 'building',
+    description: 'A scale model of the arena where scouts and champions plan their opening deployment.',
+    primaryResource: 'red',
+    tier: 1,
+    maxTier: 3,
+    icon: 'WT',
+    slot: 'tactics_1',
+    mutuallyExclusiveWith: [],
+    cost: {
+      gold: 120,
+      green: 0,
+      blue: 5,
+      red: 10
+    },
+    unlockCondition: {
+      type: 'free'
+    },
+    effects: [
+      {
+        type: 'deployment',
+        description: 'Choose the party formation before each arena battle.',
+        data: { placementChoices: ['corners', 'cluster-random', 'center'] }
+      }
+    ],
+    upgrades: {
+      2: {
+        cost: { gold: 250, green: 0, blue: 10, red: 20 },
+        effects: [
+          {
+            type: 'deployment',
+            description: 'Adds precise formations and reveals enemy deployment zones.',
+            data: { revealEnemySpawns: true }
+          }
+        ]
+      },
+      3: {
+        cost: { gold: 500, green: 10, blue: 20, red: 35 },
+        effects: [
+          {
+            type: 'deployment',
+            description: 'Each hero may move once, up to 30 feet, before initiative.',
+            data: { preCombatMoveFeet: 30 }
+          }
+        ]
+      }
+    }
+  },
 
   training_ring: {
     id: 'training_ring',
@@ -884,18 +937,17 @@ export const getBuildingCost = (buildingId, tier = 1) => {
 export const getBuildingEffects = (buildingId, tier = 1) => {
   const building = getBuilding(buildingId);
   if (!building) return [];
-  
-  const effects = [...building.effects];
-  
-  // Add upgrade effects
-  for (let t = 2; t <= tier; t++) {
-    const upgrade = building.upgrades[t];
-    if (upgrade) {
-      effects.push(...upgrade.effects);
-    }
+
+  const rule = getStrongholdTierRule(buildingId, tier);
+  if (rule) {
+    return [{
+      type: rule.name,
+      description: rule.summary,
+      data: rule.mechanics
+    }];
   }
-  
-  return effects;
+
+  return building.effects;
 };
 
 export default BUILDINGS;

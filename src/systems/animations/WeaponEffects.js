@@ -1,3 +1,5 @@
+import { drawGlowParticle, drawParticleBurst, drawSpark, seededRandom } from './ParticleUtils.js';
+
 /**
  * Renders an arrow projectile flying from attacker to target
  * @param {CanvasRenderingContext2D} ctx - Canvas context
@@ -231,34 +233,52 @@ export const renderProjectile = (ctx, params, progress, gridSize, offsetX, offse
         return;
     }
 
+    const color = params.color || '#ffff00';
+    const secondaryColor = params.trailColor || params.secondaryColor || '#ffffff';
+    const width = params.width || 2;
+    const dx = params.toX - params.fromX;
+    const dy = params.toY - params.fromY;
+    const angle = Math.atan2(dy, dx);
+    const normal = angle + Math.PI / 2;
+    const seedBase = (params.fromX * 17.31) + (params.fromY * 29.17) + (params.toX * 41.11) + (params.toY * 53.23);
+
     ctx.save();
-    ctx.strokeStyle = params.color || '#ffff00';
-    ctx.lineWidth = params.width || 2;
-    ctx.globalAlpha = 1 - progress * 0.5;
+    ctx.globalCompositeOperation = 'lighter';
 
-    // Trail
-    const trailLength = 0.1; // percent of distance
-    const trailX = (x - (params.toX - params.fromX) * trailLength) * gridSize + offsetX;
-    const trailY = (y - (params.toY - params.fromY) * trailLength) * gridSize + offsetY;
+    for (let i = 0; i < 28; i++) {
+        const lag = 0.025 + seededRandom(seedBase + i * 3.7) * 0.2;
+        const localT = Math.max(0, progress - lag);
+        const alongX = (params.fromX + dx * localT) * gridSize + offsetX;
+        const alongY = (params.fromY + dy * localT) * gridSize + offsetY;
+        const scatter = (seededRandom(seedBase + i * 6.1) - 0.5) * gridSize * 0.38 * (1 - lag * 2.4);
+        const pulse = Math.sin((progress * 8 + i) * Math.PI) * 0.5 + 0.5;
+        const px = alongX + Math.cos(normal) * scatter - Math.cos(angle) * gridSize * lag * 0.9;
+        const py = alongY + Math.sin(normal) * scatter - Math.sin(angle) * gridSize * lag * 0.9;
+        const alpha = (1 - lag * 3.2) * (0.35 + pulse * 0.42) * (1 - progress * 0.18);
 
-    // Use trailColor if available - only create gradient if coordinates are finite
-    if (params.trailColor && Number.isFinite(trailX) && Number.isFinite(trailY)) {
-        const grad = ctx.createLinearGradient(trailX, trailY, canvasX, canvasY);
-        grad.addColorStop(0, `rgba(0,0,0,0)`);
-        grad.addColorStop(1, params.color);
-        ctx.strokeStyle = grad;
+        drawGlowParticle(ctx, px, py, gridSize * (0.028 + seededRandom(seedBase + i * 8.9) * 0.055), color, alpha, secondaryColor);
+        if (i % 5 === 0) {
+            drawSpark(ctx, px, py, angle + (seededRandom(seedBase + i * 11.4) - 0.5) * 0.8, gridSize * (0.12 + seededRandom(seedBase + i * 13.6) * 0.24), secondaryColor, alpha * 0.65, 1.1);
+        }
     }
 
-    ctx.beginPath();
-    ctx.moveTo(trailX, trailY);
-    ctx.lineTo(canvasX, canvasY);
-    ctx.stroke();
+    drawGlowParticle(ctx, canvasX, canvasY, gridSize * (0.11 + width * 0.012), color, 0.95, secondaryColor);
+    drawGlowParticle(ctx, canvasX, canvasY, gridSize * (0.045 + width * 0.008), secondaryColor, 1, '#ffffff');
 
-    // Head
-    ctx.fillStyle = params.color;
-    ctx.beginPath();
-    ctx.arc(canvasX, canvasY, params.width * 1.5, 0, Math.PI * 2);
-    ctx.fill();
+    if (progress > 0.84) {
+        drawParticleBurst(ctx, {
+            x: params.toX * gridSize + offsetX,
+            y: params.toY * gridSize + offsetY,
+            progress: (progress - 0.84) / 0.16,
+            count: 18,
+            radius: gridSize * 0.7,
+            color,
+            secondaryColor,
+            seed: seedBase + 90,
+            size: gridSize * 0.035,
+            alpha: 0.8
+        });
+    }
 
     ctx.restore();
 };

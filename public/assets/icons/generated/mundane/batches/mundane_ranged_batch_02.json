@@ -1,0 +1,69 @@
+{
+  "id": "mundane_ranged_batch_02",
+  "layout": {
+    "columns": 3,
+    "rows": 3,
+    "sheetWidth": 1254,
+    "sheetHeight": 1254,
+    "cellWidth": 418,
+    "cellHeight": 418
+  },
+  "sourceSheet": "/assets/icons/generated/mundane/batches/mundane_ranged_batch_02_greenkey.webp",
+  "style": "Hand-painted fantasy inventory art with visible brushwork, simplified realistic materials, selective detail, and isolated silhouettes.",
+  "cells": [
+    {
+      "row": 0,
+      "column": 0,
+      "item": "Arrows (20)",
+      "output": "/assets/icons/generated/mundane/ranged/arrows_20.webp"
+    },
+    {
+      "row": 0,
+      "column": 1,
+      "item": "Crossbow Bolts (20)",
+      "output": "/assets/icons/generated/mundane/ranged/crossbow_bolts_20.webp"
+    },
+    {
+      "row": 0,
+      "column": 2,
+      "item": "Sling Bullets (20)",
+      "output": "/assets/icons/generated/mundane/ranged/sling_bullets_20.webp"
+    },
+    {
+      "row": 1,
+      "column": 0,
+      "item": "Shortbow",
+      "output": "/assets/icons/generated/mundane/ranged/shortbow.webp"
+    },
+    {
+      "row": 1,
+      "column": 1,
+      "item": "Light Crossbow",
+      "output": "/assets/icons/generated/mundane/ranged/light_crossbow.webp"
+    },
+    {
+      "row": 1,
+      "column": 2,
+      "item": "Quiver",
+      "output": "/assets/icons/generated/mundane/ranged/quiver.webp"
+    },
+    {
+      "row": 2,
+      "column": 0,
+      "item": "Boots of Striding",
+      "output": "/assets/icons/generated/mundane/ranged/boots_of_striding.webp"
+    },
+    {
+      "row": 2,
+      "column": 1,
+      "item": "Blowgun Needles (50)",
+      "output": "/assets/icons/generated/mundane/ranged/blowgun_needles_50.webp"
+    },
+    {
+      "row": 2,
+      "column": 2,
+      "item": "Hunting Trap",
+      "output": "/assets/icons/generated/mundane/ranged/hunting_trap.webp"
+    }
+  ]
+}

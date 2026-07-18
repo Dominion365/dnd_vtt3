@@ -1,6 +1,7 @@
 import { transformMapCoordsToCanvas, transformMapCoordsToCanvasFreeGrid } from '../../utils/mapLoader';
 import { calculateGridPath, calculatePathDistance, formatDistance, getPathMidpoint } from '../../utils/dragRuler';
 import { findPath, isStraightLineBlocked } from '../../utils/pathfinding';
+import { getRenderedGridMetrics } from './GameBoardInputHelpers';
 
 // LAYER 2 OPTIMIZATION: Cache for pathfinding results during drag
 // Prevents recalculating path every frame - only updates when grid cell changes or 100ms passes
@@ -17,6 +18,10 @@ const pathfindingCache = {
 import { hexToRgb, hexToRgba } from './GameBoardHelpers';
 import { getSizeScale, getSizeSpaceOccupation } from '../../config/sizeModifiers';
 import { getActiveEffects, getConcentrationSpell, EFFECT_TYPES } from '../../systems/SpellEffectManager';
+import { areEntitiesAllied, isValidSpellTarget } from '../../utils/targetSelection';
+
+const getCanvasPixelRatio = (canvas) =>
+  Number(canvas?.__vttDevicePixelRatio) || window.devicePixelRatio || 1;
 
 // Re-export for convenience if needed, but mainly used internally
 export { hexToRgb, hexToRgba };
@@ -54,9 +59,7 @@ const buildGridPath = (gridSize, gridCols, gridRows, startX, startY) => {
 
 export const drawGrid = (ctx, state, canvasRef) => {
   const { mapDimensions, zoomScale, panOffsetX, panOffsetY } = state;
-  const gridSize = state.gridConfiguration?.gridCellSize || state.gridSize || 50;
-  const gridOffsetX = state.gridConfiguration?.gridOffsetX || state.gridOffsetX || 0;
-  const gridOffsetY = state.gridConfiguration?.gridOffsetY || state.gridOffsetY || 0;
+  const { gridSize, gridOffsetX, gridOffsetY } = getRenderedGridMetrics(state);
 
   // Safe check with fallback values to prevent white flashes
   if (!gridSize || !isFinite(gridSize) || gridSize <= 0) return;
@@ -392,9 +395,7 @@ export const drawDoors = (ctx, state, canvasRef, videoRef, doorIcons) => {
 
 export const drawMovementRange = (ctx, state, character, reachableCells) => {
   const { zoomScale, panOffsetX, panOffsetY } = state;
-  const gridSize = state.gridConfiguration?.gridCellSize || state.gridSize || 50;
-  const gridOffsetX = state.gridConfiguration?.gridOffsetX || state.gridOffsetX || 0;
-  const gridOffsetY = state.gridConfiguration?.gridOffsetY || state.gridOffsetY || 0;
+  const { gridSize, gridOffsetX, gridOffsetY } = getRenderedGridMetrics(state);
 
   ctx.save();
   ctx.translate(panOffsetX, panOffsetY);
@@ -415,9 +416,7 @@ export const drawMovementRange = (ctx, state, character, reachableCells) => {
 
 export const drawLegalMovesOverlay = (ctx, state, reachableCells) => {
   const { zoomScale, panOffsetX, panOffsetY, selectedChar, movementMode, characters } = state;
-  const gridSize = state.gridConfiguration?.gridCellSize || state.gridSize || 50;
-  const gridOffsetX = state.gridConfiguration?.gridOffsetX || state.gridOffsetX || 0;
-  const gridOffsetY = state.gridConfiguration?.gridOffsetY || state.gridOffsetY || 0;
+  const { gridSize, gridOffsetX, gridOffsetY } = getRenderedGridMetrics(state);
 
   ctx.save();
   ctx.translate(panOffsetX, panOffsetY);
@@ -574,9 +573,12 @@ export const drawTargetHighlighting = (ctx, state, attacker) => {
     // Skip if out of range
     if (distance > range) return;
 
-    const entityCenterX = gridOffsetX + entity.gridX * gridSize + gridSize / 2;
-    const entityCenterY = gridOffsetY + entity.gridY * gridSize + gridSize / 2;
-    const tokenRadius = gridSize * 0.45;
+    const {
+      centerX: entityCenterX,
+      centerY: entityCenterY,
+      tokenRadius,
+      ringPadding
+    } = getEntityTargetGeometry(entity, state, gridSize, gridOffsetX, gridOffsetY);
 
     // Determine if this is an ally (friendly fire)
     const isAlly = entity.isPlayer === attacker.isPlayer;
@@ -584,7 +586,7 @@ export const drawTargetHighlighting = (ctx, state, attacker) => {
 
     // Draw highlight ring
     ctx.beginPath();
-    ctx.arc(entityCenterX, entityCenterY, tokenRadius + 8, 0, Math.PI * 2);
+    ctx.arc(entityCenterX, entityCenterY, tokenRadius + ringPadding, 0, Math.PI * 2);
 
     if (isAlly) {
       // Friendly fire warning - yellow/orange pulsing ring
@@ -595,7 +597,7 @@ export const drawTargetHighlighting = (ctx, state, attacker) => {
 
       // Draw warning triangles around ally targets
       ctx.stroke();
-      drawFriendlyFireWarning(ctx, entityCenterX, entityCenterY, tokenRadius + 15, zoomScale);
+      drawFriendlyFireWarning(ctx, entityCenterX, entityCenterY, tokenRadius + ringPadding * 1.8, zoomScale);
     } else {
       // Enemy target - red ring
       if (isHovered) {
@@ -615,7 +617,7 @@ export const drawTargetHighlighting = (ctx, state, attacker) => {
 
     // Draw crosshair reticle for hovered targets
     if (isHovered) {
-      drawTargetReticle(ctx, entityCenterX, entityCenterY, tokenRadius + 12, isAlly);
+      drawTargetReticle(ctx, entityCenterX, entityCenterY, tokenRadius + ringPadding * 1.45, isAlly);
     }
   });
 
@@ -752,6 +754,29 @@ const SPELL_TARGET_COLORS = {
 };
 
 /**
+ * Match targeting markers to the same center and visual radius used by tokens.
+ * Multi-square creatures store gridX/gridY at the top-left of their footprint,
+ * while Tiny and Small creatures occupy one square but render below full size.
+ */
+const getEntityTargetGeometry = (entity, state, gridSize, gridOffsetX, gridOffsetY) => {
+  const sizeOccupation = entity.sizeOccupation || getSizeSpaceOccupation(entity.size);
+  const occupationWidth = sizeOccupation.width || 1;
+  const occupationHeight = sizeOccupation.height || 1;
+  const sizeScale = entity.sizeScale || getSizeScale(entity.size) || 1;
+  const shouldDrawRing = entity.isPlayer
+    ? (state.settings?.playerRingDisplay || 'colored') !== 'none'
+    : (state.settings?.enemyRingDisplay || 'red') !== 'none';
+  const baseTokenSize = shouldDrawRing ? gridSize * 0.85 : gridSize * 0.94;
+
+  return {
+    centerX: gridOffsetX + entity.gridX * gridSize + (occupationWidth * gridSize) / 2,
+    centerY: gridOffsetY + entity.gridY * gridSize + (occupationHeight * gridSize) / 2,
+    tokenRadius: (baseTokenSize * sizeScale) / 2,
+    ringPadding: Math.max(3, gridSize * 0.12 * sizeScale)
+  };
+};
+
+/**
  * Draw spell-specific target highlighting based on spell intent
  * @param {CanvasRenderingContext2D} ctx - Canvas context
  * @param {Object} state - Game state
@@ -773,20 +798,32 @@ export const drawSpellTargetHighlighting = (ctx, state, caster, spellIntent, sel
   ctx.translate(panOffsetX, panOffsetY);
   ctx.scale(zoomScale, zoomScale);
 
-  // Combine characters and enemies, handling both array and map formats
+  // Combine legacy encounter entities with the map-backed VTT entities.
   const allCharacters = Array.isArray(characters) ? characters : Array.from(characters?.values() || []);
   const allEnemies = Array.isArray(enemies) ? enemies : Array.from(enemies?.values() || []);
-  const allEntities = [...allCharacters, ...allEnemies];
+  const entitySources = [
+    ...Array.from(state.playerCharacters?.values() || []),
+    ...Array.from(state.entityInstances?.values() || []),
+    // Live board tokens carry the authoritative position and combat HP.
+    ...allCharacters,
+    ...allEnemies
+  ];
+  const allEntities = [...new Map(entitySources
+    .filter(entity => entity?.id != null)
+    .map(entity => [String(entity.id), entity])).values()];
 
   // For self-targeting spells, draw reticle on caster
   if (targetingMode?.type === 'self') {
-    const casterCenterX = gridOffsetX + caster.gridX * gridSize + gridSize / 2;
-    const casterCenterY = gridOffsetY + caster.gridY * gridSize + gridSize / 2;
-    const tokenRadius = gridSize * 0.45;
+    const {
+      centerX: casterCenterX,
+      centerY: casterCenterY,
+      tokenRadius,
+      ringPadding
+    } = getEntityTargetGeometry(caster, state, gridSize, gridOffsetX, gridOffsetY);
 
     // Draw blue highlight for self-targeting
     ctx.beginPath();
-    ctx.arc(casterCenterX, casterCenterY, tokenRadius + 8, 0, Math.PI * 2);
+    ctx.arc(casterCenterX, casterCenterY, tokenRadius + ringPadding, 0, Math.PI * 2);
     ctx.strokeStyle = SPELL_TARGET_COLORS.SELF_TARGET;
     ctx.lineWidth = 4;
     ctx.shadowColor = SPELL_TARGET_COLORS.HEAL_BUFF_GLOW;
@@ -795,123 +832,66 @@ export const drawSpellTargetHighlighting = (ctx, state, caster, spellIntent, sel
     ctx.shadowBlur = 0;
 
     // Draw reticle
-    drawTargetReticle(ctx, casterCenterX, casterCenterY, tokenRadius + 12, false, SPELL_TARGET_COLORS.SELF_TARGET);
+    drawTargetReticle(ctx, casterCenterX, casterCenterY, tokenRadius + ringPadding * 1.45, false, SPELL_TARGET_COLORS.SELF_TARGET);
 
     ctx.restore();
     return;
   }
-
-  // Determine what constitutes a "correct" target based on spell intent
-  const isHealingOrBuff = spellIntent === 'healing' || spellIntent === 'buff';
-  const isDamageOrDebuff = spellIntent === 'damage' || spellIntent === 'debuff';
-
-  // Determine if caster is a player
-  const casterIsPlayer = caster.isPlayer === true ||
-    caster.type === 'PC' ||
-    caster.characterClass !== undefined ||
-    caster.class !== undefined;
 
   allEntities.forEach(entity => {
     // Skip caster (handled separately for self-targeting)
     if (entity.id === caster.id) return;
 
     // Skip dead entities
-    const currentHp = entity.hp ?? entity.hitPoints?.current ?? 0;
+    const currentHp = entity.hp ?? entity.hitPoints?.current ?? entity.currentHp ?? entity.currentHP ?? 0;
     if (currentHp <= 0) return;
 
     // Determine if entity is an ally or enemy relative to caster
-    const entityIsPlayer = entity.isPlayer === true ||
-      entity.type === 'PC' ||
-      entity.characterClass !== undefined ||
-      entity.class !== undefined;
-    const isAlly = entityIsPlayer === casterIsPlayer;
-    const isEnemy = !isAlly;
+    const isAlly = areEntitiesAllied(caster, entity);
 
-    // Determine if this is a valid target based on spell intent
-    let isValidTarget = false;
-    let isWrongTarget = false;
-
-    if (isHealingOrBuff) {
-      isValidTarget = isAlly;
-      isWrongTarget = isEnemy;
-    } else if (isDamageOrDebuff) {
-      isValidTarget = isEnemy;
-      isWrongTarget = isAlly;
-    } else {
-      // Utility spells - all are valid
-      isValidTarget = true;
-    }
-
-    const entityCenterX = gridOffsetX + entity.gridX * gridSize + gridSize / 2;
-    const entityCenterY = gridOffsetY + entity.gridY * gridSize + gridSize / 2;
-    const tokenRadius = gridSize * 0.45;
+    const {
+      centerX: entityCenterX,
+      centerY: entityCenterY,
+      tokenRadius,
+      ringPadding
+    } = getEntityTargetGeometry(entity, state, gridSize, gridOffsetX, gridOffsetY);
 
     const isHovered = entity.id === hoveredTargetId;
-    const isSelected = selectedTargets.includes(entity.id);
+    const isSelected = selectedTargets.some(targetId => String(targetId) === String(entity.id));
 
-    // Determine colors based on spell intent and target validity
-    let ringColor, glowColor;
-    if (isWrongTarget) {
-      ringColor = SPELL_TARGET_COLORS.WARNING;
-      glowColor = SPELL_TARGET_COLORS.WARNING_GLOW;
-    } else if (isHealingOrBuff) {
-      ringColor = SPELL_TARGET_COLORS.HEAL_BUFF_VALID;
-      glowColor = SPELL_TARGET_COLORS.HEAL_BUFF_GLOW;
-    } else {
-      ringColor = SPELL_TARGET_COLORS.ATTACK_VALID;
-      glowColor = SPELL_TARGET_COLORS.ATTACK_GLOW;
+    const rangeInSquares = Number.isFinite(targetingMode?.range)
+      ? Math.ceil(targetingMode.range / 5)
+      : Infinity;
+    const distance = Math.max(
+      Math.abs(entity.gridX - caster.gridX),
+      Math.abs(entity.gridY - caster.gridY)
+    );
+    const isVisible = !state.settings?.fogOfWarEnabled ||
+      state.settings?.gauntletArenaMode ||
+      state.visibleCells?.has(`${entity.gridX},${entity.gridY}`);
+    const isEligible = distance <= rangeInSquares &&
+      isVisible &&
+      isValidSpellTarget(targetingMode, caster, entity);
+
+    if (!isSelected) {
+      if (!isEligible) return;
+
+      // Viable targets get a quiet outer ring; motion is reserved for selection.
+      ctx.beginPath();
+      ctx.arc(entityCenterX, entityCenterY, tokenRadius + ringPadding, 0, Math.PI * 2);
+      ctx.strokeStyle = isAlly
+        ? isHovered ? 'rgba(104, 181, 127, 0.9)' : 'rgba(104, 181, 127, 0.62)'
+        : isHovered ? 'rgba(176, 74, 54, 0.9)' : 'rgba(149, 58, 43, 0.62)';
+      ctx.lineWidth = isHovered ? 3 : 2;
+      ctx.stroke();
+      return;
     }
 
-    // Draw highlight ring
-    ctx.beginPath();
-    ctx.arc(entityCenterX, entityCenterY, tokenRadius + 8, 0, Math.PI * 2);
-
-    if (isSelected) {
-      // Selected targets get a thicker, brighter ring
-      ctx.strokeStyle = ringColor;
-      ctx.lineWidth = 5;
-      ctx.shadowColor = glowColor;
-      ctx.shadowBlur = 20;
-    } else if (isHovered) {
-      // Hovered targets get bright highlight
-      ctx.strokeStyle = ringColor;
-      ctx.lineWidth = 4;
-      ctx.shadowColor = glowColor;
-      ctx.shadowBlur = 15;
-    } else if (isValidTarget) {
-      // Valid targets get subtle indicator
-      ctx.strokeStyle = ringColor.replace('0.9', '0.5');
-      ctx.lineWidth = 2;
-    } else if (isWrongTarget) {
-      // Wrong targets get pulsing warning
-      const time = Date.now() / 300;
-      const pulse = Math.sin(time) * 0.3 + 0.5;
-      ctx.strokeStyle = `rgba(255, 200, 0, ${pulse})`;
-      ctx.lineWidth = 2;
-    }
-
-    ctx.stroke();
-    ctx.shadowBlur = 0;
-
-    // Draw friendly fire warning triangles for wrong targets
-    if (isWrongTarget && (isHovered || isSelected)) {
-      drawFriendlyFireWarning(ctx, entityCenterX, entityCenterY, tokenRadius + 15);
-    }
-
-    // Draw targeting reticle for hovered or selected targets
-    if (isHovered || isSelected) {
-      drawTargetReticle(ctx, entityCenterX, entityCenterY, tokenRadius + 12, isWrongTarget, isWrongTarget ? SPELL_TARGET_COLORS.WARNING : ringColor);
-    }
-
-    // Draw selection indicator for multi-target spells
-    if (isSelected) {
-      // Draw checkmark or selection indicator
-      ctx.fillStyle = glowColor;
-      ctx.font = 'bold 16px Arial';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('✓', entityCenterX + tokenRadius + 5, entityCenterY - tokenRadius - 5);
-    }
+    drawFantasyTargetWheel(ctx, entityCenterX, entityCenterY, tokenRadius + ringPadding * 1.35, {
+      allied: isAlly,
+      hovered: isHovered,
+      selected: isSelected
+    });
   });
 
   ctx.restore();
@@ -921,9 +901,7 @@ export const drawPath = (ctx, state, currentPath) => {
   if (!currentPath || currentPath.length < 2) return;
 
   const { zoomScale, panOffsetX, panOffsetY } = state;
-  const gridSize = state.gridConfiguration?.gridCellSize || state.gridSize || 50;
-  const gridOffsetX = state.gridConfiguration?.gridOffsetX || state.gridOffsetX || 0;
-  const gridOffsetY = state.gridConfiguration?.gridOffsetY || state.gridOffsetY || 0;
+  const { gridSize, gridOffsetX, gridOffsetY } = getRenderedGridMetrics(state);
 
   ctx.save();
   ctx.translate(panOffsetX, panOffsetY);
@@ -961,11 +939,9 @@ export const drawPath = (ctx, state, currentPath) => {
   ctx.restore();
 };
 
-export const drawCharacters = (ctx, state, canvasRef, loadedImages, isDragging, draggedCharacter, frameRotation) => {
+export const drawCharacters = (ctx, state, canvasRef, loadedImages, isDragging, draggedCharacter, frameRotation, animationManager) => {
   const { characters, enemies, zoomScale, panOffsetX, panOffsetY } = state;
-  const gridSize = state.gridConfiguration?.gridCellSize || state.gridSize || 50;
-  const gridOffsetX = state.gridConfiguration?.gridOffsetX || state.gridOffsetX || 0;
-  const gridOffsetY = state.gridConfiguration?.gridOffsetY || state.gridOffsetY || 0;
+  const { gridSize, gridOffsetX, gridOffsetY } = getRenderedGridMetrics(state);
 
   // Combine all entities
   let allEntities = [...characters, ...enemies];
@@ -1012,14 +988,14 @@ export const drawCharacters = (ctx, state, canvasRef, loadedImages, isDragging, 
         gridX: state.pendingMovement.fromX,
         gridY: state.pendingMovement.fromY
       };
-      drawToken(ctx, state, ghostEntity, effectiveOffsetX, effectiveOffsetY, gridSize, entity === state.selectedChar, loadedImages, frameRotation, 0.4);
+      drawToken(ctx, state, ghostEntity, effectiveOffsetX, effectiveOffsetY, gridSize, entity === state.selectedChar, loadedImages, frameRotation, animationManager, 0.4);
     }
 
     if (isDragging && draggedCharacter && entity.id === draggedCharacter.id) {
       return;
     }
 
-    drawToken(ctx, state, entity, effectiveOffsetX, effectiveOffsetY, gridSize, entity === state.selectedChar, loadedImages, frameRotation);
+    drawToken(ctx, state, entity, effectiveOffsetX, effectiveOffsetY, gridSize, entity === state.selectedChar, loadedImages, frameRotation, animationManager);
   });
 
   ctx.restore();
@@ -1058,7 +1034,255 @@ const isEntityDead = (entity) => {
   return deathSaves.failures >= 3;
 };
 
-export const drawToken = (ctx, state, entity, gridOffsetX, gridOffsetY, gridSize, isSelected, loadedImages, frameRotation, opacity = 1.0) => {
+const drawSpiritualWeaponToken = (ctx, entity, x, y, tokenSize, gridSize, opacity = 1, isBoardFlipped = false, hideWeapon = false) => {
+  const color = entity.themeColor || '#add8e6';
+  const secondaryColor = '#ffffff';
+  const weaponType = (entity.spiritualWeaponType || 'mace').toLowerCase();
+  const time = Date.now() / 1000;
+  const bob = Math.sin(time * 3.2) * gridSize * 0.035;
+  const radius = tokenSize * 0.5;
+
+  ctx.save();
+  ctx.globalAlpha *= opacity;
+
+  const baseGradient = ctx.createRadialGradient(x, y, radius * 0.2, x, y, radius);
+  baseGradient.addColorStop(0, 'rgba(210, 230, 255, 0.18)');
+  baseGradient.addColorStop(0.7, 'rgba(120, 170, 255, 0.08)');
+  baseGradient.addColorStop(1, 'rgba(120, 170, 255, 0)');
+  ctx.fillStyle = baseGradient;
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = secondaryColor;
+  ctx.globalAlpha *= 0.82;
+  ctx.lineWidth = Math.max(2, gridSize * 0.035);
+  ctx.shadowColor = color;
+  ctx.shadowBlur = gridSize * 0.12;
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.globalAlpha = opacity;
+  ctx.fillStyle = 'rgba(5, 8, 20, 0.34)';
+  ctx.shadowBlur = 0;
+  ctx.beginPath();
+  ctx.ellipse(x, y + gridSize * 0.18, gridSize * 0.2, gridSize * 0.07, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (hideWeapon) {
+    ctx.restore();
+    return;
+  }
+
+  const idleRotation = -0.72 + Math.sin(time * 2.4) * 0.08;
+  ctx.translate(x, y - gridSize * 0.04 + bob);
+  ctx.rotate((isBoardFlipped ? Math.PI : 0) + idleRotation);
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.shadowColor = color;
+  ctx.shadowBlur = gridSize * 0.14;
+
+  const strokeLine = (fromY, toY, width) => {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.beginPath();
+    ctx.moveTo(0, fromY);
+    ctx.lineTo(0, toY);
+    ctx.stroke();
+
+    ctx.strokeStyle = secondaryColor;
+    ctx.lineWidth = width * 0.42;
+    ctx.beginPath();
+    ctx.moveTo(0, fromY);
+    ctx.lineTo(0, toY);
+    ctx.stroke();
+  };
+
+  strokeLine(
+    weaponType === 'spear' ? gridSize * 0.3 : gridSize * 0.22,
+    weaponType === 'spear' ? -gridSize * 0.34 : -gridSize * 0.2,
+    weaponType === 'spear' || weaponType === 'sword' ? gridSize * 0.055 : gridSize * 0.08
+  );
+
+  ctx.fillStyle = color;
+  ctx.strokeStyle = secondaryColor;
+  ctx.lineWidth = gridSize * 0.028;
+
+  if (weaponType === 'hammer') {
+    ctx.beginPath();
+    ctx.rect(-gridSize * 0.2, -gridSize * 0.34, gridSize * 0.4, gridSize * 0.16);
+    ctx.fill();
+    ctx.stroke();
+  } else if (weaponType === 'sword') {
+    ctx.beginPath();
+    ctx.moveTo(0, -gridSize * 0.42);
+    ctx.lineTo(gridSize * 0.105, -gridSize * 0.06);
+    ctx.lineTo(0, gridSize * 0.03);
+    ctx.lineTo(-gridSize * 0.105, -gridSize * 0.06);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-gridSize * 0.18, gridSize * 0.05);
+    ctx.lineTo(gridSize * 0.18, gridSize * 0.05);
+    ctx.stroke();
+  } else if (weaponType === 'spear') {
+    ctx.beginPath();
+    ctx.moveTo(0, -gridSize * 0.48);
+    ctx.lineTo(gridSize * 0.14, -gridSize * 0.29);
+    ctx.lineTo(0, -gridSize * 0.2);
+    ctx.lineTo(-gridSize * 0.14, -gridSize * 0.29);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  } else if (weaponType === 'axe') {
+    ctx.beginPath();
+    ctx.moveTo(0, -gridSize * 0.26);
+    ctx.quadraticCurveTo(gridSize * 0.25, -gridSize * 0.34, gridSize * 0.21, -gridSize * 0.08);
+    ctx.quadraticCurveTo(gridSize * 0.12, -gridSize * 0.15, 0, -gridSize * 0.14);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, -gridSize * 0.26);
+    ctx.quadraticCurveTo(-gridSize * 0.24, -gridSize * 0.32, -gridSize * 0.18, -gridSize * 0.09);
+    ctx.quadraticCurveTo(-gridSize * 0.1, -gridSize * 0.15, 0, -gridSize * 0.14);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  } else {
+    ctx.beginPath();
+    ctx.arc(0, -gridSize * 0.27, gridSize * 0.13, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  ctx.fillStyle = secondaryColor;
+  ctx.beginPath();
+  ctx.arc(0, gridSize * 0.25, gridSize * 0.05, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
+};
+
+const drawFantasyTargetWheel = (ctx, centerX, centerY, radius, { allied = false, hovered = false, selected = false } = {}) => {
+  const rotation = (Date.now() / 1800) % (Math.PI * 2);
+  const particleCount = 12;
+  const orbitRadius = radius + (selected ? 4 : 2);
+  const palette = allied
+    ? {
+        ring: 'rgba(91, 169, 111, 0.9)',
+        accent: [201, 226, 173],
+        mote: [55, 133, 78]
+      }
+    : {
+        ring: 'rgba(217, 164, 65, 0.9)',
+        accent: [224, 178, 82],
+        mote: [143, 47, 35]
+      };
+
+  ctx.save();
+  ctx.translate(centerX, centerY);
+
+  // A faint ink-like circle grounds the motes without reading as a crosshair.
+  ctx.beginPath();
+  ctx.arc(0, 0, radius - 1, 0, Math.PI * 2);
+  ctx.strokeStyle = selected
+    ? palette.ring
+    : hovered
+      ? palette.ring.replace('0.9', '0.72')
+      : palette.ring.replace('0.9', '0.48');
+  ctx.lineWidth = selected ? 2.5 : 1.5;
+  ctx.stroke();
+
+  ctx.rotate(rotation);
+  for (let index = 0; index < particleCount; index++) {
+    const angle = (index / particleCount) * Math.PI * 2;
+    const shimmer = 0.55 + 0.35 * Math.sin(rotation * 2 + index * 1.7);
+    const moteRadius = selected ? 2.8 : hovered ? 2.4 : 1.8;
+    const x = Math.cos(angle) * orbitRadius;
+    const y = Math.sin(angle) * orbitRadius;
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle + Math.PI / 4);
+    const particleColor = index % 3 === 0 ? palette.accent : palette.mote;
+    ctx.fillStyle = `rgba(${particleColor.join(', ')}, ${shimmer})`;
+    ctx.beginPath();
+    ctx.moveTo(0, -moteRadius * 1.5);
+    ctx.lineTo(moteRadius, 0);
+    ctx.lineTo(0, moteRadius * 1.5);
+    ctx.lineTo(-moteRadius, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  ctx.restore();
+};
+
+const getConditionName = (condition) => {
+  if (typeof condition === 'string') return condition.toLowerCase();
+  return String(condition?.name || condition?.id || condition?.condition || '').toLowerCase();
+};
+
+const isEntityInvisible = (state, entity) => {
+  if (entity.conditions?.some(condition => getConditionName(condition) === 'invisible')) return true;
+  if (!state.activeEffects) return false;
+
+  const effects = getActiveEffects(state.activeEffects, entity.id) || [];
+  return effects.some(effect => (
+    effect.spellName === 'Invisibility' ||
+    effect.spellName === 'Greater Invisibility' ||
+    effect.conditions?.some(condition => getConditionName(condition) === 'invisible')
+  ));
+};
+
+const drawInvisibleTokenShimmer = (ctx, x, y, tokenSize, gridSize) => {
+  const time = Date.now() / 1000;
+  const radius = tokenSize * 0.52;
+
+  ctx.save();
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.lineCap = 'round';
+
+  for (let echo = 0; echo < 3; echo++) {
+    const offsetAngle = time * (echo % 2 ? -0.7 : 0.55) + echo * 2.1;
+    const offset = gridSize * (0.012 + echo * 0.012);
+    ctx.setLineDash([gridSize * 0.055, gridSize * 0.085]);
+    ctx.lineDashOffset = time * gridSize * (echo % 2 ? -0.18 : 0.16);
+    ctx.strokeStyle = `rgba(${echo === 0 ? '235, 248, 255' : '147, 197, 253'}, ${0.3 - echo * 0.055})`;
+    ctx.lineWidth = Math.max(1, gridSize * 0.018);
+    ctx.beginPath();
+    ctx.arc(
+      x + Math.cos(offsetAngle) * offset,
+      y + Math.sin(offsetAngle) * offset,
+      radius * (0.96 + echo * 0.055),
+      0,
+      Math.PI * 2
+    );
+    ctx.stroke();
+  }
+
+  ctx.setLineDash([]);
+  for (let glint = 0; glint < 5; glint++) {
+    const angle = time * (0.45 + glint * 0.04) + glint / 5 * Math.PI * 2;
+    const pulse = 0.35 + Math.sin(time * 3 + glint * 1.7) * 0.25;
+    const px = x + Math.cos(angle) * radius;
+    const py = y + Math.sin(angle) * radius;
+    ctx.fillStyle = `rgba(235, 248, 255, ${Math.max(0.08, pulse)})`;
+    ctx.beginPath();
+    ctx.arc(px, py, Math.max(1, gridSize * 0.018), 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.restore();
+};
+
+export const drawToken = (ctx, state, entity, gridOffsetX, gridOffsetY, gridSize, isSelected, loadedImages, frameRotation, animationManager, opacity = 1.0) => {
   // Get size information for the entity
   const sizeScale = entity.sizeScale || getSizeScale(entity.size) || 1.0;
   const sizeOccupation = entity.sizeOccupation || getSizeSpaceOccupation(entity.size);
@@ -1185,6 +1409,7 @@ export const drawToken = (ctx, state, entity, gridOffsetX, gridOffsetY, gridSize
   // Check if entity is dying or dead for visual filters
   const isDying = isEntityDying(entity);
   const isDead = isEntityDead(entity);
+  const isInvisible = !isDead && isEntityInvisible(state, entity);
 
   // Determine if ring should be drawn for sizing calculation
   const isPlayer = entity.isPlayer;
@@ -1203,26 +1428,7 @@ export const drawToken = (ctx, state, entity, gridOffsetX, gridOffsetY, gridSize
   const tokenSize = baseTokenSize * sizeScale * animationScaleModifier;
 
   // Apply shake effect from animations
-  const animationManager = state.animationManager; // Assuming it's passed in state or we should pass it separately.
-  // Actually in GameBoard.jsx `animationManager` comes from `useGame()`.
-  // If it's not in state, we need to pass it.
-  // Looking at GameBoard.jsx: const { ... animationManager ... } = useGame();
-  // So it is available in the component scope.
-  // But here we only get `state`.
-  // I should add `animationManager` to the arguments of `drawCharacters` and then `drawToken`.
-  // Wait, the `drawToken` calls inside `drawCharacters` need it.
-  // I'll assume it is passed in `state` or handled externally.
-  // Let's check where it comes from. `useGame` returns it.
-  // For now, let's assume it is passed as an extra arg or attached to state object if possible.
-  // The easiest way is to pass it as an argument.
-
-  // NOTE: I will update signatures to accept animationManager later or now.
-  // Let's assume `animationManager` is passed in the arguments.
-
-  // Wait, `animationManager` is available in `useGame`.
-  // I'll add `animationManager` as a parameter to `drawCharacters` and `drawToken`.
-
-  if (typeof animationManager !== 'undefined' && animationManager) { // Defensive check
+  if (animationManager) {
     const shake = animationManager.getTokenShake(entity.gridX, entity.gridY);
     x += shake.x;
     y += shake.y;
@@ -1294,7 +1500,8 @@ export const drawToken = (ctx, state, entity, gridOffsetX, gridOffsetY, gridSize
   ctx.save();
 
   // Apply opacity for ghost tokens and animations
-  const finalOpacity = opacity * animationOpacityModifier;
+  const invisibleOpacity = isInvisible ? (isSelected ? 0.28 : 0.18) : 1;
+  const finalOpacity = opacity * animationOpacityModifier * invisibleOpacity;
   if (finalOpacity < 1.0) {
     ctx.globalAlpha = finalOpacity;
   }
@@ -1319,8 +1526,36 @@ export const drawToken = (ctx, state, entity, gridOffsetX, gridOffsetY, gridSize
     ctx.shadowBlur = 0;
   }
 
+  if (entity.isSpectralWeapon || entity.special === 'spectralWeapon') {
+    const activeStrike = state.activeAttackAnimation;
+    const attackingWeapon = activeStrike?.attacker;
+    const hideIdleWeapon = Boolean(
+      activeStrike?.active &&
+      attackingWeapon?.id === entity.id &&
+      (
+        activeStrike.attackType === 'spiritualWeapon' ||
+        attackingWeapon.isSpectralWeapon ||
+        attackingWeapon.special === 'spectralWeapon'
+      )
+    );
+    drawSpiritualWeaponToken(
+      ctx,
+      entity,
+      x,
+      y,
+      tokenSize,
+      gridSize,
+      finalOpacity,
+      state.battlemapRotation === 180,
+      hideIdleWeapon
+    );
+    ctx.restore();
+    return;
+  }
+
   // Get portrait image with fallback for monsters
-  let portraitImg = loadedImages[entity.portraitPath];
+  const portraitPath = entity.portraitPath || entity.image || entity.tokenPath;
+  let portraitImg = loadedImages[portraitPath];
 
   // If no portrait path, try to construct monster token path
   if (!portraitImg && !entity.isPlayer && entity.name) {
@@ -1457,6 +1692,10 @@ export const drawToken = (ctx, state, entity, gridOffsetX, gridOffsetY, gridSize
       ctx.lineWidth = 3 / state.zoomScale;
       ctx.stroke();
     }
+  }
+
+  if (isInvisible) {
+    drawInvisibleTokenShimmer(ctx, x, y, tokenSize, gridSize);
   }
 
   ctx.restore();
@@ -1946,10 +2185,10 @@ export const drawHoveredCell = (ctx, state, canvasRef, cell) => {
 // original drawFogOfWar body, separated so it can be called for either the live
 // canvas or an offscreen cache canvas.
 const paintFogInto = (ctx, state, explorationCanvasRef) => {
-  const { zoomScale, panOffsetX, panOffsetY, gridOffsetX, gridOffsetY, gridConfiguration, mapDimensions } = state;
+  const { zoomScale, panOffsetX, panOffsetY, gridOffsetX, gridOffsetY, gridConfiguration } = state;
   const gridSize = state.gridConfiguration?.gridCellSize || state.gridSize || 50;
 
-  const isGm = state.networkState?.role === 'gamemaster' || !state.networkState?.connected;
+  const isGm = state.networkState?.role === 'gamemaster';
   const baseFogAlpha = isGm ? 0.2 : 1.0;
 
   ctx.save();
@@ -1959,10 +2198,18 @@ const paintFogInto = (ctx, state, explorationCanvasRef) => {
   let offsetX = gridOffsetX || 0;
   let offsetY = gridOffsetY || 0;
 
-  // Calculate actual rendered map dimensions from the original pixel size and scale factors.
-  // This ensures the fog covers the ENTIRE map image, even if it extends beyond the grid bounds.
-  const mapWidth = (gridConfiguration?.mapPixelWidth * (gridConfiguration?.scaleFactorX || 1)) || (gridConfiguration?.gridColumns || 0) * gridSize;
-  const mapHeight = (gridConfiguration?.mapPixelHeight * (gridConfiguration?.scaleFactorY || 1)) || (gridConfiguration?.gridRows || 0) * gridSize;
+  // Fog is a viewport layer. Reveal shapes remain in world/grid coordinates,
+  // but the base darkness must cover the canvas even when map metadata,
+  // letterboxing, pan, or zoom place part of the map outside its old bounds.
+  const dpr = getCanvasPixelRatio(ctx.canvas);
+  const safeZoom = zoomScale || 1;
+  const viewportFogX = -panOffsetX / safeZoom;
+  const viewportFogY = -panOffsetY / safeZoom;
+  const viewportFogWidth = (ctx.canvas.width / dpr) / safeZoom;
+  const viewportFogHeight = (ctx.canvas.height / dpr) / safeZoom;
+  const fillViewportFog = () => {
+    ctx.fillRect(viewportFogX, viewportFogY, viewportFogWidth, viewportFogHeight);
+  };
 
   if ((state.visionSystem === 'polygon' || state.visionSystem === 'realtime_vision') && state.visionPolygons.length > 0) {
     const explorationMode = state.settings.fogExplorationMode || 'reset';
@@ -1972,8 +2219,7 @@ const paintFogInto = (ctx, state, explorationCanvasRef) => {
       ctx.fillStyle = `rgba(0, 0, 0, ${baseFogAlpha})`;
       ctx.save();
 
-      // Draw full fog covering the whole map image area
-      ctx.fillRect(offsetX, offsetY, mapWidth, mapHeight);
+      fillViewportFog();
 
       // Set composite operation to remove fog where vision exists
       ctx.globalCompositeOperation = 'destination-out';
@@ -2000,7 +2246,7 @@ const paintFogInto = (ctx, state, explorationCanvasRef) => {
       if (explorationMode === 'visible') {
         // Stay Visible: show full fog, cut out explored canvas areas
         ctx.fillStyle = `rgba(0, 0, 0, ${baseFogAlpha})`;
-        ctx.fillRect(offsetX, offsetY, mapWidth, mapHeight);
+        fillViewportFog();
 
         // Cut out explored areas using the exploration canvas
         ctx.globalCompositeOperation = 'destination-out';
@@ -2012,7 +2258,7 @@ const paintFogInto = (ctx, state, explorationCanvasRef) => {
 
         // Step 1: Draw full black fog everywhere (covering the whole map image)
         ctx.fillStyle = `rgba(0, 0, 0, ${baseFogAlpha})`;
-        ctx.fillRect(offsetX, offsetY, mapWidth, mapHeight);
+        fillViewportFog();
 
         // Step 2: Cut out current vision completely
         ctx.save();
@@ -2044,22 +2290,8 @@ const paintFogInto = (ctx, state, explorationCanvasRef) => {
     const exploredCells = state.exploredCells || new Set();
 
     ctx.save();
-    // Start by covering the entire map image with fog.
-    // We need to find the actual top-left of the image on the canvas.
-    const startX = state.mapDataDimensions?.wallExtents?.minX || 0;
-    const startY = state.mapDataDimensions?.wallExtents?.minY || 0;
-    const padding = state.mapDataDimensions?.padding || 0;
-    const paddingX = (state.mapDataDimensions?.width || 0) * padding;
-    const paddingY = (state.mapDataDimensions?.height || 0) * padding;
-
-    // The grid (0,0) is at offsetX. The image (0,0) is relative to that.
-    const scaleX = gridConfiguration?.scaleFactorX || 1;
-    const scaleY = gridConfiguration?.scaleFactorY || 1;
-    const mapFillX = offsetX - (startX + paddingX) * scaleX;
-    const mapFillY = offsetY - (startY + paddingY) * scaleY;
-
     ctx.fillStyle = `rgba(0, 0, 0, ${baseFogAlpha})`;
-    ctx.fillRect(mapFillX, mapFillY, mapWidth, mapHeight);
+    fillViewportFog();
 
     if (explorationMode === 'reset') {
       // Reset mode: only show current vision
@@ -2108,6 +2340,11 @@ const paintFogInto = (ctx, state, explorationCanvasRef) => {
       });
     }
     ctx.restore();
+  } else {
+    // Polygon/realtime vision has no cells to fall back on. Keep the board
+    // hidden until a vision source is available instead of revealing it all.
+    ctx.fillStyle = `rgba(0, 0, 0, ${baseFogAlpha})`;
+    fillViewportFog();
   }
 
   ctx.restore();
@@ -2142,7 +2379,7 @@ export const drawFogOfWar = (ctx, state, canvasRef, explorationCanvasRef, fogCac
   // when contents change, and the exploration canvas is tracked separately
   // by its own version counter (mutated below when its content changes).
   const explorationMode = state.settings?.fogExplorationMode || 'reset';
-  const isGm = state.networkState?.role === 'gamemaster' || !state.networkState?.connected;
+  const isGm = state.networkState?.role === 'gamemaster';
   const baseFogAlpha = isGm ? 0.2 : 1.0;
   const dimOpacity = state.settings?.fogDimmedOpacity || 70;
   const expCanvas = explorationCanvasRef?.current || null;
@@ -2160,6 +2397,7 @@ export const drawFogOfWar = (ctx, state, canvasRef, explorationCanvasRef, fogCac
     cache.canvas.height = mainCanvas.height;
     cache.sig = null; // force repaint
   }
+  cache.canvas.__vttDevicePixelRatio = getCanvasPixelRatio(mainCanvas);
 
   const sig = [
     mainCanvas.width,
@@ -2204,7 +2442,7 @@ export const drawFogOfWar = (ctx, state, canvasRef, explorationCanvasRef, fogCac
     offCtx.clearRect(0, 0, cache.canvas.width, cache.canvas.height);
     // Apply the same DPR base transform the live ctx uses, so all the
     // logical-pixel coordinates inside paintFogInto land in the same place.
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = getCanvasPixelRatio(mainCanvas);
     offCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     paintFogInto(offCtx, state, explorationCanvasRef);
     cache.sig = sig;

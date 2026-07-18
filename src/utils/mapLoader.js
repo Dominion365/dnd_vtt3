@@ -42,6 +42,54 @@ export async function loadMapData(mapName) {
     return null;
   }
 
+  const normalizedMapName = String(mapName).replace(/\\/g, '/');
+  if (
+    normalizedMapName.includes('/assets/campaign/demo_village/village/oakhaven-3d-roofed-gameplay') ||
+    normalizedMapName.includes('campaign/demo_village/village/oakhaven-3d-roofed-gameplay')
+  ) {
+    try {
+      const response = await fetch('/assets/maps/WEBM/JSON/campaign/demo_village/village/oakhaven-3d-roofed-gameplay.json');
+      if (response.ok) {
+        const contentType = response.headers.get('content-type');
+        if (contentType && contentType.includes('application/json')) {
+          const mapData = await response.json();
+          return parseFoundryVTTMap(mapData);
+        }
+      }
+    } catch (error) {
+      console.warn('[mapLoader] Failed to load Oakhaven wall trace JSON:', error);
+    }
+  }
+
+  if (
+    normalizedMapName.includes('/assets/campaign/demo_village/village/city1-fortress') ||
+    normalizedMapName.includes('campaign/demo_village/village/city1-fortress') ||
+    normalizedMapName.includes('/assets/campaign/demo_village/village/oakhaven-3d-') ||
+    normalizedMapName.includes('campaign/demo_village/village/oakhaven-3d-') ||
+    normalizedMapName.includes('/assets/campaign/demo_village/whispering_woods/') ||
+    normalizedMapName.includes('campaign/demo_village/whispering_woods/') ||
+    normalizedMapName.includes('/assets/campaign/demo_village/mountain_pass/') ||
+    normalizedMapName.includes('campaign/demo_village/mountain_pass/')
+  ) {
+    return {
+      walls: [],
+      doors: [],
+      dimensions: {
+        width: 3840,
+        height: 2160,
+        sceneWidth: 3840,
+        sceneHeight: 2160,
+        gridSize: 80,
+        gridDistance: 5,
+        padding: 0,
+        background: {
+          offsetX: 0,
+          offsetY: 0
+        }
+      }
+    };
+  }
+
   // Handle imported maps from the "Import Map" feature
   if (mapName.startsWith('/assets/maps/imported/')) {
     try {

@@ -14,7 +14,7 @@
   right: 0;
   bottom: 0;
   z-index: 200000; /* Much higher than everything - HUDContainer (50000), Menu (99999) */
-  pointer-events: auto;
+  pointer-events: none;
   transition: opacity 0.3s ease;
 }
 
@@ -44,6 +44,7 @@
   max-width: 700px;
   padding: 40px;
   animation: fadeInUp 0.8s ease-out;
+  pointer-events: auto;
 }
 
 .tutorial-cinematic-title {
@@ -134,11 +135,10 @@
 
 .tutorial-highlight-cutout {
   position: absolute;
-  background: transparent;
+  background: rgba(255, 215, 0, 0.06);
   border: 3px solid #ffd700;
   border-radius: 12px;
   box-shadow: 
-    0 0 0 9999px rgba(0, 0, 0, 0.75),
     0 0 30px rgba(255, 215, 0, 0.5),
     inset 0 0 20px rgba(255, 215, 0, 0.2);
   animation: highlightPulse 1.5s ease-in-out infinite;
@@ -234,6 +234,82 @@
     0 12px 40px rgba(0, 0, 0, 0.5),
     0 0 30px rgba(155, 89, 182, 0.3);
   animation: fadeInUp 0.4s ease-out;
+  pointer-events: auto;
+}
+
+/* Crowd Favor tutorial is mirrored for players seated on both long sides. */
+.favor-tutorial-overlay.cinematic,
+.favor-tutorial-overlay.info {
+  display: block;
+}
+
+.favor-tutorial-side {
+  position: absolute;
+  left: 50%;
+  width: min(520px, calc(100vw - 40px));
+  max-height: calc(50vh - 18px);
+  transform: translateX(-50%);
+  z-index: 200002;
+  pointer-events: none;
+}
+
+.favor-tutorial-side-top {
+  top: 10px;
+  transform: translateX(-50%) rotate(180deg);
+}
+
+.favor-tutorial-side-bottom {
+  bottom: 10px;
+}
+
+.favor-tutorial-side > .tutorial-cinematic-content,
+.favor-tutorial-side > .tutorial-info-card,
+.favor-tutorial-side > .tutorial-tooltip {
+  position: relative;
+  inset: auto;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  max-height: calc(50vh - 18px);
+  margin: 0;
+  overflow: auto;
+  pointer-events: auto;
+  /* These cards are already anchored for each side of the table. Use an
+     opacity-only entrance so no temporary transform makes them jump. */
+  animation: favorTutorialFadeIn 0.2s ease-out both;
+}
+
+.favor-tutorial-side > .tutorial-cinematic-content,
+.favor-tutorial-side > .tutorial-info-card {
+  padding: 18px 28px;
+}
+
+.favor-tutorial-overlay .tutorial-cinematic-title {
+  margin-bottom: 12px;
+  font-size: clamp(1.65rem, 3.4vw, 2.4rem);
+  letter-spacing: 4px;
+}
+
+.favor-tutorial-overlay .tutorial-cinematic-text,
+.favor-tutorial-overlay .tutorial-info-text {
+  margin-bottom: 14px;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+.favor-tutorial-overlay .tutorial-tooltip {
+  padding: 16px 22px;
+}
+
+.favor-tutorial-overlay .tutorial-tooltip-text {
+  margin-bottom: 14px;
+  line-height: 1.45;
+}
+
+/* Keep the tabletop and every highlighted player HUD fully visible. The
+   mirrored cards already provide enough contrast without a blackout layer. */
+.favor-tutorial-overlay.highlight .tutorial-highlight-backdrop {
+  background: transparent;
 }
 
 .tutorial-info-title {
@@ -474,8 +550,8 @@
 
 .ground-item-token {
   position: absolute;
-  width: 50px;
-  height: 50px;
+  width: var(--ground-item-size, 36px);
+  height: var(--ground-item-size, 36px);
   transform: translate(-50%, -50%);
   pointer-events: none;  /* Allow clicks to pass through to game board */
   cursor: default;
@@ -496,8 +572,8 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 60px;
-  height: 60px;
+  width: calc(var(--ground-item-size, 36px) * 1.2);
+  height: calc(var(--ground-item-size, 36px) * 1.2);
   transform: translate(-50%, -50%);
   background: radial-gradient(circle, var(--glow-color, rgba(255, 215, 0, 0.6)) 0%, transparent 70%);
   border-radius: 50%;
@@ -511,20 +587,22 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 2rem;
+  font-size: calc(var(--ground-item-size, 36px) * 0.7);
+  line-height: 1;
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
   animation: itemBob 3s ease-in-out infinite;
 }
 
 .ground-item-real-image {
-  width: 100%;
-  height: 100%;
+  width: 70%;
+  height: 70%;
   object-fit: contain;
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.7));
 }
 
 .fallback-icon {
-  font-size: 2rem;
+  font-size: inherit;
+  line-height: 1;
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
 }
 
@@ -533,8 +611,8 @@
 }
 
 .ground-item-token.hovered .ground-item-glow {
-  width: 80px;
-  height: 80px;
+  width: calc(var(--ground-item-size, 36px) * 1.35);
+  height: calc(var(--ground-item-size, 36px) * 1.35);
   animation: itemGlowIntense 1s ease-in-out infinite;
 }
 
@@ -590,6 +668,11 @@
   to { opacity: 1; }
 }
 
+@keyframes favorTutorialFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
 @keyframes fadeInUp {
   from {
     opacity: 0;
@@ -639,13 +722,11 @@
 @keyframes highlightPulse {
   0%, 100% {
     box-shadow: 
-      0 0 0 9999px rgba(0, 0, 0, 0.75),
       0 0 30px rgba(255, 215, 0, 0.5),
       inset 0 0 20px rgba(255, 215, 0, 0.2);
   }
   50% {
     box-shadow: 
-      0 0 0 9999px rgba(0, 0, 0, 0.75),
       0 0 50px rgba(255, 215, 0, 0.7),
       inset 0 0 30px rgba(255, 215, 0, 0.3);
   }
@@ -737,11 +818,11 @@
   }
   
   .ground-item-token {
-    width: 40px;
-    height: 40px;
+    width: var(--ground-item-size, 36px);
+    height: var(--ground-item-size, 36px);
   }
   
   .ground-item-icon {
-    font-size: 1.5rem;
+    font-size: calc(var(--ground-item-size, 36px) * 0.7);
   }
 }

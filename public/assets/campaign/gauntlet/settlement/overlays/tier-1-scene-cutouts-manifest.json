@@ -1,0 +1,233 @@
+[
+  {
+    "id": "shrine_unbroken_oath",
+    "name": "Shrine of the Unbroken Oath",
+    "source": "concept/cavern-settlement-tier-1-v1.png",
+    "emptyReference": "cavern/cavern-bg-empty-v1.png",
+    "bbox": [
+      125,
+      250,
+      365,
+      485
+    ],
+    "anchorPercent": [
+      15,
+      43
+    ],
+    "files": {
+      "crop": "overlays/shrine_unbroken_oath/tier-1-scene-crop.png",
+      "cutout": "overlays/shrine_unbroken_oath/tier-1-scene-cut.png",
+      "mask": "overlays/shrine_unbroken_oath/tier-1-scene-mask.png"
+    }
+  },
+  {
+    "id": "arcanum_library",
+    "name": "The Arcanum Library",
+    "source": "concept/cavern-settlement-tier-1-v1.png",
+    "emptyReference": "cavern/cavern-bg-empty-v1.png",
+    "bbox": [
+      545,
+      85,
+      725,
+      275
+    ],
+    "anchorPercent": [
+      35,
+      27
+    ],
+    "files": {
+      "crop": "overlays/arcanum_library/tier-1-scene-crop.png",
+      "cutout": "overlays/arcanum_library/tier-1-scene-cut.png",
+      "mask": "overlays/arcanum_library/tier-1-scene-mask.png"
+    }
+  },
+  {
+    "id": "apothecary_black_vial",
+    "name": "Apothecary of the Black Vial",
+    "source": "concept/cavern-settlement-tier-1-v1.png",
+    "emptyReference": "cavern/cavern-bg-empty-v1.png",
+    "bbox": [
+      1000,
+      140,
+      1275,
+      320
+    ],
+    "anchorPercent": [
+      70,
+      35
+    ],
+    "files": {
+      "crop": "overlays/apothecary_black_vial/tier-1-scene-crop.png",
+      "cutout": "overlays/apothecary_black_vial/tier-1-scene-cut.png",
+      "mask": "overlays/apothecary_black_vial/tier-1-scene-mask.png"
+    }
+  },
+  {
+    "id": "shady_broker",
+    "name": "The Shady Broker",
+    "source": "concept/cavern-settlement-tier-1-v1.png",
+    "emptyReference": "cavern/cavern-bg-empty-v1.png",
+    "bbox": [
+      80,
+      465,
+      315,
+      660
+    ],
+    "anchorPercent": [
+      11,
+      60
+    ],
+    "files": {
+      "crop": "overlays/shady_broker/tier-1-scene-crop.png",
+      "cutout": "overlays/shady_broker/tier-1-scene-cut.png",
+      "mask": "overlays/shady_broker/tier-1-scene-mask.png"
+    }
+  },
+  {
+    "id": "pactstone",
+    "name": "The Pactstone",
+    "source": "concept/cavern-settlement-tier-1-v1.png",
+    "emptyReference": "cavern/cavern-bg-empty-v1.png",
+    "bbox": [
+      545,
+      290,
+      710,
+      475
+    ],
+    "anchorPercent": [
+      45,
+      43
+    ],
+    "files": {
+      "crop": "overlays/pactstone/tier-1-scene-crop.png",
+      "cutout": "overlays/pactstone/tier-1-scene-cut.png",
+      "mask": "overlays/pactstone/tier-1-scene-mask.png"
+    }
+  },
+  {
+    "id": "hall_of_triumph",
+    "name": "Hall of Triumph",
+    "source": "concept/cavern-settlement-tier-1-v1.png",
+    "emptyReference": "cavern/cavern-bg-empty-v1.png",
+    "bbox": [
+      685,
+      315,
+      855,
+      490
+    ],
+    "anchorPercent": [
+      39,
+      57
+    ],
+    "files": {
+      "crop": "overlays/hall_of_triumph/tier-1-scene-crop.png",
+      "cutout": "overlays/hall_of_triumph/tier-1-scene-cut.png",
+      "mask": "overlays/hall_of_triumph/tier-1-scene-mask.png"
+    }
+  },
+  {
+    "id": "gong_of_cyrelei",
+    "name": "The Gong of Cyrelei",
+    "source": "concept/cavern-settlement-tier-1-v1.png",
+    "emptyReference": "cavern/cavern-bg-empty-v1.png",
+    "bbox": [
+      900,
+      300,
+      1115,
+      495
+    ],
+    "anchorPercent": [
+      58,
+      52
+    ],
+    "files": {
+      "crop": "overlays/gong_of_cyrelei/tier-1-scene-crop.png",
+      "cutout": "overlays/gong_of_cyrelei/tier-1-scene-cut.png",
+      "mask": "overlays/gong_of_cyrelei/tier-1-scene-mask.png"
+    }
+  },
+  {
+    "id": "sanctum_shared_fate",
+    "name": "Sanctum of Shared Fate",
+    "source": "concept/cavern-settlement-tier-1-v1.png",
+    "emptyReference": "cavern/cavern-bg-empty-v1.png",
+    "bbox": [
+      1230,
+      335,
+      1505,
+      540
+    ],
+    "anchorPercent": [
+      68,
+      49
+    ],
+    "files": {
+      "crop": "overlays/sanctum_shared_fate/tier-1-scene-crop.png",
+      "cutout": "overlays/sanctum_shared_fate/tier-1-scene-cut.png",
+      "mask": "overlays/sanctum_shared_fate/tier-1-scene-mask.png"
+    }
+  },
+  {
+    "id": "quartermasters_vault",
+    "name": "The Quartermaster's Vault",
+    "source": "concept/cavern-settlement-tier-1-v1.png",
+    "emptyReference": "cavern/cavern-bg-empty-v1.png",
+    "bbox": [
+      665,
+      700,
+      875,
+      860
+    ],
+    "anchorPercent": [
+      35,
+      76
+    ],
+    "files": {
+      "crop": "overlays/quartermasters_vault/tier-1-scene-crop.png",
+      "cutout": "overlays/quartermasters_vault/tier-1-scene-cut.png",
+      "mask": "overlays/quartermasters_vault/tier-1-scene-mask.png"
+    }
+  },
+  {
+    "id": "travelling_bard",
+    "name": "The Travelling Bard",
+    "source": "concept/cavern-settlement-tier-1-v1.png",
+    "emptyReference": "cavern/cavern-bg-empty-v1.png",
+    "bbox": [
+      655,
+      535,
+      900,
+      700
+    ],
+    "anchorPercent": [
+      50,
+      63
+    ],
+    "files": {
+      "crop": "overlays/travelling_bard/tier-1-scene-crop.png",
+      "cutout": "overlays/travelling_bard/tier-1-scene-cut.png",
+      "mask": "overlays/travelling_bard/tier-1-scene-mask.png"
+    }
+  },
+  {
+    "id": "training_ring",
+    "name": "The Training Ring",
+    "source": "concept/cavern-settlement-tier-1-v1.png",
+    "emptyReference": "cavern/cavern-bg-empty-v1.png",
+    "bbox": [
+      1130,
+      535,
+      1585,
+      775
+    ],
+    "anchorPercent": [
+      83,
+      64
+    ],
+    "files": {
+      "crop": "overlays/training_ring/tier-1-scene-crop.png",
+      "cutout": "overlays/training_ring/tier-1-scene-cut.png",
+      "mask": "overlays/training_ring/tier-1-scene-mask.png"
+    }
+  }
+]

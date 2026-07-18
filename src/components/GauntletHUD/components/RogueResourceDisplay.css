@@ -40,14 +40,14 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
+  font-size: calc(12px * var(--hud-font-scale, 1));
   font-weight: bold;
   color: #e6ccff;
   margin-bottom: 4px;
 }
 
 .resource-icon {
-  font-size: 16px;
+  font-size: calc(16px * var(--hud-font-scale, 1));
 }
 
 .resource-label {
@@ -60,7 +60,7 @@
   background: rgba(138, 43, 226, 0.4);
   padding: 2px 8px;
   border-radius: 10px;
-  font-size: 11px;
+  font-size: calc(11px * var(--hud-font-scale, 1));
   color: #d8b4fe;
   font-weight: bold;
 }
@@ -69,7 +69,7 @@
   background: rgba(100, 100, 100, 0.4);
   padding: 2px 8px;
   border-radius: 10px;
-  font-size: 10px;
+  font-size: calc(10px * var(--hud-font-scale, 1));
   color: #cccccc;
 }
 
@@ -77,7 +77,7 @@
   background: rgba(138, 43, 226, 0.3);
   padding: 2px 8px;
   border-radius: 10px;
-  font-size: 11px;
+  font-size: calc(11px * var(--hud-font-scale, 1));
   color: #d8b4fe;
 }
 
@@ -101,7 +101,7 @@
 }
 
 .die-pip {
-  font-size: 14px;
+  font-size: calc(14px * var(--hud-font-scale, 1));
   opacity: 0.9;
   transition: opacity 0.2s ease;
 }
@@ -112,7 +112,7 @@
 }
 
 .status-text {
-  font-size: 10px;
+  font-size: calc(10px * var(--hud-font-scale, 1));
   color: #aaa;
   font-style: italic;
 }
@@ -128,12 +128,12 @@
 }
 
 .cs-label {
-  font-size: 10px;
+  font-size: calc(10px * var(--hud-font-scale, 1));
   color: #b8a8d8;
 }
 
 .cs-dc {
-  font-size: 12px;
+  font-size: calc(12px * var(--hud-font-scale, 1));
   font-weight: bold;
   color: #d8b4fe;
   background: rgba(138, 43, 226, 0.3);
@@ -181,11 +181,11 @@
 }
 
 .cunning-btn .btn-icon {
-  font-size: 18px;
+  font-size: calc(18px * var(--hud-font-scale, 1));
 }
 
 .cunning-btn .btn-text {
-  font-size: 9px;
+  font-size: calc(9px * var(--hud-font-scale, 1));
   text-transform: uppercase;
 }
 
@@ -221,7 +221,7 @@
 }
 
 .steady-aim-active .active-icon {
-  font-size: 20px;
+  font-size: calc(20px * var(--hud-font-scale, 1));
   animation: sparkle 0.5s ease-in-out infinite alternate;
 }
 
@@ -233,12 +233,12 @@
 .steady-aim-active .active-text {
   font-weight: bold;
   color: #87cefa;
-  font-size: 12px;
+  font-size: calc(12px * var(--hud-font-scale, 1));
 }
 
 .steady-aim-info {
   padding: 4px 8px;
-  font-size: 10px;
+  font-size: calc(10px * var(--hud-font-scale, 1));
   color: #aabbcc;
 }
 
@@ -254,7 +254,7 @@
   border-radius: 6px;
   color: white;
   font-weight: bold;
-  font-size: 12px;
+  font-size: calc(12px * var(--hud-font-scale, 1));
   cursor: pointer;
   transition: all 0.2s ease;
   margin-top: 6px;
@@ -325,7 +325,7 @@
 }
 
 .info-text {
-  font-size: 10px;
+  font-size: calc(10px * var(--hud-font-scale, 1));
   color: #aaa;
   font-style: italic;
 }
@@ -366,7 +366,7 @@
 }
 
 .dice-size {
-  font-size: 14px;
+  font-size: calc(14px * var(--hud-font-scale, 1));
   font-weight: bold;
   color: #ba55d3;
   background: rgba(138, 43, 226, 0.3);
@@ -385,17 +385,17 @@
 }
 
 .feature-icon {
-  font-size: 14px;
+  font-size: calc(14px * var(--hud-font-scale, 1));
 }
 
 .feature-name {
   flex: 1;
-  font-size: 11px;
+  font-size: calc(11px * var(--hud-font-scale, 1));
   color: #d8b4fe;
 }
 
 .feature-damage {
-  font-size: 11px;
+  font-size: calc(11px * var(--hud-font-scale, 1));
   font-weight: bold;
   color: #ba55d3;
   background: rgba(0, 0, 0, 0.3);
@@ -415,7 +415,7 @@
 }
 
 .feature-info {
-  font-size: 9px;
+  font-size: calc(9px * var(--hud-font-scale, 1));
   color: #aaa;
   margin-left: auto;
 }
@@ -504,7 +504,7 @@
   border: 1px solid rgba(138, 43, 226, 0.3);
   border-radius: 4px;
   color: #e6ccff;
-  font-size: 11px;
+  font-size: calc(11px * var(--hud-font-scale, 1));
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -516,7 +516,7 @@
 }
 
 .cunning-menu-option .option-icon {
-  font-size: 14px;
+  font-size: calc(14px * var(--hud-font-scale, 1));
 }
 
 .cunning-menu-option .option-name {
@@ -562,11 +562,11 @@
 }
 
 .rogue-resources-compact .resource-icon {
-  font-size: 14px;
+  font-size: calc(14px * var(--hud-font-scale, 1));
 }
 
 .rogue-resources-compact .resource-count {
-  font-size: 11px;
+  font-size: calc(11px * var(--hud-font-scale, 1));
   font-weight: bold;
   color: #d8b4fe;
   background: transparent;
@@ -574,6 +574,6 @@
 }
 
 .rogue-resources-compact .resource-label {
-  font-size: 10px;
+  font-size: calc(10px * var(--hud-font-scale, 1));
   color: #ccaaff;
 }

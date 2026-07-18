@@ -13,6 +13,23 @@
 import { getSizeSpaceOccupation, getSizeScale } from '../config/sizeModifiers';
 import { parseCR, calculateCreatureHP, calculateCreatureAC, getCreaturePortrait, parseCreatureAttacks, parseCreatureAbilities } from './ShapeshiftManager';
 
+export const SPIRITUAL_WEAPON_FORMS = [
+  { id: 'mace', name: 'Spiritual Mace', displayName: 'Mace', spiritualWeaponType: 'mace' },
+  { id: 'hammer', name: 'Spiritual Hammer', displayName: 'Hammer', spiritualWeaponType: 'hammer' },
+  { id: 'sword', name: 'Spiritual Sword', displayName: 'Sword', spiritualWeaponType: 'sword' },
+  { id: 'spear', name: 'Spiritual Spear', displayName: 'Spear', spiritualWeaponType: 'spear' },
+  { id: 'axe', name: 'Spiritual Axe', displayName: 'Axe', spiritualWeaponType: 'axe' }
+].map((form) => ({
+  ...form,
+  size: 'M',
+  cr: 0,
+  hp: 1,
+  ac: 10,
+  speed: { fly: 20 },
+  type: 'spell effect',
+  isSpectralWeapon: true
+}));
+
 /**
  * Summon spell definitions with valid creature options
  */
@@ -203,6 +220,19 @@ export const SUMMON_SPELL_CONFIG = {
     canDismiss: true,
     maxCount: 1,
     special: 'spectralWeapon',
+    choices: SPIRITUAL_WEAPON_FORMS,
+    moveSpeed: 20,
+    dispellable: true,
+    occupiesSpace: true,
+    requiresUnoccupiedSpace: true,
+    control: {
+      controller: 'summoner',
+      actionCost: 'bonusAction',
+      attackOnCast: true,
+      commandOnLaterTurns: true,
+      moveFeet: 20,
+      attackRange: 5
+    },
     description: 'You create a floating, spectral weapon.'
   }
 };
@@ -275,6 +305,14 @@ export function getSummonOptions(spellName, spellLevel, monsters = []) {
       spiritOptions: config.options
     };
   }
+
+  if (config.special === 'spectralWeapon') {
+    return {
+      ...config,
+      spellLevel,
+      creatures: SPIRITUAL_WEAPON_FORMS
+    };
+  }
   
   return config;
 }
@@ -312,8 +350,10 @@ function filterMonstersByCRAndType(monsters, maxCR, creatureType) {
  */
 export function createSummonedCreature(summonerCharacter, creatureData, spellName, position, options = {}) {
   const summonId = generateSummonId();
+  const spellConfig = SUMMON_SPELL_CONFIG[spellName];
+  const isSpectralWeapon = spellConfig?.special === 'spectralWeapon' || creatureData.isSpectralWeapon;
   const size = creatureData.size || 'M';
-  const hp = calculateCreatureHP(creatureData);
+  const hp = isSpectralWeapon ? (creatureData.hp || 1) : calculateCreatureHP(creatureData);
   
   return {
     // Core identity
@@ -329,8 +369,8 @@ export function createSummonedCreature(summonerCharacter, creatureData, spellNam
     
     // Spell info
     spellName,
-    spellConfig: SUMMON_SPELL_CONFIG[spellName],
-    concentration: options.concentration || SUMMON_SPELL_CONFIG[spellName]?.concentration || false,
+    spellConfig,
+    concentration: options.concentration || spellConfig?.concentration || false,
     
     // Position
     gridX: position.gridX,
@@ -339,21 +379,34 @@ export function createSummonedCreature(summonerCharacter, creatureData, spellNam
     // Stats
     hp,
     maxHp: hp,
-    ac: calculateCreatureAC(creatureData),
-    speed: creatureData.speed || { walk: 30 },
+    ac: isSpectralWeapon ? (creatureData.ac || 10) : calculateCreatureAC(creatureData),
+    speed: isSpectralWeapon ? { fly: spellConfig?.moveSpeed || 20 } : (creatureData.speed || { walk: 30 }),
     size,
     sizeOccupation: getSizeSpaceOccupation(size),
     sizeScale: getSizeScale(size),
     
     // Combat
-    attacks: parseCreatureAttacks(creatureData),
-    abilities: parseCreatureAbilities(creatureData),
+    attacks: isSpectralWeapon
+      ? [{
+        name: 'Spiritual Weapon Strike',
+        type: 'meleeSpellAttack',
+        range: 5,
+        damage: '1d8 force',
+        actionCost: 'bonusAction',
+        usesCasterSpellAttack: true,
+        addsSpellcastingModifier: true,
+        upcastEveryTwoLevels: true,
+        animationType: 'spiritualWeapon',
+        usesHitEffectSetting: true
+      }]
+      : parseCreatureAttacks(creatureData),
+    abilities: isSpectralWeapon ? [] : parseCreatureAbilities(creatureData),
     traits: creatureData.trait || [],
     actions: creatureData.action || [],
     
     // Visual
-    portraitPath: getCreaturePortrait(creatureData),
-    token: creatureData.token || getCreaturePortrait(creatureData),
+    portraitPath: isSpectralWeapon ? null : getCreaturePortrait(creatureData),
+    token: isSpectralWeapon ? null : (creatureData.token || getCreaturePortrait(creatureData)),
     themeColor: summonerCharacter.themeColor || '#4A90E2', // Ring color matches summoner
     
     // Meta
@@ -365,13 +418,27 @@ export function createSummonedCreature(summonerCharacter, creatureData, spellNam
     
     // Duration tracking
     createdTime: Date.now(),
-    duration: options.duration || SUMMON_SPELL_CONFIG[spellName]?.duration || null,
+    duration: options.duration || spellConfig?.duration || null,
     expiresRound: options.expiresRound || null,
-    canDismiss: options.canDismiss ?? SUMMON_SPELL_CONFIG[spellName]?.canDismiss ?? true,
+    canDismiss: options.canDismiss ?? spellConfig?.canDismiss ?? true,
     
     // Special properties
-    special: SUMMON_SPELL_CONFIG[spellName]?.special || null,
-    hostileOnBreak: SUMMON_SPELL_CONFIG[spellName]?.hostileOnBreak || false,
+    special: spellConfig?.special || null,
+    hostileOnBreak: spellConfig?.hostileOnBreak || false,
+    isSpectralWeapon,
+    spiritualWeaponType: creatureData.spiritualWeaponType || options.weaponType || 'mace',
+    spiritualWeaponForm: creatureData.displayName || creatureData.name,
+    occupiesSpace: isSpectralWeapon,
+    canShareSpace: !isSpectralWeapon,
+    blocksMovement: isSpectralWeapon,
+    requiresUnoccupiedSpace: isSpectralWeapon,
+    dispellable: isSpectralWeapon || spellConfig?.dispellable || false,
+    moveSpeed: isSpectralWeapon ? (spellConfig?.moveSpeed || 20) : undefined,
+    controller: isSpectralWeapon ? 'summoner' : undefined,
+    commandActionCost: isSpectralWeapon ? 'bonusAction' : undefined,
+    canMoveAndAttackOnCommand: isSpectralWeapon,
+    attackOnCast: isSpectralWeapon,
+    commandRules: isSpectralWeapon ? spellConfig?.control : undefined,
     
     // For initiative - summons act on summoner's turn
     actOnSummonerTurn: true

@@ -20,6 +20,9 @@ const GroundItemToken = ({
   isHoveredExternal = false // Controlled externally via position-based detection
 }) => {
   const [pickupAnimation, setPickupAnimation] = useState(false);
+  // Keep pickups visibly distinct while guaranteeing that the icon and glow
+  // remain inside a single grid cell on every map scale.
+  const itemSize = Math.min(Math.max(gridSize * 0.5, 24), 42);
   
   // Use external hover state (position-based detection from parent)
   const isHovered = isHoveredExternal;
@@ -82,7 +85,8 @@ const GroundItemToken = ({
       style={{
         left: pixelX,
         top: pixelY,
-        '--glow-color': getGlowColor()
+        '--glow-color': getGlowColor(),
+        '--ground-item-size': `${itemSize}px`
       }}
     >
       <div className="ground-item-glow" />
@@ -151,7 +155,7 @@ export const GroundItemsLayer = ({
       
       // Find if mouse is over any item
       let foundItem = null;
-      const itemRadius = 30; // Half of token size (50px) + some margin
+      const itemRadius = Math.min(Math.max(gridSize * 0.5, 24), 42) * 0.65;
       
       for (const item of groundItems) {
         // Calculate item pixel position (same formula as GroundItemToken)

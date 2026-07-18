@@ -634,7 +634,7 @@ export const TUTORIAL_STEPS = [
     id: 'skip-option',
     type: 'skip-choice',
     title: 'Tutorial',
-    text: 'Would you like to learn the basics of combat?\\n\\nIf you skip, you\'ll receive 30 GP to buy starting equipment instead of the tutorial rewards (50 GP).\\n\\nTip: You can always access the main menu by long-pressing the ☰ button in your HUD.',
+    text: 'Would you like to learn the player controls before the fight starts?\\n\\nEach player gets their own short HUD tutorial, aimed toward their side of the table. When everyone clicks Ready, the tutorial fight begins.\\n\\nIf you skip, each player receives 30 GP instead of the tutorial reward.',
     requireAction: 'choice'
   },
   {

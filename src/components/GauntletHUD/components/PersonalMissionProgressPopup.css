@@ -50,18 +50,18 @@
 }
 
 .popup-header .mission-icon {
-  font-size: 28px;
+  font-size: calc(28px * var(--hud-font-scale, 1));
 }
 
 .popup-header .mission-name {
   flex: 1;
   font-weight: 600;
-  font-size: 1.1rem;
+  font-size: calc(1.1rem * var(--hud-font-scale, 1));
   color: #ffffff;
 }
 
 .popup-header .mission-difficulty {
-  font-size: 0.9rem;
+  font-size: calc(0.9rem * var(--hud-font-scale, 1));
 }
 
 .close-popup-btn {
@@ -75,7 +75,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 14px;
+  font-size: calc(14px * var(--hud-font-scale, 1));
   transition: all 0.2s;
 }
 
@@ -88,7 +88,7 @@
 /* Popup Body */
 .popup-body .mission-description {
   color: #b0b0cc;
-  font-size: 0.9rem;
+  font-size: calc(0.9rem * var(--hud-font-scale, 1));
   line-height: 1.5;
   margin: 0 0 16px 0;
 }
@@ -109,13 +109,13 @@
 }
 
 .progress-label {
-  font-size: 0.85rem;
+  font-size: calc(0.85rem * var(--hud-font-scale, 1));
   color: #9999bb;
 }
 
 .progress-value {
   font-weight: 600;
-  font-size: 0.95rem;
+  font-size: calc(0.95rem * var(--hud-font-scale, 1));
   color: #ffffff;
 }
 
@@ -150,7 +150,7 @@
 }
 
 .tracking-title {
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--hud-font-scale, 1));
   color: #888;
   margin-bottom: 8px;
   display: block;
@@ -165,7 +165,7 @@
 .tracking-item {
   display: flex;
   gap: 6px;
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--hud-font-scale, 1));
 }
 
 .tracking-key {
@@ -183,7 +183,7 @@
 }
 
 .rewards-title {
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--hud-font-scale, 1));
   color: #888;
   margin-bottom: 8px;
   display: block;
@@ -203,11 +203,11 @@
   background: rgba(76, 175, 80, 0.15);
   padding: 4px 10px;
   border-radius: 12px;
-  font-size: 0.85rem;
+  font-size: calc(0.85rem * var(--hud-font-scale, 1));
 }
 
 .reward-icon {
-  font-size: 14px;
+  font-size: calc(14px * var(--hud-font-scale, 1));
 }
 
 .reward-amount {
@@ -244,11 +244,11 @@
   padding: 3px 8px;
   border-radius: 12px;
   color: white;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
 }
 
 .faction-badge-mini .faction-icon {
-  font-size: 12px;
+  font-size: calc(12px * var(--hud-font-scale, 1));
 }
 
 .faction-badge-mini .faction-amount {
@@ -262,10 +262,11 @@
 
 .status-locked,
 .status-complete,
+.status-failed,
 .status-active {
   padding: 10px 14px;
   border-radius: 8px;
-  font-size: 0.9rem;
+  font-size: calc(0.9rem * var(--hud-font-scale, 1));
   text-align: center;
 }
 
@@ -287,6 +288,20 @@
   border: 1px solid rgba(33, 150, 243, 0.3);
 }
 
+.status-failed {
+  background: rgba(239, 83, 80, 0.18);
+  color: #ff8a80;
+  border: 1px solid rgba(239, 83, 80, 0.4);
+}
+
+.mission-resolution-detail {
+  display: block;
+  margin-top: 6px;
+  color: #d4d4e8;
+  font-size: calc(0.78rem * var(--hud-font-scale, 1));
+  line-height: 1.35;
+}
+
 /* Cancel Section */
 .cancel-section {
   text-align: center;
@@ -299,7 +314,7 @@
   padding: 10px 20px;
   border-radius: 8px;
   cursor: pointer;
-  font-size: 0.9rem;
+  font-size: calc(0.9rem * var(--hud-font-scale, 1));
   transition: all 0.2s;
   width: 100%;
 }
@@ -323,7 +338,7 @@
 .penalty-warning {
   display: block;
   margin-top: 8px;
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--hud-font-scale, 1));
   color: #ff9800;
 }
 
@@ -336,7 +351,7 @@
   }
   
   .popup-header .mission-name {
-    font-size: 1rem;
+    font-size: calc(1rem * var(--hud-font-scale, 1));
   }
   
   .tracking-items {

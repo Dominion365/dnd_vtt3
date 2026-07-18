@@ -4,10 +4,8 @@
 
 .sponsor-dialogue-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  top: 50%;
+  left: 50%;
   background: rgba(0, 0, 0, 0.85);
   display: flex;
   align-items: center;
@@ -16,12 +14,13 @@
   animation: fadeIn 0.3s ease-out;
   transition: transform 0.3s ease;
   /* Apply UI scale */
-  transform: scale(var(--ui-scale, 1));
+  transform: translate(-50%, -50%) scale(var(--ui-scale, 1));
+  transform-origin: center;
 }
 
 /* Rotated state for screen flip (TAB key) */
 .sponsor-dialogue-overlay.rotated {
-  transform: rotate(180deg) scale(var(--ui-scale, 1));
+  transform: translate(-50%, -50%) rotate(180deg) scale(var(--ui-scale, 1));
 }
 
 @keyframes fadeIn {

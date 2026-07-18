@@ -713,6 +713,2526 @@
 					"credit": "April Prime"
 				}
 			]
+		},
+		{
+			"name": "Acid Splash",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Acid Splash.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Blade Ward",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Blade Ward.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Chill Touch",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Chill Touch.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Dancing Lights",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Dancing Lights.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Eldritch Blast",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Eldritch Blast.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Fire Bolt",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Fire Bolt.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Mage Hand",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Mage Hand.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Ray of Frost",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Ray of Frost.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Shocking Grasp",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Shocking Grasp.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Thorn Whip",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Thorn Whip.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Bless",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Bless.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Color Spray",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Color Spray.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Cure Wounds",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Cure Wounds.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Dissonant Whispers",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Dissonant Whispers.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Faerie Fire",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Faerie Fire.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Feather Fall",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Feather Fall.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Fog Cloud",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Fog Cloud.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Guiding Bolt",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Guiding Bolt.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Hellish Rebuke",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Hellish Rebuke.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Shield",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Shield.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Cloud of Daggers",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Cloud of Daggers.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Crown of Madness",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Crown of Madness.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Darkness",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Darkness.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Dragon's Breath",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Dragon's Breath.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Enlarge/Reduce",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Enlarge Reduce.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Flaming Sphere",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Flaming Sphere.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Heat Metal",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Heat Metal.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Mirror Image",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Mirror Image.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Misty Step",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Misty Step.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Moonbeam",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Moonbeam.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Animate Dead",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Animate Dead.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Call Lightning",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Call Lightning.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Counterspell",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Counterspell.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Fly",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Fly.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Hypnotic Pattern",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Hypnotic Pattern.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Lightning Bolt",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Lightning Bolt.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Revivify",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Revivify.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Speak with Dead",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Speak with Dead.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Spirit Guardians",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Spirit Guardians.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Vampiric Touch",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Vampiric Touch.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Banishment",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Banishment.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Blight",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Blight.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Control Water",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Control Water.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Fire Shield",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Fire Shield.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Fount of Moonlight",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Fount of Moonlight.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Giant Insect",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Giant Insect.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Grasping Vine",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Grasping Vine.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Otiluke's Resilient Sphere",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Otiluke's Resilient Sphere.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Polymorph",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Polymorph.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Wall of Fire",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Wall of Fire.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Awaken",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Awaken.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Destructive Wave",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Destructive Wave.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Flame Strike",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Flame Strike.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Hold Monster",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Hold Monster.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Mass Cure Wounds",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Mass Cure Wounds.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Steel Wind Strike",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Steel Wind Strike.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Synaptic Static",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Synaptic Static.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Telekinesis",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Telekinesis.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Wall of Force",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Wall of Force.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Wall of Stone",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Wall of Stone.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Arcane Gate",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Arcane Gate.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Blade Barrier",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Blade Barrier.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Chain Lightning",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Chain Lightning.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Disintegrate",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Disintegrate.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Flesh to Stone",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Flesh to Stone.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Globe of Invulnerability",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Globe of Invulnerability.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Otto's Irresistible Dance",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Otto's Irresistible Dance.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Sunbeam",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Sunbeam.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Wall of Ice",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Wall of Ice.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Wall of Thorns",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Wall of Thorns.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Delayed Blast Fireball",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Delayed Blast Fireball.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Etherealness",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Etherealness.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Finger of Death",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Finger of Death.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Fire Storm",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Fire Storm.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Forcecage",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Forcecage.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Plane Shift",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Plane Shift.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Regenerate",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Regenerate.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Reverse Gravity",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Reverse Gravity.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Simulacrum",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Simulacrum.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Teleport",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Teleport.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Antimagic Field",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Antimagic Field.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Clone",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Clone.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Demiplane",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Demiplane.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Dominate Monster",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Dominate Monster.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Earthquake",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Earthquake.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Holy Aura",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Holy Aura.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Incendiary Cloud",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Incendiary Cloud.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Maze",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Maze.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Sunburst",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Sunburst.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Tsunami",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Tsunami.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Astral Projection",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Astral Projection.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Foresight",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Foresight.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Imprisonment",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Imprisonment.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Meteor Swarm",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Meteor Swarm.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Power Word Kill",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Power Word Kill.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Prismatic Wall",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Prismatic Wall.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Storm of Vengeance",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Storm of Vengeance.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Time Stop",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Time Stop.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "True Polymorph",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/True Polymorph.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Wish",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Wish.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Elementalism",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Elementalism.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Friends",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Friends.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Guidance",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Guidance.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Light",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Light.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Mending",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Mending.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Message",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Message.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Minor Illusion",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Minor Illusion.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Poison Spray",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Poison Spray.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Prestidigitation",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Prestidigitation.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Produce Flame",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Produce Flame.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Resistance",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Resistance.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Shillelagh",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Shillelagh.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Sorcerous Burst",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Sorcerous Burst.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Spare the Dying",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Spare the Dying.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Starry Wisp",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Starry Wisp.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Thaumaturgy",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Thaumaturgy.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Thunderclap",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Thunderclap.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Toll the Dead",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Toll the Dead.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "True Strike",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/True Strike.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Word of Radiance",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Word of Radiance.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Bane",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Bane.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Charm Person",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Charm Person.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Command",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Command.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Compelled Duel",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Compelled Duel.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Create or Destroy Water",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Create or Destroy Water.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Detect Evil and Good",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Detect Evil and Good.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Detect Magic",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Detect Magic.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Disguise Self",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Disguise Self.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Divine Favor",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Divine Favor.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Ensnaring Strike",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Ensnaring Strike.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Expeditious Retreat",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Expeditious Retreat.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "False Life",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/False Life.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Grease",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Grease.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Hail of Thorns",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Hail of Thorns.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Healing Word",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Healing Word.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Heroism",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Heroism.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Hex",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Hex.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Hunter's Mark",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Hunter's Mark.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Inflict Wounds",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Inflict Wounds.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Protection from Evil and Good",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Protection from Evil and Good.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Ray of Sickness",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Ray of Sickness.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Sanctuary",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Sanctuary.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Searing Smite",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Searing Smite.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Shield of Faith",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Shield of Faith.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Sleep",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Sleep.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Tasha's Hideous Laughter",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Tasha's Hideous Laughter.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Thunderous Smite",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Thunderous Smite.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Thunderwave",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Thunderwave.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Unseen Servant",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Unseen Servant.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Wrathful Smite",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Wrathful Smite.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Mind Sliver",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Mind Sliver.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Sacred Flame",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Sacred Flame.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Alarm",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Alarm.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Animal Friendship",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Animal Friendship.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Burning Hands",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Burning Hands.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Comprehend Languages",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Comprehend Languages.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Detect Poison and Disease",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Detect Poison and Disease.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Goodberry",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Goodberry.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Identify",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Identify.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Illusory Script",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Illusory Script.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Jump",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Jump.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Longstrider",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Longstrider.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Purify Food and Drink",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Purify Food and Drink.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Aid",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Aid.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Alter Self",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Alter Self.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Animal Messenger",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Animal Messenger.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Arcane Lock",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Arcane Lock.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Arcane Vigor",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Arcane Vigor.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Augury",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Augury.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Barkskin",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Barkskin.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Beast Sense",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Beast Sense.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Blindness/Deafness",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Blindness Deafness.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Blur",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Blur.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Calm Emotions",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Calm Emotions.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Continual Flame",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Continual Flame.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Cordon of Arrows",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Cordon of Arrows.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Darkvision",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Darkvision.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Detect Thoughts",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Detect Thoughts.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Enhance Ability",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Enhance Ability.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
+		},
+		{
+			"name": "Enthrall",
+			"source": "XPHB",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XPHB/Enthrall.webp"
+					},
+					"credit": "OpenAI"
+				}
+			]
 		}
 	]
 }

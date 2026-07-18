@@ -14,6 +14,7 @@ import {
   getStandingLabel,
   getStandingColor
 } from './SponsorDialogueData';
+import SponsorIcon from './SponsorIcon';
 import './SponsorMissionPanel.css';
 
 const SponsorMissionPanel = ({
@@ -133,7 +134,7 @@ const SponsorMissionPanel = ({
               '--faction-glow': activeFaction?.colors?.glow
             }}
           >
-            <span className="faction-icon">{activeFaction?.icon}</span>
+            <SponsorIcon faction={activeFaction} className="faction-icon" />
             <span className="faction-name">{activeFaction?.shortName}</span>
           </div>
 
@@ -223,7 +224,7 @@ const SponsorMissionPanel = ({
                     '--faction-glow': faction.colors.glow
                   }}
                 >
-                  <span className="faction-icon">{faction.icon}</span>
+                  <SponsorIcon faction={faction} className="faction-icon" />
                   <span className="faction-name">{faction.shortName}</span>
                   <span
                     className="faction-standing"

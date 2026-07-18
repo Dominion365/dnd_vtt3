@@ -5,12 +5,14 @@
 import { calculateVisibility } from '../utils/shadowcasting.js';
 import { calculateVisionPolygon } from '../utils/polygonVision.js';
 import { gridToCanvas } from '../utils/coordinateTransform.js';
+import { getVisionRangeGrid } from '../utils/visionUtils.js';
 
 export class FogOfWarManager {
   constructor() {
     this.visibleCells = new Set();
     this.visionPolygons = [];
     this.lastVisionSources = [];
+    this.lastVisionSystem = null;
     this.lastWallCount = -1; // Track wall count to detect changes
     this.lastCustomWallCount = -1;
   }
@@ -19,17 +21,21 @@ export class FogOfWarManager {
     if (!state.settings.fogOfWarEnabled) {
       this.visibleCells.clear();
       this.visionPolygons = [];
+      this.lastVisionSystem = null;
       this.lastWallCount = -1;
       this.lastCustomWallCount = -1;
       return { visibleCells: this.visibleCells, visionPolygons: this.visionPolygons };
     }
 
     const visionSources = this.collectVisionSources(state);
+    const visionSystemChanged = visionSystem !== this.lastVisionSystem;
 
     if (visionSources.length === 0) {
-      // When no vision sources exist, provide full vision (no fog)
-      this.visibleCells = this.createFullVisibleCells(state);
-      this.visionPolygons = this.createFullVisionPolygon(state);
+      // Fog should conceal the map until a player token provides vision.
+      this.visibleCells = new Set();
+      this.visionPolygons = [];
+      this.lastVisionSources = [];
+      this.lastVisionSystem = visionSystem;
       return { visibleCells: this.visibleCells, visionPolygons: this.visionPolygons };
     }
 
@@ -43,7 +49,7 @@ export class FogOfWarManager {
     this.lastWallCount = currentWallCount;
     this.lastCustomWallCount = state.customWalls?.length || 0;
 
-    if (!forceRecalculate && !wallsChanged && !this.hasVisionChanged(visionSources, updateMode)) {
+    if (!forceRecalculate && !visionSystemChanged && !wallsChanged && !this.hasVisionChanged(visionSources, updateMode)) {
       return { visibleCells: this.visibleCells, visionPolygons: this.visionPolygons };
     }
 
@@ -59,6 +65,7 @@ export class FogOfWarManager {
       gridY: s.originGridY,
       range: s.visionRangeGrid
     }));
+    this.lastVisionSystem = visionSystem;
 
     return { visibleCells: this.visibleCells, visionPolygons: this.visionPolygons };
   }
@@ -105,7 +112,7 @@ export class FogOfWarManager {
     const useSelectedCharVision = state.selectedChar && !state.selectedChar.isDummyToken && (isGm || state.selectedChar.isPlayer);
 
     if (useSelectedCharVision) {
-      const visionRangeGrid = 15;
+      const visionRangeGrid = getVisionRangeGrid(state.selectedChar);
       const visionRangePixels = visionRangeGrid * effectiveGridSize;
       const canvasPos = gridToCanvas(state.selectedChar.gridX, state.selectedChar.gridY, gridConfig, effectiveGridSize);
 
@@ -128,6 +135,7 @@ export class FogOfWarManager {
       if (state.settings.linkVision !== false && state.characters && state.characters.length > 0) {
         state.characters.forEach(character => {
           if (character.isPlayer && character.id !== state.selectedChar.id) {
+            const characterVisionRangeGrid = getVisionRangeGrid(character);
             const canvasPosOther = gridToCanvas(character.gridX, character.gridY, gridConfig, effectiveGridSize);
 
             sources.push({
@@ -139,8 +147,8 @@ export class FogOfWarManager {
                 x: canvasPosOther.canvasX,
                 y: canvasPosOther.canvasY
               },
-              visionRangeGrid: visionRangeGrid,
-              visionRangePixels: visionRangeGrid * effectiveGridSize,
+              visionRangeGrid: characterVisionRangeGrid,
+              visionRangePixels: characterVisionRangeGrid * effectiveGridSize,
               fovAngle: 360,
               rotation: 0
             });
@@ -149,9 +157,9 @@ export class FogOfWarManager {
       }
     } else if (state.characters && state.characters.length > 0) {
       // If no character is selected, provide vision for all player characters
-      const visionRangeGrid = 15;
       state.characters.forEach(character => {
         if (character.isPlayer) {
+          const visionRangeGrid = getVisionRangeGrid(character);
           const canvasPosOther = gridToCanvas(character.gridX, character.gridY, gridConfig, effectiveGridSize);
 
           sources.push({

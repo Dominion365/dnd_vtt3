@@ -8,12 +8,13 @@
  */
 
 import React from 'react';
+import { getHeroTemplates } from '../../../config/coopHeroes';
 import './MedallionPortrait.css';
 
 const MEDALLION_PATHS = {
-    gold: '/assets/campaign/gauntlet/overlays/medallion_tokens/gold_medallion.webp',
-    silver: '/assets/campaign/gauntlet/overlays/medallion_tokens/silver_medallion.webp',
-    bronze: '/assets/campaign/gauntlet/overlays/medallion_tokens/bronze_medallion.webp'
+    gold: '/assets/campaign/gauntlet/overlays/medallion_tokens/gold_medallion_transparent.png',
+    silver: '/assets/campaign/gauntlet/overlays/medallion_tokens/silver_medallion_transparent.png',
+    bronze: '/assets/campaign/gauntlet/overlays/medallion_tokens/bronze_medallion_transparent.png'
 };
 
 const RANK_LABELS = {
@@ -31,6 +32,7 @@ const RANK_LABELS = {
  * @param {string} props.portraitUrl - URL to character portrait image
  * @param {'gold'|'silver'|'bronze'} props.rank - Which medallion to use
  * @param {number} [props.size=80] - Size in pixels
+ * @param {boolean} [props.preserveBannerRatio=false] - Use the artwork's native 3:5 banner ratio
  * @param {boolean} [props.showRank=true] - Show rank label
  * @param {boolean} [props.showName=true] - Show character name below
  * @param {number} [props.contribution] - Optional contribution amount to display
@@ -43,6 +45,7 @@ const MedallionPortrait = ({
     portraitUrl,
     rank = 'gold',
     size = 80,
+    preserveBannerRatio = false,
     showRank = true,
     showName = true,
     contribution = null,
@@ -52,16 +55,18 @@ const MedallionPortrait = ({
     const medallionPath = MEDALLION_PATHS[rank] || MEDALLION_PATHS.gold;
     const rankLabel = RANK_LABELS[rank] || '';
     
-    // Portrait is positioned inside the medallion circle
-    // The medallion has a circular opening - portrait needs to be ~60% of medallion size
-    // and centered within it
-    const portraitSize = Math.floor(size * 0.6);
-    const portraitOffset = Math.floor((size - portraitSize) / 2);
+    const frameWidth = size;
+    const frameHeight = preserveBannerRatio ? Math.round(size * (5 / 3)) : size;
+    const portraitSize = Math.floor(size * (preserveBannerRatio ? 0.57 : 0.6));
+    const portraitLeft = Math.floor(size * (preserveBannerRatio ? 0.215 : 0.2));
+    const portraitTop = preserveBannerRatio
+        ? Math.floor(frameHeight * 0.18)
+        : Math.floor((size - portraitSize) / 2);
     
     return (
         <div 
-            className={`medallion-portrait ${rank} ${className}`}
-            style={{ width: size, height: size }}
+            className={`medallion-portrait ${rank} ${preserveBannerRatio ? 'banner-ratio' : ''} ${className}`}
+            style={{ width: frameWidth, height: frameHeight }}
             onClick={onClick}
         >
             {/* Medallion frame (background) */}
@@ -69,7 +74,7 @@ const MedallionPortrait = ({
                 src={medallionPath}
                 alt={`${rank} medallion`}
                 className="medallion-frame"
-                style={{ width: size, height: size }}
+                style={{ width: frameWidth, height: frameHeight }}
             />
             
             {/* Character portrait (centered inside medallion) */}
@@ -78,8 +83,8 @@ const MedallionPortrait = ({
                 style={{
                     width: portraitSize,
                     height: portraitSize,
-                    top: portraitOffset,
-                    left: portraitOffset
+                    top: portraitTop,
+                    left: portraitLeft
                 }}
             >
                 {portraitUrl ? (
@@ -125,12 +130,27 @@ const MedallionPortrait = ({
  */
 export const getCharacterPortraitUrl = (character) => {
     if (!character) return null;
-    
+
+    const liveImage = character.images?.token ||
+        character.tokenPath ||
+        character.token ||
+        character.portraitUrl ||
+        character.images?.portrait ||
+        character.portrait ||
+        character.image ||
+        (character.portraitPath ? `/assets/characterportraits/${character.portraitPath}` : null);
+
+    if (liveImage) return liveImage;
+
+    const templates = Object.values(getHeroTemplates());
+    const characterClass = typeof character.characterClass === 'string'
+        ? character.characterClass
+        : character.characterClass?.name;
+    const template = templates.find(entry => entry.name === character.name) ||
+        templates.find(entry => characterClass && entry.characterClass === characterClass);
+
     // Check various portrait property names
-    return character.portraitUrl || 
-           character.portrait || 
-           character.image ||
-           (character.portraitPath ? `/assets/characterportraits/${character.portraitPath}` : null);
+    return template?.images?.token || template?.images?.portrait || null;
 };
 
 /**

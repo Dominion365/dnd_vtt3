@@ -22,6 +22,8 @@ import './GameBoard.css';
 
 import { getMapVideoPath } from './GameBoardHelpers';
 import { ANIMATION_TYPES } from '../../systems/AnimationManager';
+import { getSpellAnimationConfig } from '../../utils/spellEffects';
+import { getClassAbilityAnimation } from '../../data/classAbilityAnimations';
 import {
   drawGrid,
   drawWalls,
@@ -52,11 +54,91 @@ import { drawMorphedMapRegions } from './GameBoardRendererMorphing';
 import { useAutoConfirmMovement, useKeyboardControls, useCanvasResize, useFogOfWarLogic } from './GameBoardHooks';
 import { useGameBoardInput } from './useGameBoardInput';
 import { useLevelsZoneMonitoring } from '../../hooks/useLevelsZoneMonitoring';
-// import Anime4KCanvas from '../Anime4K/Anime4KCanvas';
+import BoardEffectIndicators from './BoardEffectIndicators';
+import Anime4KCanvas from '../Anime4K/Anime4KCanvas';
+
+const SUSTAINED_SPELL_VISUAL_TYPES = new Set([
+  ANIMATION_TYPES.AURA_SPIN,
+  ANIMATION_TYPES.SANCTUARY_SHIELD,
+  ANIMATION_TYPES.MIRROR_IMAGE,
+  ANIMATION_TYPES.BLUR_FIELD,
+  ANIMATION_TYPES.HASTE_SURGE,
+  ANIMATION_TYPES.HOLD_PERSON,
+  ANIMATION_TYPES.SLOW_FIELD,
+  ANIMATION_TYPES.HYPNOTIC_PATTERN,
+  ANIMATION_TYPES.SLEEP_CLOUD,
+  ANIMATION_TYPES.CLOUDKILL,
+  ANIMATION_TYPES.DARKNESS_CLOUD,
+  ANIMATION_TYPES.SPIRIT_GUARDIANS,
+  ANIMATION_TYPES.FAERIE_FIRE,
+  ANIMATION_TYPES.VINE_GROWTH,
+  ANIMATION_TYPES.WEB_TRAP,
+  ANIMATION_TYPES.GREASE_SLICK,
+  ANIMATION_TYPES.INSECT_SWARM,
+  ANIMATION_TYPES.LIGHTNING_STORM,
+  ANIMATION_TYPES.BLADE_BARRIER,
+  ANIMATION_TYPES.MOONBEAM,
+  ANIMATION_TYPES.WALL_RISE,
+  ANIMATION_TYPES.WALL_OF_FORCE,
+  ANIMATION_TYPES.FORCECAGE,
+  ANIMATION_TYPES.CLOUD_OF_DAGGERS,
+  ANIMATION_TYPES.BIGBYS_HAND,
+  ANIMATION_TYPES.RESILIENT_SPHERE,
+  ANIMATION_TYPES.TIME_STOP,
+  ANIMATION_TYPES.CONFUSION_FIELD,
+  ANIMATION_TYPES.SPELL_SIGNATURE,
+  ANIMATION_TYPES.FAIRY_LIGHTS,
+  ANIMATION_TYPES.HEALING_PARTICLES,
+  ANIMATION_TYPES.HOLY_BEAM
+]);
+
+const getSustainedLoopDuration = (type) => {
+  switch (type) {
+    case ANIMATION_TYPES.MIRROR_IMAGE:
+    case ANIMATION_TYPES.BLUR_FIELD:
+      return 1800;
+    case ANIMATION_TYPES.HASTE_SURGE:
+      return 1400;
+    case ANIMATION_TYPES.SANCTUARY_SHIELD:
+    case ANIMATION_TYPES.HOLD_PERSON:
+      return 2200;
+    case ANIMATION_TYPES.AURA_SPIN:
+      return 2200;
+    case ANIMATION_TYPES.WEB_TRAP:
+    case ANIMATION_TYPES.VINE_GROWTH:
+    case ANIMATION_TYPES.GREASE_SLICK:
+    case ANIMATION_TYPES.DARKNESS_CLOUD:
+    case ANIMATION_TYPES.CLOUDKILL:
+      return 3200;
+    case ANIMATION_TYPES.LIGHTNING_STORM:
+      return 3600;
+    case ANIMATION_TYPES.WALL_OF_FORCE:
+      return 3000;
+    case ANIMATION_TYPES.FORCECAGE:
+      return 3400;
+    case ANIMATION_TYPES.CLOUD_OF_DAGGERS:
+      return 1900;
+    case ANIMATION_TYPES.BIGBYS_HAND:
+      return 2600;
+    case ANIMATION_TYPES.TIME_STOP:
+      return 2400;
+    case ANIMATION_TYPES.CONFUSION_FIELD:
+      return 2600;
+    case ANIMATION_TYPES.RESILIENT_SPHERE:
+      return 2200;
+    case ANIMATION_TYPES.SPELL_SIGNATURE:
+      return 2800;
+    case ANIMATION_TYPES.FAIRY_LIGHTS:
+      return 2400;
+    default:
+      return 2600;
+  }
+};
 
 const GameBoard = () => {
   const canvasRef = useRef(null);
   const videoRef = useRef(null);
+  const mapSourceRef = useRef(null);
   const explorationCanvasRef = useRef(null);
   const fowManagerRef = useRef(new FogOfWarManager());
   const realTimeVisionManagerRef = useRef(new RealTimeVisionManager());
@@ -64,6 +146,7 @@ const GameBoard = () => {
   // Offscreen cache for fog of war: drawFogOfWar paints into this canvas only
   // when the underlying inputs change, otherwise the live frame just blits it.
   const fogCacheRef = useRef({ canvas: null, sig: null });
+  const [anime4KReady, setAnime4KReady] = useState(false);
   const { state, dispatch, selectCharacter, moveCharacter, setMousePosition, setDragging, updateFogOfWar, updateSettings, toggleDoor, toggleBattlemapRotation, updateZoom, updatePan, updateDummyTokens, animationManager, weatherManager, timeOfDayManager, updateExploredCells, addEnemy, removeCharacter, addCharacterToken, registerScreenshotCallback, allWalls, allDoors } = useGame();
 
   // Check if we're in Gauntlet rest phase - skip rendering to save resources
@@ -108,6 +191,7 @@ const GameBoard = () => {
   const morphTransitionsRef = useRef({}); // { zoneId: { opacity, direction, startTime } }
   const springPosRef = useRef(null);
   const ghostTrailRef = useRef([]);
+  const lastClassAbilityEventRef = useRef(null);
 
   // Ref to always hold the latest state for animation rendering
   // This prevents stale closure issues when tokens cause frequent re-renders
@@ -147,22 +231,70 @@ const GameBoard = () => {
     dispatch({ type: 'CLEAR_HIT_EFFECT' });
   }, [state.pendingHitEffect, animationManager, dispatch]);
 
+  useEffect(() => {
+    const event = state.lastClassAbility;
+    if (!event || !animationManager || lastClassAbilityEventRef.current === event.eventId) return;
+
+    const findEntity = (id) => {
+      if (id == null) return null;
+      return state.playerCharacters?.get?.(id)
+        || state.playerCharacters?.get?.(String(id))
+        || [...(state.characters || []), ...(state.enemies || []), ...(state.turnOrder || [])]
+          .find(entity => String(entity.id) === String(id));
+    };
+    const actor = findEntity(event.characterId);
+    if (!actor || actor.gridX == null || actor.gridY == null) return;
+
+    const config = event.animationConfig || getClassAbilityAnimation(event.abilityId);
+    if (!config) return;
+    const requestedTarget = findEntity(event.targetId);
+    const target = config.targetMode === 'target' && requestedTarget ? requestedTarget : actor;
+
+    animationManager.createAnimation(ANIMATION_TYPES.CLASS_ABILITY, {
+      x: target.gridX,
+      y: target.gridY,
+      fromX: actor.gridX,
+      fromY: actor.gridY,
+      toX: target.gridX,
+      toY: target.gridY,
+      abilityId: event.abilityId,
+      className: config.className,
+      color: config.primary,
+      secondaryColor: config.secondary,
+      radius: config.radius,
+      duration: config.duration,
+      persistent: false
+    });
+    lastClassAbilityEventRef.current = event.eventId;
+  }, [state.lastClassAbility, state.playerCharacters, state.characters, state.enemies, state.turnOrder, animationManager]);
+
   // Process attack animations when activeAttackAnimation changes
   useEffect(() => {
     if (!state.activeAttackAnimation?.active || !animationManager) return;
 
-    const { attackType, attacker, target } = state.activeAttackAnimation;
+    const { attackType, attacker, target, options = {} } = state.activeAttackAnimation;
 
 
     // Play the appropriate attack animation based on type
+    let clearDelay = 100;
+
     if (attacker && target) {
-      animationManager.playWeaponAttack(attackType, attacker, target);
+      if (attackType === 'spiritualWeapon' || attacker.isSpectralWeapon || attacker.special === 'spectralWeapon') {
+        const strikeAnimation = animationManager.playSpiritualWeaponStrike(attacker, target, {
+          ...options,
+          hitEffectType: options.hitEffectType || state.settings?.hitEffect || 'pushback'
+        });
+        clearDelay = strikeAnimation?.params?.duration || options.duration || 900;
+      } else {
+        animationManager.playWeaponAttack(attackType, attacker, target, options);
+      }
     }
 
-    // Clear the attack animation after a short delay to allow it to play
-    setTimeout(() => {
+    const clearTimer = setTimeout(() => {
       dispatch({ type: 'CLEAR_ATTACK_ANIMATION' });
-    }, 100);
+    }, clearDelay);
+
+    return () => clearTimeout(clearTimer);
   }, [state.activeAttackAnimation, animationManager, dispatch]);
 
   // Process hit animations when activeHitAnimation changes
@@ -265,68 +397,334 @@ const GameBoard = () => {
     // Determine targets that were hit vs missed for dodge effect
     const hitTargets = targets.filter(t => t.hit);
     const missedTargets = targets.filter(t => t.missed || t.evaded);
+    const colorConfig = animationConfig.color || { primary: '#9370DB', secondary: '#DDA0DD' };
+    const primaryTarget = targets[0] || caster;
+    const affectedTargets = targets.length > 0 ? targets : [caster];
+    const centeredParams = (target, duration = 1200, extra = {}) => {
+      const measuredWidth = extra.width || animationConfig.width;
+      const measuredHeight = extra.height || animationConfig.height;
+      const measuredRadius = measuredWidth || measuredHeight
+        ? Math.max(measuredWidth || 0, measuredHeight || 0) / 2
+        : 3;
+
+      return {
+        x: target.gridX,
+        y: target.gridY,
+        duration,
+        color: colorConfig.primary,
+        secondaryColor: colorConfig.secondary,
+        colorConfig,
+        radius: animationConfig.radius || animationConfig.size || extra.radius || measuredRadius,
+        ...extra
+      };
+    };
+    const playCentered = (type, target, duration = 1200, extra = {}) => {
+      animationManager.createAnimation(type, centeredParams(target, duration, extra));
+    };
+    const playTargetImpacts = (delay = 500) => {
+      hitTargets.forEach(t => {
+        setTimeout(() => {
+          animationManager.playHitImpact(t.gridX, t.gridY, 'flash');
+        }, delay);
+      });
+    };
 
     switch (animationConfig.type) {
+      case ANIMATION_TYPES.SPELL_SIGNATURE: {
+        const placement = animationConfig.placement || 'target';
+        const signatureTargets = placement === 'caster'
+          ? [caster]
+          : ['area', 'line', 'directional'].includes(placement)
+            ? [primaryTarget]
+            : affectedTargets;
+
+        signatureTargets.forEach((target) => {
+          const targetAngle = Math.atan2(target.gridY - caster.gridY, target.gridX - caster.gridX);
+          const extra = {
+            fromX: caster.gridX,
+            fromY: caster.gridY,
+            toX: target.gridX,
+            toY: target.gridY,
+            variant: animationConfig.variant,
+            style: animationConfig.style,
+            placement,
+            spellName: animationConfig.name,
+            length: animationConfig.length,
+            thickness: animationConfig.thickness,
+            angle: targetAngle
+          };
+
+          if (placement === 'line') {
+            const wallAngle = targetAngle + Math.PI / 2;
+            const halfLength = (animationConfig.length || animationConfig.size || 10) / 2;
+            extra.angle = wallAngle;
+            extra.fromX = target.gridX - Math.cos(wallAngle) * halfLength;
+            extra.fromY = target.gridY - Math.sin(wallAngle) * halfLength;
+            extra.toX = target.gridX + Math.cos(wallAngle) * halfLength;
+            extra.toY = target.gridY + Math.sin(wallAngle) * halfLength;
+          }
+
+          playCentered(
+            ANIMATION_TYPES.SPELL_SIGNATURE,
+            target,
+            animationConfig.duration || 1500,
+            extra
+          );
+        });
+
+        if (['burst', 'curse', 'weapon', 'radiance'].includes(animationConfig.variant)) {
+          playTargetImpacts(Math.min(900, (animationConfig.duration || 1500) * 0.55));
+        }
+        break;
+      }
+
       case ANIMATION_TYPES.MAGIC_MISSILE:
         // Pass all targets to magic missile, let it handle multiple
-        animationManager.playMagicMissile(caster.gridX, caster.gridY, targets, animationConfig.color);
+        animationManager.playMagicMissile(caster.gridX, caster.gridY, targets, colorConfig);
+        break;
+
+      case ANIMATION_TYPES.FIREBALL:
+        if (targets.length > 0) {
+          const centerTarget = targets[0];
+          animationManager.playFireball(
+            caster.gridX,
+            caster.gridY,
+            centerTarget.gridX,
+            centerTarget.gridY,
+            colorConfig,
+            animationConfig.radius || 4
+          );
+          playTargetImpacts(720);
+        }
         break;
 
       case ANIMATION_TYPES.SPELL_CONE:
-        // Calculate generic direction based on first target or center
-        let targetX = caster.gridX; // Fallback
-        let targetY = caster.gridY;
-        if (targets.length > 0) {
-          targetX = targets[0].gridX;
-          targetY = targets[0].gridY;
-        }
-        // Use dynamic size if available, otherwise default to 5
-        const coneSize = animationConfig.size || 5;
-        animationManager.playSpellCone(caster.gridX, caster.gridY, targetX, targetY, animationConfig.color, coneSize);
-        // Impact effects on hit targets
-        hitTargets.forEach(t => {
-          setTimeout(() => {
-            animationManager.playHitImpact(t.gridX, t.gridY, 'flash');
-          }, 300);
+        animationManager.playSpellCone(
+          caster.gridX,
+          caster.gridY,
+          primaryTarget.gridX,
+          primaryTarget.gridY,
+          colorConfig,
+          animationConfig.size || 5,
+          animationConfig.variant
+        );
+        playTargetImpacts(360);
+        break;
+
+      case ANIMATION_TYPES.FEAR_CONE:
+        animationManager.createAnimation(ANIMATION_TYPES.FEAR_CONE, {
+          fromX: caster.gridX,
+          fromY: caster.gridY,
+          toX: primaryTarget.gridX,
+          toY: primaryTarget.gridY,
+          length: animationConfig.size || animationConfig.length || 6,
+          duration: animationConfig.duration || 1200,
+          color: colorConfig.primary,
+          secondaryColor: colorConfig.secondary
         });
+        playTargetImpacts(700);
+        break;
+
+      case ANIMATION_TYPES.PRISMATIC_SPRAY:
+        animationManager.createAnimation(ANIMATION_TYPES.PRISMATIC_SPRAY, {
+          fromX: caster.gridX,
+          fromY: caster.gridY,
+          toX: primaryTarget.gridX,
+          toY: primaryTarget.gridY,
+          length: animationConfig.size || animationConfig.length || 12,
+          duration: animationConfig.duration || 1400,
+          color: colorConfig.primary,
+          secondaryColor: colorConfig.secondary
+        });
+        playTargetImpacts(820);
         break;
 
       case ANIMATION_TYPES.EXPLOSION:
-      case ANIMATION_TYPES.AREA_SPHERE:
+      case ANIMATION_TYPES.SPELL_SPHERE:
         // Usually centered on a target or point. Assuming point is first target loc for now if AOE
         if (targets.length > 0) {
           // For fireball, projectile first
           if (animationConfig.projectile) {
             const centerTarget = targets[0];
-            animationManager.playSpellProjectile(caster.gridX, caster.gridY, centerTarget.gridX, centerTarget.gridY, animationConfig.color);
+            animationManager.playSpellProjectile(caster.gridX, caster.gridY, centerTarget.gridX, centerTarget.gridY, colorConfig);
             // Explosion delay
             setTimeout(() => {
-              animationManager.playSpellExplosion(centerTarget.gridX, centerTarget.gridY, animationConfig.color);
+              animationManager.playSpellExplosion(centerTarget.gridX, centerTarget.gridY, colorConfig);
               hitTargets.forEach(t => animationManager.playHitImpact(t.gridX, t.gridY, 'flash'));
             }, 400);
           } else {
             targets.forEach(t => {
-              animationManager.playSpellExplosion(t.gridX, t.gridY, animationConfig.color);
+              animationManager.playSpellExplosion(t.gridX, t.gridY, colorConfig);
             });
           }
         }
         break;
 
-      case ANIMATION_TYPES.BEAM:
+      case ANIMATION_TYPES.PROJECTILE: {
+        const projectileCount = Math.max(animationConfig.count || 1, targets.length || 0);
+        const projectileTargets = targets.length > 0
+          ? Array.from({ length: projectileCount }, (_, i) => targets[i % targets.length])
+          : [];
+
+        projectileTargets.forEach((t, projectileIndex) => {
+          setTimeout(() => {
+            animationManager.playSpellProjectile(caster.gridX, caster.gridY, t.gridX, t.gridY, colorConfig);
+          }, projectileIndex * 130);
+        });
+
+        hitTargets.forEach(t => {
+          setTimeout(() => animationManager.playHitImpact(t.gridX, t.gridY, 'flash'), 420 + projectileCount * 90);
+        });
+        break;
+      }
+
+      case ANIMATION_TYPES.LIGHTNING_BOLT:
+        animationManager.playLightningBolt(
+          caster.gridX,
+          caster.gridY,
+          primaryTarget.gridX,
+          primaryTarget.gridY,
+          colorConfig,
+          animationConfig.size || 20
+        );
+        playTargetImpacts(430);
+        break;
+
+      case ANIMATION_TYPES.GLITTER_BURST:
+        animationManager.createAnimation(ANIMATION_TYPES.GLITTER_BURST, {
+          x: caster.gridX,
+          y: caster.gridY,
+          angle: Math.atan2(primaryTarget.gridY - caster.gridY, primaryTarget.gridX - caster.gridX),
+          radius: animationConfig.radius || animationConfig.size || 3,
+          duration: animationConfig.duration || 900,
+          color: colorConfig.primary,
+          secondaryColor: colorConfig.secondary
+        });
+        playTargetImpacts(500);
+        break;
+
       case ANIMATION_TYPES.SPELL_BEAM:
         targets.forEach(t => {
-          animationManager.playSpellBeam(caster.gridX, caster.gridY, t.gridX, t.gridY, animationConfig.color);
+          animationManager.playSpellBeam(caster.gridX, caster.gridY, t.gridX, t.gridY, colorConfig);
           if (t.hit) {
             setTimeout(() => animationManager.playHitImpact(t.gridX, t.gridY, 'flash'), 600);
           }
         });
         break;
 
-      case ANIMATION_TYPES.HEAL:
+      case ANIMATION_TYPES.DISINTEGRATE_RAY:
         targets.forEach(t => {
-          animationManager.playFloatingText(t.gridX, t.gridY, "+HP", animationConfig.color.primary);
+          animationManager.createAnimation(ANIMATION_TYPES.DISINTEGRATE_RAY, {
+            fromX: caster.gridX,
+            fromY: caster.gridY,
+            toX: t.gridX,
+            toY: t.gridY,
+            duration: animationConfig.duration || 1000,
+            color: colorConfig.primary,
+            secondaryColor: colorConfig.secondary
+          });
+          if (t.hit) {
+            setTimeout(() => animationManager.playHitImpact(t.gridX, t.gridY, 'flash'), 620);
+          }
+        });
+        break;
+
+      case ANIMATION_TYPES.ENERGY_BEAM:
+        targets.forEach(t => {
+          animationManager.createAnimation(ANIMATION_TYPES.ENERGY_BEAM, {
+            fromX: caster.gridX,
+            fromY: caster.gridY,
+            toX: t.gridX,
+            toY: t.gridY,
+            duration: 750,
+            colorConfig
+          });
+          if (t.hit) {
+            setTimeout(() => animationManager.playHitImpact(t.gridX, t.gridY, 'flash'), 560);
+          }
+        });
+        break;
+
+      case ANIMATION_TYPES.CHAIN_BEAM:
+        animationManager.playChainBeam(caster.gridX, caster.gridY, targets, colorConfig);
+        playTargetImpacts(700);
+        break;
+
+      case ANIMATION_TYPES.COUNTERSPELL:
+        animationManager.createAnimation(ANIMATION_TYPES.COUNTERSPELL, {
+          fromX: caster.gridX,
+          fromY: caster.gridY,
+          toX: primaryTarget.gridX,
+          toY: primaryTarget.gridY,
+          duration: animationConfig.duration || 900,
+          color: colorConfig.primary,
+          secondaryColor: colorConfig.secondary
+        });
+        break;
+
+      case ANIMATION_TYPES.DRAIN_BEAM:
+        targets.forEach(t => {
+          animationManager.playDrainBeam(caster.gridX, caster.gridY, t.gridX, t.gridY, colorConfig);
+        });
+        playTargetImpacts(560);
+        break;
+
+      case ANIMATION_TYPES.ICE_SHARD:
+      case ANIMATION_TYPES.ARCANE_ORB:
+      case ANIMATION_TYPES.SPECTRAL_HAND:
+      case ANIMATION_TYPES.THORN_WHIP:
+      case ANIMATION_TYPES.BONE_SPIRIT:
+        targets.forEach(t => {
+          animationManager.createAnimation(animationConfig.type, {
+            fromX: caster.gridX,
+            fromY: caster.gridY,
+            toX: t.gridX,
+            toY: t.gridY,
+            duration: animationConfig.type === ANIMATION_TYPES.THORN_WHIP ? 600 : 900,
+            color: colorConfig.primary,
+            secondaryColor: colorConfig.secondary
+          });
+        });
+        playTargetImpacts(680);
+        break;
+
+      case ANIMATION_TYPES.HEALING_PULSE:
+      case ANIMATION_TYPES.RESTORATIVE_GLOW:
+      case ANIMATION_TYPES.HEALING_PARTICLES:
+      case ANIMATION_TYPES.HOLD_PERSON:
+      case ANIMATION_TYPES.MIRROR_IMAGE:
+      case ANIMATION_TYPES.BLUR_FIELD:
+      case ANIMATION_TYPES.HASTE_SURGE:
+      case ANIMATION_TYPES.DISPEL_MAGIC:
+      case ANIMATION_TYPES.BANISHMENT:
+      case ANIMATION_TYPES.POWER_WORD_KILL:
+      case ANIMATION_TYPES.TIME_STOP:
+      case ANIMATION_TYPES.RESILIENT_SPHERE:
+        affectedTargets.forEach(t => {
+          playCentered(animationConfig.type, t, animationConfig.duration || 1500, {
+            angle: Math.atan2(t.gridY - caster.gridY, t.gridX - caster.gridX)
+          });
+          if (animationConfig.floatingText) {
+            animationManager.playFloatingText(t.gridX, t.gridY, animationConfig.floatingText, colorConfig.primary);
+          }
           animationManager.playTokenFlash(t.gridX, t.gridY);
         });
+        break;
+
+      case ANIMATION_TYPES.SANCTUARY_SHIELD:
+        affectedTargets.forEach(t => playCentered(ANIMATION_TYPES.SANCTUARY_SHIELD, t, 1500));
+        break;
+
+      case ANIMATION_TYPES.TELEPORT_FLASH:
+        playCentered(ANIMATION_TYPES.TELEPORT_FLASH, caster, 600);
+        if (targets.length > 0) {
+          targets.forEach(t => playCentered(ANIMATION_TYPES.TELEPORT_FLASH, t, 600));
+        }
+        break;
+
+      case ANIMATION_TYPES.AURA_SPIN:
+      case ANIMATION_TYPES.SPIRIT_GUARDIANS:
+        affectedTargets.forEach(t => playCentered(animationConfig.type, t, animationConfig.duration || 2500));
         break;
 
       case ANIMATION_TYPES.SLEEP_ZZZ:
@@ -345,14 +743,102 @@ const GameBoard = () => {
         }
         // Fallback: just play effect at target pos
         targets.forEach(t => {
-          animationManager.playWallRise(t.gridX - 1, t.gridY, t.gridX + 1, t.gridY, animationConfig.color);
+          const length = animationConfig.length || animationConfig.size || 12;
+          animationManager.playWallRise(t.gridX - length / 2, t.gridY, t.gridX + length / 2, t.gridY, colorConfig);
         });
         break;
 
-      default:
-        // Generic projectile for others
+      case ANIMATION_TYPES.WALL_OF_FORCE:
         targets.forEach(t => {
-          animationManager.playSpellProjectile(caster.gridX, caster.gridY, t.gridX, t.gridY, animationConfig.color);
+          const length = animationConfig.length || animationConfig.size || 10;
+          animationManager.createAnimation(ANIMATION_TYPES.WALL_OF_FORCE, {
+            fromX: t.gridX - length / 2,
+            fromY: t.gridY,
+            toX: t.gridX + length / 2,
+            toY: t.gridY,
+            duration: animationConfig.duration || 1800,
+            color: colorConfig.primary,
+            secondaryColor: colorConfig.secondary
+          });
+        });
+        break;
+
+      case ANIMATION_TYPES.GROUND_EFFECT:
+        affectedTargets.forEach(t => {
+          animationManager.playGroundEffect(t.gridX, t.gridY, animationConfig.size || 3, animationConfig.size || 3, colorConfig);
+        });
+        break;
+
+      case ANIMATION_TYPES.GREASE_SLICK:
+      case ANIMATION_TYPES.WEB_TRAP:
+      case ANIMATION_TYPES.VINE_GROWTH:
+      case ANIMATION_TYPES.FORCECAGE:
+      case ANIMATION_TYPES.CLOUD_OF_DAGGERS:
+      case ANIMATION_TYPES.BIGBYS_HAND:
+      case ANIMATION_TYPES.CONFUSION_FIELD:
+      case ANIMATION_TYPES.DARK_TENDRILS:
+      case ANIMATION_TYPES.INSECT_SWARM:
+      case ANIMATION_TYPES.FAERIE_FIRE:
+      case ANIMATION_TYPES.DARKNESS_CLOUD:
+      case ANIMATION_TYPES.LIGHTNING_STORM:
+      case ANIMATION_TYPES.BLADE_BARRIER:
+      case ANIMATION_TYPES.SLEEP_CLOUD:
+      case ANIMATION_TYPES.HYPNOTIC_PATTERN:
+      case ANIMATION_TYPES.SLOW_FIELD:
+      case ANIMATION_TYPES.CLOUDKILL:
+        affectedTargets.forEach(t => {
+          const areaSize = animationConfig.size || animationConfig.radius || 3;
+          const measuredWidth = animationConfig.width || areaSize;
+          const measuredHeight = animationConfig.height || areaSize;
+          playCentered(animationConfig.type, t, animationConfig.duration || 2500, {
+            width: measuredWidth,
+            height: measuredHeight,
+            radius: animationConfig.radius || Math.max(measuredWidth, measuredHeight) / 2,
+            ...(animationConfig.type === ANIMATION_TYPES.BIGBYS_HAND && targets.length > 1
+              ? { targetX: targets[1].gridX, targetY: targets[1].gridY }
+              : {})
+          });
+        });
+        break;
+
+      case ANIMATION_TYPES.ACID_SPLATTER:
+      case ANIMATION_TYPES.ICE_FALL:
+      case ANIMATION_TYPES.SHOCKWAVE:
+      case ANIMATION_TYPES.DIVINE_PILLAR:
+      case ANIMATION_TYPES.MOONBEAM:
+      case ANIMATION_TYPES.SACRED_FLAME:
+      case ANIMATION_TYPES.RADIANT_NOVA:
+      case ANIMATION_TYPES.SUNBURST:
+      case ANIMATION_TYPES.NOVA_BLAST:
+      case ANIMATION_TYPES.HOLY_BEAM:
+      case ANIMATION_TYPES.FAIRY_LIGHTS:
+      case ANIMATION_TYPES.SONIC_RIPPLE:
+        affectedTargets.forEach(t => playCentered(animationConfig.type, t, animationConfig.duration || 1400));
+        playTargetImpacts(620);
+        break;
+
+      case ANIMATION_TYPES.SPIRITUAL_WEAPON:
+        affectedTargets.forEach(t => playCentered(animationConfig.type, t, animationConfig.duration || 1400, {
+          weaponType: animationConfig.weaponType || 'mace'
+        }));
+        break;
+
+      case ANIMATION_TYPES.METEOR_FALL:
+        affectedTargets.forEach(t => playCentered(ANIMATION_TYPES.METEOR_FALL, t, 2000));
+        playTargetImpacts(1600);
+        break;
+
+      case ANIMATION_TYPES.POLYMORPH:
+        affectedTargets.forEach(t => animationManager.playPolymorph(t.gridX, t.gridY, t.size || 1, colorConfig));
+        break;
+
+      case ANIMATION_TYPES.WILD_SHAPE:
+        affectedTargets.forEach(t => animationManager.playWildShape(t.gridX, t.gridY, t.size || 1, colorConfig));
+        break;
+
+      default:
+        targets.forEach(t => {
+          animationManager.playSpellProjectile(caster.gridX, caster.gridY, t.gridX, t.gridY, colorConfig);
           if (t.hit) {
             setTimeout(() => animationManager.playHitImpact(t.gridX, t.gridY, 'flash'), 400);
           }
@@ -368,7 +854,131 @@ const GameBoard = () => {
       }, 400);
     });
 
-  }, [state.lastSpellCast, animationManager]);
+    // lastSpellCast is a one-shot event. The AnimationManager owns the
+    // scheduled visuals now, so keeping it in state would replay on restore.
+    dispatch({ type: 'CLEAR_SPELL_ANIMATION' });
+
+  }, [state.lastSpellCast, animationManager, dispatch]);
+
+  useEffect(() => {
+    if (!animationManager) return;
+
+    const activeEffects = state.activeEffects || {};
+    const entitiesById = new Map();
+    const playerCharacterValues = state.playerCharacters?.values
+      ? [...state.playerCharacters.values()]
+      : [];
+    const visualEntitiesById = new Map();
+    [...(state.characters || []), ...(state.enemies || []), ...playerCharacterValues].forEach(entity => {
+      if (entity?.id == null) return;
+      const key = String(entity.id);
+      const previous = visualEntitiesById.get(key) || {};
+      visualEntitiesById.set(key, {
+        ...previous,
+        ...entity,
+        gridX: entity.gridX ?? previous.gridX,
+        gridY: entity.gridY ?? previous.gridY
+      });
+    });
+    const allVisualEntities = [...visualEntitiesById.values()];
+    allVisualEntities.forEach(entity => {
+      entitiesById.set(entity.id, entity);
+      entitiesById.set(String(entity.id), entity);
+    });
+    const activeSustainKeys = new Set();
+
+    Object.entries(activeEffects).forEach(([entityId, effects]) => {
+      const target = entitiesById.get(entityId);
+      if (!target || !Array.isArray(effects)) return;
+
+      effects.forEach((effect, index) => {
+        const spellName = effect.spellName || effect.source || effect.name;
+        if (!spellName) return;
+
+        const animationConfig = effect.animationConfig || getSpellAnimationConfig({
+          ...(effect.spellData && typeof effect.spellData === 'object' ? effect.spellData : {}),
+          ...(effect.spell && typeof effect.spell === 'object' ? effect.spell : {}),
+          ...effect,
+          name: spellName
+        });
+        if (!animationConfig || !SUSTAINED_SPELL_VISUAL_TYPES.has(animationConfig.type)) return;
+
+        const colorConfig = animationConfig.color || effect.color || { primary: '#9370DB', secondary: '#DDA0DD' };
+        const sustainKey = `spell-effect:${entityId}:${effect.id || `${spellName}:${effect.casterId || 'unknown'}:${index}`}`;
+        const areaSize = animationConfig.size || animationConfig.radius || effect.radius || 3;
+        const width = animationConfig.width || effect.width || areaSize;
+        const height = animationConfig.height || effect.height || areaSize;
+        const effectPoint = effect.position || effect.center || effect.aoeCenter || {};
+        const x = effect.gridX ?? effect.centerX ?? effect.x ?? effectPoint.gridX ?? effectPoint.x ?? target.gridX;
+        const y = effect.gridY ?? effect.centerY ?? effect.y ?? effectPoint.gridY ?? effectPoint.y ?? target.gridY;
+        const lineLength = animationConfig.length || effect.length || animationConfig.size || effect.size || width || 10;
+        const isWallEffect = animationConfig.type === ANIMATION_TYPES.WALL_RISE
+          || animationConfig.type === ANIMATION_TYPES.WALL_OF_FORCE
+          || (animationConfig.type === ANIMATION_TYPES.SPELL_SIGNATURE && animationConfig.placement === 'line');
+        const sustainedParams = {
+          x,
+          y,
+          width,
+          height,
+          radius: animationConfig.radius || effect.radius || Math.max(width, height) / 2,
+          color: colorConfig.primary,
+          secondaryColor: colorConfig.secondary,
+          colorConfig,
+          weaponType: animationConfig.weaponType,
+          variant: animationConfig.variant,
+          style: animationConfig.style,
+          placement: animationConfig.placement,
+          spellName,
+          length: animationConfig.length,
+          thickness: animationConfig.thickness,
+          loopDuration: getSustainedLoopDuration(animationConfig.type),
+          persistent: true
+        };
+
+        if (isWallEffect) {
+          sustainedParams.fromX = effect.fromX ?? effect.startX ?? effectPoint.fromX ?? x - lineLength / 2;
+          sustainedParams.fromY = effect.fromY ?? effect.startY ?? effectPoint.fromY ?? y;
+          sustainedParams.toX = effect.toX ?? effect.endX ?? effectPoint.toX ?? x + lineLength / 2;
+          sustainedParams.toY = effect.toY ?? effect.endY ?? effectPoint.toY ?? y;
+        }
+
+        activeSustainKeys.add(sustainKey);
+        animationManager.createOrUpdateSustainedAnimation(sustainKey, animationConfig.type, sustainedParams);
+      });
+    });
+
+    const uniqueVisualEntities = allVisualEntities;
+    uniqueVisualEntities.forEach((entity) => {
+      const conditions = new Set((entity.conditions || []).map(condition => String(condition).toLowerCase()));
+      const persistentAbilities = [];
+      if (entity.rageActive || conditions.has('raging')) persistentAbilities.push('rage');
+      if (conditions.has('dodging') || conditions.has('patient defense')) persistentAbilities.push('patient-defense');
+      if (conditions.has('countercharm')) persistentAbilities.push('countercharm');
+      if (entity.isWildShaped || entity.wildShapeActive || entity.shapeshift?.active) persistentAbilities.push('wild-shape');
+      if ((entity.arcaneWard?.current || entity.arcaneWardHp || 0) > 0) persistentAbilities.push('arcane-ward');
+
+      persistentAbilities.forEach((abilityId) => {
+        const config = getClassAbilityAnimation(abilityId);
+        if (!config || entity.gridX == null || entity.gridY == null) return;
+        const sustainKey = `class-state:${entity.id}:${abilityId}`;
+        activeSustainKeys.add(sustainKey);
+        animationManager.createOrUpdateSustainedAnimation(sustainKey, ANIMATION_TYPES.CLASS_ABILITY, {
+          x: entity.gridX,
+          y: entity.gridY,
+          abilityId,
+          className: config.className,
+          color: config.primary,
+          secondaryColor: config.secondary,
+          radius: config.radius,
+          duration: config.duration,
+          loopDuration: 2400,
+          persistent: true
+        });
+      });
+    });
+
+    animationManager.retainSustainedAnimations(activeSustainKeys);
+  }, [state.activeEffects, state.playerCharacters, state.characters, state.enemies, animationManager]);
 
   // Input Handling Hook
   const {
@@ -892,8 +1502,9 @@ const GameBoard = () => {
 
   useEffect(() => {
     const imagesToLoad = [...state.characters, ...state.enemies].reduce((acc, entity) => {
-      if (entity.portraitPath && !loadedImages[entity.portraitPath]) {
-        acc[entity.portraitPath] = { path: entity.portraitPath, entity };
+      const portraitPath = entity.portraitPath || entity.image || entity.tokenPath;
+      if (portraitPath && !loadedImages[portraitPath]) {
+        acc[portraitPath] = { path: portraitPath, entity };
       }
       if (entity.framePath && !loadedImages[entity.framePath]) {
         acc[entity.framePath] = { path: entity.framePath, entity };
@@ -932,7 +1543,7 @@ const GameBoard = () => {
    * Get the movement speed in squares for a character
    * Converts feet to squares (5 ft per square)
    */
-  const getMovementSquares = (entity) => {
+  const getBaseMovementSquares = (entity) => {
     if (!entity) return 6; // Default 30ft = 6 squares
 
     // Check for speed object (D&D 5e format)
@@ -945,6 +1556,30 @@ const GameBoard = () => {
     }
     // Fallback to default 30ft movement
     return 6;
+  };
+
+  const getMovementSquares = (entity) => {
+    const baseSquares = getBaseMovementSquares(entity);
+    const deployment = state.gauntletState?.deployment;
+    if (deployment?.active && entity?.isPlayer) {
+      return deployment.moved?.[entity.id]
+        ? 0
+        : Math.floor((deployment.maxFeet || 30) / 5);
+    }
+    const adventureExplorationActive = state.adventureModeActive &&
+      state.adventureState?.step === 'active' &&
+      state.combatState !== 'active' &&
+      state.combatState !== 'rolling_initiative';
+    const usesTurnMovementLimits = entity?.isPlayer && (state.gauntletModeActive || adventureExplorationActive);
+
+    if (!usesTurnMovementLimits || state.turnState?.characterId !== entity?.id) {
+      return baseSquares;
+    }
+
+    const baseFeet = baseSquares * 5;
+    const movementMax = state.turnState?.movementMax ?? baseFeet;
+    const movementUsed = state.turnState?.movementUsed || 0;
+    return Math.max(0, Math.floor((movementMax - movementUsed) / 5));
   };
 
   // Recalculate reachable cells when character selection changes OR movement mode activates
@@ -1173,7 +1808,7 @@ const GameBoard = () => {
       setReachableCells(new Set());
       setDashReachableCells(new Set());
     }
-  }, [state.selectedChar, state.movementMode, state.characters, allWalls, state.gridConfiguration, state.gridSize, state.gridOffsetX, state.gridOffsetY, state.mapDataDimensions, state.settings.physicalGridSize, isDashing]);
+  }, [state.selectedChar, state.movementMode, state.characters, allWalls, state.gridConfiguration, state.gridSize, state.gridOffsetX, state.gridOffsetY, state.mapDataDimensions, state.settings.physicalGridSize, state.turnState, state.gauntletModeActive, state.adventureModeActive, state.adventureState?.step, state.combatState, isDashing]);
 
   // Sync weather effects with WeatherEffectsManager (multi-effect mode)
   useEffect(() => {
@@ -1524,7 +2159,7 @@ const GameBoard = () => {
 
       // CRITICAL FIX: Reset transform matrix to identity before each frame
       // This prevents lingering transforms from previous frames when save/restore gets unbalanced
-      const dpr = window.devicePixelRatio || 1;
+      const dpr = Number(canvas.__vttDevicePixelRatio) || window.devicePixelRatio || 1;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       if (currentState.settings.fogOfWarEnabled) {
@@ -1601,8 +2236,10 @@ const GameBoard = () => {
         const attacker = currentState.characters.find(c => c.id === currentState.targetingMode.characterId);
         if (attacker) {
           drawTargetingRange(ctx, currentState, attacker, currentState.targetingMode.range, currentState.targetingMode.attackType);
-          // Draw target highlighting (valid targets with colored rings, friendly-fire warnings)
-          drawTargetHighlighting(ctx, currentState, attacker);
+          if (!currentState.spellCastingState?.active) {
+            // Spell targeting has its own selected-token-only marker pass.
+            drawTargetHighlighting(ctx, currentState, attacker);
+          }
         }
       }
 
@@ -1611,16 +2248,20 @@ const GameBoard = () => {
       }
 
       if (currentState.settings.showLegalMoves && currentState.selectedChar) {
-        // In Gauntlet mode, hide legal moves overlay if movement has been used (unless Dash is active)
+        // In turn-based modes, hide legal moves only after all movement is spent.
         let shouldShowLegalMoves = true;
-        if (currentState.gauntletModeActive) {
+        const adventureExplorationActive = currentState.adventureModeActive &&
+          currentState.adventureState?.step === 'active' &&
+          currentState.combatState !== 'active' &&
+          currentState.combatState !== 'rolling_initiative';
+        if (currentState.gauntletModeActive || adventureExplorationActive) {
           const charSpeed = typeof currentState.selectedChar.speed === 'object'
             ? (currentState.selectedChar.speed?.walk || 30)
             : (currentState.selectedChar.speed || 30);
-          const hasDashed = currentState.turnState?.movementMax > charSpeed;
-          const hasAlreadyMoved = (currentState.turnState?.movementUsed || 0) > 0;
+          const movementMax = currentState.turnState?.movementMax ?? charSpeed;
+          const movementUsed = currentState.turnState?.movementUsed || 0;
 
-          if (hasAlreadyMoved && !hasDashed) {
+          if (movementMax - movementUsed <= 0) {
             shouldShowLegalMoves = false;
           }
         }
@@ -1876,7 +2517,7 @@ const GameBoard = () => {
           const mapStyle = {
             transform: `translate(${state.panOffsetX + offsetX * state.zoomScale}px, ${state.panOffsetY + offsetY * state.zoomScale}px) scale(${state.zoomScale})`,
             transformOrigin: '0 0',
-            opacity: state.settings.anime4KMode ? 0 : 1,
+            opacity: state.settings.anime4KMode && anime4KReady ? 0 : 1,
             width: `${renderedW}px`,
             height: `${renderedH}px`,
             left: '0px',
@@ -1885,20 +2526,21 @@ const GameBoard = () => {
             position: 'absolute'
           };
 
-          if (isStaticImage) {
-            return (
+          const sourceElement = isStaticImage ? (
               <img
+                ref={mapSourceRef}
                 className="map-video"
                 src={mapPath}
                 alt="Battle Map"
                 key={state.selectedMap}
                 style={mapStyle}
               />
-            );
-          } else {
-            return (
+            ) : (
               <video
-                ref={videoRef}
+                ref={(node) => {
+                  videoRef.current = node;
+                  mapSourceRef.current = node;
+                }}
                 className="map-video"
                 autoPlay
                 loop
@@ -1913,23 +2555,29 @@ const GameBoard = () => {
                 />
               </video>
             );
-          }
-        })()}
-        {/* {state.settings.anime4KMode && (
-            <Anime4KCanvas
-                videoRef={videoRef}
-                mode={state.settings.anime4KMode}
-                className="map-video"
-                style={{
-                    transform: `translate(${state.panOffsetX}px, ${state.panOffsetY}px) scale(${state.zoomScale})`,
-                    transformOrigin: '0 0',
-                    position: 'absolute',
-                    top: 0,
-                    left: 0,
+
+          return (
+            <>
+              {sourceElement}
+              {state.settings.anime4KMode && (
+                <Anime4KCanvas
+                  key={state.selectedMap}
+                  sourceRef={mapSourceRef}
+                  mode={state.settings.anime4KMode}
+                  width={renderedW}
+                  height={renderedH}
+                  onReadyChange={setAnime4KReady}
+                  className="map-video"
+                  style={{
+                    ...mapStyle,
+                    opacity: anime4KReady ? 1 : 0,
                     zIndex: 0
-                }}
-            />
-        )} */}
+                  }}
+                />
+              )}
+            </>
+          );
+        })()}
         <canvas
           ref={canvasRef}
           className="game-canvas"
@@ -1942,6 +2590,7 @@ const GameBoard = () => {
           ref={explorationCanvasRef}
           style={{ display: 'none' }}
         />
+        <BoardEffectIndicators state={state} dispatch={dispatch} />
       </div>
 
       {state.currentDiceRoll && !state.settings.use3DDice && (

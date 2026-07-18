@@ -206,6 +206,43 @@ const PersonalMissionEvaluators = {
   }),
 };
 
+// PersonalMissionData uses player-facing trigger names while the tracker uses
+// concise evaluator keys. Keep the translation in one place.
+export const PERSONAL_MISSION_TRIGGER_MAP = {
+  crowd_please_count: 'crowd_please',
+  crowd_please_only_turns: 'crowd_please_only',
+  kill_after_crowd_please: 'crowd_please_then_kill',
+  most_damage_to_highest_cr: 'executioner',
+  no_killing_blows: 'merciful_blade',
+  total_movement: 'movement',
+  kill_count: 'kill_count',
+  first_kill: 'first_blood',
+  conscious_at_end: 'survive',
+  hp_percentage_end: 'hp_percent',
+  items_looted: 'loot_count',
+  damage_dealt: 'damage_dealt',
+  damage_elite_enemies: 'damage_elites',
+  advantage_assist: 'tactical_assist',
+  survive_bloodied: 'bloodied_survivor',
+  consecutive_engagement_kill: 'duelist',
+  revive_and_damage: 'close_call',
+  damage_while_impaired: 'unchained',
+  skip_turn_then_kill: 'stillness_then_kill',
+  ally_damage: 'ally_damage',
+  idle_while_ally_down: 'long_silence',
+  condition_then_disengage: 'poison_the_well',
+  aoe_ally_enemy: 'friendly_fire',
+  sabotage_ally: 'saboteur',
+  steal_kill: 'kill_steal',
+  ignore_downed_ally: 'let_them_bleed',
+  crowd_please_after_ally_hurt: 'false_hero'
+};
+
+export const normalizePersonalMissionTrigger = (mission) => ({
+  type: PERSONAL_MISSION_TRIGGER_MAP[mission?.trigger?.type || mission?.trigger] || mission?.trigger?.type || mission?.trigger,
+  target: typeof mission?.trigger?.target === 'number' ? mission.trigger.target : 1
+});
+
 /**
  * Mission condition evaluators - functions that check if conditions are met
  * (Legacy system for group missions)
@@ -297,6 +334,7 @@ export function initializeMissionProgress(missionId, characterId) {
     killsByType: {},
     damageDealt: 0,
     damageByType: {},
+    damageByTarget: {},
     damageTaken: 0,
     criticalHits: 0,
     maxKillsInTurn: 0,
@@ -332,12 +370,15 @@ export function initializeMissionProgress(missionId, characterId) {
  * Initialize progress tracker for a Personal Mission (new 8-choice system)
  */
 export function initializePersonalMissionProgress(mission, characterId) {
+  const normalizedTrigger = normalizePersonalMissionTrigger(mission);
   return {
     missionId: mission.id,
     characterId,
     startTime: Date.now(),
-    triggerType: mission.trigger,
-    targetValue: mission.tracking?.targetValue || 1,
+    triggerType: normalizedTrigger.type,
+    targetValue: normalizedTrigger.target,
+    current: 0,
+    target: normalizedTrigger.target,
 
     // Kill tracking
     killCount: 0,
@@ -369,7 +410,7 @@ export function initializePersonalMissionProgress(mission, characterId) {
     hpPercentAtEnd: 100,
     itemsLooted: 0,
     elitesDamaged: 0,
-    elitesDamagedSet: new Set(),
+    elitesDamagedIds: [],
     advantageAssistHits: 0,
     droppedBelow25: false,
 
@@ -394,10 +435,15 @@ export function initializePersonalMissionProgress(mission, characterId) {
     killSteals: 0,
     letAllyBleed: false,
     falseHeroSuccess: false,
+    allyJustSuffered: false,
+    pendingConditionTarget: null,
+    conditionAppliedWithoutDamage: false,
+    lastDuelistRound: -1,
 
     // Turn state
     currentTurnActions: [],
     currentTurnKills: 0,
+    actedThisRound: false,
     fightEnded: false,
 
     // State tracking
@@ -420,6 +466,12 @@ export function processCombatEvent(progress, event, state) {
     case 'DAMAGE_DEALT':
       // Update damage totals
       updatedProgress.damageDealt += event.amount;
+      if (event.targetId) {
+        updatedProgress.damageByTarget = {
+          ...(updatedProgress.damageByTarget || {}),
+          [event.targetId]: ((updatedProgress.damageByTarget || {})[event.targetId] || 0) + event.amount
+        };
+      }
 
       // Track damage by type
       if (event.damageType) {
@@ -440,6 +492,7 @@ export function processCombatEvent(progress, event, state) {
     case 'KILL':
       updatedProgress.killCount += 1;
       updatedProgress.currentTurnKills += 1;
+      if (event.isFirstKill) updatedProgress.gotFirstBlood = true;
 
       // Track kills by creature type
       if (event.creatureType) {
@@ -523,14 +576,18 @@ export function processCombatEvent(progress, event, state) {
 export function processPersonalMissionEvent(progress, event, state, character) {
   if (!progress || progress.completed || progress.failed) return progress;
 
-  const updatedProgress = { ...progress };
-  const currentRound = state?.combat?.currentRound || 0;
-  const currentTurn = state?.combat?.currentTurn || 0;
+  const updatedProgress = {
+    ...progress,
+    currentTurnActions: [...(progress.currentTurnActions || [])],
+    elitesDamagedIds: [...(progress.elitesDamagedIds || [])]
+  };
+  const currentRound = state?.rightPanel?.round || state?.combat?.currentRound || 1;
 
   switch (event.type) {
     case 'DAMAGE_DEALT':
       updatedProgress.damageDealt += event.amount;
       updatedProgress.currentTurnActions.push('attack');
+      updatedProgress.actedThisRound = true;
 
       // Auto-calculate properties if omitted
       let isTargetHighestCR = event.targetIsHighestCR;
@@ -558,9 +615,23 @@ export function processPersonalMissionEvent(progress, event, state, character) {
       }
 
       // Track damage to elites
-      if (isTargetElite && !updatedProgress.elitesDamagedSet.has(event.targetId)) {
-        updatedProgress.elitesDamagedSet.add(event.targetId);
-        updatedProgress.elitesDamaged = updatedProgress.elitesDamagedSet.size;
+      if (isTargetElite && !updatedProgress.elitesDamagedIds.includes(event.targetId)) {
+        updatedProgress.elitesDamagedIds.push(event.targetId);
+        updatedProgress.elitesDamaged = updatedProgress.elitesDamagedIds.length;
+      }
+
+      if (event.targetId) {
+        if (updatedProgress.duelistTarget !== event.targetId) {
+          updatedProgress.duelistTarget = event.targetId;
+          updatedProgress.consecutiveRoundsOnTarget = 1;
+        } else if (updatedProgress.lastDuelistRound !== currentRound) {
+          updatedProgress.consecutiveRoundsOnTarget += 1;
+        }
+        updatedProgress.lastDuelistRound = currentRound;
+      }
+
+      if (updatedProgress.pendingConditionTarget === event.targetId) {
+        updatedProgress.conditionAppliedWithoutDamage = false;
       }
 
       // Revived and dealt damage tracking
@@ -578,12 +649,18 @@ export function processPersonalMissionEvent(progress, event, state, character) {
       updatedProgress.allyDamageDealt += event.amount;
       break;
 
+    case 'ACTION_USED':
+    case 'SPELL_CAST':
+      updatedProgress.currentTurnActions.push('other');
+      updatedProgress.actedThisRound = true;
+      break;
+
     case 'DAMAGE_TAKEN':
       updatedProgress.damageTaken += event.amount;
 
       // Check if dropped below 25%
-      const maxHp = character?.hitPoints?.max || 100;
-      const currentHp = (character?.hitPoints?.current || maxHp) - event.amount;
+      const maxHp = event.maxHp ?? character?.hitPoints?.max ?? character?.maxHp ?? 100;
+      const currentHp = event.currentHp ?? character?.hitPoints?.current ?? character?.currentHp ?? maxHp;
       if (currentHp < maxHp * 0.25) {
         updatedProgress.droppedBelow25 = true;
       }
@@ -602,6 +679,8 @@ export function processPersonalMissionEvent(progress, event, state, character) {
       updatedProgress.killCount += 1;
       updatedProgress.killingBlows += 1;
       updatedProgress.currentTurnKills += 1;
+      if (event.isFirstKill) updatedProgress.gotFirstBlood = true;
+      if (updatedProgress.skippedTurn) updatedProgress.killedAfterSkip = true;
 
       // Check for crowd please then kill
       if (updatedProgress.lastCrowdPleaseTurn === currentRound ||
@@ -616,7 +695,7 @@ export function processPersonalMissionEvent(progress, event, state, character) {
       }
 
       // Check for kill steal
-      if (event.wasWeakenedByAlly && event.allyReducedBelow10) {
+      if (event.wasWeakenedByAlly) {
         updatedProgress.killSteals += 1;
       }
       break;
@@ -627,12 +706,20 @@ export function processPersonalMissionEvent(progress, event, state, character) {
 
     case 'MOVEMENT':
       updatedProgress.totalMovement += event.distance;
+      if (updatedProgress.pendingConditionTarget && updatedProgress.conditionAppliedWithoutDamage) {
+        updatedProgress.poisonedWell = true;
+      }
       break;
 
     case 'CROWD_PLEASE':
       updatedProgress.crowdPleaseCount += 1;
       updatedProgress.lastCrowdPleaseTurn = currentRound;
       updatedProgress.currentTurnActions.push('crowd_please');
+      updatedProgress.actedThisRound = true;
+      if (updatedProgress.allyJustSuffered) {
+        updatedProgress.falseHeroSuccess = true;
+        updatedProgress.allyJustSuffered = false;
+      }
       break;
 
     case 'LOOT':
@@ -685,21 +772,34 @@ export function processPersonalMissionEvent(progress, event, state, character) {
     case 'ROUND_END':
       // Check for inactive turn while ally down
       if (event.allyWasUnconsciousThisRound &&
-        (updatedProgress.currentTurnActions.length === 0 ||
-          updatedProgress.currentTurnActions.every(a => a === 'movement'))) {
+        !updatedProgress.actedThisRound) {
         updatedProgress.inactiveTurnsWhileAllyDown += 1;
       }
 
       // Check for let ally bleed
-      if (event.allyEndedRoundAtZero && !event.characterHelpedAlly) {
+      if (event.allyEndedRoundAtZero && !updatedProgress.characterHelpedAllyThisRound) {
         updatedProgress.letAllyBleed = true;
       }
+      updatedProgress.characterHelpedAllyThisRound = false;
+      updatedProgress.actedThisRound = false;
+      break;
+
+    case 'REVIVE_ALLY':
+    case 'HEAL_ALLY':
+      updatedProgress.characterHelpedAllyThisRound = true;
       break;
 
     case 'CONDITION_APPLIED':
       // Check for poison the well scenario
       if (event.targetWasEngagedByAlly && !event.dealtDamageThisTurn && event.movedAwayAfter) {
         updatedProgress.poisonedWell = true;
+      }
+      if (!event.targetIsAlly) {
+        updatedProgress.pendingConditionTarget = event.targetId;
+        updatedProgress.conditionAppliedWithoutDamage = !event.dealtDamageThisTurn;
+      }
+      if (event.targetIsAlly && event.causesLostAction) {
+        updatedProgress.saboteurSuccess = true;
       }
       break;
 
@@ -721,9 +821,10 @@ export function processPersonalMissionEvent(progress, event, state, character) {
 
     case 'FIGHT_END':
       updatedProgress.fightEnded = true;
-      updatedProgress.wasConscious = character?.hitPoints?.current > 0;
-      const maxHpEnd = character?.hitPoints?.max || 100;
-      updatedProgress.hpPercentAtEnd = Math.floor(((character?.hitPoints?.current || 0) / maxHpEnd) * 100);
+      updatedProgress.wasConscious = event.wasConscious ?? ((character?.hitPoints?.current || 0) > 0);
+      const maxHpEnd = event.maxHp || character?.hitPoints?.max || 100;
+      const currentHpEnd = event.currentHp ?? character?.hitPoints?.current ?? 0;
+      updatedProgress.hpPercentAtEnd = Math.floor((currentHpEnd / maxHpEnd) * 100);
 
       // Check for executioner (was top damager on boss)
       if (event.topDamagerOnBoss === progress.characterId) {
@@ -744,8 +845,7 @@ export function processPersonalMissionEvent(progress, event, state, character) {
 export function evaluatePersonalMissionCompletion(progress, mission) {
   if (!progress || !mission) return { completed: false, progress };
 
-  const triggerType = mission.trigger;
-  const targetValue = mission.tracking?.targetValue || 1;
+  const { type: triggerType, target: targetValue } = normalizePersonalMissionTrigger(mission);
 
   const evaluator = PersonalMissionEvaluators[triggerType];
   if (!evaluator) {
@@ -754,6 +854,7 @@ export function evaluatePersonalMissionCompletion(progress, mission) {
   }
 
   const result = evaluator(progress, targetValue);
+  const progressWithDisplay = { ...progress, current: result.current, target: result.target };
 
   if (result.completed && !progress.completed) {
     return {
@@ -761,7 +862,7 @@ export function evaluatePersonalMissionCompletion(progress, mission) {
       current: result.current,
       target: result.target,
       progress: {
-        ...progress,
+        ...progressWithDisplay,
         completed: true,
         completedAt: Date.now()
       }
@@ -772,7 +873,7 @@ export function evaluatePersonalMissionCompletion(progress, mission) {
     completed: false,
     current: result.current,
     target: result.target,
-    progress
+    progress: progressWithDisplay
   };
 }
 

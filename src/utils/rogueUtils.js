@@ -851,16 +851,20 @@ export function isWeaponSneakAttackEligible(weapon) {
   if (!weapon) return false;
   
   const properties = weapon.properties || [];
+  const property = weapon.property || [];
   const weaponType = weapon.type?.toLowerCase() || '';
   
   // Check for finesse property
-  const hasFinesse = properties.some(p => 
-    p.toLowerCase().includes('finesse')
-  );
+  const hasFinesse = [...properties, ...property].some(p => {
+    const normalized = p.toLowerCase();
+    return normalized.includes('finesse') || normalized === 'f';
+  });
   
   // Check for ranged weapon type
-  const isRanged = weaponType.includes('ranged') || 
-                   properties.some(p => p.toLowerCase().includes('range'));
+  const isRanged = weaponType.includes('ranged') ||
+                   weapon.weaponType === 'ranged' ||
+                   Boolean(weapon.range?.long) ||
+                   [...properties, ...property].some(p => p.toLowerCase().includes('range'));
   
   return hasFinesse || isRanged;
 }

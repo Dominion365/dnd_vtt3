@@ -41,6 +41,7 @@ const SKILLS = [
  * @param {string} props.source - Source of the points (e.g., 'building_contribution')
  * @param {'gold'|'silver'|'bronze'} props.rank - Player's contribution rank
  * @param {string} props.buildingName - Name of the building that was completed
+ * @param {boolean} props.isRotated - Whether the winner is seated at a top HUD
  * @param {Function} props.onConfirm - Called with { [skillId]: pointsAdded } when confirmed
  * @param {Function} props.onClose - Called when popup is closed
  */
@@ -50,6 +51,7 @@ const SkillPointPopup = ({
     source = 'building_contribution',
     rank = 'gold',
     buildingName = '',
+    isRotated = false,
     onConfirm,
     onClose
 }) => {
@@ -136,7 +138,7 @@ const SkillPointPopup = ({
     
     return (
         <div className="skill-point-popup-overlay">
-            <div className="skill-point-popup">
+            <div className={`skill-point-popup ${isRotated ? 'rotated' : ''}`}>
                 {/* Header */}
                 <div className="popup-header">
                     <MedallionPortrait
@@ -144,7 +146,8 @@ const SkillPointPopup = ({
                         characterName={character?.name}
                         portraitUrl={portraitUrl}
                         rank={rank}
-                        size={60}
+                        size={78}
+                        preserveBannerRatio={true}
                         showRank={true}
                         showName={false}
                     />

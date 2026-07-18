@@ -1,18 +1,54 @@
 import { transformMapCoordsToCanvas, transformMapCoordsToCanvasFreeGrid } from '../../utils/mapLoader';
 import { getSizeScale, getSizeSpaceOccupation } from '../../config/sizeModifiers';
 
+export const getRenderedGridMetrics = (state) => {
+  const gridConfig = state.gridConfiguration || {};
+  const scaleX = Number.isFinite(gridConfig.scaleFactorX) ? gridConfig.scaleFactorX : 1;
+  const scaleY = Number.isFinite(gridConfig.scaleFactorY) ? gridConfig.scaleFactorY : scaleX;
+  const configuredGridSize = gridConfig.gridCellSize || state.gridSize || 50;
+  const nativeGridSize = gridConfig.mapGridSize || configuredGridSize;
+  const usesNativeGridSize = gridConfig.mapGridSize &&
+    configuredGridSize >= nativeGridSize * 0.95 &&
+    (Math.abs(scaleX - 1) > 0.001 || Math.abs(scaleY - 1) > 0.001);
+  const gridSizeX = usesNativeGridSize ? nativeGridSize * scaleX : configuredGridSize;
+  const gridSizeY = usesNativeGridSize ? nativeGridSize * scaleY : configuredGridSize;
+
+  return {
+    gridSize: Math.min(gridSizeX, gridSizeY),
+    gridSizeX,
+    gridSizeY,
+    gridOffsetX: Number.isFinite(gridConfig.gridOffsetX) ? gridConfig.gridOffsetX : (state.gridOffsetX || 0),
+    gridOffsetY: Number.isFinite(gridConfig.gridOffsetY) ? gridConfig.gridOffsetY : (state.gridOffsetY || 0)
+  };
+};
+
 export const getGridPosition = (clientX, clientY, state, canvasRef, videoRef = null) => {
   const canvas = canvasRef.current;
   if (!canvas) return null;
 
   const rect = canvas.getBoundingClientRect();
-  let x = (clientX - rect.left - state.panOffsetX) / state.zoomScale;
-  let y = (clientY - rect.top - state.panOffsetY) / state.zoomScale;
+  // Rendering uses logical CSS pixels after the context's DPR transform. Map
+  // pointer coordinates into that same space without counting DPR twice. Use
+  // the ratio that configured the canvas: the browser's current ratio may have
+  // changed while the tab was hidden, before the resize lifecycle catches up.
+  const configuredDpr = Number(canvas.__vttDevicePixelRatio);
+  const styledWidth = Number.parseFloat(canvas.style.width);
+  const styledHeight = Number.parseFloat(canvas.style.height);
+  const fallbackDprX = styledWidth > 0 ? canvas.width / styledWidth : (window.devicePixelRatio || 1);
+  const fallbackDprY = styledHeight > 0 ? canvas.height / styledHeight : (window.devicePixelRatio || 1);
+  const logicalCanvasWidth = Number(canvas.__vttLogicalWidth) || canvas.width / (configuredDpr || fallbackDprX);
+  const logicalCanvasHeight = Number(canvas.__vttLogicalHeight) || canvas.height / (configuredDpr || fallbackDprY);
+  const cssToLogicalX = rect.width > 0 ? logicalCanvasWidth / rect.width : 1;
+  const cssToLogicalY = rect.height > 0 ? logicalCanvasHeight / rect.height : 1;
+  const canvasX = (clientX - rect.left) * cssToLogicalX;
+  const canvasY = (clientY - rect.top) * cssToLogicalY;
+  let x = (canvasX - state.panOffsetX) / state.zoomScale;
+  let y = (canvasY - state.panOffsetY) / state.zoomScale;
 
   // Adjust for 180° rotation
   if (state.battlemapRotation === 180) {
-    const centerX = canvas.width / 2;
-    const centerY = canvas.height / 2;
+    const centerX = logicalCanvasWidth / 2;
+    const centerY = logicalCanvasHeight / 2;
     x = centerX - (x - centerX);
     y = centerY - (y - centerY);
   }
@@ -24,9 +60,7 @@ export const getGridPosition = (clientX, clientY, state, canvasRef, videoRef = n
     // Free Grid mode: use the grid configuration that's already computed by the resize handler
     // The canvas coordinates (x, y) need to be mapped to the grid system using the grid configuration
     // Use the grid offset and grid cell size from the configuration
-    const gridSize = state.gridConfiguration?.gridCellSize || state.gridSize || 50;
-    const gridOffsetX = state.gridConfiguration?.gridOffsetX || 0;
-    const gridOffsetY = state.gridConfiguration?.gridOffsetY || 0;
+    const { gridSize, gridOffsetX, gridOffsetY } = getRenderedGridMetrics(state);
 
     // Calculate grid position using the configured grid size and offset
     gridX = Math.floor((x - gridOffsetX) / gridSize);
@@ -37,9 +71,7 @@ export const getGridPosition = (clientX, clientY, state, canvasRef, videoRef = n
   } else {
     // Standard mode: use map grid offsets
     // Use gridConfiguration values instead of state.gridSize and gridOffsetX/Y for more accurate calculations
-    const gridSize = state.gridConfiguration?.gridCellSize || state.gridSize;
-    const gridOffsetX = state.gridConfiguration?.gridOffsetX || state.gridOffsetX;
-    const gridOffsetY = state.gridConfiguration?.gridOffsetY || state.gridOffsetY;
+    const { gridSize, gridOffsetX, gridOffsetY } = getRenderedGridMetrics(state);
 
     gridX = Math.floor((x - gridOffsetX) / gridSize);
     gridY = Math.floor((y - gridOffsetY) / gridSize);
@@ -51,9 +83,7 @@ export const getGridPosition = (clientX, clientY, state, canvasRef, videoRef = n
 
 export const checkDoorClick = (worldX, worldY, state, canvasRef, videoRef) => {
   const { doors, mapDataDimensions: mapDataDims } = state;
-  const gridSize = state.gridConfiguration?.gridCellSize || state.gridSize;
-  const gridOffsetX = state.gridConfiguration?.gridOffsetX || state.gridOffsetX;
-  const gridOffsetY = state.gridConfiguration?.gridOffsetY || state.gridOffsetY;
+  const { gridSize, gridOffsetX, gridOffsetY } = getRenderedGridMetrics(state);
 
   if (!doors || doors.length === 0 || !mapDataDims) return null;
 
@@ -161,9 +191,7 @@ export const isClickWithinTokenBounds = (worldX, worldY, entity, state) => {
   const sizeOccupation = entity.sizeOccupation || getSizeSpaceOccupation(entitySize);
 
   // Get grid configuration
-  const gridSize = state.gridConfiguration?.gridCellSize || state.gridSize || 50;
-  const gridOffsetX = state.gridConfiguration?.gridOffsetX || state.gridOffsetX || 0;
-  const gridOffsetY = state.gridConfiguration?.gridOffsetY || state.gridOffsetY || 0;
+  const { gridSize, gridOffsetX, gridOffsetY } = getRenderedGridMetrics(state);
 
   // Calculate token position (center of occupied space)
   const occupationWidth = sizeOccupation.width || 1;
@@ -203,9 +231,7 @@ export const isClickWithinFloorItemBounds = (worldX, worldY, cacheOrItem, state)
   if (!cacheOrItem) return false;
 
   // Get grid configuration
-  const gridSize = state.gridConfiguration?.gridCellSize || state.gridSize || 50;
-  const gridOffsetX = state.gridConfiguration?.gridOffsetX || state.gridOffsetX || 0;
-  const gridOffsetY = state.gridConfiguration?.gridOffsetY || state.gridOffsetY || 0;
+  const { gridSize, gridOffsetX, gridOffsetY } = getRenderedGridMetrics(state);
 
   // Floor item caches are centered in their grid square (matching drawFloorItems)
   const itemCenterX = gridOffsetX + cacheOrItem.gridX * gridSize + gridSize / 2;

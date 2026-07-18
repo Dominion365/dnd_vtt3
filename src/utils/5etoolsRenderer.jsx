@@ -3,8 +3,10 @@
  * Parses 5etools entry format and {@tag} syntax into React elements
  */
 
-import React from 'react';
+import React, { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import ReactDOM from 'react-dom';
 import { CONDITIONS } from './conditions';
+import './5etoolsRenderer.css';
 
 /**
  * Parse a single entry (can be string, object, or nested array)
@@ -525,6 +527,85 @@ function renderRechargeTag(content, context) {
  * Render condition tag {@condition stunned} → "stunned" (with link) or {@condition Frightened|XPHB} → "Frightened"
  * Includes hover tooltip with full condition rules
  */
+function ConditionTag({ conditionName, conditionDescription, onConditionClick }) {
+  const triggerRef = useRef(null);
+  const tooltipRef = useRef(null);
+  const [isVisible, setIsVisible] = useState(false);
+  const [position, setPosition] = useState({ left: 0, top: 0 });
+  const [isRotated, setIsRotated] = useState(false);
+
+  const updatePosition = useCallback(() => {
+    const trigger = triggerRef.current;
+    const tooltip = tooltipRef.current;
+    if (!trigger || !tooltip) return;
+
+    const triggerRect = trigger.getBoundingClientRect();
+    const tooltipRect = tooltip.getBoundingClientRect();
+    const margin = 8;
+    const left = Math.max(
+      margin,
+      Math.min(
+        window.innerWidth - tooltipRect.width - margin,
+        triggerRect.left + (triggerRect.width - tooltipRect.width) / 2
+      )
+    );
+    const hasRoomAbove = triggerRect.top >= tooltipRect.height + margin;
+    const top = hasRoomAbove
+      ? triggerRect.top - tooltipRect.height - margin
+      : Math.min(window.innerHeight - tooltipRect.height - margin, triggerRect.bottom + margin);
+
+    setPosition({ left, top: Math.max(margin, top) });
+    setIsRotated(Boolean(trigger.closest('.rotated')));
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!isVisible) return undefined;
+
+    updatePosition();
+    window.addEventListener('resize', updatePosition);
+    window.addEventListener('scroll', updatePosition, true);
+
+    return () => {
+      window.removeEventListener('resize', updatePosition);
+      window.removeEventListener('scroll', updatePosition, true);
+    };
+  }, [isVisible, updatePosition]);
+
+  const tooltip = isVisible && typeof document !== 'undefined'
+    ? ReactDOM.createPortal(
+      <span
+        ref={tooltipRef}
+        className={`tag-condition-tooltip tag-condition-tooltip-portal ${isRotated ? 'rotated' : ''}`}
+        style={{ left: `${position.left}px`, top: `${position.top}px` }}
+        role="tooltip"
+      >
+        <span className="tag-condition-tooltip-title">{conditionName}</span>
+        <span className="tag-condition-tooltip-text">{conditionDescription}</span>
+      </span>,
+      document.body
+    )
+    : null;
+
+  return (
+    <span
+      className="tag-condition-wrapper"
+      onMouseEnter={() => setIsVisible(true)}
+      onMouseLeave={() => setIsVisible(false)}
+      onFocus={() => setIsVisible(true)}
+      onBlur={() => setIsVisible(false)}
+    >
+      <button
+        ref={triggerRef}
+        className="tag-condition"
+        onClick={onConditionClick}
+      >
+        {conditionName}
+      </button>
+      {tooltip}
+    </span>
+  );
+}
+
 function renderConditionTag(content, context) {
   // Split on | for source specification
   // Format: {@condition conditionname|source} or just {@condition conditionname}
@@ -545,18 +626,11 @@ function renderConditionTag(content, context) {
   };
 
   return (
-    <span className="tag-condition-wrapper">
-      <button
-        className="tag-condition"
-        onClick={handleConditionClick}
-      >
-        {conditionName}
-      </button>
-      <span className="tag-condition-tooltip">
-        <span className="tag-condition-tooltip-title">{conditionName}</span>
-        <span className="tag-condition-tooltip-text">{conditionDescription}</span>
-      </span>
-    </span>
+    <ConditionTag
+      conditionName={conditionName}
+      conditionDescription={conditionDescription}
+      onConditionClick={handleConditionClick}
+    />
   );
 }
 

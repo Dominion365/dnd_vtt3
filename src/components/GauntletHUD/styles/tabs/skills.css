@@ -31,7 +31,7 @@
 
 .skill-prof {
   width: 16px;
-  font-size: 10px;
+  font-size: calc(10px * var(--hud-font-scale, 1));
   color: var(--accent-purple);
 }
 
@@ -41,11 +41,11 @@
 
 .skill-name {
   flex: 1;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
 }
 
 .skill-ability {
-  font-size: 0.6rem;
+  font-size: calc(0.6rem * var(--hud-font-scale, 1));
   color: var(--text-muted);
   text-transform: uppercase;
 }
@@ -53,7 +53,7 @@
 .skill-bonus {
   width: 32px;
   text-align: center;
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--hud-font-scale, 1));
   font-weight: 600;
   color: var(--accent-purple);
 }
@@ -66,7 +66,7 @@
   border: 1px solid var(--border-subtle);
   color: var(--text-primary);
   cursor: pointer;
-  font-size: 14px;
+  font-size: calc(14px * var(--hud-font-scale, 1));
   transition: all 0.2s ease;
 }
 
@@ -91,13 +91,13 @@
 }
 
 .passive-value {
-  font-size: 1.2rem;
+  font-size: calc(1.2rem * var(--hud-font-scale, 1));
   font-weight: 700;
   color: var(--text-primary);
 }
 
 .passive-label {
-  font-size: 0.55rem;
+  font-size: calc(0.55rem * var(--hud-font-scale, 1));
   color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.05em;

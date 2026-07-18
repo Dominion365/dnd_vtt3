@@ -1,0 +1,381 @@
+.adventure-map-markers {
+  position: fixed;
+  inset: 0;
+  z-index: 535;
+  pointer-events: none;
+}
+
+.gauntlet-overlay.active-adventure > .adventure-map-markers {
+  pointer-events: none;
+}
+
+.adventure-map-marker {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border: 2px solid rgba(255, 232, 153, 0.95);
+  border-radius: 50%;
+  background: rgba(25, 30, 28, 0.82);
+  color: #ffe899;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  box-shadow: 0 0 0 2px rgba(12, 12, 10, 0.55), 0 4px 14px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+  pointer-events: auto;
+  transform-origin: center;
+  transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.gauntlet-overlay.active-adventure > .adventure-map-markers .adventure-map-marker {
+  pointer-events: auto;
+}
+
+.adventure-map-marker:hover,
+.adventure-map-marker.selected {
+  border-color: #ffffff;
+  background: rgba(72, 95, 78, 0.94);
+  color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(255, 232, 153, 0.35), 0 0 18px rgba(255, 232, 153, 0.45);
+}
+
+.adventure-map-marker.visited {
+  background: rgba(43, 74, 64, 0.9);
+}
+
+.adventure-map-marker.locked {
+  border-color: rgba(182, 189, 188, 0.65);
+  color: #c8cfcd;
+  background: rgba(26, 28, 30, 0.72);
+}
+
+.adventure-place-panel {
+  position: fixed;
+  right: 22px;
+  top: 78px;
+  width: min(390px, calc(100vw - 44px));
+  max-height: calc(100vh - 120px);
+  z-index: 540;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid rgba(255, 232, 153, 0.42);
+  border-radius: 8px;
+  background: rgba(18, 20, 18, 0.9);
+  color: #f4ead2;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.46);
+  backdrop-filter: blur(10px);
+}
+
+.adventure-place-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.adventure-place-act {
+  display: block;
+  color: #9dc5aa;
+  font-size: 11px;
+  line-height: 1.2;
+  text-transform: uppercase;
+  letter-spacing: 0;
+  margin-bottom: 4px;
+}
+
+.adventure-place-header h2 {
+  margin: 0;
+  color: #ffe899;
+  font-size: 20px;
+  line-height: 1.12;
+}
+
+.adventure-place-close,
+.adventure-journal-toggle {
+  border: 1px solid rgba(255, 232, 153, 0.45);
+  border-radius: 6px;
+  background: rgba(255, 232, 153, 0.08);
+  color: #ffe899;
+  cursor: pointer;
+}
+
+.adventure-place-close {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  font-weight: 800;
+}
+
+.adventure-journal-toggle {
+  position: fixed;
+  right: 22px;
+  top: 78px;
+  z-index: 540;
+  pointer-events: auto;
+  padding: 10px 14px;
+  background: rgba(18, 20, 18, 0.9);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+}
+
+.adventure-place-close:hover,
+.adventure-journal-toggle:hover {
+  background: rgba(255, 232, 153, 0.16);
+}
+
+.adventure-progress {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid rgba(157, 197, 170, 0.28);
+  border-radius: 6px;
+  background: rgba(157, 197, 170, 0.08);
+  color: #d9eadf;
+  font-size: 12px;
+  line-height: 1.25;
+}
+
+.adventure-turn-order {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid rgba(255, 232, 153, 0.28);
+  border-radius: 7px;
+  background: rgba(255, 232, 153, 0.06);
+}
+
+.adventure-turn-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.adventure-turn-summary > div:first-child {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.adventure-turn-summary span {
+  color: #9dc5aa;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.1;
+  text-transform: uppercase;
+  letter-spacing: 0;
+}
+
+.adventure-turn-summary strong {
+  color: #ffe899;
+  font-size: 14px;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.adventure-turn-actions {
+  display: flex;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.adventure-turn-actions button,
+.adventure-turn-roster button {
+  border: 1px solid rgba(255, 232, 153, 0.34);
+  border-radius: 5px;
+  background: rgba(18, 20, 18, 0.58);
+  color: #f4ead2;
+  cursor: pointer;
+}
+
+.adventure-turn-actions button {
+  min-height: 28px;
+  padding: 5px 8px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.adventure-turn-roster {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.adventure-turn-roster button {
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 7px;
+  text-align: left;
+}
+
+.adventure-turn-roster button.active,
+.adventure-turn-actions button:hover,
+.adventure-turn-roster button:hover {
+  border-color: rgba(255, 232, 153, 0.74);
+  background: rgba(81, 95, 54, 0.46);
+}
+
+.adventure-turn-roster span {
+  min-width: 0;
+  color: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+}
+
+.adventure-turn-roster small {
+  flex: 0 0 auto;
+  color: #9dc5aa;
+  font-size: 10px;
+  line-height: 1;
+}
+
+.adventure-read-aloud {
+  margin: 0;
+  color: #f6ead1;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.adventure-place-details {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+}
+
+.adventure-place-details div {
+  display: grid;
+  gap: 2px;
+}
+
+.adventure-place-details dt {
+  color: #9dc5aa;
+  font-size: 11px;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.adventure-place-details dd {
+  margin: 0;
+  color: #efe8dc;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.adventure-gm-note,
+.adventure-place-locked {
+  margin: 0;
+  padding: 10px;
+  border-radius: 6px;
+  background: rgba(255, 232, 153, 0.08);
+  color: #e9dba7;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.adventure-place-locked {
+  color: #f0c7b6;
+  border: 1px solid rgba(240, 199, 182, 0.25);
+  background: rgba(120, 48, 38, 0.18);
+}
+
+.adventure-location-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  overflow-y: auto;
+  padding-right: 3px;
+}
+
+.adventure-location-button {
+  min-height: 46px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  color: #efe8dc;
+  cursor: pointer;
+  text-align: left;
+}
+
+.adventure-location-button span {
+  width: 100%;
+  color: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.adventure-location-button small {
+  color: #9dc5aa;
+  font-size: 10px;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.adventure-location-button:hover,
+.adventure-location-button.selected {
+  border-color: rgba(255, 232, 153, 0.55);
+  background: rgba(255, 232, 153, 0.11);
+}
+
+.adventure-location-button.visited span {
+  color: #ffe899;
+}
+
+.adventure-location-button.locked {
+  color: #b9c0be;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+@media (max-width: 780px) {
+  .adventure-place-panel {
+    left: 12px;
+    right: 12px;
+    top: auto;
+    bottom: 12px;
+    width: auto;
+    max-height: 48vh;
+  }
+
+  .adventure-journal-toggle {
+    right: 12px;
+    top: auto;
+    bottom: 12px;
+  }
+
+  .adventure-location-list {
+    grid-template-columns: 1fr;
+  }
+
+  .adventure-turn-summary,
+  .adventure-turn-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .adventure-turn-roster {
+    grid-template-columns: 1fr;
+  }
+
+  .adventure-map-marker {
+    width: 24px;
+    height: 24px;
+    font-size: 11px;
+  }
+}

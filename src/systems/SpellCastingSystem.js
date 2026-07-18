@@ -9,10 +9,12 @@
 import { rollDice } from '../utils/dice';
 import { calculateAbilityModifier } from '../models/PlayerCharacter';
 import { getSpellAnimationConfig, getSpellChargeEffectType, getSpellColor } from '../utils/spellEffects';
+import { getEffectiveArmorClass } from '../utils/combatStats';
 import {
   getSpellEffectType,
   getSpellEffectDefinition,
   createSpellEffect,
+  isLastingSpell,
   calculateHealing,
   EFFECT_TYPES
 } from './SpellEffectManager';
@@ -897,6 +899,18 @@ export class SpellCastingSystem {
           }
         });
 
+        if (isLastingSpell(spell)) {
+          const effectTargets = targets.length > 0 ? targets : [caster];
+          this.dispatch({
+            type: 'APPLY_PERSISTENT_EFFECT',
+            payload: {
+              effect: createSpellEffect(spell, caster, effectTargets, spellLevel, currentRound),
+              targets: effectTargets,
+              caster
+            }
+          });
+        }
+
         // Trigger visual effects
         this.triggerUtilityVisualEffects(spell, caster, targets);
 
@@ -911,9 +925,21 @@ export class SpellCastingSystem {
 
       case EFFECT_TYPES.DAMAGE:
       case EFFECT_TYPES.CONTROL:
-      default:
-        // Fall through to standard damage spell handling
-        return this.executeDamageSpell(spell, caster, targets, spellLevel, casterStats);
+      default: {
+        const result = this.executeDamageSpell(spell, caster, targets, spellLevel, casterStats);
+        if (isLastingSpell(spell)) {
+          const effectTargets = targets.length > 0 ? targets : [caster];
+          this.dispatch({
+            type: 'APPLY_PERSISTENT_EFFECT',
+            payload: {
+              effect: createSpellEffect(spell, caster, effectTargets, spellLevel, currentRound),
+              targets: effectTargets,
+              caster
+            }
+          });
+        }
+        return result;
+      }
     }
   }
 
@@ -939,7 +965,7 @@ export class SpellCastingSystem {
     if (spell.attackRoll || spell.spellAttack) {
       targets.forEach(target => {
         const attackRoll = this.rollSpellAttack(caster, spell, casterStats);
-        const hit = attackRoll.total >= (target.ac || 10);
+        const hit = attackRoll.total >= getEffectiveArmorClass(target, this.gameState);
 
         let damage = null;
         if (hit || attackRoll.crit) {
@@ -1126,7 +1152,18 @@ export class SpellCastingSystem {
    */
   executeSpell(spell, caster, targets, spellLevel, currentRound = 1) {
     // Consume spell slot if it's a leveled spell (not a cantrip)
-    if (spellLevel > 0 && caster.isPlayer) {
+    const scriptoriumSpell = spell.spell || spell;
+    const isScriptoriumCast = scriptoriumSpell._castFromScriptorium === true &&
+      (scriptoriumSpell._scriptoriumUsesRemaining || 0) > 0;
+    if (isScriptoriumCast) {
+      this.dispatch({
+        type: 'CONSUME_SCRIPTORIUM_CAST',
+        payload: {
+          characterId: caster.id,
+          spellId: scriptoriumSpell._scriptoriumSpellId || scriptoriumSpell.id
+        }
+      });
+    } else if (spellLevel > 0 && caster.isPlayer && spell._castFromScroll !== true) {
       this.dispatch({
         type: 'USE_SPELL_SLOT',
         payload: {
@@ -1162,7 +1199,7 @@ export class SpellCastingSystem {
     if (spell.attackRoll || spell.spellAttack) {
       targets.forEach(target => {
         const attackRoll = this.rollSpellAttack(caster, spell, casterStats);
-        const hit = attackRoll.total >= (target.ac || 10);
+        const hit = attackRoll.total >= getEffectiveArmorClass(target, this.gameState);
 
         let damage = null;
         if (hit || attackRoll.crit) {
@@ -1268,6 +1305,23 @@ export class SpellCastingSystem {
    * @param {Object} results - Spell execution results
    */
   applySpellEffects(results) {
+    const damagedTargets = results.targets.filter(result => result.damage?.total > 0);
+    const hitAllyAndEnemy = damagedTargets.some(result => result.target.isPlayer) &&
+      damagedTargets.some(result => !result.target.isPlayer);
+
+    if (results.caster.isPlayer) {
+      this.dispatch({
+        type: 'PROCESS_PERSONAL_MISSION_EVENT',
+        payload: { characterId: results.caster.id, event: { type: 'SPELL_CAST', spellName: results.spell.name } }
+      });
+      if (hitAllyAndEnemy) {
+        this.dispatch({
+          type: 'PROCESS_PERSONAL_MISSION_EVENT',
+          payload: { characterId: results.caster.id, event: { type: 'FRIENDLY_FIRE', spellName: results.spell.name } }
+        });
+      }
+    }
+
     results.targets.forEach(targetResult => {
       const target = targetResult.target;
 
@@ -1315,7 +1369,10 @@ export class SpellCastingSystem {
               event: {
                 type: 'DAMAGE_DEALT',
                 amount: totalDamage,
-                targetId: target.id
+                targetId: target.id,
+                targetIsHighestCR: !target.isPlayer && (target.cr || 0) >= Math.max(...(this.gameState?.enemies || []).map(enemy => enemy.cr || 0), 0),
+                targetIsElite: !target.isPlayer && (target.isElite || target.type === 'elite' || target.type === 'boss' || (target.cr || 0) >= 5),
+                whileUnderCondition: (results.caster.statusEffects || []).some(effect => effect?.isDebuff || effect?.type === 'condition')
               }
             }
           });
@@ -1326,7 +1383,30 @@ export class SpellCastingSystem {
             type: 'PROCESS_PERSONAL_MISSION_EVENT',
             payload: {
               characterId: target.id,
-              event: { type: 'DAMAGE_TAKEN', amount: totalDamage }
+              event: { type: 'DAMAGE_TAKEN', amount: totalDamage, currentHp: newHp, maxHp: target.hitPoints?.max ?? target.maxHp }
+            }
+          });
+          if (targetResult.attackRoll?.crit) {
+            this.dispatch({
+              type: 'BROADCAST_PERSONAL_MISSION_EVENT',
+              payload: { excludeCharacterId: target.id, event: { type: 'ALLY_CRITICAL_HIT', allyId: target.id } }
+            });
+          }
+          if (targetResult.saveResult && !targetResult.saveResult.success) {
+            this.dispatch({
+              type: 'BROADCAST_PERSONAL_MISSION_EVENT',
+              payload: { excludeCharacterId: target.id, event: { type: 'ALLY_FAILED_SAVE', allyId: target.id } }
+            });
+          }
+        }
+
+        const helpingCharacterId = this.gameState?.helpAdvantage?.[results.caster.id]?.helperId;
+        if (results.caster.isPlayer && helpingCharacterId) {
+          this.dispatch({
+            type: 'PROCESS_PERSONAL_MISSION_EVENT',
+            payload: {
+              characterId: helpingCharacterId,
+              event: { type: 'ALLY_HIT_WITH_ADVANTAGE', advantageFromCharacter: helpingCharacterId, targetId: target.id }
             }
           });
         }
@@ -1336,7 +1416,7 @@ export class SpellCastingSystem {
             type: 'PROCESS_PERSONAL_MISSION_EVENT',
             payload: {
               characterId: results.caster.id,
-              event: { type: 'FRIENDLY_FIRE' }
+              event: { type: 'ALLY_DAMAGE_DEALT', amount: totalDamage, targetId: target.id }
             }
           });
         }
@@ -1362,7 +1442,9 @@ export class SpellCastingSystem {
                 event: {
                   type: 'KILL',
                   targetId: target.id,
-                  isKillingBlow: true
+                  isKillingBlow: true,
+                  targetPreviousHp: currentHp,
+                  targetMaxHp: target.hitPoints?.max || target.maxHp || currentHp
                 }
               }
             });
@@ -1439,6 +1521,13 @@ export class SpellCastingSystem {
           }
         }
 
+        if (results.caster.isPlayer && target.isPlayer && results.caster.id !== target.id) {
+          this.dispatch({
+            type: 'PROCESS_PERSONAL_MISSION_EVENT',
+            payload: { characterId: results.caster.id, event: { type: 'HEAL_ALLY', targetId: target.id, amount: healAmount } }
+          });
+        }
+
         this.dispatch({
           type: 'COMBAT_LOG',
           payload: {
@@ -1465,6 +1554,22 @@ export class SpellCastingSystem {
               isPlayer: target.isPlayer
             }
           });
+          if (results.caster.isPlayer) {
+            const lostActionConditions = ['stunned', 'paralyzed', 'incapacitated', 'unconscious', 'petrified'];
+            this.dispatch({
+              type: 'PROCESS_PERSONAL_MISSION_EVENT',
+              payload: {
+                characterId: results.caster.id,
+                event: {
+                  type: 'CONDITION_APPLIED',
+                  targetId: target.id,
+                  targetIsAlly: Boolean(target.isPlayer),
+                  causesLostAction: lostActionConditions.includes(String(condition).toLowerCase()),
+                  dealtDamageThisTurn: Boolean(targetResult.damage?.total > 0)
+                }
+              }
+            });
+          }
         });
       }
     });

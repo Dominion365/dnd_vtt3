@@ -2,7 +2,7 @@
  * DiceRollPopup.jsx
  * Displays dice roll results in a popup panel
  * Shows character token, name, roll type, and result breakdown
- * Auto-dismisses after configurable duration (default 3 seconds)
+ * Remains fully visible for its configurable countdown, then fades out.
  */
 
 import React, { useEffect, useState } from 'react';
@@ -30,12 +30,12 @@ const DiceRollPopup = ({
     if (duration > 0) {
       const exitTimer = setTimeout(() => {
         setIsExiting(true);
-      }, duration - 300); // Start exit animation 300ms before close
+      }, duration);
 
       const closeTimer = setTimeout(() => {
         setIsVisible(false);
         if (onClose) onClose();
-      }, duration);
+      }, duration + 300);
 
       return () => {
         clearTimeout(exitTimer);
@@ -58,7 +58,9 @@ const DiceRollPopup = ({
     if (rolls.length === 1) {
       breakdownStr = `${rolls[0]}`;
     } else {
-      breakdownStr = `${diceTotal} [${rolls.join(' + ')}]`;
+      breakdownStr = result.selectionMode
+        ? `${result.selectionMode === 'highest' ? 'High' : 'Low'} ${rawTotal} [${rolls.join(', ')}]`
+        : `${diceTotal} [${rolls.join(' + ')}]`;
     }
     if (modifier !== 0) {
       breakdownStr += modifier > 0 ? ` + ${modifier}` : ` - ${Math.abs(modifier)}`;

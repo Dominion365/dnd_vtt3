@@ -1,6 +1,7 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useGame } from '../../context/GameContext';
-import { determineSpellIntent, getSuggestedTargets, parseRange } from '../../utils/targetSelection';
+import { areEntitiesAllied, determineSpellIntent, getSuggestedTargets, getSpellTargetingProfile, isAutoSuggestedSpellTarget, isFriendlyFireSpellTarget, isValidSpellTarget } from '../../utils/targetSelection';
+import { getHealthState } from '../../utils/healthDisplay';
 import './SpellCastingOverlay.css';
 
 /**
@@ -17,20 +18,27 @@ import './SpellCastingOverlay.css';
  */
 const SpellCastingOverlay = () => {
   const { state, dispatch } = useGame();
-  const [selectedTargetId, setSelectedTargetId] = useState(null);
-  const [selectedTargets, setSelectedTargets] = useState([]); // For multi-target spells
   const [suggestedTargets, setSuggestedTargets] = useState([]);
   const [showConfirmDialog, setShowConfirmDialog] = useState(false);
+  const initializedCastRef = useRef(null);
 
   const spellCastState = state.spellCastingState;
+  const targetingProfile = useMemo(() => (
+    spellCastState?.targetingMode || (spellCastState?.spell
+      ? getSpellTargetingProfile(spellCastState.spell, spellCastState.spellLevel, spellCastState.caster?.level || 1)
+      : null
+    )
+  ), [spellCastState?.spell, spellCastState?.spellLevel, spellCastState?.targetingMode, spellCastState?.caster?.level]);
+  const selectedTargets = useMemo(() => (
+    (spellCastState?.selectedTargets || []).map(target => typeof target === 'string' ? target : target.id)
+  ), [spellCastState?.selectedTargets]);
+  const selectedTargetId = selectedTargets[0] || null;
 
   // Get max targets for multi-target spells
   const maxTargets = useMemo(() => {
     if (!spellCastState?.spell) return 1;
-    return spellCastState.spell.targets ||
-      spellCastState.targetingMode?.count ||
-      1;
-  }, [spellCastState?.spell, spellCastState?.targetingMode]);
+    return targetingProfile?.maxTargets || 1;
+  }, [spellCastState?.spell, targetingProfile]);
 
   const isMultiTarget = maxTargets > 1;
 
@@ -38,44 +46,34 @@ const SpellCastingOverlay = () => {
   useEffect(() => {
     if (!spellCastState?.active || !spellCastState.spell || !spellCastState.caster) {
       setSuggestedTargets([]);
-      setSelectedTargetId(null);
-      setSelectedTargets([]);
+      initializedCastRef.current = null;
       return;
     }
 
     const targets = getSuggestedTargets(spellCastState.spell, spellCastState.caster, state);
     setSuggestedTargets(targets);
+    const autoSuggestedTargets = targets.filter(target => (
+      isAutoSuggestedSpellTarget(targetingProfile, spellCastState.caster, target)
+    ));
+    const castKey = spellCastState.startedAt || `${spellCastState.casterId}:${spellCastState.spell.name}`;
+    if (initializedCastRef.current === castKey) return;
+    initializedCastRef.current = castKey;
 
-    // Auto-select suggested targets based on spell intent
-    if (targets.length > 0) {
-      const spellIntent = determineSpellIntent(spellCastState.spell);
-
-      // For self spells, auto-select caster
-      if (spellCastState.targetingMode?.type === 'self') {
-        setSelectedTargetId(spellCastState.caster.id);
-        setSelectedTargets([spellCastState.caster.id]);
-      } else if (isMultiTarget) {
+    if (spellCastState.targetingMode?.type === 'self') {
+      dispatch({ type: 'UPDATE_SPELL_SELECTED_TARGETS', payload: { selectedTargets: [spellCastState.caster.id] } });
+    } else if (autoSuggestedTargets.length > 0) {
+      if (isMultiTarget) {
         // For multi-target spells, auto-select up to maxTargets
-        const autoSelected = targets.slice(0, maxTargets).map(t => t.id);
-        setSelectedTargets(autoSelected);
-        setSelectedTargetId(autoSelected[0] || null);
+        const autoSelected = autoSuggestedTargets.slice(0, maxTargets).map(t => t.id);
+        dispatch({ type: 'UPDATE_SPELL_SELECTED_TARGETS', payload: { selectedTargets: autoSelected } });
       } else {
         // Select first suggested target (already sorted by distance and filtered by intent)
-        setSelectedTargetId(targets[0].id);
-        setSelectedTargets([targets[0].id]);
+        dispatch({ type: 'UPDATE_SPELL_SELECTED_TARGETS', payload: { selectedTargets: [autoSuggestedTargets[0].id] } });
       }
+    } else {
+      dispatch({ type: 'UPDATE_SPELL_SELECTED_TARGETS', payload: { selectedTargets: [] } });
     }
-  }, [spellCastState?.active, spellCastState?.spell, spellCastState?.caster, state, isMultiTarget, maxTargets]);
-
-  // Update game state with selected targets for rendering
-  useEffect(() => {
-    if (spellCastState?.active) {
-      dispatch({
-        type: 'UPDATE_SPELL_SELECTED_TARGETS',
-        payload: { selectedTargets }
-      });
-    }
-  }, [selectedTargets, spellCastState?.active, dispatch]);
+  }, [spellCastState?.active, spellCastState?.startedAt, spellCastState?.spell, spellCastState?.caster, state.characters, state.enemies, state.playerCharacters, state.entityInstances, state.tokens, state.dummyTokens, state.visibleCells, state.settings?.fogOfWarEnabled, targetingProfile, isMultiTarget, maxTargets, dispatch]);
 
   if (!spellCastState || !spellCastState.active) {
     return null;
@@ -89,7 +87,39 @@ const SpellCastingOverlay = () => {
     return null;
   }
 
-  const spellIntent = determineSpellIntent(spell);
+  const spellIntent = targetingProfile?.intent || determineSpellIntent(spell);
+  const hudCorner = spellCastState.hudCorner || caster.hudCorner || null;
+  const isTopHud = hudCorner === 'topLeft' || hudCorner === 'topRight';
+  const isHudPositioned = Boolean(hudCorner);
+  const isLeftHud = hudCorner === 'bottomLeft' || hudCorner === 'topLeft';
+  const hudElement = hudCorner
+    ? document.querySelector(`.gauntlet-player-hud.${hudCorner}`)
+    : null;
+  const hudRect = hudElement?.getBoundingClientRect();
+  const promptStyle = hudRect ? {
+    width: `${hudRect.width}px`,
+    height: `${hudRect.height}px`,
+    minWidth: `${hudRect.width}px`,
+    maxWidth: `${hudRect.width}px`,
+    maxHeight: `${hudRect.height}px`,
+    ...(isLeftHud
+      ? { left: `${hudRect.right + 10}px`, right: 'auto' }
+      : { right: `${window.innerWidth - hudRect.left + 10}px`, left: 'auto' }),
+    ...(isTopHud
+      ? { top: `${hudRect.top}px`, bottom: 'auto' }
+      : { bottom: `${window.innerHeight - hudRect.bottom}px`, top: 'auto' })
+  } : undefined;
+
+  const networkRole = state.networkState?.role;
+  const isExplicitGm = networkRole === 'gamemaster';
+  const isLocalVttGm = !state.networkState?.connected &&
+    !state.gauntletModeActive &&
+    !state.adventureModeActive &&
+    !state.demoModeActive &&
+    !state.factionWarsModeActive;
+  const showExactEnemyHp = Boolean(
+    state.settings?.showExactHpToPlayers || isExplicitGm || isLocalVttGm
+  );
 
   // Calculate spell DC
   const getSpellDC = () => {
@@ -110,46 +140,15 @@ const SpellCastingOverlay = () => {
   const formatTargetingRules = () => {
     const rules = [];
 
-    // Range
-    if (spell.range) {
-      if (typeof spell.range === 'object') {
-        if (spell.range.type === 'self') {
-          rules.push('Self');
-        } else if (spell.range.distance?.type === 'touch') {
-          rules.push('Touch (5 ft)');
-        } else if (spell.range.distance?.amount) {
-          rules.push(`Range: ${spell.range.distance.amount} ft`);
-        }
-      } else if (typeof spell.range === 'string') {
-        if (spell.range.toLowerCase().includes('self')) {
-          rules.push('Self');
-        } else if (spell.range.toLowerCase().includes('touch')) {
-          rules.push('Touch (5 ft)');
-        } else {
-          const match = spell.range.match(/(\d+)/);
-          if (match) {
-            rules.push(`Range: ${match[1]} ft`);
-          }
-        }
-      }
-    }
+    if (targetingProfile?.type === 'self') rules.push('Self');
+    else if (targetingProfile?.range === Infinity) rules.push('Unlimited range');
+    else rules.push(`Range: ${targetingProfile?.range || 0} ft`);
 
-    // Area of effect
-    if (spell.range?.type && ['sphere', 'cone', 'line', 'radius', 'cube'].includes(spell.range.type)) {
-      const aoeType = spell.range.type;
-      const aoeSize = spell.range.distance?.amount || 10;
-      rules.push(`${aoeSize} ft ${aoeType}`);
-    } else if (spell.aoe) {
-      const aoeType = spell.aoe.type;
-      const aoeSize = spell.aoe.size || 10;
-      rules.push(`${aoeSize} ft ${aoeType}`);
-    }
-
-    // Targets
-    if (spell.targets) {
-      rules.push(`${spell.targets} target${spell.targets > 1 ? 's' : ''}`);
-    } else if (!spell.aoe && !spell.range?.type?.match(/sphere|cone|line|radius|cube/)) {
-      rules.push('1 target');
+    if (targetingProfile?.type === 'aoe') {
+      rules.push(`${targetingProfile.size} ft ${targetingProfile.shape}`);
+      if (targetingProfile.width) rules.push(`${targetingProfile.width} ft wide`);
+    } else {
+      rules.push(`${maxTargets} target${maxTargets > 1 ? 's' : ''}`);
     }
 
     return rules.length > 0 ? rules.join(' • ') : 'See spell description';
@@ -177,8 +176,6 @@ const SpellCastingOverlay = () => {
    * Handle cancel
    */
   const handleCancel = () => {
-    setSelectedTargets([]);
-    setSelectedTargetId(null);
     setShowConfirmDialog(false);
     dispatch({ type: 'CANCEL_SPELL_TARGETING' });
   };
@@ -188,42 +185,48 @@ const SpellCastingOverlay = () => {
    */
   const toggleTargetSelection = (targetId) => {
     if (isMultiTarget) {
-      setSelectedTargets(prev => {
-        if (prev.includes(targetId)) {
-          // Deselect
-          return prev.filter(id => id !== targetId);
-        } else if (prev.length < maxTargets) {
-          // Select if under max
-          return [...prev, targetId];
-        }
-        return prev;
-      });
+      const nextTargets = selectedTargets.includes(targetId)
+        ? selectedTargets.filter(id => id !== targetId)
+        : selectedTargets.length < maxTargets
+          ? [...selectedTargets, targetId]
+          : selectedTargets;
+      dispatch({ type: 'UPDATE_SPELL_SELECTED_TARGETS', payload: { selectedTargets: nextTargets } });
     } else {
-      setSelectedTargetId(targetId);
-      setSelectedTargets([targetId]);
+      dispatch({ type: 'UPDATE_SPELL_SELECTED_TARGETS', payload: { selectedTargets: [targetId] } });
     }
   };
 
   /**
    * Check if a target is a "wrong" target based on spell intent
    */
-  const isWrongTarget = (target, spellIntent) => {
-    const casterIsPlayer = caster?.isPlayer === true ||
-      caster?.type === 'PC' ||
-      caster?.characterClass !== undefined ||
-      caster?.class !== undefined;
-    const targetIsPlayer = target?.isPlayer === true ||
-      target?.type === 'PC' ||
-      target?.characterClass !== undefined ||
-      target?.class !== undefined;
-    const isAlly = targetIsPlayer === casterIsPlayer;
+  const isWrongTarget = (target) => (
+    !isValidSpellTarget(targetingProfile, caster, target) ||
+    isFriendlyFireSpellTarget(targetingProfile, caster, target)
+  );
 
-    if (spellIntent === 'healing' || spellIntent === 'buff') {
-      return !isAlly; // Wrong if targeting enemy with heal/buff
-    } else if (spellIntent === 'damage' || spellIntent === 'debuff') {
-      return isAlly; // Wrong if targeting ally with damage/debuff
+  const autoSuggestedTargetIds = new Set(
+    suggestedTargets
+      .filter(target => isAutoSuggestedSpellTarget(targetingProfile, caster, target))
+      .slice(0, maxTargets)
+      .map(target => String(target.id))
+  );
+
+  const getTargetTokenPath = (target, isPlayer) => {
+    const directPath = target.images?.token ||
+      target.tokenPath ||
+      target.tokenImage ||
+      target.portraitPath ||
+      target.token ||
+      target.portrait ||
+      target.image;
+    if (directPath) return directPath;
+
+    if (!isPlayer && target.name) {
+      const source = typeof target.source === 'string' ? target.source : 'MM';
+      return `/assets/monsters/images/${source}/tokens/${target.name}.webp`;
     }
-    return false;
+
+    return null;
   };
 
   /**
@@ -272,7 +275,8 @@ const SpellCastingOverlay = () => {
           spellLevel: spellLevel,
           damage: spell.damage?.dice,
           damageType: spell.damageInflict?.[0] || spell.damage?.type || 'force',
-          isFriendlyFire: isWrongTarget(target, spellIntent)
+          isFriendlyFire: isWrongTarget(target),
+          hudCorner
         }
       });
     } else {
@@ -288,30 +292,38 @@ const SpellCastingOverlay = () => {
             id: t.id,
             name: t.name || t.role,
             token: t.portraitPath || t.images?.token,
-            isFriendlyFire: isWrongTarget(t, spellIntent)
+            isFriendlyFire: isWrongTarget(t)
           })),
           actionName: spell.name,
           actionIcon: '✨',
           actionData: spell,
           spellLevel: spellLevel,
           damage: spell.damage?.dice,
-          damageType: spell.damageInflict?.[0] || spell.damage?.type || 'force'
+          damageType: spell.damageInflict?.[0] || spell.damage?.type || 'force',
+          hudCorner
         }
       });
     }
   };
 
   // Determine if AoE
-  const isAoE = spell.aoe || spell.range?.type?.match(/sphere|cone|line|radius|cube/);
+  const isAoE = targetingProfile?.type === 'aoe';
 
   // Check if any wrong targets are selected
   const hasWrongTargets = selectedTargets.some(id => {
     const target = suggestedTargets.find(t => t.id === id);
-    return target && isWrongTarget(target, spellIntent);
+    return target && isWrongTarget(target);
   });
 
+  const promptClasses = [
+    'spell-targeting-prompt',
+    isHudPositioned ? 'hud-positioned' : '',
+    hudCorner || '',
+    isTopHud ? 'rotated' : ''
+  ].filter(Boolean).join(' ');
+
   return (
-    <div className="spell-targeting-prompt">
+    <div className={promptClasses} style={promptStyle}>
       <div className="spell-targeting-header">
         <span className="spell-school-icon">{getSchoolIcon()}</span>
         <div className="spell-targeting-title">
@@ -395,20 +407,22 @@ const SpellCastingOverlay = () => {
             </span>
           </div>
           <div className="target-list-items">
-            {suggestedTargets.map((target, index) => {
+            {suggestedTargets.map((target) => {
               const isSelected = isMultiTarget
                 ? selectedTargets.includes(target.id)
                 : selectedTargetId === target.id;
-              const isSuggested = index < maxTargets;
+              const isSuggested = autoSuggestedTargetIds.has(String(target.id));
               const isPlayer = target.isPlayer || target.type === 'PC';
+              const isAllied = areEntitiesAllied(caster, target);
               const isWrong = isWrongTarget(target, spellIntent);
+              const tokenPath = getTargetTokenPath(target, isPlayer);
 
               // Determine target type class based on spell intent
               let targetTypeClass = '';
               if (spellIntent === 'healing' || spellIntent === 'buff') {
-                targetTypeClass = isPlayer ? 'valid-target' : 'wrong-target';
+                targetTypeClass = isAllied ? 'valid-target' : 'wrong-target';
               } else if (spellIntent === 'damage' || spellIntent === 'debuff') {
-                targetTypeClass = isPlayer ? 'wrong-target' : 'valid-target';
+                targetTypeClass = isAllied ? 'wrong-target' : 'valid-target';
               }
 
               return (
@@ -425,15 +439,37 @@ const SpellCastingOverlay = () => {
                       </span>
                     )}
                     <span className={`target-type-icon ${isPlayer ? 'player' : 'enemy'}`}>
-                      {isPlayer ? '👤' : '👹'}
+                      {tokenPath ? (
+                        <>
+                          <img
+                            src={tokenPath}
+                            alt=""
+                            className="target-token-image"
+                            onError={(event) => {
+                              event.currentTarget.style.display = 'none';
+                              const fallback = event.currentTarget.nextElementSibling;
+                              if (fallback) fallback.style.display = 'flex';
+                            }}
+                          />
+                          <span className="target-token-fallback" style={{ display: 'none' }}>
+                            {isPlayer ? '👤' : '👹'}
+                          </span>
+                        </>
+                      ) : (
+                        <span className="target-token-fallback">
+                          {isPlayer ? '👤' : '👹'}
+                        </span>
+                      )}
                     </span>
                     <span className="target-name">{target.name || target.role}</span>
                     {isSuggested && !isMultiTarget && <span className="suggested-badge">★</span>}
-                    {isWrong && <span className="wrong-target-badge" title="Wrong target type">⚠️</span>}
+                    {isWrong && <span className="wrong-target-badge" title="Friendly-fire target">!</span>}
                   </div>
                   <div className="target-stats">
                     <span className="target-hp">
-                      ❤️ {target.hp}/{target.maxHp}
+                      ❤️ {isPlayer || showExactEnemyHp
+                        ? `${target.hp}/${target.maxHp}`
+                        : getHealthState(target.hp, target.maxHp)}
                     </span>
                     <span className="target-distance">
                       📏 {target.distanceInFeet || 0}ft
@@ -449,7 +485,7 @@ const SpellCastingOverlay = () => {
       {/* Wrong target warning */}
       {hasWrongTargets && (
         <div className="wrong-target-warning">
-          ⚠️ Warning: You have selected targets that don't match the spell type
+          Friendly-fire target selected
         </div>
       )}
 

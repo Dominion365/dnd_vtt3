@@ -14,6 +14,7 @@ import ItemDescriptionPopup from '../components/ItemDescriptionPopup';
 import PotionTargetModal from '../components/PotionTargetModal';
 import GoldTransferPopup from '../components/GoldTransferPopup';
 import { getItemType, getEquipSlotForItem } from '../../../utils/itemUtils';
+import { getSpellScribingRule } from '../../../utils/spellScrollRules';
 import {
   getMissionById,
   formatMissionProgress,
@@ -159,10 +160,13 @@ const SpellTranscribeModal = ({ character, item, onClose, onTranscribe, dispatch
   const [isTranscribing, setIsTranscribing] = useState(false);
 
   // Get the spell data from the scroll
-  const spellName = item.name?.replace(/^Scroll of /, '') || item.spellName || 'Unknown Spell';
-  const spellLevel = item.spellLevel || 0;
-  const copyCost = item.copyCost || (spellLevel === 0 ? 10 : spellLevel * 50);
-  const copyTime = item.copyTime || (spellLevel === 0 ? '1 hour' : `${spellLevel * 2} hours`);
+  const spellName = item.spellData?.name || item.spell?.name || item.spellName || item.name
+    ?.replace(/^Spell Scroll:\s*/i, '')
+    .replace(/^Scroll of\s*/i, '') || 'Unknown Spell';
+  const scribingRule = getSpellScribingRule(item);
+  const spellLevel = scribingRule.level;
+  const copyCost = scribingRule.cost;
+  const copyTime = scribingRule.time;
 
   // Get character gold
   const characterGold = character?.inventory?.gold || character?.inventory?.gp || character?.gold || 0;
@@ -213,6 +217,10 @@ const SpellTranscribeModal = ({ character, item, onClose, onTranscribe, dispatch
                 {copyCost} gp {!canAfford && `(You have ${characterGold} gp)`}
               </span>
             </div>
+            <div className="spell-transcribe-row">
+              <span className="spell-transcribe-label">Scribing Time:</span>
+              <span className="spell-transcribe-value">{copyTime}</span>
+            </div>
           </div>
 
           {alreadyKnown && (
@@ -228,8 +236,8 @@ const SpellTranscribeModal = ({ character, item, onClose, onTranscribe, dispatch
           )}
 
           <div className="spell-transcribe-note">
-            <strong>Note:</strong> In the Gauntlet, transcribing is instantaneous!
-            The spell will be permanently added to your spellbook, and the scroll will be consumed.
+            <strong>Gauntlet:</strong> The listed scribing time resolves during rest. The spell is permanently
+            added to the spellbook, the gold is spent, and the scroll is consumed.
           </div>
         </div>
 
@@ -369,17 +377,46 @@ const isWizardClass = (character) => {
   return charClass.includes('wizard');
 };
 
-// Check if item is a spell scroll that can be copied
-const isTranscribableScroll = (item) => {
+const isSpellScroll = (item) => {
   if (!item) return false;
   const itemType = (item.type || '').toLowerCase();
+  const itemSubtype = (item.subtype || '').toLowerCase();
   const itemName = (item.name || '').toLowerCase();
 
-  // Check if it's explicitly marked as copyable or is a scroll type
-  if (item.wizardCopyable === true) return true;
-  if (itemType === 'scroll' && itemName.includes('scroll of')) return true;
+  return item._isSpellScroll === true ||
+    item.isSpellScroll === true ||
+    Boolean(item.spellData) ||
+    itemSubtype === 'spell scroll' ||
+    itemName.includes('spell scroll') ||
+    (itemType === 'scroll' && itemName.includes('scroll of'));
+};
 
-  return false;
+// Check if item is a spell scroll that can be copied
+const isTranscribableScroll = (item) => isSpellScroll(item) && item.wizardCopyable !== false;
+
+const getSpellFromScroll = (item) => {
+  if (!isSpellScroll(item)) return null;
+  const originalItem = item._compendiumSource?.original;
+  const sourceSpell = item.spellData ||
+    originalItem?.spellData ||
+    originalItem?._compendiumSource?.original ||
+    item.spell ||
+    originalItem?.spell ||
+    {};
+  const spellName = sourceSpell.name || item.spellName || item.name
+    ?.replace(/^Spell Scroll:\s*/i, '')
+    .replace(/^Scroll of\s*/i, '') || 'Unknown Spell';
+
+  return {
+    ...sourceSpell,
+    name: spellName,
+    level: sourceSpell.level ?? item.spellLevel ?? 0,
+    school: sourceSpell.school || item.school || 'unknown',
+    entries: sourceSpell.entries || item.entries || (item.effect ? [item.effect] : []),
+    _castFromScroll: true,
+    _scrollItemId: item.id,
+    _scrollItemName: item.name
+  };
 };
 
 // Check if item is a consumable that can be used
@@ -606,7 +643,7 @@ const MissionCancelConfirmModal = ({ mission, inCombat, onConfirm, onClose }) =>
 };
 
 // Inventory Tab Component
-const InventoryTab = ({ character, partyMembers = [], dispatch, corner = 'bottomLeft', isRotated = false }) => {
+const InventoryTab = ({ character, partyMembers = [], dispatch, corner = 'bottomLeft', isRotated = false, hudRef }) => {
   const { state } = useGame();
   const gauntlet = useGauntletOptional();
   const inventoryRef = useRef(null);
@@ -899,7 +936,8 @@ const InventoryTab = ({ character, partyMembers = [], dispatch, corner = 'bottom
   const handleSpellTranscribe = (item, cost) => {
     if (!dispatch || !character) return;
 
-    const spellName = item.name?.replace(/^Scroll of /, '') || item.spellName || 'Unknown Spell';
+    const scrollSpell = getSpellFromScroll(item);
+    const spellName = scrollSpell?.name || 'Unknown Spell';
 
     // Dispatch the transcribe action
     dispatch({
@@ -908,8 +946,8 @@ const InventoryTab = ({ character, partyMembers = [], dispatch, corner = 'bottom
         characterId: character.id,
         scrollItem: item,
         spellName: spellName,
-        spellLevel: item.spellLevel || 0,
-        school: item.school || 'unknown',
+        spellLevel: scrollSpell?.level ?? 0,
+        school: scrollSpell?.school || 'unknown',
         cost: cost
       }
     });
@@ -920,6 +958,33 @@ const InventoryTab = ({ character, partyMembers = [], dispatch, corner = 'bottom
       payload: {
         sender: character.name,
         content: `transcribed ${spellName} to their spellbook for ${cost} gp`,
+        type: 'system',
+        timestamp: Date.now()
+      }
+    });
+  };
+
+  const handleCastSpellScroll = (item) => {
+    if (!dispatch || !character) return;
+    const spell = getSpellFromScroll(item);
+    if (!spell || !item.id) return;
+
+    dispatch({
+      type: 'START_SPELL_TARGETING',
+      payload: {
+        spell,
+        slotLevel: spell.level || 0,
+        casterId: character.id,
+        casterName: character.name,
+        hudCorner: corner
+      }
+    });
+
+    dispatch({
+      type: 'ADD_CHAT_MESSAGE',
+      payload: {
+        sender: character.name,
+        content: `reads ${item.name} and begins casting ${spell.name}...`,
         type: 'system',
         timestamp: Date.now()
       }
@@ -1131,7 +1196,7 @@ const InventoryTab = ({ character, partyMembers = [], dispatch, corner = 'bottom
         </div>
       )}
 
-      <div className="inventory-list">
+      <div className="inventory-list" data-tutorial-id="inventory-list">
         {items.length === 0 ? (
           <div className="chat-message system">Inventory is empty.</div>
         ) : (
@@ -1197,6 +1262,15 @@ const InventoryTab = ({ character, partyMembers = [], dispatch, corner = 'bottom
                       Use
                     </button>
                   )}
+                  {isSpellScroll(item) && (
+                    <button
+                      className="inv-action-btn cast-scroll"
+                      onClick={() => handleCastSpellScroll(item)}
+                      title="Cast the spell without using a spell slot"
+                    >
+                      Cast
+                    </button>
+                  )}
                   {/* Copy button for spell scrolls (Wizard only) */}
                   {characterIsWizard && isTranscribableScroll(item) && (
                     <button
@@ -1229,8 +1303,7 @@ const InventoryTab = ({ character, partyMembers = [], dispatch, corner = 'bottom
           onTransfer={handleGoldTransfer}
           corner={corner}
           isRotated={isRotated}
-          uiScale={state?.settings?.uiScale ?? 1}
-          popupId={`gold-transfer-${character?.id || 'default'}`}
+          anchorRef={hudRef}
         />
       )}
 

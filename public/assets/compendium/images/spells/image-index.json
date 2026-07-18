@@ -18,10 +18,12 @@
     "GGR/Encode Thoughts.webp"
   ],
   "Barkskin": [
-    "PHB/Barkskin.webp"
+    "PHB/Barkskin.webp",
+    "XPHB/Barkskin.webp"
   ],
   "Burning Hands": [
-    "PHB/Burning Hands.webp"
+    "PHB/Burning Hands.webp",
+    "XPHB/Burning Hands.webp"
   ],
   "Cloudkill": [
     "PHB/Cloudkill.webp"
@@ -51,7 +53,8 @@
     "PHB/Prismatic Spray.webp"
   ],
   "Sacred Flame": [
-    "PHB/Sacred Flame.webp"
+    "PHB/Sacred Flame.webp",
+    "XPHB/Sacred Flame.webp"
   ],
   "Web": [
     "PHB/Web.webp"
@@ -60,7 +63,8 @@
     "TCE/Intellect Fortress.webp"
   ],
   "Mind Sliver": [
-    "TCE/Mind Sliver.webp"
+    "TCE/Mind Sliver.webp",
+    "XPHB/Mind Sliver.webp"
   ],
   "Summon Celestial": [
     "TCE/Summon Celestial.webp",
@@ -242,5 +246,533 @@
   ],
   "Yolande's Regal Presence": [
     "XPHB/Yolande's Regal Presence.webp"
+  ],
+  "Acid Splash": [
+    "XPHB/Acid Splash.webp"
+  ],
+  "Blade Ward": [
+    "XPHB/Blade Ward.webp"
+  ],
+  "Chill Touch": [
+    "XPHB/Chill Touch.webp"
+  ],
+  "Dancing Lights": [
+    "XPHB/Dancing Lights.webp"
+  ],
+  "Eldritch Blast": [
+    "XPHB/Eldritch Blast.webp"
+  ],
+  "Fire Bolt": [
+    "XPHB/Fire Bolt.webp"
+  ],
+  "Mage Hand": [
+    "XPHB/Mage Hand.webp"
+  ],
+  "Ray of Frost": [
+    "XPHB/Ray of Frost.webp"
+  ],
+  "Shocking Grasp": [
+    "XPHB/Shocking Grasp.webp"
+  ],
+  "Thorn Whip": [
+    "XPHB/Thorn Whip.webp"
+  ],
+  "Bless": [
+    "XPHB/Bless.webp"
+  ],
+  "Color Spray": [
+    "XPHB/Color Spray.webp"
+  ],
+  "Cure Wounds": [
+    "XPHB/Cure Wounds.webp"
+  ],
+  "Dissonant Whispers": [
+    "XPHB/Dissonant Whispers.webp"
+  ],
+  "Faerie Fire": [
+    "XPHB/Faerie Fire.webp"
+  ],
+  "Feather Fall": [
+    "XPHB/Feather Fall.webp"
+  ],
+  "Fog Cloud": [
+    "XPHB/Fog Cloud.webp"
+  ],
+  "Guiding Bolt": [
+    "XPHB/Guiding Bolt.webp"
+  ],
+  "Hellish Rebuke": [
+    "XPHB/Hellish Rebuke.webp"
+  ],
+  "Shield": [
+    "XPHB/Shield.webp"
+  ],
+  "Cloud of Daggers": [
+    "XPHB/Cloud of Daggers.webp"
+  ],
+  "Crown of Madness": [
+    "XPHB/Crown of Madness.webp"
+  ],
+  "Darkness": [
+    "XPHB/Darkness.webp"
+  ],
+  "Dragon's Breath": [
+    "XPHB/Dragon's Breath.webp"
+  ],
+  "Enlarge/Reduce": [
+    "XPHB/Enlarge Reduce.webp"
+  ],
+  "Flaming Sphere": [
+    "XPHB/Flaming Sphere.webp"
+  ],
+  "Heat Metal": [
+    "XPHB/Heat Metal.webp"
+  ],
+  "Mirror Image": [
+    "XPHB/Mirror Image.webp"
+  ],
+  "Misty Step": [
+    "XPHB/Misty Step.webp"
+  ],
+  "Moonbeam": [
+    "XPHB/Moonbeam.webp"
+  ],
+  "Animate Dead": [
+    "XPHB/Animate Dead.webp"
+  ],
+  "Call Lightning": [
+    "XPHB/Call Lightning.webp"
+  ],
+  "Counterspell": [
+    "XPHB/Counterspell.webp"
+  ],
+  "Fly": [
+    "XPHB/Fly.webp"
+  ],
+  "Hypnotic Pattern": [
+    "XPHB/Hypnotic Pattern.webp"
+  ],
+  "Lightning Bolt": [
+    "XPHB/Lightning Bolt.webp"
+  ],
+  "Revivify": [
+    "XPHB/Revivify.webp"
+  ],
+  "Speak with Dead": [
+    "XPHB/Speak with Dead.webp"
+  ],
+  "Spirit Guardians": [
+    "XPHB/Spirit Guardians.webp"
+  ],
+  "Vampiric Touch": [
+    "XPHB/Vampiric Touch.webp"
+  ],
+  "Banishment": [
+    "XPHB/Banishment.webp"
+  ],
+  "Blight": [
+    "XPHB/Blight.webp"
+  ],
+  "Control Water": [
+    "XPHB/Control Water.webp"
+  ],
+  "Fire Shield": [
+    "XPHB/Fire Shield.webp"
+  ],
+  "Fount of Moonlight": [
+    "XPHB/Fount of Moonlight.webp"
+  ],
+  "Giant Insect": [
+    "XPHB/Giant Insect.webp"
+  ],
+  "Grasping Vine": [
+    "XPHB/Grasping Vine.webp"
+  ],
+  "Otiluke's Resilient Sphere": [
+    "XPHB/Otiluke's Resilient Sphere.webp"
+  ],
+  "Polymorph": [
+    "XPHB/Polymorph.webp"
+  ],
+  "Wall of Fire": [
+    "XPHB/Wall of Fire.webp"
+  ],
+  "Awaken": [
+    "XPHB/Awaken.webp"
+  ],
+  "Destructive Wave": [
+    "XPHB/Destructive Wave.webp"
+  ],
+  "Flame Strike": [
+    "XPHB/Flame Strike.webp"
+  ],
+  "Hold Monster": [
+    "XPHB/Hold Monster.webp"
+  ],
+  "Mass Cure Wounds": [
+    "XPHB/Mass Cure Wounds.webp"
+  ],
+  "Steel Wind Strike": [
+    "XPHB/Steel Wind Strike.webp"
+  ],
+  "Synaptic Static": [
+    "XPHB/Synaptic Static.webp"
+  ],
+  "Telekinesis": [
+    "XPHB/Telekinesis.webp"
+  ],
+  "Wall of Force": [
+    "XPHB/Wall of Force.webp"
+  ],
+  "Wall of Stone": [
+    "XPHB/Wall of Stone.webp"
+  ],
+  "Arcane Gate": [
+    "XPHB/Arcane Gate.webp"
+  ],
+  "Blade Barrier": [
+    "XPHB/Blade Barrier.webp"
+  ],
+  "Chain Lightning": [
+    "XPHB/Chain Lightning.webp"
+  ],
+  "Disintegrate": [
+    "XPHB/Disintegrate.webp"
+  ],
+  "Flesh to Stone": [
+    "XPHB/Flesh to Stone.webp"
+  ],
+  "Globe of Invulnerability": [
+    "XPHB/Globe of Invulnerability.webp"
+  ],
+  "Otto's Irresistible Dance": [
+    "XPHB/Otto's Irresistible Dance.webp"
+  ],
+  "Sunbeam": [
+    "XPHB/Sunbeam.webp"
+  ],
+  "Wall of Ice": [
+    "XPHB/Wall of Ice.webp"
+  ],
+  "Wall of Thorns": [
+    "XPHB/Wall of Thorns.webp"
+  ],
+  "Delayed Blast Fireball": [
+    "XPHB/Delayed Blast Fireball.webp"
+  ],
+  "Etherealness": [
+    "XPHB/Etherealness.webp"
+  ],
+  "Finger of Death": [
+    "XPHB/Finger of Death.webp"
+  ],
+  "Fire Storm": [
+    "XPHB/Fire Storm.webp"
+  ],
+  "Forcecage": [
+    "XPHB/Forcecage.webp"
+  ],
+  "Plane Shift": [
+    "XPHB/Plane Shift.webp"
+  ],
+  "Regenerate": [
+    "XPHB/Regenerate.webp"
+  ],
+  "Reverse Gravity": [
+    "XPHB/Reverse Gravity.webp"
+  ],
+  "Simulacrum": [
+    "XPHB/Simulacrum.webp"
+  ],
+  "Teleport": [
+    "XPHB/Teleport.webp"
+  ],
+  "Antimagic Field": [
+    "XPHB/Antimagic Field.webp"
+  ],
+  "Clone": [
+    "XPHB/Clone.webp"
+  ],
+  "Demiplane": [
+    "XPHB/Demiplane.webp"
+  ],
+  "Dominate Monster": [
+    "XPHB/Dominate Monster.webp"
+  ],
+  "Earthquake": [
+    "XPHB/Earthquake.webp"
+  ],
+  "Holy Aura": [
+    "XPHB/Holy Aura.webp"
+  ],
+  "Incendiary Cloud": [
+    "XPHB/Incendiary Cloud.webp"
+  ],
+  "Maze": [
+    "XPHB/Maze.webp"
+  ],
+  "Sunburst": [
+    "XPHB/Sunburst.webp"
+  ],
+  "Tsunami": [
+    "XPHB/Tsunami.webp"
+  ],
+  "Astral Projection": [
+    "XPHB/Astral Projection.webp"
+  ],
+  "Foresight": [
+    "XPHB/Foresight.webp"
+  ],
+  "Imprisonment": [
+    "XPHB/Imprisonment.webp"
+  ],
+  "Meteor Swarm": [
+    "XPHB/Meteor Swarm.webp"
+  ],
+  "Power Word Kill": [
+    "XPHB/Power Word Kill.webp"
+  ],
+  "Prismatic Wall": [
+    "XPHB/Prismatic Wall.webp"
+  ],
+  "Storm of Vengeance": [
+    "XPHB/Storm of Vengeance.webp"
+  ],
+  "Time Stop": [
+    "XPHB/Time Stop.webp"
+  ],
+  "True Polymorph": [
+    "XPHB/True Polymorph.webp"
+  ],
+  "Wish": [
+    "XPHB/Wish.webp"
+  ],
+  "Elementalism": [
+    "XPHB/Elementalism.webp"
+  ],
+  "Friends": [
+    "XPHB/Friends.webp"
+  ],
+  "Guidance": [
+    "XPHB/Guidance.webp"
+  ],
+  "Light": [
+    "XPHB/Light.webp"
+  ],
+  "Mending": [
+    "XPHB/Mending.webp"
+  ],
+  "Message": [
+    "XPHB/Message.webp"
+  ],
+  "Minor Illusion": [
+    "XPHB/Minor Illusion.webp"
+  ],
+  "Poison Spray": [
+    "XPHB/Poison Spray.webp"
+  ],
+  "Prestidigitation": [
+    "XPHB/Prestidigitation.webp"
+  ],
+  "Produce Flame": [
+    "XPHB/Produce Flame.webp"
+  ],
+  "Resistance": [
+    "XPHB/Resistance.webp"
+  ],
+  "Shillelagh": [
+    "XPHB/Shillelagh.webp"
+  ],
+  "Sorcerous Burst": [
+    "XPHB/Sorcerous Burst.webp"
+  ],
+  "Spare the Dying": [
+    "XPHB/Spare the Dying.webp"
+  ],
+  "Starry Wisp": [
+    "XPHB/Starry Wisp.webp"
+  ],
+  "Thaumaturgy": [
+    "XPHB/Thaumaturgy.webp"
+  ],
+  "Thunderclap": [
+    "XPHB/Thunderclap.webp"
+  ],
+  "Toll the Dead": [
+    "XPHB/Toll the Dead.webp"
+  ],
+  "True Strike": [
+    "XPHB/True Strike.webp"
+  ],
+  "Word of Radiance": [
+    "XPHB/Word of Radiance.webp"
+  ],
+  "Bane": [
+    "XPHB/Bane.webp"
+  ],
+  "Charm Person": [
+    "XPHB/Charm Person.webp"
+  ],
+  "Command": [
+    "XPHB/Command.webp"
+  ],
+  "Compelled Duel": [
+    "XPHB/Compelled Duel.webp"
+  ],
+  "Create or Destroy Water": [
+    "XPHB/Create or Destroy Water.webp"
+  ],
+  "Detect Evil and Good": [
+    "XPHB/Detect Evil and Good.webp"
+  ],
+  "Detect Magic": [
+    "XPHB/Detect Magic.webp"
+  ],
+  "Disguise Self": [
+    "XPHB/Disguise Self.webp"
+  ],
+  "Divine Favor": [
+    "XPHB/Divine Favor.webp"
+  ],
+  "Ensnaring Strike": [
+    "XPHB/Ensnaring Strike.webp"
+  ],
+  "Expeditious Retreat": [
+    "XPHB/Expeditious Retreat.webp"
+  ],
+  "False Life": [
+    "XPHB/False Life.webp"
+  ],
+  "Grease": [
+    "XPHB/Grease.webp"
+  ],
+  "Hail of Thorns": [
+    "XPHB/Hail of Thorns.webp"
+  ],
+  "Healing Word": [
+    "XPHB/Healing Word.webp"
+  ],
+  "Heroism": [
+    "XPHB/Heroism.webp"
+  ],
+  "Hex": [
+    "XPHB/Hex.webp"
+  ],
+  "Hunter's Mark": [
+    "XPHB/Hunter's Mark.webp"
+  ],
+  "Inflict Wounds": [
+    "XPHB/Inflict Wounds.webp"
+  ],
+  "Protection from Evil and Good": [
+    "XPHB/Protection from Evil and Good.webp"
+  ],
+  "Ray of Sickness": [
+    "XPHB/Ray of Sickness.webp"
+  ],
+  "Sanctuary": [
+    "XPHB/Sanctuary.webp"
+  ],
+  "Searing Smite": [
+    "XPHB/Searing Smite.webp"
+  ],
+  "Shield of Faith": [
+    "XPHB/Shield of Faith.webp"
+  ],
+  "Sleep": [
+    "XPHB/Sleep.webp"
+  ],
+  "Tasha's Hideous Laughter": [
+    "XPHB/Tasha's Hideous Laughter.webp"
+  ],
+  "Thunderous Smite": [
+    "XPHB/Thunderous Smite.webp"
+  ],
+  "Thunderwave": [
+    "XPHB/Thunderwave.webp"
+  ],
+  "Unseen Servant": [
+    "XPHB/Unseen Servant.webp"
+  ],
+  "Wrathful Smite": [
+    "XPHB/Wrathful Smite.webp"
+  ],
+  "Alarm": [
+    "XPHB/Alarm.webp"
+  ],
+  "Animal Friendship": [
+    "XPHB/Animal Friendship.webp"
+  ],
+  "Comprehend Languages": [
+    "XPHB/Comprehend Languages.webp"
+  ],
+  "Detect Poison and Disease": [
+    "XPHB/Detect Poison and Disease.webp"
+  ],
+  "Goodberry": [
+    "XPHB/Goodberry.webp"
+  ],
+  "Identify": [
+    "XPHB/Identify.webp"
+  ],
+  "Illusory Script": [
+    "XPHB/Illusory Script.webp"
+  ],
+  "Jump": [
+    "XPHB/Jump.webp"
+  ],
+  "Longstrider": [
+    "XPHB/Longstrider.webp"
+  ],
+  "Purify Food and Drink": [
+    "XPHB/Purify Food and Drink.webp"
+  ],
+  "Aid": [
+    "XPHB/Aid.webp"
+  ],
+  "Alter Self": [
+    "XPHB/Alter Self.webp"
+  ],
+  "Animal Messenger": [
+    "XPHB/Animal Messenger.webp"
+  ],
+  "Arcane Lock": [
+    "XPHB/Arcane Lock.webp"
+  ],
+  "Arcane Vigor": [
+    "XPHB/Arcane Vigor.webp"
+  ],
+  "Augury": [
+    "XPHB/Augury.webp"
+  ],
+  "Beast Sense": [
+    "XPHB/Beast Sense.webp"
+  ],
+  "Blindness/Deafness": [
+    "XPHB/Blindness Deafness.webp"
+  ],
+  "Blur": [
+    "XPHB/Blur.webp"
+  ],
+  "Calm Emotions": [
+    "XPHB/Calm Emotions.webp"
+  ],
+  "Continual Flame": [
+    "XPHB/Continual Flame.webp"
+  ],
+  "Cordon of Arrows": [
+    "XPHB/Cordon of Arrows.webp"
+  ],
+  "Darkvision": [
+    "XPHB/Darkvision.webp"
+  ],
+  "Detect Thoughts": [
+    "XPHB/Detect Thoughts.webp"
+  ],
+  "Enhance Ability": [
+    "XPHB/Enhance Ability.webp"
+  ],
+  "Enthrall": [
+    "XPHB/Enthrall.webp"
   ]
 }

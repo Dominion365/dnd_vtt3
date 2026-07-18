@@ -169,6 +169,8 @@ const SummonControlHUD = ({
                     const hpPercent = Math.max(0, Math.min(100, (summon.hp / summon.maxHp) * 100));
                     const hpColor = hpPercent > 50 ? '#4caf50' : hpPercent > 25 ? '#ff9800' : '#f44336';
                     const isSelected = selectedSummonId === summon.id;
+                    const isSpectralWeapon = summon.isSpectralWeapon || summon.special === 'spectralWeapon';
+                    const summonName = summon.spiritualWeaponForm || summon.name;
                     
                     return (
                       <div 
@@ -178,7 +180,7 @@ const SummonControlHUD = ({
                       >
                         <div className="summon-item-header">
                           <span className="summon-name">
-                            {summons.length > 1 ? `${summon.name} #${index + 1}` : summon.name}
+                            {summons.length > 1 ? `${summonName} #${index + 1}` : summonName}
                           </span>
                           {summon.canDismiss && (
                             <button 
@@ -191,21 +193,38 @@ const SummonControlHUD = ({
                           )}
                         </div>
                         
-                        <div className="summon-hp-bar-container">
-                          <div 
-                            className="summon-hp-bar"
-                            style={{ width: `${hpPercent}%`, backgroundColor: hpColor }}
-                          />
-                          <span className="summon-hp-text">
-                            {summon.hp}/{summon.maxHp}
-                          </span>
-                        </div>
+                        {isSpectralWeapon ? (
+                          <div className="summon-effect-status">
+                            Bonus action: move 20ft and strike
+                          </div>
+                        ) : (
+                          <div className="summon-hp-bar-container">
+                            <div
+                              className="summon-hp-bar"
+                              style={{ width: `${hpPercent}%`, backgroundColor: hpColor }}
+                            />
+                            <span className="summon-hp-text">
+                              {summon.hp}/{summon.maxHp}
+                            </span>
+                          </div>
+                        )}
                         
                         <div className="summon-item-stats">
+                          {isSpectralWeapon ? (
+                            <>
+                              <span className="summon-ac">1 square</span>
+                              <span className="summon-position">
+                                ({summon.gridX}, {summon.gridY})
+                              </span>
+                            </>
+                          ) : (
+                            <>
                           <span className="summon-ac">🛡️ {summon.ac}</span>
                           <span className="summon-position">
                             📍 ({summon.gridX}, {summon.gridY})
                           </span>
+                            </>
+                          )}
                         </div>
                       </div>
                     );

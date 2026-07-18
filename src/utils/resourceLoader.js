@@ -100,7 +100,7 @@ export const handleResourceError = (error, resourceType, resourceUrl) => {
 export const safeImport = async (modulePath, retryCount = 3) => {
   for (let attempt = 1; attempt <= retryCount; attempt++) {
     try {
-      const module = await import(modulePath);
+      const module = await import(/* @vite-ignore */ modulePath);
       return module;
     } catch (error) {
       console.warn(`Import attempt ${attempt} failed for ${modulePath}:`, error);

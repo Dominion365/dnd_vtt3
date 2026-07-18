@@ -33,6 +33,7 @@ import {
   getDismissalFlavorText,
   INQUIRY_TYPES 
 } from './SponsorEventsData';
+import SponsorIcon from './SponsorIcon';
 import './SponsorHubPanel.css';
 
 const SponsorCard = memo(({ 
@@ -88,7 +89,7 @@ const SponsorCard = memo(({
     >
       {/* Faction Icon */}
       <div className="sponsor-icon-container">
-        <span className="sponsor-icon">{faction.icon}</span>
+        <SponsorIcon faction={faction} className="sponsor-icon" />
         {hasActiveMission && (
           <span className="mission-indicator">🎯</span>
         )}
@@ -210,7 +211,7 @@ const CompactSponsorRow = memo(({
         '--faction-glow': faction.colors.glow
       }}
     >
-      <span className="row-icon">{faction.icon}</span>
+      <SponsorIcon faction={faction} className="row-icon" />
       <span className="row-name">{faction.shortName}</span>
       <span className="row-standing" style={{ color: standingColor }}>
         {standing > 0 ? `+${standing}` : standing}
@@ -231,6 +232,7 @@ const CompactFactionDetail = memo(({
   faction,
   standing,
   playerGold = 0,
+  availableTime = 0,
   onBack,
   onAttemptEvent,
   onTalkToSponsor,
@@ -238,6 +240,9 @@ const CompactFactionDetail = memo(({
 }) => {
   const [selectedType, setSelectedType] = useState(null);
   const [attemptedEvents, setAttemptedEvents] = useState(new Set());
+  const [selectedEvent, setSelectedEvent] = useState(null);
+  const [eventResult, setEventResult] = useState(null);
+  const [isAttemptingEvent, setIsAttemptingEvent] = useState(false);
   
   const standingColor = getStandingColor(standing);
   const standingLabel = getStandingLabel(standing);
@@ -253,12 +258,30 @@ const CompactFactionDetail = memo(({
     ? availableEvents.filter(e => e.type === selectedType)
     : availableEvents;
   
-  const handleAttemptEvent = useCallback((event) => {
-    if (onAttemptEvent) {
-      onAttemptEvent(event, faction.id);
-      setAttemptedEvents(prev => new Set([...prev, event.id]));
+  const handleAttemptEvent = useCallback(async (event) => {
+    if (!onAttemptEvent) return;
+    setIsAttemptingEvent(true);
+    const result = await onAttemptEvent(event, faction.id);
+    if (result?.blocked) {
+      setIsAttemptingEvent(false);
+      return;
     }
+    setAttemptedEvents(prev => new Set([...prev, event.id]));
+    setEventResult({
+      event,
+      success: result?.success !== false,
+      goldSpent: result?.goldSpent ?? (event.cost?.gold || 0),
+      personalStandingGain: result?.personalStandingGain ?? event.standingGain,
+      groupStandingGain: result?.groupStandingGain ?? 0,
+      rollResult: result?.rollResult || null
+    });
+    setIsAttemptingEvent(false);
   }, [onAttemptEvent, faction.id]);
+
+  const closeEventDetails = useCallback(() => {
+    setSelectedEvent(null);
+    setEventResult(null);
+  }, []);
   
   return (
     <div 
@@ -275,7 +298,7 @@ const CompactFactionDetail = memo(({
           ← Back
         </button>
         <div className="faction-identity-compact">
-          <span className="faction-icon-compact">{faction.icon}</span>
+          <SponsorIcon faction={faction} className="faction-icon-compact" />
           <div className="faction-info-compact">
             <span className="faction-name-compact">{faction.shortName}</span>
             <span 
@@ -315,6 +338,11 @@ const CompactFactionDetail = memo(({
         <h4 className="activities-title-compact">
           {isDismissed ? '🔄 Regain Favor' : '⭐ Build Rapport'}
         </h4>
+
+        <div className="activity-explainer-compact">
+          Choose an activity to review it first. Gold is spent only when you confirm.
+          Checks award Favor only when the roll succeeds.
+        </div>
         
         {/* Type Filter */}
         <div className="type-filter-compact">
@@ -354,7 +382,65 @@ const CompactFactionDetail = memo(({
           </button>
         </div>
         
-        {/* Events List */}
+        {/* Events List / confirmation / result */}
+        {eventResult ? (
+          <div className={`event-outcome-compact ${eventResult.success ? 'success' : 'failure'}`} role="status">
+            <span className="event-outcome-label">
+              {eventResult.success ? '✓ Activity completed' : '✕ Check failed'}
+            </span>
+            <strong>{eventResult.event.name}</strong>
+            {eventResult.rollResult && (
+              <div className="event-outcome-roll">
+                {eventResult.rollResult.skill} check: {eventResult.rollResult.roll}
+                {' '}{eventResult.rollResult.modifier >= 0 ? '+' : '−'}{' '}
+                {Math.abs(eventResult.rollResult.modifier)} = {eventResult.rollResult.total}
+                {' '}(DC {eventResult.rollResult.dc})
+              </div>
+            )}
+            <div className="event-outcome-changes">
+              {eventResult.goldSpent > 0 && <span>−{eventResult.goldSpent} GP paid</span>}
+              <span className={eventResult.personalStandingGain > 0 ? 'positive' : ''}>
+                {eventResult.personalStandingGain > 0 ? '+' : ''}{eventResult.personalStandingGain} personal Favor
+              </span>
+              <span className={eventResult.groupStandingGain > 0 ? 'positive' : ''}>
+                {eventResult.groupStandingGain > 0 ? '+' : ''}{eventResult.groupStandingGain} party Favor
+              </span>
+            </div>
+            {eventResult.success && eventResult.groupStandingGain === 0 && eventResult.personalStandingGain > 0 && (
+              <small>Small personal gains may not increase the party's shared standing.</small>
+            )}
+            <button className="event-primary-btn-compact" onClick={closeEventDetails}>Done</button>
+          </div>
+        ) : selectedEvent ? (
+          <div className="event-confirm-compact">
+            <div className="event-confirm-heading">
+              <span className="event-type-icon-compact">
+                {selectedEvent.type === INQUIRY_TYPES.OFFERING && '🎁'}
+                {selectedEvent.type === INQUIRY_TYPES.CHALLENGE && '⚔️'}
+                {selectedEvent.type === INQUIRY_TYPES.RESEARCH && '📚'}
+                {selectedEvent.type === INQUIRY_TYPES.CONTACTS && '🗣️'}
+              </span>
+              <strong>{selectedEvent.name}</strong>
+            </div>
+            <p>{selectedEvent.description}</p>
+            <div className="event-confirm-effects">
+              <span>Time: ● 1</span>
+              {selectedEvent.cost?.gold > 0 && <span>Cost: {selectedEvent.cost.gold} GP</span>}
+              {selectedEvent.skillCheck && (
+                <span>
+                  {selectedEvent.skillCheck.skill.charAt(0).toUpperCase() + selectedEvent.skillCheck.skill.slice(1)} check, DC {selectedEvent.skillCheck.dc}
+                </span>
+              )}
+              <span>Reward on success: +{selectedEvent.standingGain} personal Favor</span>
+            </div>
+            <div className="event-confirm-actions">
+              <button className="event-secondary-btn-compact" onClick={closeEventDetails}>Back</button>
+              <button className="event-primary-btn-compact" onClick={() => handleAttemptEvent(selectedEvent)} disabled={isAttemptingEvent || availableTime < 1}>
+                {availableTime < 1 ? 'No Time Available' : isAttemptingEvent ? 'Rolling…' : selectedEvent.skillCheck ? 'Make Check' : 'Confirm Offering'}
+              </button>
+            </div>
+          </div>
+        ) : (
         <div className="events-list-compact">
           {filteredEvents.length === 0 ? (
             <div className="no-events-compact">
@@ -369,7 +455,7 @@ const CompactFactionDetail = memo(({
                 <button
                   key={event.id}
                   className={`event-row-compact ${isAttempted ? 'attempted' : ''} ${!canAfford ? 'unaffordable' : ''}`}
-                  onClick={() => !isAttempted && canAfford && handleAttemptEvent(event)}
+                  onClick={() => !isAttempted && canAfford && setSelectedEvent(event)}
                   disabled={isAttempted || !canAfford}
                 >
                   <span className="event-type-icon-compact">
@@ -389,12 +475,16 @@ const CompactFactionDetail = memo(({
                         -{event.cost.gold} GP
                       </span>
                     )}
+                    <span className="event-status-compact">
+                      {isAttempted ? 'Completed' : !canAfford ? `Need ${event.cost.gold} GP` : 'Review →'}
+                    </span>
                   </div>
                 </button>
               );
             })
           )}
         </div>
+        )}
       </div>
       
       {/* Lore hint (collapsed) */}
@@ -419,6 +509,7 @@ const SponsorHubPanel = memo(({
   playerMissions = {},
   characterId,
   playerGold = 0,
+  availableTime = 0,
   onSelectSponsor,
   onInquireSponsor,
   onAttemptEvent,
@@ -498,6 +589,7 @@ const SponsorHubPanel = memo(({
           faction={selectedFaction}
           standing={factionStandings[selectedFactionId] ?? STANDING_CONSTANTS.STARTING}
           playerGold={playerGold}
+          availableTime={availableTime}
           onBack={handleBackToList}
           onAttemptEvent={onAttemptEvent}
           onTalkToSponsor={handleTalkToSponsor}

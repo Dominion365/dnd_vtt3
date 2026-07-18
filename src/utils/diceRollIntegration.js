@@ -48,6 +48,7 @@ export const rollDiceWithIntegration = (dispatch, gameState, options) => {
       showPopup = true,
       logToChat = true,
       targetName = null,
+      selectionMode = null,
       additionalChatData = {}
     } = options;
 
@@ -76,14 +77,20 @@ export const rollDiceWithIntegration = (dispatch, gameState, options) => {
           diceColor: diceColor,
           showPopup: showPopup,
           popupDuration: popupDuration,
+          selectionMode,
           onComplete: (result) => {
+            const selectedD20 = selectionMode === 'highest'
+              ? Math.max(...result.rolls)
+              : selectionMode === 'lowest'
+                ? Math.min(...result.rolls)
+                : result.rolls[0];
             const finalResult = {
               rolls: result.rolls,
               total: result.total,
               modifier: effectiveModifier,
               finalTotal: result.total + effectiveModifier,
-              isCrit: rollType === 'attack' && result.rolls.length === 1 && result.rolls[0] === 20,
-              isFumble: rollType === 'attack' && result.rolls.length === 1 && result.rolls[0] === 1
+              isCrit: rollType === 'attack' && selectedD20 === 20,
+              isFumble: rollType === 'attack' && selectedD20 === 1
             };
 
             // Log to chat if enabled

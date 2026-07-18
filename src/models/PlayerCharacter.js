@@ -98,7 +98,7 @@ export function getTotalAbilityScore(abilityData) {
   if (!abilityData) return 10; // Default to 10 if ability data is undefined
   // Handle both object format { base: 10, bonus: 0 } and raw number format
   if (typeof abilityData === 'number') return abilityData;
-  return (abilityData.base || 10) + (abilityData.bonus || 0);
+  return (abilityData.base ?? abilityData.score ?? 10) + (abilityData.bonus ?? 0);
 }
 
 /**
@@ -108,18 +108,75 @@ export function getTotalAbilityScore(abilityData) {
  * @returns {number} Skill modifier
  */
 export function calculateSkillModifier(character, skillName) {
-  if (!character?.skills) return 0;
-  const skill = character.skills[skillName];
-  if (!skill) return 0;
+  const skillAliases = {
+    animal_handling: 'animalHandling',
+    sleight_of_hand: 'sleightOfHand'
+  };
+  const normalizedSkillName = skillAliases[skillName] || skillName;
+  const abilityMap = {
+    acrobatics: 'dexterity',
+    animalHandling: 'wisdom',
+    arcana: 'intelligence',
+    athletics: 'strength',
+    deception: 'charisma',
+    history: 'intelligence',
+    insight: 'wisdom',
+    intimidation: 'charisma',
+    investigation: 'intelligence',
+    medicine: 'wisdom',
+    nature: 'intelligence',
+    perception: 'wisdom',
+    performance: 'charisma',
+    persuasion: 'charisma',
+    religion: 'intelligence',
+    sleightOfHand: 'dexterity',
+    stealth: 'dexterity',
+    survival: 'wisdom'
+  };
+  const abilityAliases = {
+    str: 'strength', dex: 'dexterity', con: 'constitution',
+    int: 'intelligence', wis: 'wisdom', cha: 'charisma'
+  };
 
-  // Get ability score with null check
-  const abilityData = character.abilityScores?.[skill.ability];
-  const abilityScore = getTotalAbilityScore(abilityData);
+  const skills = character?.skills || {};
+  const skill = Array.isArray(skills)
+    ? null
+    : (skills[normalizedSkillName] || skills[skillName]);
+  const rawAbilityName = String(skill?.ability || abilityMap[normalizedSkillName] || 'charisma').toLowerCase();
+  const abilityName = abilityAliases[rawAbilityName] || rawAbilityName;
+  const abilityData = character?.abilityScores?.[abilityName];
+  const fallbackAbility = character?.abilities?.[abilityName]
+    ?? character?.abilities?.[abilityName.slice(0, 3)];
+  const abilityScore = abilityData !== undefined
+    ? getTotalAbilityScore(abilityData)
+    : getTotalAbilityScore(fallbackAbility);
   const abilityMod = calculateAbilityModifier(abilityScore);
-  const profBonus = skill.proficient ? calculateProficiencyBonus(character.level || 1) : 0;
-  const expertise = skill.expertise ? calculateProficiencyBonus(character.level || 1) : 0;
 
-  return abilityMod + profBonus + expertise + (skill.bonus || 0);
+  // Some imports provide the finished modifier without proficiency metadata.
+  const hasProficiencyMetadata = skill && (
+    'proficient' in skill || 'expertise' in skill || 'ability' in skill
+  );
+  if (!hasProficiencyMetadata && Number.isFinite(skill?.modifier)) {
+    return skill.modifier;
+  }
+
+  const listedSkill = Array.isArray(skills) && (
+    skills.includes(normalizedSkillName) || skills.includes(skillName)
+  );
+  const listedProficiency = character?.skillProficiencies?.includes?.(normalizedSkillName)
+    || character?.proficiencies?.skills?.includes?.(normalizedSkillName);
+  const proficient = Boolean(skill?.proficient || listedSkill || listedProficiency);
+  const expertise = Boolean(skill?.expertise);
+  const proficiencyBonus = Number.isFinite(character?.proficiencyBonus)
+    ? character.proficiencyBonus
+    : calculateProficiencyBonus(character?.level || 1);
+  const proficiencyModifier = expertise
+    ? proficiencyBonus * 2
+    : proficient
+      ? proficiencyBonus
+      : 0;
+
+  return abilityMod + proficiencyModifier + (Number(skill?.bonus) || 0);
 }
 
 /**
@@ -144,6 +201,12 @@ export function calculateAC(character) {
   const dexMod = calculateAbilityModifier(
     getTotalAbilityScore(character.abilityScores?.dexterity)
   );
+  const conMod = calculateAbilityModifier(
+    getTotalAbilityScore(character.abilityScores?.constitution)
+  );
+  const wisMod = calculateAbilityModifier(
+    getTotalAbilityScore(character.abilityScores?.wisdom)
+  );
 
   let baseAC = 10;
   let dexBonus = dexMod;
@@ -165,6 +228,25 @@ export function calculateAC(character) {
       dexBonus = Math.min(dexMod, maxDex);
     }
     // Light armor: full Dex bonus (no change needed)
+  } else {
+    const className = character.characterClass || character.class || '';
+    const subclassName = character.subclass || '';
+    const featureNames = (character.features || []).map(feature => String(feature?.name || feature?.id || '').toLowerCase());
+    const hasFeature = (name) => featureNames.some(featureName => featureName.includes(name));
+
+    if (className === 'Barbarian' || hasFeature('unarmored defense barbarian')) {
+      baseAC = 10;
+      dexBonus = dexMod + conMod;
+    } else if (className === 'Monk' || hasFeature('unarmored defense monk')) {
+      const hasShield = Boolean(character.equipment?.shield);
+      if (!hasShield) {
+        baseAC = 10;
+        dexBonus = dexMod + wisMod;
+      }
+    } else if (String(subclassName).includes('Draconic') || hasFeature('draconic resilience')) {
+      baseAC = 13;
+      dexBonus = dexMod;
+    }
   }
 
   let totalAC = baseAC + dexBonus;

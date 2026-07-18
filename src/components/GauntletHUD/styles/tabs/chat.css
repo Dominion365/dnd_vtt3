@@ -7,6 +7,7 @@
   display: flex;
   flex-direction: column;
   height: 100%;
+  min-height: 0;
   position: relative;
 }
 
@@ -32,7 +33,7 @@
   background: transparent;
   border: 1px solid transparent;
   color: var(--text-muted);
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -60,7 +61,7 @@
   background: transparent;
   border: none;
   color: var(--text-muted);
-  font-size: 0.65rem;
+  font-size: calc(0.65rem * var(--hud-font-scale, 1));
   cursor: pointer;
   transition: all 0.2s ease;
   display: flex;
@@ -91,7 +92,7 @@
   background: linear-gradient(135deg, rgba(255, 74, 74, 0.15), rgba(255, 100, 50, 0.1));
   border: 1px solid rgba(255, 74, 74, 0.3);
   border-radius: 8px;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
   color: var(--text-primary);
 }
 
@@ -103,7 +104,7 @@
 .chat-delete-no {
   padding: 4px 12px;
   border-radius: 4px;
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -131,17 +132,37 @@
 
 .chat-messages {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
+  overflow-x: hidden;
   display: flex;
   flex-direction: column;
   gap: 6px;
   padding-bottom: 8px;
   /* Enable native touch scrolling */
-  touch-action: pan-y;
+  touch-action: pan-y !important;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
-  /* Ensure scrollable area */
-  min-height: 0;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(155, 89, 182, 0.4) rgba(255, 255, 255, 0.05);
+}
+
+.chat-messages::-webkit-scrollbar {
+  width: 6px;
+}
+
+.chat-messages::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 3px;
+}
+
+.chat-messages::-webkit-scrollbar-thumb {
+  background: rgba(155, 89, 182, 0.4);
+  border-radius: 3px;
+}
+
+.chat-messages::-webkit-scrollbar-thumb:hover {
+  background: rgba(155, 89, 182, 0.6);
 }
 
 .chat-message,
@@ -153,7 +174,7 @@
   border-radius: 8px;
   background: rgba(15, 15, 25, 0.85) !important;
   border: 1px solid rgba(155, 89, 182, 0.3) !important;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
   line-height: 1.4;
   color: var(--text-primary, #e8e8e8) !important;
 }
@@ -216,7 +237,7 @@
   border: 1px solid var(--border-subtle);
   color: var(--text-primary);
   font-family: inherit;
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--hud-font-scale, 1));
   outline: none;
   transition: border-color 0.2s ease;
 }
@@ -236,7 +257,7 @@
   border: none;
   color: white;
   font-weight: 600;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -254,7 +275,7 @@
   height: 16px;
   padding: 0 4px;
   margin-left: 4px;
-  font-size: 0.55rem;
+  font-size: calc(0.55rem * var(--hud-font-scale, 1));
   font-weight: 700;
   background: var(--accent-purple);
   color: white;
@@ -313,7 +334,7 @@
   border-left: 3px solid rgba(155, 89, 182, 0.5);
   padding: 8px 10px;
   border-radius: 8px;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
 }
 
 /* Feature use messages - slightly different styling */
@@ -339,16 +360,16 @@
 .combat-sender {
   font-weight: 600;
   color: var(--color-health);
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--hud-font-scale, 1));
 }
 
 .combat-timestamp {
-  font-size: 0.6rem;
+  font-size: calc(0.6rem * var(--hud-font-scale, 1));
   color: var(--text-muted);
 }
 
 .combat-action {
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
   color: var(--text-primary);
   line-height: 1.4;
   margin-bottom: 6px;
@@ -369,7 +390,7 @@
 .chat-message.damage .combat-action,
 .chat-message.narrative .combat-action {
   color: var(--text-primary);
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
 }
 
 .chat-message.system .combat-timestamp,
@@ -377,7 +398,7 @@
 .chat-message.damage .combat-timestamp,
 .chat-message.narrative .combat-timestamp {
   float: right;
-  font-size: 0.6rem;
+  font-size: calc(0.6rem * var(--hud-font-scale, 1));
   color: var(--text-muted);
 }
 
@@ -391,16 +412,16 @@
 .combat-sender {
   font-weight: 600;
   color: var(--color-health);
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--hud-font-scale, 1));
 }
 
 .combat-timestamp {
-  font-size: 0.6rem;
+  font-size: calc(0.6rem * var(--hud-font-scale, 1));
   color: var(--text-muted);
 }
 
 .combat-action {
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
   color: var(--text-primary);
   line-height: 1.4;
   margin-bottom: 6px;
@@ -414,7 +435,7 @@
   background: rgba(20, 20, 30, 0.6);
   border: 1px solid rgba(255, 74, 74, 0.3);
   border-radius: 6px;
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
 }
 
 .roll-dice {
@@ -445,7 +466,7 @@
 
 .roll-total {
   font-weight: 700;
-  font-size: 0.85rem;
+  font-size: calc(0.85rem * var(--hud-font-scale, 1));
   color: var(--text-primary);
 }
 
@@ -464,7 +485,7 @@
   padding: 1px 6px;
   background: linear-gradient(135deg, var(--accent-gold), #ff9500);
   color: #000;
-  font-size: 0.55rem;
+  font-size: calc(0.55rem * var(--hud-font-scale, 1));
   font-weight: 700;
   border-radius: 4px;
   text-transform: uppercase;
@@ -482,7 +503,7 @@
   padding: 1px 6px;
   background: var(--color-health);
   color: white;
-  font-size: 0.55rem;
+  font-size: calc(0.55rem * var(--hud-font-scale, 1));
   font-weight: 700;
   border-radius: 4px;
   text-transform: uppercase;
@@ -498,7 +519,7 @@
 }
 
 .damage-label {
-  font-size: 0.65rem;
+  font-size: calc(0.65rem * var(--hud-font-scale, 1));
   color: var(--text-muted);
 }
 
@@ -508,7 +529,7 @@
 }
 
 .damage-type {
-  font-size: 0.6rem;
+  font-size: calc(0.6rem * var(--hud-font-scale, 1));
   color: var(--text-secondary);
   font-style: italic;
   margin-left: 4px;
@@ -521,7 +542,7 @@
 }
 
 .dice-roll-content {
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--hud-font-scale, 1));
   color: var(--text-primary);
 }
 
@@ -535,7 +556,7 @@
   border: 1px solid rgba(155, 89, 182, 0.3) !important;
   border-radius: 4px;
   font-family: 'Consolas', 'Monaco', monospace;
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--hud-font-scale, 1));
   color: var(--text-primary, #e8e8e8) !important;
 }
 

@@ -14,7 +14,7 @@
  */
 export const STORAGE_CONFIG = {
   maxSlots: 4,          // Maximum items per player
-  reservationFee: 0,    // Cost to reserve (currently free)
+  reservationFee: 0.10, // Standard downpayment; merchant terms may modify it
   expirationWaves: null // Items don't expire (could be 3 waves)
 };
 
@@ -65,11 +65,17 @@ export const canAddToStorage = (playerStorage = [], item) => {
  * @param {number} price - Price at time of reservation
  * @returns {Object} Storage slot object
  */
-export const createStorageSlot = (item, merchantId, currentWave, price) => {
+export const createStorageSlot = (item, merchantId, currentWave, price, reservationData = {}) => {
+  const reservedQuantity = Math.max(1, Math.floor(Number(item?.quantity) || 1));
   return {
-    item: { ...item },
+    item: { ...item, quantity: reservedQuantity },
     merchantId,
     reservedPrice: price, // Lock in current price
+    reservedQuantity,
+    depositPaid: reservationData.depositPaid || 0,
+    depositRate: reservationData.depositRate || 0,
+    depositBreakdown: reservationData.depositBreakdown || [],
+    reservationTotal: reservationData.reservationTotal ?? price * reservedQuantity,
     reservedWave: currentWave,
     reservedAt: Date.now(),
     expiresAtWave: STORAGE_CONFIG.expirationWaves 
@@ -87,7 +93,7 @@ export const createStorageSlot = (item, merchantId, currentWave, price) => {
  * @param {number} price - Price to lock in
  * @returns {Object} { success: boolean, storage: Array, error: string }
  */
-export const addToStorage = (currentStorage = [], item, merchantId, currentWave, price) => {
+export const addToStorage = (currentStorage = [], item, merchantId, currentWave, price, reservationData = {}) => {
   const check = canAddToStorage(currentStorage, item);
   
   if (!check.canAdd) {
@@ -98,7 +104,7 @@ export const addToStorage = (currentStorage = [], item, merchantId, currentWave,
     };
   }
   
-  const newSlot = createStorageSlot(item, merchantId, currentWave, price);
+  const newSlot = createStorageSlot(item, merchantId, currentWave, price, reservationData);
   
   return {
     success: true,
@@ -140,7 +146,7 @@ export const removeFromStorage = (currentStorage = [], slotIndex) => {
  * @param {number} playerGold - Player's current gold
  * @returns {Object} { canPurchase: boolean, reason: string }
  */
-export const canPurchaseFromStorage = (slot, playerGold) => {
+export const canPurchaseFromStorage = (slot, playerGold, quantity = 1) => {
   if (!slot) {
     return {
       canPurchase: false,
@@ -148,10 +154,18 @@ export const canPurchaseFromStorage = (slot, playerGold) => {
     };
   }
   
-  if (playerGold < slot.reservedPrice) {
+  const availableQuantity = Math.max(1, Math.floor(Number(slot.reservedQuantity ?? slot.item?.quantity) || 1));
+  const purchaseQuantity = Math.max(1, Math.min(availableQuantity, Math.floor(Number(quantity) || 1)));
+  const creditRemaining = Math.max(0, Math.floor(Number(slot.depositPaid) || 0));
+  const creditApplied = purchaseQuantity === availableQuantity
+    ? creditRemaining
+    : Math.floor(creditRemaining * purchaseQuantity / availableQuantity);
+  const totalPrice = Math.max(0, slot.reservedPrice * purchaseQuantity - creditApplied);
+
+  if (playerGold < totalPrice) {
     return {
       canPurchase: false,
-      reason: `Not enough gold (need ${slot.reservedPrice}, have ${playerGold})`
+      reason: `Not enough gold (need ${totalPrice}, have ${playerGold})`
     };
   }
   
@@ -168,10 +182,11 @@ export const canPurchaseFromStorage = (slot, playerGold) => {
  * @param {number} playerGold - Player's current gold
  * @returns {Object} { success, storage, item, goldSpent, remainingGold, error }
  */
-export const purchaseFromStorage = (currentStorage = [], slotIndex, playerGold) => {
+export const purchaseFromStorage = (currentStorage = [], slotIndex, playerGold, quantity = 1) => {
   const slot = currentStorage[slotIndex];
-  
-  const check = canPurchaseFromStorage(slot, playerGold);
+  const availableQuantity = Math.max(1, Math.floor(Number(slot?.reservedQuantity ?? slot?.item?.quantity) || 1));
+  const purchaseQuantity = Math.max(1, Math.min(availableQuantity, Math.floor(Number(quantity) || 1)));
+  const check = canPurchaseFromStorage(slot, playerGold, purchaseQuantity);
   if (!check.canPurchase) {
     return {
       success: false,
@@ -183,14 +198,30 @@ export const purchaseFromStorage = (currentStorage = [], slotIndex, playerGold) 
     };
   }
   
-  const newStorage = currentStorage.filter((_, index) => index !== slotIndex);
+  const creditRemaining = Math.max(0, Math.floor(Number(slot.depositPaid) || 0));
+  const creditApplied = purchaseQuantity === availableQuantity
+    ? creditRemaining
+    : Math.floor(creditRemaining * purchaseQuantity / availableQuantity);
+  const remainingDeposit = creditRemaining - creditApplied;
+  const remainingQuantity = availableQuantity - purchaseQuantity;
+  const newStorage = remainingQuantity === 0
+    ? currentStorage.filter((_, index) => index !== slotIndex)
+    : currentStorage.map((entry, index) => index === slotIndex
+      ? {
+          ...entry,
+          reservedQuantity: remainingQuantity,
+          depositPaid: remainingDeposit,
+          item: { ...entry.item, quantity: remainingQuantity }
+        }
+      : entry);
+  const goldSpent = Math.max(0, slot.reservedPrice * purchaseQuantity - creditApplied);
   
   return {
     success: true,
     storage: newStorage,
-    item: slot.item,
-    goldSpent: slot.reservedPrice,
-    remainingGold: playerGold - slot.reservedPrice,
+    item: { ...slot.item, quantity: purchaseQuantity },
+    goldSpent,
+    remainingGold: playerGold - goldSpent,
     error: null
   };
 };
@@ -231,7 +262,10 @@ export const checkExpiredItems = (currentStorage = [], currentWave) => {
  * @returns {Object} Storage statistics
  */
 export const getStorageStats = (storage = []) => {
-  const totalValue = storage.reduce((sum, slot) => sum + slot.reservedPrice, 0);
+  const totalValue = storage.reduce((sum, slot) => {
+    const quantity = Math.max(1, Math.floor(Number(slot.reservedQuantity ?? slot.item?.quantity) || 1));
+    return sum + (slot.reservedPrice * quantity);
+  }, 0);
   const byMerchant = storage.reduce((acc, slot) => {
     acc[slot.merchantId] = (acc[slot.merchantId] || 0) + 1;
     return acc;
@@ -266,11 +300,12 @@ export const formatStorageSlot = (slot, currentWave) => {
     item: slot.item,
     merchantId: slot.merchantId,
     price: slot.reservedPrice,
+    quantity: Math.max(1, Math.floor(Number(slot.reservedQuantity ?? slot.item?.quantity) || 1)),
     reservedWave: slot.reservedWave,
     wavesHeld,
     expiresIn,
     isExpiring: expiresIn !== null && expiresIn <= 1,
-    formattedPrice: `${slot.reservedPrice} gp`
+    formattedPrice: `${slot.reservedPrice} gp each`
   };
 };
 

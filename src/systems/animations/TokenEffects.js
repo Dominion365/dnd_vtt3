@@ -3,8 +3,8 @@ import { ANIMATION_TYPES } from '../AnimationManager';
 export const renderHitImpact = (ctx, params, progress, gridSize, offsetX, offsetY) => {
     if (progress > 1) return;
 
-    const x = params.x * gridSize + offsetX;
-    const y = params.y * gridSize + offsetY;
+    const x = params.x * gridSize + offsetX + gridSize / 2;
+    const y = params.y * gridSize + offsetY + gridSize / 2;
     const size = params.size * (1 - progress * 0.5);
     const opacity = 1 - progress;
 
@@ -58,8 +58,8 @@ export const getTokenShake = (x, y, activeAnimations) => {
 export const renderTokenFlash = (ctx, params, progress, gridSize, offsetX, offsetY) => {
     if (progress > 1) return;
 
-    const x = params.x * gridSize + offsetX;
-    const y = params.y * gridSize + offsetY;
+    const x = params.x * gridSize + offsetX + gridSize / 2;
+    const y = params.y * gridSize + offsetY + gridSize / 2;
     const opacity = Math.sin(progress * Math.PI * 3) * (1 - progress);
 
     ctx.save();
@@ -73,8 +73,8 @@ export const renderTokenFlash = (ctx, params, progress, gridSize, offsetX, offse
 export const renderBloodSplatter = (ctx, params, progress, gridSize, offsetX, offsetY) => {
     if (progress > 1) return;
 
-    const x = params.x * gridSize + offsetX;
-    const y = params.y * gridSize + offsetY;
+    const x = params.x * gridSize + offsetX + gridSize / 2;
+    const y = params.y * gridSize + offsetY + gridSize / 2;
 
     const totalDuration = params.explosionDuration + params.lingerDuration + params.fadeDuration;
     const currentTime = progress * totalDuration;

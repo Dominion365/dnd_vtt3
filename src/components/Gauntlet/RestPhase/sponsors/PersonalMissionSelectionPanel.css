@@ -5,12 +5,16 @@
 
 .personal-mission-selection-panel {
   position: relative;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
   border-radius: 12px;
   border: 2px solid #3a3a5c;
   padding: 20px;
   max-width: 900px;
-  max-height: 90vh;
+  max-height: min(90vh, calc(100dvh - 32px));
+  overflow-x: hidden;
   overflow-y: auto;
   color: #e0e0e0;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
@@ -89,13 +93,15 @@
 /* Mission Grid */
 .mission-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
   gap: 16px;
   margin-bottom: 20px;
 }
 
 /* Mission Card */
 .mission-card {
+  min-width: 0;
+  box-sizing: border-box;
   background: rgba(30, 30, 50, 0.8);
   border: 2px solid #3a3a5c;
   border-radius: 10px;
@@ -150,6 +156,7 @@
 .mission-card-header {
   display: flex;
   align-items: center;
+  min-width: 0;
   gap: 10px;
   margin-bottom: 8px;
 }
@@ -160,9 +167,205 @@
 
 .mission-name {
   flex: 1;
+  min-width: 0;
   font-weight: 600;
   color: #ffffff;
   font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.personal-mission-selection-panel.embedded {
+  width: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.personal-mission-selection-panel.embedded .panel-header {
+  position: sticky;
+  top: -7px;
+  z-index: 3;
+  gap: 6px;
+  margin: 0 0 8px;
+  padding: 4px 0 7px;
+  background: #17172a;
+}
+
+.personal-mission-selection-panel.embedded .panel-header h2 {
+  min-width: 0;
+  font-size: 0.9rem;
+  line-height: 1.15;
+}
+
+.personal-mission-selection-panel.embedded .character-name {
+  max-width: 35%;
+  font-size: 0.62rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.personal-mission-selection-panel.embedded .close-btn {
+  width: 26px;
+  height: 26px;
+  flex: 0 0 26px;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.personal-mission-selection-panel.embedded .panel-instructions {
+  margin: 0 2px 9px;
+  font-size: 0.68rem;
+  line-height: 1.35;
+  text-align: left;
+}
+
+.personal-mission-selection-panel.embedded .mission-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+  margin-bottom: 9px;
+}
+
+.personal-mission-selection-panel.embedded .mission-card,
+.personal-mission-selection-panel.embedded .mission-card.expanded {
+  grid-column: span 1;
+  padding: 9px;
+  border-width: 1px;
+  border-radius: 6px;
+}
+
+.personal-mission-selection-panel.embedded .mission-card:hover {
+  transform: none;
+}
+
+.personal-mission-selection-panel.embedded .mission-card-header {
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.personal-mission-selection-panel.embedded .mission-icon {
+  flex: 0 0 auto;
+  font-size: 17px;
+}
+
+.personal-mission-selection-panel.embedded .mission-name {
+  font-size: 0.76rem;
+  line-height: 1.2;
+}
+
+.personal-mission-selection-panel.embedded .mission-difficulty {
+  flex: 0 0 auto;
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
+
+.personal-mission-selection-panel.embedded .mission-card-brief {
+  margin-bottom: 3px;
+}
+
+.personal-mission-selection-panel.embedded .mission-short-desc,
+.personal-mission-selection-panel.embedded .mission-full-desc {
+  font-size: 0.67rem;
+  line-height: 1.4;
+}
+
+.personal-mission-selection-panel.embedded .mission-card-details {
+  margin-top: 7px;
+  padding-top: 7px;
+}
+
+.personal-mission-selection-panel.embedded .mission-rewards {
+  padding: 6px 8px;
+  margin-bottom: 7px;
+  border-radius: 5px;
+}
+
+.personal-mission-selection-panel.embedded .reward-label,
+.personal-mission-selection-panel.embedded .reward-value,
+.personal-mission-selection-panel.embedded .token-reward,
+.personal-mission-selection-panel.embedded .faction-badge,
+.personal-mission-selection-panel.embedded .dirty-warning,
+.personal-mission-selection-panel.embedded .mission-penalties {
+  font-size: 0.62rem;
+}
+
+.personal-mission-selection-panel.embedded .faction-rewards {
+  gap: 4px;
+  margin-bottom: 7px;
+}
+
+.personal-mission-selection-panel.embedded .faction-badge,
+.personal-mission-selection-panel.embedded .token-reward {
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.personal-mission-selection-panel.embedded .mission-penalties {
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.personal-mission-selection-panel.embedded .selected-indicator {
+  position: static;
+  width: fit-content;
+  margin: 6px 0 0 auto;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 0.62rem;
+}
+
+.personal-mission-selection-panel.embedded .panel-footer {
+  position: sticky;
+  bottom: -7px;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 6px;
+  padding: 7px 0 3px;
+  background: #17172a;
+}
+
+.personal-mission-selection-panel.embedded .confirm-btn,
+.personal-mission-selection-panel.embedded .cancel-btn,
+.personal-mission-selection-panel.embedded .regenerate-btn,
+.personal-mission-selection-panel.embedded .close-panel-btn {
+  width: 100%;
+  min-width: 0;
+  min-height: 30px;
+  padding: 5px 7px;
+  border-radius: 5px;
+  font-size: 0.67rem;
+}
+
+.personal-mission-selection-panel.embedded .regenerate-btn {
+  grid-column: 1 / -1;
+  height: 28px;
+}
+
+.personal-mission-selection-panel.embedded .active-mission-display {
+  padding: 10px;
+  margin-bottom: 8px;
+  border-radius: 6px;
+}
+
+.personal-mission-selection-panel.embedded .mission-icon-large {
+  font-size: 32px;
+  margin-bottom: 7px;
+}
+
+.personal-mission-selection-panel.embedded .active-mission-display h3 {
+  font-size: 0.9rem;
+}
+
+.personal-mission-selection-panel.embedded .active-mission-display p,
+.personal-mission-selection-panel.embedded .locked-notice,
+.personal-mission-selection-panel.embedded .cancel-mission-btn {
+  font-size: 0.68rem;
 }
 
 .mission-difficulty {
@@ -175,8 +378,12 @@
 }
 
 .mission-short-desc {
+  display: block;
   color: #b0b0cc;
   font-size: 0.85rem;
+  line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 /* Mission Details (Expanded) */
@@ -197,6 +404,8 @@
   font-size: 0.9rem;
   margin-bottom: 12px;
   line-height: 1.5;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 /* Mission Rewards */

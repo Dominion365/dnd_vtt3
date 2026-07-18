@@ -49,6 +49,11 @@
 
 .hud-popup {
   position: fixed;
+  --rest-bg-primary: var(--theme-tint-bg, rgba(20, 10, 40, 0.95));
+  --rest-bg-secondary: var(--theme-tint-bg, rgba(30, 15, 60, 0.85));
+  --rest-border: var(--theme-primary-glow, rgba(147, 112, 219, 0.3));
+  --rest-border-active: var(--theme-primary, rgba(147, 112, 219, 0.6));
+  --rest-glow: var(--theme-primary-glow, rgba(147, 112, 219, 0.4));
   background: var(--rest-bg-primary);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
@@ -59,6 +64,7 @@
     0 0 60px var(--rest-glow);
   overflow: hidden;
   font-family: 'Segoe UI', system-ui, sans-serif;
+  font-size: calc(14px * var(--hud-font-scale, 1));
   
   /* Initial state for entrance animation */
   opacity: 0;
@@ -68,9 +74,89 @@
     transform var(--animation-duration, 250ms) ease-out;
 }
 
+/* Rest activities use the owning player HUD as their visible frame. */
+.hud-popup.rest-activity-hud-popup {
+  display: flex;
+  flex-direction: column;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100vh - 16px);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.rest-activity-hud-popup * {
+  font-family: inherit;
+}
+
+.rest-activity-hud-popup button,
+.rest-activity-hud-popup input,
+.rest-activity-hud-popup select,
+.rest-activity-hud-popup textarea {
+  font: inherit;
+}
+
+.rest-activity-hud-popup .hud-popup-header {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 5px 8px;
+  gap: 8px;
+}
+
+.rest-activity-hud-popup .hud-popup-title {
+  min-width: 0;
+  line-height: 1.2;
+}
+
+/* Keep the visible close control compact inside HUD-sized activity windows. */
+.rest-activity-hud-popup .hud-popup-close.touch-target {
+  position: relative;
+  flex: 0 0 26px;
+  width: 26px;
+  height: 26px;
+  min-width: 26px;
+  min-height: 26px;
+  padding: 0;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.rest-activity-hud-popup .hud-popup-close.touch-target::before {
+  content: '';
+  position: absolute;
+  inset: -5px;
+}
+
+.rest-activity-hud-popup .hud-popup-content {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  max-height: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+}
+
+.rest-activity-hud-popup .hud-popup-content > *,
+.rest-activity-hud-popup .storage-panel {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.rest-activity-hud-popup .tavern-panel,
+.rest-activity-hud-popup .walk-grounds-panel,
+.rest-activity-hud-popup .mission-selection-panel,
+.rest-activity-hud-popup .storage-panel {
+  min-height: 0;
+}
+
+.rest-activity-hud-popup .walk-grounds-panel {
+  max-height: none;
+}
+
 /* Visible state - triggers entrance animation */
 .hud-popup.visible {
-  opacity: 1;
+  opacity: var(--hud-popup-opacity, 1);
   transform: scale(1) translateY(0);
 }
 
@@ -141,7 +227,7 @@
   justify-content: space-between;
   align-items: center;
   padding: var(--rest-spacing-sm) var(--rest-spacing-md);
-  background: linear-gradient(135deg, rgba(147, 112, 219, 0.2), transparent);
+  background: linear-gradient(135deg, var(--theme-primary-glow, rgba(147, 112, 219, 0.2)), transparent);
   border-bottom: 1px solid var(--rest-border);
   cursor: grab;
   user-select: none;
@@ -154,7 +240,7 @@
 .hud-popup-title {
   font-weight: 600;
   color: var(--rest-text-primary);
-  font-size: 14px;
+  font-size: calc(14px * var(--hud-font-scale, 1));
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
 }
 
@@ -166,7 +252,7 @@
   color: #ff6b6b;
   border-radius: 50%;
   cursor: pointer;
-  font-size: 12px;
+  font-size: calc(12px * var(--hud-font-scale, 1));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -200,6 +286,14 @@
   max-height: 60vh;
   overflow-y: auto;
   color: var(--rest-text-primary);
+  font-size: calc(14px * var(--hud-font-scale, 1));
+}
+
+.hud-popup-content button,
+.hud-popup-content input,
+.hud-popup-content select,
+.hud-popup-content textarea {
+  font-size: inherit;
 }
 
 /* Custom scrollbar */
@@ -290,7 +384,7 @@
   border-radius: var(--rest-radius-md);
   cursor: pointer;
   transition: all var(--rest-transition-fast);
-  font-size: 13px;
+  font-size: calc(13px * var(--hud-font-scale, 1));
   font-family: inherit;
   position: relative;
   overflow: hidden;
@@ -369,7 +463,7 @@
 
 /* Section headers */
 .rest-section-header {
-  font-size: 12px;
+  font-size: calc(12px * var(--hud-font-scale, 1));
   font-weight: 600;
   color: var(--rest-text-secondary);
   text-transform: uppercase;
@@ -437,7 +531,7 @@
 }
 
 .rest-empty-state-icon {
-  font-size: 2rem;
+  font-size: calc(2rem * var(--hud-font-scale, 1));
   margin-bottom: var(--rest-spacing-sm);
   opacity: 0.5;
 }
@@ -456,7 +550,7 @@
   border-radius: var(--rest-radius-md);
   padding: var(--rest-spacing-sm) var(--rest-spacing-md);
   color: var(--rest-text-primary);
-  font-size: 13px;
+  font-size: calc(13px * var(--hud-font-scale, 1));
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
   opacity: 0;
   transition: all 0.3s ease;
